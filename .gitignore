@@ -1,0 +1,37 @@
+# OS & Editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Secrets & Env
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+
+# Kubernetes & IaC State
+kubeconfig/
+*.kubeconfig
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+
+# Java / Spring Boot / Gradle / Maven
+target/
+build/
+.gradle/
+*.jar
+!gradle-wrapper.jar
+*.hprof
+*.log
+
+# Node / Dashboard / k6 outputs
+node_modules/
+dist/
+sre/reports/raw/
