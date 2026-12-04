@@ -1,0 +1,10 @@
+[17:59:01] stopping platform-w1
+[17:59:01] stopping platform-w2
+[17:59:01] stopping dev-w1
+[17:59:02] stopping prod-w1
+[17:59:02] stopping prod-w2
+[17:59:02] stopping prod-w3
+[17:59:02] stopping platform-cp
+[17:59:02] stopping dev-cp
+[17:59:02] stopping prod-cp
+[17:59:03] stopped selector=core

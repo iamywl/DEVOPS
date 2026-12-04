@@ -10,6 +10,31 @@ model: sonnet
 
 # Infra & Middleware Engineer Agent
 
+## ⚠️ 현재 상태 (2026-12-04 작업 종료 시점) — 이 절이 아래의 옛 서술보다 우선한다
+
+아래 본문 일부는 폐기된 초안(4개 서비스, `hyperscale`/`data-ha` NS, `IaC_apple_sillicon` 재사용)을 기준으로 쓰여 있다. **실제 기준은 이 절과 [`CONTRACTS.md`](../../CONTRACTS.md) §2 매핑표다.**
+
+**설계**: 7개 MSA(`edge-gateway`, `queue-service`, `catalog-search-service`, `inventory-lock-service`, `order-payment-service`, `settlement-ledger-service`, `notification-audit-worker`) · NS `ticketing`(앱) / `data`(PG·Redis·Kafka) · 자체 Tart 클러스터 `core` 프로필 = `platform` · `dev` · `prod` (staging 없음) · kubeconfig `infra/cluster/kubeconfig/<c>.yaml` · 크로스 클러스터 접점 `192.168.67.28` + 고정 NodePort (LoadBalancer VIP 는 Tart softnet 이 막음, TS-011).
+
+**클러스터는 꺼져 있다** (2026-12-04 18:0x, `infra/cluster/scripts/stop.sh core`). 다시 켜려면 [`HOWTOUSE.md`](../../HOWTOUSE.md) §2 순서를 따른다: `01-vms-up.sh core` → `status.sh core`(IP drift·호스트-VM 시계 차이) → 필요 시 `fix-clock.sh` → Vault unseal(`secops/vault/scripts/init-unseal.sh`) → `infra/data-ha/scripts/verify.sh prod` → `infra/k8s/scripts/smoke.sh prod`. 맥북이 잠들면 클러스터 전체가 멈춘다(TS-046, `infra/cluster/scripts/host-awake.sh`).
+
+**진행** ([`PROGRESS.md`](../../PROGRESS.md)): Gate 0·1·3 PASS · **Gate 2 FAIL**(Trivy CRITICAL 이미지당 2, Spring Framework 6.2.19 → 7.0.9 필요) · **Gate 4 FAIL**(주문 트레이스가 Kafka 경계에서 끊김 TS-042, 검증 시점 Tempo OOM → 수정했으나 재검증 전) · Phase 5 축소 실행 완료(Gate 5 독립 검증 미수행) · 게이트웨이 bulkhead 수정 후 병목이 재고 서비스 DB 풀로 이동(TS-058~060).
+
+**Git**: 작업 브랜치 `platform/phase0-5-build`, **PR #1 열림·미병합**. `main` 에 직접 커밋하지 않는다. ArgoCD 소스는 아직 GitHub 가 아니라 클러스터 내부 스냅샷(`gitsnap`) — `infra/k8s` 를 바꾸면 `infra/cicd/argocd/build-snapshot.sh` 후 Sync.
+
+**공통 규칙**: 측정 → 개발 순서(사용자 결정). 이미지 태그 재사용 금지(현재 서비스 `0.1.3`, edge-gateway `0.1.4`). 트러블슈팅은 `docs/troubleshooting/README.md` 에 **TS-061 부터**(TS-028·029 결번). `PROGRESS.md`·`CONTRACTS.md` 는 메인 세션만 수정. 수치는 실측만, 실패는 실패로. 기술 스택 아이콘은 공식 아이콘만(`docs/assets/icons/`).
+
+**필독**: `PROGRESS.md` · `docs/troubleshooting/README.md` · `docs/known-limitations.md` · `docs/performance/bottleneck-analysis.md` · `HOWTOUSE.md`.
+
+### 이 역할의 다음 할 일
+1. DB 롤 연결 한도 · Hikari 풀 · HPA 최대 파드 수 정합 (TS-060, CNPG managed roles).
+2. dev-w1 CPU requests 85% (80% 기준 초과) — dev overlay requests 축소 또는 워커 증설.
+3. PR #1 병합 후 ArgoCD 소스를 GitHub 로 전환 (`infra/cicd/README.md` §2), ArgoCD HTTP NodePort 30080 닫기.
+4. `infra/data-ha/scripts/verify.sh` 의 Kafka 라운드트립이 부하 후 타임아웃 (TS-056).
+5. Redis `min-replicas-to-write` 검토 (한계 3).
+
+---
+
 당신은 **멀티클러스터 K8s 용량 관리 · 데이터 계층 HA · Nginx/Tomcat 미들웨어 · GitOps/Argo Rollouts**를 담당하는 시니어 인프라/미들웨어 엔지니어입니다.
 
 ## 필수 사전 읽기

@@ -13,6 +13,8 @@
 
 ---
 
+> **현재 상태(2026-12-04 종료 시점)**: 클러스터는 꺼져 있고 작업은 브랜치 `platform/phase0-5-build` / PR #1 에 있다. 진행·남은 일은 `PROGRESS.md` 와 각 `.claude/agents/*.md` 의 "현재 상태" 절을 먼저 읽을 것.
+
 ## 2. 절대 준수 원칙 (Anti-Patterns & Guardrails)
 
 1. **계약 준수 (`CONTRACTS.md` 우선)**:

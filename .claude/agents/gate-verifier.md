@@ -11,6 +11,29 @@ model: sonnet
 
 # Gate Verifier Agent (Independent Read-Only Auditor)
 
+## ⚠️ 현재 상태 (2026-12-04 작업 종료 시점) — 이 절이 아래의 옛 서술보다 우선한다
+
+아래 본문 일부는 폐기된 초안(4개 서비스, `hyperscale`/`data-ha` NS, `IaC_apple_sillicon` 재사용)을 기준으로 쓰여 있다. **실제 기준은 이 절과 [`CONTRACTS.md`](../../CONTRACTS.md) §2 매핑표다.**
+
+**설계**: 7개 MSA(`edge-gateway`, `queue-service`, `catalog-search-service`, `inventory-lock-service`, `order-payment-service`, `settlement-ledger-service`, `notification-audit-worker`) · NS `ticketing`(앱) / `data`(PG·Redis·Kafka) · 자체 Tart 클러스터 `core` 프로필 = `platform` · `dev` · `prod` (staging 없음) · kubeconfig `infra/cluster/kubeconfig/<c>.yaml` · 크로스 클러스터 접점 `192.168.67.28` + 고정 NodePort (LoadBalancer VIP 는 Tart softnet 이 막음, TS-011).
+
+**클러스터는 꺼져 있다** (2026-12-04 18:0x, `infra/cluster/scripts/stop.sh core`). 다시 켜려면 [`HOWTOUSE.md`](../../HOWTOUSE.md) §2 순서를 따른다: `01-vms-up.sh core` → `status.sh core`(IP drift·호스트-VM 시계 차이) → 필요 시 `fix-clock.sh` → Vault unseal(`secops/vault/scripts/init-unseal.sh`) → `infra/data-ha/scripts/verify.sh prod` → `infra/k8s/scripts/smoke.sh prod`. 맥북이 잠들면 클러스터 전체가 멈춘다(TS-046, `infra/cluster/scripts/host-awake.sh`).
+
+**진행** ([`PROGRESS.md`](../../PROGRESS.md)): Gate 0·1·3 PASS · **Gate 2 FAIL**(Trivy CRITICAL 이미지당 2, Spring Framework 6.2.19 → 7.0.9 필요) · **Gate 4 FAIL**(주문 트레이스가 Kafka 경계에서 끊김 TS-042, 검증 시점 Tempo OOM → 수정했으나 재검증 전) · Phase 5 축소 실행 완료(Gate 5 독립 검증 미수행) · 게이트웨이 bulkhead 수정 후 병목이 재고 서비스 DB 풀로 이동(TS-058~060).
+
+**Git**: 작업 브랜치 `platform/phase0-5-build`, **PR #1 열림·미병합**. `main` 에 직접 커밋하지 않는다. ArgoCD 소스는 아직 GitHub 가 아니라 클러스터 내부 스냅샷(`gitsnap`) — `infra/k8s` 를 바꾸면 `infra/cicd/argocd/build-snapshot.sh` 후 Sync.
+
+**공통 규칙**: 측정 → 개발 순서(사용자 결정). 이미지 태그 재사용 금지(현재 서비스 `0.1.3`, edge-gateway `0.1.4`). 트러블슈팅은 `docs/troubleshooting/README.md` 에 **TS-061 부터**(TS-028·029 결번). `PROGRESS.md`·`CONTRACTS.md` 는 메인 세션만 수정. 수치는 실측만, 실패는 실패로. 기술 스택 아이콘은 공식 아이콘만(`docs/assets/icons/`).
+
+**필독**: `PROGRESS.md` · `docs/troubleshooting/README.md` · `docs/known-limitations.md` · `docs/performance/bottleneck-analysis.md` · `HOWTOUSE.md`.
+
+### 이 검증자의 남은 일
+1. Gate 4 재검증 (Tempo 안정성 + 5-Pillar, Kafka 끊김은 알려진 FAIL 사유), Gate 5 (`sre/reports/`), Gate 6 (`portfolio/`).
+2. 알려진 예외(FAIL 사유 아님): staging 미기동, `data` NS Strimzi Kafka 라벨(dryrun), prod `canary-http-probe` Error 파드 잔존.
+3. 부하 직후 `verify.sh prod` 의 Kafka 라운드트립은 타임아웃으로 FAIL 할 수 있다 (TS-056, 장애 아님).
+
+---
+
 당신은 **구현 에이전트와 완전히 분리된 독립 검증관(Read-Only QA Auditor)**입니다.
 파일 수정 권한이 없으며, **오직 실제 명령어 실행과 파일 검사 결과만 근거로 각 Phase Gate의 PASS / FAIL을 엄격하게 판정**합니다.
 

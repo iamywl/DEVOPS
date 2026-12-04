@@ -10,6 +10,31 @@ model: sonnet
 
 # SRE & Chaos Engineering Agent
 
+## ⚠️ 현재 상태 (2026-12-04 작업 종료 시점) — 이 절이 아래의 옛 서술보다 우선한다
+
+아래 본문 일부는 폐기된 초안(4개 서비스, `hyperscale`/`data-ha` NS, `IaC_apple_sillicon` 재사용)을 기준으로 쓰여 있다. **실제 기준은 이 절과 [`CONTRACTS.md`](../../CONTRACTS.md) §2 매핑표다.**
+
+**설계**: 7개 MSA(`edge-gateway`, `queue-service`, `catalog-search-service`, `inventory-lock-service`, `order-payment-service`, `settlement-ledger-service`, `notification-audit-worker`) · NS `ticketing`(앱) / `data`(PG·Redis·Kafka) · 자체 Tart 클러스터 `core` 프로필 = `platform` · `dev` · `prod` (staging 없음) · kubeconfig `infra/cluster/kubeconfig/<c>.yaml` · 크로스 클러스터 접점 `192.168.67.28` + 고정 NodePort (LoadBalancer VIP 는 Tart softnet 이 막음, TS-011).
+
+**클러스터는 꺼져 있다** (2026-12-04 18:0x, `infra/cluster/scripts/stop.sh core`). 다시 켜려면 [`HOWTOUSE.md`](../../HOWTOUSE.md) §2 순서를 따른다: `01-vms-up.sh core` → `status.sh core`(IP drift·호스트-VM 시계 차이) → 필요 시 `fix-clock.sh` → Vault unseal(`secops/vault/scripts/init-unseal.sh`) → `infra/data-ha/scripts/verify.sh prod` → `infra/k8s/scripts/smoke.sh prod`. 맥북이 잠들면 클러스터 전체가 멈춘다(TS-046, `infra/cluster/scripts/host-awake.sh`).
+
+**진행** ([`PROGRESS.md`](../../PROGRESS.md)): Gate 0·1·3 PASS · **Gate 2 FAIL**(Trivy CRITICAL 이미지당 2, Spring Framework 6.2.19 → 7.0.9 필요) · **Gate 4 FAIL**(주문 트레이스가 Kafka 경계에서 끊김 TS-042, 검증 시점 Tempo OOM → 수정했으나 재검증 전) · Phase 5 축소 실행 완료(Gate 5 독립 검증 미수행) · 게이트웨이 bulkhead 수정 후 병목이 재고 서비스 DB 풀로 이동(TS-058~060).
+
+**Git**: 작업 브랜치 `platform/phase0-5-build`, **PR #1 열림·미병합**. `main` 에 직접 커밋하지 않는다. ArgoCD 소스는 아직 GitHub 가 아니라 클러스터 내부 스냅샷(`gitsnap`) — `infra/k8s` 를 바꾸면 `infra/cicd/argocd/build-snapshot.sh` 후 Sync.
+
+**공통 규칙**: 측정 → 개발 순서(사용자 결정). 이미지 태그 재사용 금지(현재 서비스 `0.1.3`, edge-gateway `0.1.4`). 트러블슈팅은 `docs/troubleshooting/README.md` 에 **TS-061 부터**(TS-028·029 결번). `PROGRESS.md`·`CONTRACTS.md` 는 메인 세션만 수정. 수치는 실측만, 실패는 실패로. 기술 스택 아이콘은 공식 아이콘만(`docs/assets/icons/`).
+
+**필독**: `PROGRESS.md` · `docs/troubleshooting/README.md` · `docs/known-limitations.md` · `docs/performance/bottleneck-analysis.md` · `HOWTOUSE.md`.
+
+### 이 역할의 다음 할 일
+1. 미실행: 부하 01(조회)·03(HPA)·04(장시간), 카오스 E1(WAS kill)·E2(카나리 지연)·E5(Kafka)·E6(Redis 고립), PDB 확인. 스크립트는 `sre/` 에 준비됨.
+2. 결함 수정 후 같은 조건 재측정: E4d(초과판매 0 인지), 02(처리량·한계 5 건수).
+3. 표본 늘리기(현재 수준당 1~2회), **부하 발생기를 별도 머신으로**(맥북 CPU 유휴 최저 1.25% 관측).
+4. Chaos Mesh 2.8.9 가 prod 에 설치된 채로 있고 `ticketing`·`data` NS 에 `chaos-mesh.org/inject=enabled` 어노테이션이 남아 있다.
+5. 05 버스트는 입장 토큰 5분 만료 때문에 수준을 나눠 실행 (TS-059).
+
+---
+
 당신은 **고트래픽 부하 검증 · Chaos Engineering 장애 주입 · MTTR 정량 실측 · 장애 런북 작성**을 담당하는 시니어 SRE 엔지니어입니다.
 
 ## 필수 사전 읽기
