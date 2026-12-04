@@ -1,12 +1,17 @@
 package com.devops.ticketing.gateway;
 
+import io.github.resilience4j.bulkhead.BulkheadConfig;
+import io.github.resilience4j.bulkhead.BulkheadFullException;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
 import io.github.resilience4j.timelimiter.TimeLimiterConfig;
 import java.time.Duration;
 import org.springframework.cloud.circuitbreaker.resilience4j.ReactiveResilience4JCircuitBreakerFactory;
+import org.springframework.cloud.circuitbreaker.resilience4j.ReactiveResilience4jBulkheadProvider;
 import org.springframework.cloud.circuitbreaker.resilience4j.Resilience4JConfigBuilder;
+import org.springframework.cloud.circuitbreaker.resilience4j.Resilience4jBulkheadConfigurationBuilder;
 import org.springframework.cloud.client.circuitbreaker.Customizer;
 import org.springframework.cloud.gateway.filter.ratelimit.KeyResolver;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import reactor.core.publisher.Mono;
@@ -44,9 +49,30 @@ class GatewayConfig {
                         .slowCallRateThreshold(80)
                         .waitDurationInOpenState(Duration.ofSeconds(10))
                         .permittedNumberOfCallsInHalfOpenState(5)
+                        // A bulkhead rejection is local back-pressure, not evidence that the downstream is sick (G1/TS-055).
+                        .ignoreExceptions(BulkheadFullException.class)
                         .build())
                 .timeLimiterConfig(TimeLimiterConfig.custom()
                         .timeoutDuration("orders".equals(id) ? Duration.ofSeconds(20) : Duration.ofSeconds(5))
+                        .build())
+                .build());
+    }
+
+    /**
+     * The reactive Spring Cloud CircuitBreaker ALWAYS wraps every route in a Resilience4j semaphore bulkhead
+     * (ReactiveResilience4JAutoConfiguration logs "Ignoring enableSemaphoreDefaultBulkhead=false"); with no
+     * configuration it uses BulkheadConfig.DEFAULT = 25 concurrent calls, maxWait 0. That is where the per-pod 25 came from.
+     * It cannot be switched off, so it is sized to the downstream instead: order-payment Tomcat = 200 threads/pod x 3 pods
+     * = 600 concurrent requests; gateway HPA max 6 pods -> 600 / 6 = 100 per gateway pod. Hikari (30/pod) is the
+     * tighter limit and queues inside the order service; the gateway limit only has to stop a thread-pool meltdown.
+     */
+    @Bean
+    Customizer<ReactiveResilience4jBulkheadProvider> bulkheadDefaults(
+            @Value("${gateway.bulkhead.max-concurrent-calls:100}") int maxConcurrentCalls) {
+        return provider -> provider.configureDefault(id -> new Resilience4jBulkheadConfigurationBuilder()
+                .bulkheadConfig(BulkheadConfig.custom()
+                        .maxConcurrentCalls(maxConcurrentCalls)
+                        .maxWaitDuration(Duration.ZERO)
                         .build())
                 .build());
     }

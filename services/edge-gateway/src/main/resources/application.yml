@@ -95,6 +95,9 @@ management:
           include: readinessState
 
 gateway:
+  bulkhead:
+    # per route, per gateway pod; see GatewayConfig#bulkheadDefaults for the sizing (Spring's default is 25)
+    max-concurrent-calls: ${GATEWAY_BULKHEAD_MAX_CONCURRENT:100}
   trust-forwarded-for: ${GATEWAY_TRUST_FORWARDED_FOR:true}   # true only because Nginx overwrites X-Forwarded-For
   admission:
     # local default only; the k8s profile requires ADMISSION_HMAC_SECRET (shared with queue-service)
