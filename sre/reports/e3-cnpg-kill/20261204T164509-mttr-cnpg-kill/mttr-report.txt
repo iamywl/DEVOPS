@@ -1,0 +1,42 @@
+{
+ "experiment": "cnpg-kill",
+ "t0_epoch_ms": 1796370334934,
+ "consecutive_ok_required": 5,
+ "gw_catalog_read": {
+  "probes_after_t0": 70,
+  "codes_after_t0": {
+   "200": 70
+  },
+  "user_visible_failure": false
+ },
+ "gw_order_write": {
+  "probes_after_t0": 45,
+  "codes_after_t0": {
+   "201": 40,
+   "503": 5
+  },
+  "user_visible_failure": true,
+  "first_fail_ms": 1796370336256,
+  "first_fail_after_t0_s": 1.32,
+  "last_fail_ms": 1796370352517,
+  "recovered_ms": 1796370356564,
+  "outage_s": 20.31,
+  "failed_probes_in_episode": 5,
+  "recovered": true
+ },
+ "gw_queue_enter": {
+  "probes_after_t0": 71,
+  "codes_after_t0": {
+   "200": 71
+  },
+  "user_visible_failure": false
+ },
+ "cnpg": {
+  "old_primary": "pg-main-1",
+  "new_primary": "pg-main-2",
+  "phase_left_healthy_after_t0_s": 0.75,
+  "currentPrimary_changed_after_t0_s": 22.32,
+  "rw_endpoint_is_new_primary_after_t0_s": 22.32,
+  "cluster_healthy_again_after_t0_s": 42.96
+ }
+}

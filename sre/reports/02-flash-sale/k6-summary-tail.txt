@@ -1,0 +1,60 @@
+flash_sale   [  38% ] 500 VUs  01m06.9s/10m0s  192/500 iters, 1 per VU
+
+running (01m07.9s), 308/500 VUs, 192 complete and 0 interrupted iterations
+flash_sale   [  38% ] 500 VUs  01m07.9s/10m0s  192/500 iters, 1 per VU
+
+running (01m08.9s), 308/500 VUs, 192 complete and 0 interrupted iterations
+flash_sale   [  38% ] 500 VUs  01m08.9s/10m0s  192/500 iters, 1 per VU
+
+running (01m09.9s), 307/500 VUs, 193 complete and 0 interrupted iterations
+flash_sale   [  39% ] 500 VUs  01m09.9s/10m0s  193/500 iters, 1 per VU
+
+running (01m10.9s), 303/500 VUs, 197 complete and 0 interrupted iterations
+flash_sale   [  39% ] 500 VUs  01m10.9s/10m0s  197/500 iters, 1 per VU
+
+running (01m11.9s), 301/500 VUs, 199 complete and 0 interrupted iterations
+flash_sale   [  40% ] 500 VUs  01m11.9s/10m0s  199/500 iters, 1 per VU
+
+running (01m12.9s), 288/500 VUs, 212 complete and 0 interrupted iterations
+flash_sale   [  42% ] 500 VUs  01m12.9s/10m0s  212/500 iters, 1 per VU
+
+running (01m13.9s), 280/500 VUs, 220 complete and 0 interrupted iterations
+flash_sale   [  44% ] 500 VUs  01m13.9s/10m0s  220/500 iters, 1 per VU
+
+running (01m14.9s), 271/500 VUs, 229 complete and 0 interrupted iterations
+flash_sale   [  46% ] 500 VUs  01m14.9s/10m0s  229/500 iters, 1 per VU
+
+running (01m15.9s), 238/500 VUs, 262 complete and 0 interrupted iterations
+flash_sale   [  52% ] 500 VUs  01m15.9s/10m0s  262/500 iters, 1 per VU
+
+running (01m16.9s), 180/500 VUs, 320 complete and 0 interrupted iterations
+flash_sale   [  64% ] 500 VUs  01m16.9s/10m0s  320/500 iters, 1 per VU
+
+running (01m17.9s), 144/500 VUs, 356 complete and 0 interrupted iterations
+flash_sale   [  71% ] 500 VUs  01m17.9s/10m0s  356/500 iters, 1 per VU
+
+running (01m18.9s), 114/500 VUs, 386 complete and 0 interrupted iterations
+flash_sale   [  77% ] 500 VUs  01m18.9s/10m0s  386/500 iters, 1 per VU
+
+running (01m19.9s), 069/500 VUs, 431 complete and 0 interrupted iterations
+flash_sale   [  86% ] 500 VUs  01m19.9s/10m0s  431/500 iters, 1 per VU
+
+running (01m20.9s), 033/500 VUs, 467 complete and 0 interrupted iterations
+flash_sale   [  93% ] 500 VUs  01m20.9s/10m0s  467/500 iters, 1 per VU
+
+running (01m21.9s), 004/500 VUs, 496 complete and 0 interrupted iterations
+flash_sale   [  99% ] 500 VUs  01m21.9s/10m0s  496/500 iters, 1 per VU
+
+== 02-flash-sale-contention ==
+PASS  ord_neterr  count==0
+PASS  queue_not_admitted_vus  count==0
+PASS  ord_503_other  count==0
+FAIL  ord_429  count==0
+FAIL  ord_201  rate>=500
+FAIL  ord_503_gw_fallback  count==0
+derived: {"client_201_created":985,"client_paid_qty":985,"order_attempts":5737,"ord_409_soldout":248,"ord_409_inprogress":0,"ord_402":15,"ord_403":0,"ord_429":352,"ord_503_gw_fallback":4128,"ord_503_inventory_unavailable":9,"ord_503_other":0,"ord_neterr":0,"order_window_s":81.038,"tps_window":12.154791579259113,"attempts_per_s_window":70.79394851797922,"queue_wait_p50_ms":3993.5,"queue_wait_p95_ms":11041.3,"queue_wait_max_ms":15184,"order_latency_p95_ms":1486.6584,"order_latency_p99_ms":2830.53496,"vus_admitted":500,"vus_not_admitted":0,"queue_enter_429":1691,"queue_status_429":2044}
+summary json: /Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261204T164243-02/summary.json
+
+running (01m22.3s), 000/500 VUs, 500 complete and 0 interrupted iterations
+flash_sale ✓ [ 100% ] 500 VUs  01m22.3s/10m0s  500/500 iters, 1 per VU
+time="2026-12-04T16:44:22+09:00" level=error msg="thresholds on metrics 'ord_201, ord_429, ord_503_gw_fallback' have been crossed"

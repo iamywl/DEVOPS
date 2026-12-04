@@ -1,0 +1,5 @@
+pg-main-1 f|5
+pg-main-2 t|4
+pg-main-3 t|3
+pg-main-3|streaming|quorum
+pg-main-2|streaming|quorum

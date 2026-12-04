@@ -1,0 +1,27 @@
+# Experiment 3 — CNPG Primary(pg-main) 강제 종료 -> Standby 승격 MTTR.
+# 가설: 동기복제(any 1 / required)라 승격 후 RPO 0, MTTR 은 DEVELOPMENT_PLAN §2 목표 30s 미만(목표, 미검증).
+#       단 컨트롤 플레인이 클러스터당 1대라 CP 가 죽어 있으면 승격이 안 된다(known-limitations 9) — 이 실험은 CP 가 살아 있는 조건의 값이다.
+# 실행 시 measure-mttr.sh cnpg-kill 이 현재 primary 이름을 조회해 pg-main-2 를 치환한다(실험 시점에 primary 가 pg-main-2 가 아닐 수 있음).
+# MTTR 정의(전부 호스트 epoch, 0.5s 폴링):
+#   T0            = kubectl apply 직전
+#   T_promote     = cluster.status.currentPrimary 가 기존 primary 와 달라진 첫 시각          -> MTTR_promote = T_promote - T0
+#   T_rw          = EndpointSlice(pg-main-rw) 의 ready 엔드포인트가 새 primary 파드가 된 첫 시각  -> MTTR_rw = T_rw - T0
+#   T_write       = 1초 간격 주문 쓰기 프로브(PG RW 에 INSERT 하는 경로)가 T0 이후 첫 실패 뒤 연속 5회 성공하는 첫 시각 -> MTTR_write = T_write - T_firstfail (사용자 체감 쓰기 중단 시간)
+#   T_healthy     = cluster.status.phase == "Cluster in healthy state" && readyInstances == 3 (옛 primary 가 standby 로 재조인)  -> 완전 복구
+# 판정에 쓰는 "MTTR" 의 공식 값은 MTTR_write(사용자 관점)이며, 나머지는 구간 분해용이다.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  name: cnpg-primary-kill
+  namespace: chaos-mesh
+  labels:
+    app.kubernetes.io/name: sre-chaos
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: chaos-experiment
+spec:
+  action: pod-kill
+  mode: all
+  gracePeriod: 0
+  selector:
+    pods:
+      data: ["pg-main-2"]
