@@ -1,0 +1,86 @@
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: k8sdisallowlatesttag
+  labels:
+    app.kubernetes.io/name: k8sdisallowlatesttag
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: policy
+  annotations:
+    description: ":latest 태그, 태그 없는 이미지를 금지한다 (digest 고정은 허용). Pod 와 파드 템플릿을 가진 워크로드를 검사."
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sDisallowLatestTag
+      validation:
+        openAPIV3Schema:
+          type: object
+          properties:
+            exemptImages:
+              description: "검사에서 제외할 이미지 접두사"
+              type: array
+              items:
+                type: string
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package k8sdisallowlatesttag
+
+        # --- 파드 스펙 추출: Pod / 파드 템플릿 워크로드 / CronJob
+        pod_spec := input.review.object.spec { input.review.kind.kind == "Pod" }
+        pod_spec := input.review.object.spec.template.spec {
+          input.review.kind.kind == "Deployment"
+        } else := input.review.object.spec.template.spec {
+          input.review.kind.kind == "StatefulSet"
+        } else := input.review.object.spec.template.spec {
+          input.review.kind.kind == "DaemonSet"
+        } else := input.review.object.spec.template.spec {
+          input.review.kind.kind == "ReplicaSet"
+        } else := input.review.object.spec.template.spec {
+          input.review.kind.kind == "Job"
+        } else := input.review.object.spec.template.spec {
+          input.review.kind.kind == "Rollout"
+        } else := input.review.object.spec.jobTemplate.spec.template.spec {
+          input.review.kind.kind == "CronJob"
+        }
+
+        all_containers[c] { c := pod_spec.containers[_] }
+        all_containers[c] { c := pod_spec.initContainers[_] }
+        all_containers[c] { c := pod_spec.ephemeralContainers[_] }
+
+        # 이미지 마지막 경로 조각만 본다 (레지스트리 포트 192.168.67.28:30500 의 ':' 와 구분)
+        last_segment(image) := seg {
+          parts := split(image, "/")
+          seg := parts[count(parts) - 1]
+        }
+
+        has_digest(image) { contains(image, "@sha256:") }
+
+        tag_of(image) := tag {
+          not has_digest(image)
+          seg := last_segment(image)
+          idx := indexof(seg, ":")
+          idx >= 0
+          tag := substring(seg, idx + 1, -1)
+        }
+
+        exempt(image) {
+          prefix := object.get(input, ["parameters", "exemptImages"], [])[_]
+          startswith(image, prefix)
+        }
+
+        violation[{"msg": msg}] {
+          c := all_containers[_]
+          not exempt(c.image)
+          not has_digest(c.image)
+          not tag_of(c.image)
+          msg := sprintf("container <%v> image <%v> has no tag (implicit :latest). Pin an explicit version tag or digest.", [c.name, c.image])
+        }
+
+        violation[{"msg": msg}] {
+          c := all_containers[_]
+          not exempt(c.image)
+          tag_of(c.image) == "latest"
+          msg := sprintf("container <%v> image <%v> uses the :latest tag, which is forbidden. Pin an explicit version tag or digest.", [c.name, c.image])
+        }

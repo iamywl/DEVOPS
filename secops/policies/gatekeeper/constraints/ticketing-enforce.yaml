@@ -1,0 +1,74 @@
+# NS ticketing: 강제(deny). 시스템 NS(kube-system, gatekeeper-system, trivy-system ...)는 match.namespaces 에 없으므로 대상이 아니다.
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sDisallowLatestTag
+metadata:
+  name: ticketing-disallow-latest-tag
+  labels:
+    app.kubernetes.io/name: ticketing-disallow-latest-tag
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: policy
+spec:
+  enforcementAction: deny
+  match:
+    namespaces: ["ticketing"]
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+      - apiGroups: ["apps"]
+        kinds: ["Deployment", "StatefulSet", "DaemonSet", "ReplicaSet"]
+      - apiGroups: ["batch"]
+        kinds: ["Job", "CronJob"]
+      - apiGroups: ["argoproj.io"]
+        kinds: ["Rollout"]
+---
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sRequiredLabelsTicketing
+metadata:
+  name: ticketing-required-labels
+  labels:
+    app.kubernetes.io/name: ticketing-required-labels
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: policy
+spec:
+  enforcementAction: deny
+  match:
+    namespaces: ["ticketing"]
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+      - apiGroups: ["apps"]
+        kinds: ["Deployment", "StatefulSet", "DaemonSet", "ReplicaSet"]
+      - apiGroups: ["batch"]
+        kinds: ["Job", "CronJob"]
+      - apiGroups: ["argoproj.io"]
+        kinds: ["Rollout"]
+  parameters:
+    labels:
+      - key: app.kubernetes.io/name
+        allowedRegex: ".+"
+      - key: app.kubernetes.io/part-of
+        allowedRegex: "^ticketing$"
+      - key: app.kubernetes.io/component
+        allowedRegex: ".+"
+---
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sDisallowPrivileged
+metadata:
+  name: ticketing-disallow-privileged
+  labels:
+    app.kubernetes.io/name: ticketing-disallow-privileged
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: policy
+spec:
+  enforcementAction: deny
+  match:
+    namespaces: ["ticketing"]
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+      - apiGroups: ["apps"]
+        kinds: ["Deployment", "StatefulSet", "DaemonSet", "ReplicaSet"]
+      - apiGroups: ["batch"]
+        kinds: ["Job", "CronJob"]
+      - apiGroups: ["argoproj.io"]
+        kinds: ["Rollout"]

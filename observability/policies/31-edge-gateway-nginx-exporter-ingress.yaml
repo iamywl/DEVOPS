@@ -1,0 +1,26 @@
+# edge-gateway nginx-exporter 사이드카(:9113) 스크레이프 Ingress — NS monitoring 의 수집기(Alloy)에만 허용, 포트 한정.
+# (secops/policies/cilium/11-edge-gateway.yaml 은 9090/8082 만 허용하므로 9113 은 별도 정책으로 추가한다.)
+# Egress 대칭: 응답 트래픽은 Cilium 이 연결 추적(conntrack)으로 허용하므로 새 Egress 규칙은 필요 없다. 이 정책은 Ingress 만 선언하며
+# 다른 방향의 default-deny 는 secops 정책이 유지한다.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: edge-gateway-nginx-exporter-scrape
+  namespace: ticketing
+  labels:
+    app.kubernetes.io/name: edge-gateway-nginx-exporter-scrape-netpol
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: network-policy
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: edge-gateway
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": monitoring
+            "app.kubernetes.io/name": alloy
+            "app.kubernetes.io/instance": alloy-metrics
+      toPorts:
+        - ports:
+            - {port: "9113", protocol: TCP}

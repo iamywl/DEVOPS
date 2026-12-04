@@ -1,0 +1,75 @@
+# NS data: dryrun(audit 만). Strimzi 가 만든 Kafka 파드는 part-of 라벨을 바꿀 수 없다(TS-016) -> 강제하면 브로커 재생성이 막힌다.
+# 위반은 Constraint.status.violations 로 확인한다.
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sDisallowLatestTag
+metadata:
+  name: data-disallow-latest-tag
+  labels:
+    app.kubernetes.io/name: data-disallow-latest-tag
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: policy
+spec:
+  enforcementAction: dryrun
+  match:
+    namespaces: ["data"]
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+      - apiGroups: ["apps"]
+        kinds: ["Deployment", "StatefulSet", "DaemonSet", "ReplicaSet"]
+      - apiGroups: ["batch"]
+        kinds: ["Job", "CronJob"]
+      - apiGroups: ["argoproj.io"]
+        kinds: ["Rollout"]
+---
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sRequiredLabelsTicketing
+metadata:
+  name: data-required-labels
+  labels:
+    app.kubernetes.io/name: data-required-labels
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: policy
+spec:
+  enforcementAction: dryrun
+  match:
+    namespaces: ["data"]
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+      - apiGroups: ["apps"]
+        kinds: ["Deployment", "StatefulSet", "DaemonSet", "ReplicaSet"]
+      - apiGroups: ["batch"]
+        kinds: ["Job", "CronJob"]
+      - apiGroups: ["argoproj.io"]
+        kinds: ["Rollout"]
+  parameters:
+    labels:
+      - key: app.kubernetes.io/name
+        allowedRegex: ".+"
+      - key: app.kubernetes.io/part-of
+        allowedRegex: "^ticketing$"
+      - key: app.kubernetes.io/component
+        allowedRegex: ".+"
+---
+apiVersion: constraints.gatekeeper.sh/v1beta1
+kind: K8sDisallowPrivileged
+metadata:
+  name: data-disallow-privileged
+  labels:
+    app.kubernetes.io/name: data-disallow-privileged
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: policy
+spec:
+  enforcementAction: dryrun
+  match:
+    namespaces: ["data"]
+    kinds:
+      - apiGroups: [""]
+        kinds: ["Pod"]
+      - apiGroups: ["apps"]
+        kinds: ["Deployment", "StatefulSet", "DaemonSet", "ReplicaSet"]
+      - apiGroups: ["batch"]
+        kinds: ["Job", "CronJob"]
+      - apiGroups: ["argoproj.io"]
+        kinds: ["Rollout"]

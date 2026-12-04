@@ -1,0 +1,68 @@
+# order-payment-service: Ingress + Egress 양방향 최소 허용 (default-deny-all 위에 얹는 allow 규칙).
+# 호출 관계 근거: infra/k8s/base/order-payment-service/deployment.yaml 의 env(URI/URL/NODES/BOOTSTRAP) 와 docs/platform-contract.md §6.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: order-payment-service
+  namespace: ticketing
+  labels:
+    app.kubernetes.io/name: order-payment-service-netpol
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: network-policy
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: order-payment-service
+  ingress:
+    # edge-gateway -> 이 서비스 :8080
+    - fromEndpoints:
+        - matchLabels:
+            "app.kubernetes.io/name": edge-gateway
+      toPorts:
+        - ports:
+            - {port: "8080", protocol: TCP}
+    # 프로브/메트릭: kubelet(host)·API server pod-proxy(remote-node, smoke.sh)·Prometheus(NS monitoring, Phase 4) 만. 포트는 관리 포트로 한정.
+    - fromEntities: [host, remote-node]
+      toPorts:
+        - ports:
+            - {port: "8081", protocol: TCP}
+    - fromEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": monitoring
+      toPorts:
+        - ports:
+            - {port: "8081", protocol: TCP}
+  egress:
+    # kube-dns :53 (UDP+TCP) — Egress 대칭의 필수 요소 (Keycloak Egress 누락 장애 재발 방지)
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": kube-system
+            "k8s-app": kube-dns
+      toPorts:
+        - ports:
+            - {port: "53", protocol: UDP}
+            - {port: "53", protocol: TCP}
+    # PostgreSQL pg-main (rw/ro 모두 같은 파드 집합) 5432 — data NS
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": data
+            "cnpg.io/cluster": pg-main
+      toPorts:
+        - ports:
+            - {port: "5432", protocol: TCP}
+    # Kafka broker 9092 — data NS
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": data
+            "strimzi.io/cluster": kafka-main
+            "strimzi.io/kind": Kafka
+      toPorts:
+        - ports:
+            - {port: "9092", protocol: TCP}
+    # inventory-lock-service:8080
+    - toEndpoints:
+        - matchLabels:
+            "app.kubernetes.io/name": inventory-lock-service
+      toPorts:
+        - ports:
+            - {port: "8080", protocol: TCP}

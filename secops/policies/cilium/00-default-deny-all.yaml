@@ -1,0 +1,18 @@
+# NS ticketing 의 모든 파드: 명시적으로 허용하지 않은 Ingress/Egress 는 전부 차단.
+# (Cilium 에서 빈 규칙 `- {}` 는 '해당 방향 default-deny, 허용 없음'을 뜻한다.)
+# 이 정책 위에 11~17 번 파일이 서비스별 Ingress + Egress(kube-dns :53 포함)를 대칭으로 허용한다.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: ticketing
+  labels:
+    app.kubernetes.io/name: default-deny-all
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: network-policy
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - {}

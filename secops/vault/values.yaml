@@ -1,0 +1,57 @@
+# HashiCorp Vault (chart hashicorp/vault 0.35.0, app/image hashicorp/vault:2.2.2) — platform 클러스터, NS vault
+# 단일 인스턴스(standalone) + file 스토리지(PVC). dev 모드 아님: init/unseal 필요, 데이터 영속.
+global:
+  enabled: true
+  tlsDisable: false          # 리스너는 TLS (자체 CA: scripts/gen-tls.sh)
+
+injector:
+  enabled: false             # Agent Sidecar Injector 는 이번 범위 밖 (앱 변경 = 개발 단계) — secops/README.md '다음 단계'
+
+server:
+  extraLabels:               # CONTRACTS.md §5 라벨 (Gatekeeper 적용 대상은 아니지만 일관성 유지)
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: secrets
+  image:
+    repository: hashicorp/vault
+    tag: "2.2.2"
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  dataStorage:
+    enabled: true
+    size: 2Gi
+  auditStorage:
+    enabled: false           # 감사 로그는 stdout 으로 (Phase 4 Loki 수집 대상)
+  extraEnvironmentVars:
+    VAULT_CACERT: /vault/tls/ca.crt
+  volumes:
+    - name: vault-tls
+      secret:
+        secretName: vault-tls
+        defaultMode: 0440
+  volumeMounts:
+    - name: vault-tls
+      mountPath: /vault/tls
+      readOnly: true
+  # 차트의 vault Service 는 NodePort 로 만들면 클러스터 포트 8201 까지 노출된다 -> ClusterIP 로 두고
+  # 8200 만 노출하는 별도 Service(nodeport.yaml, 30820)를 쓴다.
+  service:
+    type: ClusterIP
+  standalone:
+    enabled: true
+    config: |-
+      ui = false
+      listener "tcp" {
+        address         = "[::]:8200"
+        cluster_address = "[::]:8201"
+        tls_cert_file   = "/vault/tls/tls.crt"
+        tls_key_file    = "/vault/tls/tls.key"
+        tls_min_version = "tls12"
+      }
+      storage "file" {
+        path = "/vault/data"
+      }

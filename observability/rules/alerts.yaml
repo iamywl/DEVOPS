@@ -1,0 +1,138 @@
+# 운영 알림 (임계값 중 '가정'으로 표기한 것은 계획서에 없는 값 — Phase 5 부하 실측 후 조정).
+# Watchdog 은 항상 firing: AlertManager 도달 실증용 테스트 알림 (수신자 null → 외부 발송 없음).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: ops-alerts
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: ops-alerts
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: observability-rules
+spec:
+  groups:
+    - name: ops.alerts
+      rules:
+        - alert: Watchdog
+          expr: |-
+            vector(1)
+          labels:
+            severity: "none"
+          annotations:
+            summary: "항상 firing 하는 하트비트 — 규칙 평가→AlertManager 경로가 살아 있다는 증거 (수신자 null, 외부 발송 없음)"
+        - alert: PodRestarting
+          expr: |-
+            increase(kube_pod_container_status_restarts_total{namespace=~"ticketing|data|monitoring"}[15m]) > 0
+          for: 1m
+          labels:
+            severity: "warning"
+          annotations:
+            summary: "컨테이너 재시작 감지"
+            description: "{{ $labels.cluster }}/{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) 15분 내 {{ $value }}회"
+        - alert: PodNotReady
+          expr: |-
+            (kube_pod_status_ready{condition="false",namespace=~"ticketing|data"} == 1) and on (cluster, namespace, pod) (kube_pod_status_phase{phase="Running"} == 1)
+          for: 5m
+          labels:
+            severity: "warning"
+          annotations:
+            summary: "Running 인데 NotReady"
+            description: "{{ $labels.cluster }}/{{ $labels.namespace }}/{{ $labels.pod }}"
+        - alert: OutboxBacklog
+          expr: |-
+            max by (cluster, service) (outbox_pending) > 50
+          for: 3m
+          labels:
+            severity: "warning"
+          annotations:
+            summary: "Outbox 미발송 적체 (>50, 임계값은 가정)"
+            description: "{{ $labels.cluster }}/{{ $labels.service }} outbox_pending={{ $value }}"
+        - alert: OutboxPublishFailures
+          expr: |-
+            sum by (cluster, service) (increase(outbox_publish_failures_total[5m])) > 0
+          for: 2m
+          labels:
+            severity: "warning"
+          annotations:
+            summary: "Outbox 발행 실패 증가"
+            description: "{{ $labels.cluster }}/{{ $labels.service }} 5분 내 {{ $value }}건"
+        - alert: KafkaConsumerLagHigh
+          expr: |-
+            sum by (cluster, service, topic) (kafka_consumer_fetch_manager_records_lag) > 1000
+          for: 5m
+          labels:
+            severity: "warning"
+          annotations:
+            summary: "컨슈머 lag 1000 초과 (임계값은 가정)"
+            description: "{{ $labels.cluster }}/{{ $labels.service }} topic={{ $labels.topic }} lag={{ $value }}"
+        - alert: KafkaDLQNotEmpty
+          expr: |-
+            sum by (cluster, topic) (kafka_topic_partition_current_offset{topic=~".*\\.dlq"} - kafka_topic_partition_oldest_offset{topic=~".*\\.dlq"}) > 0
+          for: 1m
+          labels:
+            severity: "warning"
+          annotations:
+            summary: "DLQ 토픽에 메시지 존재"
+            description: "{{ $labels.cluster }} {{ $labels.topic }} 건수 {{ $value }}"
+        - alert: CNPGReplicationLagHigh
+          expr: |-
+            max by (cluster, pod) (cnpg_pg_replication_lag) > 30
+          for: 5m
+          labels:
+            severity: "warning"
+          annotations:
+            summary: "PostgreSQL 복제 지연 30초 초과 (임계값은 가정)"
+            description: "{{ $labels.cluster }}/{{ $labels.pod }} {{ $value }}s"
+        - alert: CircuitBreakerOpen
+          expr: |-
+            max by (cluster, service, name) (resilience4j_circuitbreaker_state{state="open"}) == 1
+          for: 1m
+          labels:
+            severity: "critical"
+          annotations:
+            summary: "서킷브레이커 OPEN"
+            description: "{{ $labels.cluster }}/{{ $labels.service }} breaker={{ $labels.name }} (G1: 게이트웨이 orders 서킷이 버스트에서 열림 — known-limitations)"
+        - alert: HikariPoolPending
+          expr: |-
+            max by (cluster, service, pool) (hikaricp_connections_pending) > 0
+          for: 2m
+          labels:
+            severity: "warning"
+          annotations:
+            summary: "HikariCP 대기 스레드 존재"
+            description: "{{ $labels.cluster }}/{{ $labels.service }} pool={{ $labels.pool }} pending={{ $value }}"
+        - alert: JVMHeapAbove80Percent
+          expr: |-
+            sum by (cluster, service, pod) (jvm_memory_used_bytes{area="heap"}) / sum by (cluster, service, pod) (jvm_memory_max_bytes{area="heap"}) > 0.8
+          for: 10m
+          labels:
+            severity: "warning"
+          annotations:
+            summary: "JVM 힙 사용률 80% 초과"
+            description: "{{ $labels.cluster }}/{{ $labels.pod }} {{ $value | humanizePercentage }}"
+        - alert: ScrapeTargetDown
+          expr: |-
+            up{job=~"ticketing-actuator|cnpg|hubble|kube-state-metrics|edge-nginx"} == 0
+          for: 5m
+          labels:
+            severity: "warning"
+          annotations:
+            summary: "스크레이프 대상 다운"
+            description: "{{ $labels.cluster }} {{ $labels.job }} {{ $labels.instance }}"
+        - alert: CollectorSilent
+          expr: |-
+            absent_over_time(up{job="ticketing-actuator",cluster=~"prod"}[10m])
+          for: 0m
+          labels:
+            severity: "critical"
+          annotations:
+            summary: "prod 서비스 메트릭이 10분간 들어오지 않음 (수집기/크로스 클러스터 경로 점검)"
+        - alert: HubbleDropsPolicyDenied
+          expr: |-
+            sum by (cluster, source_namespace, source_workload) (rate(hubble_drop_total{reason="POLICY_DENIED"}[5m])) > 1
+          for: 5m
+          labels:
+            severity: "warning"
+          annotations:
+            summary: "Cilium 정책 거부 드롭이 지속 (새 통신 경로 누락 의심 — TS-021/036 유형)"
+            description: "{{ $labels.cluster }} {{ $labels.source_namespace }}/{{ $labels.source_workload }} {{ $value }}/s"

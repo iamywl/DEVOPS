@@ -1,0 +1,127 @@
+# SLI/SLO recording rules + multi-window burn-rate 알림.
+# 목표값은 모두 '목표값(미검증)': catalog p95 < 50ms 는 DEVELOPMENT_PLAN.md §2, 가용성 99.9% 와 주문 지연 임계는 계획서에 없는 가정치다(Phase 5 실측 후 조정).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: slo-sli
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: slo-sli
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: observability-rules
+spec:
+  groups:
+  - name: slo.sli.recording
+    interval: 30s
+    rules:
+    - record: sli:http_requests:rate5m
+      expr: sum by (cluster, service) (rate(http_server_requests_seconds_count{uri!~"/actuator.*"}[5m]))
+    - record: sli:http_errors:rate5m
+      expr: sum by (cluster, service) (rate(http_server_requests_seconds_count{uri!~"/actuator.*",status=~"5.."}[5m]))
+    - record: sli:error_ratio:rate5m
+      expr: |-
+        (sli:http_errors:rate5m / sli:http_requests:rate5m)
+        or
+        (sum by (cluster, service) (rate(spring_cloud_gateway_requests_seconds_count{httpStatusCode=~"5.."}[5m])) / sum by (cluster, service) (rate(spring_cloud_gateway_requests_seconds_count[5m])))
+    - record: sli:catalog_slow_ratio:rate5m
+      expr: 1 - (sum by (cluster) (rate(http_server_requests_seconds_bucket{service="catalog-search-service",uri=~"/api/catalog/.*",le="0.050331646"}[5m])) / sum by (cluster) (rate(http_server_requests_seconds_bucket{service="catalog-search-service",uri=~"/api/catalog/.*",le="+Inf"}[5m])))
+    - record: sli:http_requests:rate30m
+      expr: sum by (cluster, service) (rate(http_server_requests_seconds_count{uri!~"/actuator.*"}[30m]))
+    - record: sli:http_errors:rate30m
+      expr: sum by (cluster, service) (rate(http_server_requests_seconds_count{uri!~"/actuator.*",status=~"5.."}[30m]))
+    - record: sli:error_ratio:rate30m
+      expr: |-
+        (sli:http_errors:rate30m / sli:http_requests:rate30m)
+        or
+        (sum by (cluster, service) (rate(spring_cloud_gateway_requests_seconds_count{httpStatusCode=~"5.."}[30m])) / sum by (cluster, service) (rate(spring_cloud_gateway_requests_seconds_count[30m])))
+    - record: sli:catalog_slow_ratio:rate30m
+      expr: 1 - (sum by (cluster) (rate(http_server_requests_seconds_bucket{service="catalog-search-service",uri=~"/api/catalog/.*",le="0.050331646"}[30m])) / sum by (cluster) (rate(http_server_requests_seconds_bucket{service="catalog-search-service",uri=~"/api/catalog/.*",le="+Inf"}[30m])))
+    - record: sli:http_requests:rate1h
+      expr: sum by (cluster, service) (rate(http_server_requests_seconds_count{uri!~"/actuator.*"}[1h]))
+    - record: sli:http_errors:rate1h
+      expr: sum by (cluster, service) (rate(http_server_requests_seconds_count{uri!~"/actuator.*",status=~"5.."}[1h]))
+    - record: sli:error_ratio:rate1h
+      expr: |-
+        (sli:http_errors:rate1h / sli:http_requests:rate1h)
+        or
+        (sum by (cluster, service) (rate(spring_cloud_gateway_requests_seconds_count{httpStatusCode=~"5.."}[1h])) / sum by (cluster, service) (rate(spring_cloud_gateway_requests_seconds_count[1h])))
+    - record: sli:catalog_slow_ratio:rate1h
+      expr: 1 - (sum by (cluster) (rate(http_server_requests_seconds_bucket{service="catalog-search-service",uri=~"/api/catalog/.*",le="0.050331646"}[1h])) / sum by (cluster) (rate(http_server_requests_seconds_bucket{service="catalog-search-service",uri=~"/api/catalog/.*",le="+Inf"}[1h])))
+    - record: sli:http_requests:rate6h
+      expr: sum by (cluster, service) (rate(http_server_requests_seconds_count{uri!~"/actuator.*"}[6h]))
+    - record: sli:http_errors:rate6h
+      expr: sum by (cluster, service) (rate(http_server_requests_seconds_count{uri!~"/actuator.*",status=~"5.."}[6h]))
+    - record: sli:error_ratio:rate6h
+      expr: |-
+        (sli:http_errors:rate6h / sli:http_requests:rate6h)
+        or
+        (sum by (cluster, service) (rate(spring_cloud_gateway_requests_seconds_count{httpStatusCode=~"5.."}[6h])) / sum by (cluster, service) (rate(spring_cloud_gateway_requests_seconds_count[6h])))
+    - record: sli:catalog_slow_ratio:rate6h
+      expr: 1 - (sum by (cluster) (rate(http_server_requests_seconds_bucket{service="catalog-search-service",uri=~"/api/catalog/.*",le="0.050331646"}[6h])) / sum by (cluster) (rate(http_server_requests_seconds_bucket{service="catalog-search-service",uri=~"/api/catalog/.*",le="+Inf"}[6h])))
+    - record: sli:http_latency_p95_seconds:rate5m
+      expr: histogram_quantile(0.95, sum by (cluster, service, le) (rate(http_server_requests_seconds_bucket{uri!~"/actuator.*"}[5m])))
+    - record: sli:http_latency_p99_seconds:rate5m
+      expr: histogram_quantile(0.99, sum by (cluster, service, le) (rate(http_server_requests_seconds_bucket{uri!~"/actuator.*"}[5m])))
+    - record: slo:availability_target:ratio
+      expr: vector(0.999)
+    - record: slo:catalog_fast_target:ratio
+      expr: vector(0.95)
+  - name: slo.burnrate.alerts
+    rules:
+    - alert: SLOAvailabilityBurnRateFast
+      expr: |-
+        (sli:error_ratio:rate1h > (14.4 * (1 - 0.999)))
+        and
+        (sli:error_ratio:rate5m > (14.4 * (1 - 0.999)))
+      for: 2m
+      labels:
+        severity: critical
+        slo: availability-99.9(미검증)
+      annotations:
+        summary: 가용성 SLO 빠른 소모 (burn rate >= 14.4x, windows 1h/5m)
+        description: 목표값(미검증) 기준 에러버짓 소모. 서비스 {{ $labels.service }} cluster {{ $labels.cluster }} 현재 1h 비율 {{ $value | humanizePercentage }}
+    - alert: SLOAvailabilityBurnRateSlow
+      expr: |-
+        (sli:error_ratio:rate6h > (6 * (1 - 0.999)))
+        and
+        (sli:error_ratio:rate30m > (6 * (1 - 0.999)))
+      for: 2m
+      labels:
+        severity: warning
+        slo: availability-99.9(미검증)
+      annotations:
+        summary: 가용성 SLO 느린 소모 (burn rate >= 6x, windows 6h/30m)
+        description: 목표값(미검증) 기준 에러버짓 소모. 서비스 {{ $labels.service }} cluster {{ $labels.cluster }} 현재 6h 비율 {{ $value | humanizePercentage }}
+    - alert: SLOCatalogLatencyBurnRateFast
+      expr: |-
+        (sli:catalog_slow_ratio:rate1h > (6 * (1 - 0.95)))
+        and
+        (sli:catalog_slow_ratio:rate5m > (6 * (1 - 0.95)))
+      for: 2m
+      labels:
+        severity: critical
+        slo: catalog-p95-50ms(목표값, 미검증)
+      annotations:
+        summary: catalog p95<50ms SLO 빠른 소모 (burn rate >= 6x, windows 1h/5m)
+        description: 목표값(미검증) 기준 에러버짓 소모. 서비스 {{ $labels.service }} cluster {{ $labels.cluster }} 현재 1h 비율 {{ $value | humanizePercentage }}
+    - alert: SLOCatalogLatencyBurnRateSlow
+      expr: |-
+        (sli:catalog_slow_ratio:rate6h > (3 * (1 - 0.95)))
+        and
+        (sli:catalog_slow_ratio:rate30m > (3 * (1 - 0.95)))
+      for: 2m
+      labels:
+        severity: warning
+        slo: catalog-p95-50ms(목표값, 미검증)
+      annotations:
+        summary: catalog p95<50ms SLO 느린 소모 (burn rate >= 3x, windows 6h/30m)
+        description: 목표값(미검증) 기준 에러버짓 소모. 서비스 {{ $labels.service }} cluster {{ $labels.cluster }} 현재 6h 비율 {{ $value | humanizePercentage }}
+    - alert: CatalogP95Above50ms
+      expr: sli:http_latency_p95_seconds:rate5m{service="catalog-search-service"} > 0.05
+      for: 10m
+      labels:
+        severity: warning
+        slo: catalog-p95-50ms(목표값, 미검증)
+      annotations:
+        summary: catalog p95 가 50ms(목표값, 미검증) 초과
+        description: cluster {{ $labels.cluster }} p95 {{ $value | humanizeDuration }}

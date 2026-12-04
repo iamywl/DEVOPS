@@ -1,0 +1,31 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: gatekeeper-system
+  labels:
+    app.kubernetes.io/name: gatekeeper-system
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: policy-engine
+    # Gatekeeper 가 자기 자신·시스템 NS 를 검사하지 않도록 하는 공식 라벨
+    admission.gatekeeper.sh/ignore: "no-self-managing"
+    control-plane: controller-manager
+---
+# helm hook Job(CRD 설치/라벨/프로브)은 차트가 resources 를 지정하지 않는다 -> NS 기본값으로 requests/limits 보장
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: gatekeeper-defaults
+  namespace: gatekeeper-system
+  labels:
+    app.kubernetes.io/name: gatekeeper-defaults
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: policy-engine
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 20m
+        memory: 32Mi
+      default:
+        cpu: 200m
+        memory: 128Mi

@@ -1,0 +1,4 @@
+# 전체: ansible-playbook playbooks/site.yml [--tags gatekeeper|trivy|vault]
+- ansible.builtin.import_playbook: gatekeeper.yml
+- ansible.builtin.import_playbook: trivy.yml
+- ansible.builtin.import_playbook: vault.yml

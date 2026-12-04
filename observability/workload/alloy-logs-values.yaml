@@ -1,0 +1,10 @@
+controller:
+  type: daemonset
+alloy:
+  resources:
+    requests: {cpu: 25m, memory: 64Mi}
+    limits: {cpu: 300m, memory: 192Mi}
+  extraEnv:
+    - {name: CLUSTER_NAME, value: PLACEHOLDER}
+    - name: NODE_NAME
+      valueFrom: {fieldRef: {fieldPath: spec.nodeName}}

@@ -1,0 +1,51 @@
+# grafana/tempo chart 1.24.4 (Tempo 2.9.0) — 단일 바이너리, local 스토리지, retention 24h. observability NS.
+# metrics-generator: span-metrics + service-graphs 를 platform Prometheus 로 remote-write (exemplar 포함 -> RED + trace 연결).
+tempo:
+  retention: 24h
+  reportingEnabled: false
+  memBallastSizeMbs: 0
+  # TS-045: 초기 limit 1Gi 가 WAL 블록 완성/재기동 때 OOMKilled. 2Gi + GOMEMLIMIT(limit 의 약 80%)로 Go GC 가 limit 앞에서 회수하게 한다.
+  extraEnv:
+    - {name: GOMEMLIMIT, value: "1600MiB"}
+  resources:
+    requests: {cpu: 100m, memory: 768Mi}
+    limits: {cpu: "1", memory: 2Gi}
+  # 블록을 작게·자주 확정해 한 번에 메모리에 올리는 양을 줄인다
+  ingester:
+    trace_idle_period: 10s
+    max_block_duration: 5m
+    max_block_bytes: 20000000
+    flush_check_period: 10s
+  metricsGenerator:
+    enabled: true
+    remoteWriteUrl: "http://kube-prometheus-stack-prometheus.monitoring.svc:9090/api/v1/write"
+    processor:
+      service_graphs: {wait: 10s}
+      span_metrics:
+        dimensions: [k8s.cluster.name, deployment.environment]
+        enable_target_info: false
+    registry:
+      collection_interval: 15s
+      external_labels: {cluster: platform-tempo}
+    storage:
+      path: /var/tempo/generator/wal
+      remote_write:
+        - url: "http://kube-prometheus-stack-prometheus.monitoring.svc:9090/api/v1/write"
+          send_exemplars: true
+    traces_storage:
+      path: /var/tempo/generator/traces
+  overrides:
+    defaults:
+      metrics_generator:
+        processors: [service-graphs, span-metrics]
+        max_active_series: 30000
+  receivers:
+    otlp:
+      protocols:
+        grpc: {endpoint: "0.0.0.0:4317"}
+        http: {endpoint: "0.0.0.0:4318"}
+  server: {http_listen_port: 3200, grpc_listen_port: 9095}
+persistence:
+  enabled: true
+  storageClassName: local-path
+  size: 10Gi

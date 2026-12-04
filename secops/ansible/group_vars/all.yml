@@ -1,0 +1,14 @@
+repo_root: "{{ playbook_dir }}/../../.."
+kubeconfig_dir: "{{ repo_root }}/infra/cluster/kubeconfig"
+secops_dir: "{{ repo_root }}/secops"
+
+# 버전 고정 (helm search repo / 레지스트리로 실존 확인, 2026-12-04)
+helm_repos:
+  gatekeeper: https://open-policy-agent.github.io/gatekeeper/charts
+  aqua: https://aquasecurity.github.io/helm-charts/
+  hashicorp: https://helm.releases.hashicorp.com
+gatekeeper_chart_version: "3.23.1"
+trivy_operator_chart_version: "0.38.1"
+vault_chart_version: "0.35.0"
+
+trivy_clusters: [dev, prod]

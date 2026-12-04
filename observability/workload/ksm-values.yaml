@@ -1,0 +1,9 @@
+# kube-state-metrics (워크로드 클러스터용, HPA/Deployment/Pod 상태). monitoring NS.
+image: {tag: v2.20.0}
+resources:
+  requests: {cpu: 10m, memory: 32Mi}
+  limits: {cpu: 200m, memory: 128Mi}
+collectors: [pods, deployments, replicasets, statefulsets, daemonsets, horizontalpodautoscalers, nodes, poddisruptionbudgets, jobs]
+securityContext: {enabled: true, runAsNonRoot: true, runAsUser: 65534, fsGroup: 65534}
+containerSecurityContext: {readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: {drop: [ALL]}}
+prometheus: {monitor: {enabled: false}}

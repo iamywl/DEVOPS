@@ -1,0 +1,46 @@
+# HashiCorp Vault (platform). 실행: ansible-playbook playbooks/vault.yml   (또는 site.yml --tags vault)
+# 시크릿(unseal key/root token/TLS 키)은 secops/vault/.state (gitignore)에만 있고 로그에 출력되지 않는다.
+- name: HashiCorp Vault (platform) + dev PG 동적 자격증명
+  hosts: localhost
+  gather_facts: false
+  tags: [vault]
+  vars:
+    kc: "{{ kubeconfig_dir }}/platform.yaml"
+    vdir: "{{ secops_dir }}/vault"
+  tasks:
+    - ansible.builtin.include_tasks: ../tasks/helm_repo.yml
+      vars: {repo_name: hashicorp, repo_url: "{{ helm_repos.hashicorp }}"}
+
+    - name: TLS (OpenSSL 자체 CA) + Secret vault-tls
+      ansible.builtin.command: "{{ vdir }}/scripts/gen-tls.sh"
+      register: _tls
+      changed_when: "'발급 완료' in _tls.stdout"
+
+    - ansible.builtin.include_tasks: ../tasks/helm_release.yml
+      vars:
+        release: vault
+        chart: hashicorp/vault
+        chart_name: vault
+        chart_version: "{{ vault_chart_version }}"
+        release_ns: vault
+        kubeconfig: "{{ kc }}"
+        values_file: "{{ vdir }}/values.yaml"
+
+    - name: NodePort 30820 Service (8200 만 노출)
+      ansible.builtin.command: kubectl --kubeconfig {{ kc }} apply -f {{ vdir }}/nodeport.yaml
+      register: _np
+      changed_when: "'created' in _np.stdout or 'configured' in _np.stdout"
+
+    - name: vault-0 Running 대기
+      ansible.builtin.command: kubectl --kubeconfig {{ kc }} -n vault wait --for=jsonpath='{.status.phase}'=Running pod/vault-0 --timeout=180s
+      changed_when: false
+
+    - name: init + unseal
+      ansible.builtin.command: "{{ vdir }}/scripts/init-unseal.sh"
+      register: _init
+      changed_when: "'init: 완료' in _init.stdout or 'unseal: 완료' in _init.stdout"
+
+    - name: Database secrets engine / dev PG 연결 / 역할 / 정책
+      ansible.builtin.command: "{{ vdir }}/scripts/configure.sh"
+      register: _cfg
+      changed_when: "'config: ticketing-pg 생성' in _cfg.stdout"

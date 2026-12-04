@@ -1,0 +1,66 @@
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: k8srequiredlabelsticketing
+  labels:
+    app.kubernetes.io/name: k8srequiredlabelsticketing
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: policy
+  annotations:
+    description: "CONTRACTS.md §5 필수 라벨(app.kubernetes.io/name, part-of, component)을 Pod / 파드 템플릿에서 강제한다. 값은 allowedRegex 로 제한 가능."
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sRequiredLabelsTicketing
+      validation:
+        openAPIV3Schema:
+          type: object
+          properties:
+            labels:
+              type: array
+              items:
+                type: object
+                properties:
+                  key:
+                    type: string
+                  allowedRegex:
+                    type: string
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package k8srequiredlabelsticketing
+
+        # Pod 는 자기 메타데이터, 워크로드는 '파드 템플릿' 라벨(= 실제 파드에 붙을 라벨)을 본다
+        obj_labels := input.review.object.metadata.labels { input.review.kind.kind == "Pod" }
+        obj_labels := input.review.object.spec.template.metadata.labels {
+          input.review.kind.kind != "Pod"
+          input.review.kind.kind != "CronJob"
+        }
+        obj_labels := input.review.object.spec.jobTemplate.spec.template.metadata.labels { input.review.kind.kind == "CronJob" }
+
+        # 파드 템플릿이 없는 객체(예: Argo Rollout 의 workloadRef — 템플릿은 참조된 Deployment 에 있고, 실제 파드는 Pod 단계에서 검사된다)는
+        # 템플릿 라벨 검사 대상이 아니다. 템플릿이 '있는데' 라벨이 없는 경우는 위반으로 잡는다.
+        has_subject { input.review.kind.kind == "Pod" }
+        has_subject { input.review.object.spec.template }
+        has_subject { input.review.object.spec.jobTemplate.spec.template }
+
+        # 라벨이 아예 없는 객체도 위반으로 잡기 위한 기본값
+        provided[k] = v { v := obj_labels[k] }
+        provided_keys[k] { provided[k] }
+
+        violation[{"msg": msg}] {
+          has_subject
+          required := input.parameters.labels[_].key
+          not provided_keys[required]
+          msg := sprintf("%v <%v> is missing required label <%v>", [input.review.kind.kind, input.review.object.metadata.name, required])
+        }
+
+        violation[{"msg": msg}] {
+          has_subject
+          spec := input.parameters.labels[_]
+          spec.allowedRegex != ""
+          value := provided[spec.key]
+          not regex.match(spec.allowedRegex, value)
+          msg := sprintf("%v <%v> label <%v=%v> does not match required value regex <%v>", [input.review.kind.kind, input.review.object.metadata.name, spec.key, value, spec.allowedRegex])
+        }

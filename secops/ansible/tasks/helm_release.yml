@@ -1,0 +1,33 @@
+# 인자: release, chart (repo/name), chart_name, chart_version, release_ns, kubeconfig, values_file
+# 멱등 규칙: 설치 여부·상태·차트 버전·적용된 values 가 모두 원하는 값과 같으면 아무것도 하지 않는다
+# (helm upgrade 는 변경이 없어도 새 revision 을 만들므로 '항상 upgrade' 는 멱등이 아니다).
+- name: "{{ release }}: 현재 릴리스 조회"
+  ansible.builtin.command: helm --kubeconfig {{ kubeconfig }} -n {{ release_ns }} list --filter '^{{ release }}$' -o json
+  register: _hl
+  changed_when: false
+
+- name: "{{ release }}: 적용된 values 조회"
+  ansible.builtin.command: helm --kubeconfig {{ kubeconfig }} -n {{ release_ns }} get values {{ release }} -o json
+  register: _hv
+  changed_when: false
+  when: (_hl.stdout | from_json | length) > 0
+
+- name: "{{ release }}: 업그레이드 필요 여부 계산"
+  ansible.builtin.set_fact:
+    _current: "{{ (_hl.stdout | from_json | first) if ((_hl.stdout | from_json | length) > 0) else {} }}"
+    _desired_values: "{{ lookup('file', values_file) | from_yaml }}"
+    _applied_values: "{{ (_hv.stdout | from_json) if (_hv.stdout is defined) else {} }}"
+
+- name: "{{ release }}: 필요 여부 판정"
+  ansible.builtin.set_fact:
+    _needs_upgrade: >-
+      {{ _current == {}
+         or _current.status != 'deployed'
+         or _current.chart != (chart_name ~ '-' ~ chart_version)
+         or _applied_values != _desired_values }}
+
+- name: "{{ release }}: helm upgrade --install ({{ chart }} {{ chart_version }})"
+  ansible.builtin.command: >-
+    helm --kubeconfig {{ kubeconfig }} upgrade --install {{ release }} {{ chart }} --version {{ chart_version }}
+    -n {{ release_ns }} --create-namespace -f {{ values_file }} --wait --timeout 8m
+  when: _needs_upgrade | bool

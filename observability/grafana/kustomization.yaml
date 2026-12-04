@@ -1,0 +1,25 @@
+# Grafana 대시보드 프로비저닝: ConfigMap(label grafana_dashboard=1) -> kube-prometheus-stack Grafana 사이드카가 로드.
+#   kubectl --kubeconfig infra/cluster/kubeconfig/platform.yaml apply --server-side -k observability/grafana
+# (대시보드 JSON 은 gen_dashboards.py 로 생성한다. 데이터소스 uid: prometheus / loki / tempo)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: monitoring
+generatorOptions:
+  disableNameSuffixHash: true
+  labels:
+    grafana_dashboard: "1"
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: observability-dashboard
+  annotations:
+    grafana_folder: "Ticketing"
+configMapGenerator:
+- name: dashboard-tk-red
+  files: [dashboards/tk-red.json]
+- name: dashboard-tk-jvm
+  files: [dashboards/tk-jvm.json]
+- name: dashboard-tk-business
+  files: [dashboards/tk-business.json]
+- name: dashboard-tk-cluster
+  files: [dashboards/tk-cluster.json]
+- name: dashboard-tk-network
+  files: [dashboards/tk-network.json]
