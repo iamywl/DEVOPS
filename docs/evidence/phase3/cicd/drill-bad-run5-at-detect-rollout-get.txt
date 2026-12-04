@@ -1,0 +1,42 @@
+Name:            catalog-search-service
+Namespace:       ticketing
+Status:          ✖ Degraded
+Message:         RolloutAborted: Rollout aborted update to revision 19: Background analysis phase error/failed: Metric "canary-http-probe" assessed Failed due to failed (1) > failureLimit (0)
+Strategy:        Canary
+  Step:          0/4
+  SetWeight:     0
+  ActualWeight:  0
+Images:          192.168.67.28:30500/ticketing/catalog-search-service:0.1.3 (stable)
+Replicas:
+  Desired:       3
+  Current:       3
+  Updated:       0
+  Ready:         3
+  Available:     3
+
+NAME                                                                 KIND         STATUS         AGE    INFO
+⟳ catalog-search-service                                             Rollout      ✖ Degraded     16m    
+├──# revision:19                                                                                        
+│  ├──⧉ catalog-search-service-5fc745dbc9                            ReplicaSet   • ScaledDown   13m    canary
+│  │  └──□ catalog-search-service-5fc745dbc9-6cqtl                   Pod          ◌ Terminating  20s    ready:1/1
+│  └──α catalog-search-service-5fc745dbc9-19                         AnalysisRun  ✖ Failed       9s     ✖ 1
+│     └──⊞ 79ad473a-ecc9-4003-8c05-63e4863fcb17.canary-http-probe.1  Job          ✖ Failed       9s     
+├──# revision:18                                                                                        
+│  └──⧉ catalog-search-service-c5ff7894                              ReplicaSet   ✔ Healthy      14m    stable
+│     ├──□ catalog-search-service-c5ff7894-2759d                     Pod          ✔ Running      14m    ready:1/1
+│     ├──□ catalog-search-service-c5ff7894-kcx4d                     Pod          ✔ Running      13m    ready:1/1
+│     └──□ catalog-search-service-c5ff7894-2q2px                     Pod          ✔ Running      3m5s   ready:1/1
+├──# revision:17                                                                                        
+│  └──α catalog-search-service-5fc745dbc9-17                         AnalysisRun  ✖ Failed       83s    ✖ 1
+│     └──⊞ 75540d2c-4b9c-439a-b8a5-7394ad109c45.canary-http-probe.1  Job          ✖ Failed       83s    
+├──# revision:15                                                                                        
+│  └──α catalog-search-service-5fc745dbc9-15                         AnalysisRun  ✖ Failed       3m42s  ✖ 1
+│     └──⊞ 4ea2142e-a9ef-4522-8302-ddf4350b7932.canary-http-probe.1  Job          ✖ Failed       3m42s  
+├──# revision:13                                                                                        
+│  └──α catalog-search-service-5fc745dbc9-13                         AnalysisRun  ✖ Failed       4m47s  ✖ 1
+│     └──⊞ 2c9c75f8-5497-43e3-aabc-7d0065fed89e.canary-http-probe.1  Job          ✖ Failed       4m47s  
+├──# revision:11                                                                                        
+│  └──α catalog-search-service-5fc745dbc9-11                         AnalysisRun  ✖ Failed       5m56s  ✖ 1
+│     └──⊞ e5dd7154-25af-44f9-972b-e60873e12af0.canary-http-probe.1  Job          ✖ Failed       5m56s  
+└──# revision:1                                                                                         
+   └──⧉ catalog-search-service-f7ccbcbc5                             ReplicaSet   • ScaledDown   16m    

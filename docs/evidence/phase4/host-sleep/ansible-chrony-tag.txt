@@ -1,0 +1,25 @@
+ok: [platform-cp]
+ok: [prod-cp]
+ok: [dev-cp]
+
+PLAY [Join workers] ************************************************************
+
+TASK [Gathering Facts] *********************************************************
+ok: [platform-w2]
+ok: [platform-w1]
+ok: [prod-w2]
+ok: [prod-w1]
+ok: [prod-w3]
+ok: [dev-w1]
+
+PLAY RECAP *********************************************************************
+dev-cp                     : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+dev-w1                     : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+platform-cp                : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+platform-w1                : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+platform-w2                : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+prod-cp                    : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+prod-w1                    : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+prod-w2                    : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+prod-w3                    : ok=4    changed=2    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

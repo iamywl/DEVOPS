@@ -1,0 +1,7 @@
+flowchart LR
+    S1["TS-009<br/>워커 join 5분 타임아웃<br/>ARP INCOMPLETE"] -->|"원인: 기본 NAT 의 VM 간 격리<br/>해결: softnet allow-all"| S2["TS-010<br/>Cilium CRD NotFound<br/>(helm --wait ≠ CRD 등록)"]
+    S2 -->|"폴링 후 wait"| S3["TS-011<br/>LB VIP 도달 불가<br/>같은 서비스 NodePort 는 200"]
+    S3 -->|"대조 실험 → 원인: Softnet 이<br/>DHCP 아닌 IP 송신 차단"| S4["계약 변경<br/>고정 NodePort 접점"]
+    style S1 fill:#fadbd8,stroke:#c0392b
+    style S3 fill:#fadbd8,stroke:#c0392b
+    style S4 fill:#d5f5e3,stroke:#1e8449

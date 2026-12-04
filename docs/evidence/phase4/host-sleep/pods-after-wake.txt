@@ -1,0 +1,46 @@
+=== platform 16:04:14
+argocd               gitsnap-784b5b5db8-xwt9h                                    0/1   ContainerCreating   0               3m17s
+kube-system          hubble-relay-68b76ff7f-msqsp                                0/1   ContainerCreating   0               3m17s
+kube-system          hubble-ui-bb9755cdf-rrqs7                                   0/2   ContainerCreating   0               3m17s
+-- restarts>0
+kube-system etcd-platform-cp Running 1 (5h23m ago)
+kube-system kube-apiserver-platform-cp Running 1 (5h23m ago)
+kube-system kube-controller-manager-platform-cp Running 1 (5h23m ago)
+kube-system kube-scheduler-platform-cp Running 1 (5h23m ago)
+=== dev 16:04:15
+cnpg-system          cnpg-cloudnative-pg-87b5b4b85-5gr5w           0/1   ContainerCreating   0             3m22s
+data                 kafka-main-entity-operator-6d4b4478fd-nxctz   0/1   ContainerCreating   0             3m21s
+data                 pg-main-1                                     1/1   Terminating         0             4h36m
+data                 redis-0                                       0/2   Init:0/1            0             5s
+data                 redis-1                                       2/2   Terminating         2 (36s ago)   4h6m
+kube-system          hubble-ui-bb9755cdf-7jqnr                     0/2   ContainerCreating   0             3m22s
+kube-system          metrics-server-6b4dd889d7-pf4n6               0/1   ContainerCreating   0             3m21s
+monitoring           alloy-metrics-645f9f7476-dgrhj                0/1   ContainerCreating   0             3m22s
+monitoring           kube-state-metrics-f49595d5c-n92w2            0/1   ContainerCreating   0             3m21s
+strimzi-system       strimzi-cluster-operator-848c4cbd7d-jhmn8     0/1   ContainerCreating   0             3m22s
+ticketing            edge-gateway-7f7768fd9d-j87bx                 0/2   ContainerCreating   0             5s
+ticketing            inventory-lock-service-6dd5655967-l8nj8       0/1   ContainerCreating   0             3m22s
+ticketing            notification-audit-worker-5b57c89fd8-4528w    0/1   ContainerCreating   0             6s
+ticketing            order-payment-service-6f655c7b59-vcsb2        0/1   ContainerCreating   0             3m22s
+ticketing            queue-service-559879d44f-lpwz7                0/1   ContainerCreating   0             6s
+ticketing            settlement-ledger-service-86f7f767fc-gb4mz    0/1   ContainerCreating   0             3m22s
+-- restarts>0
+data redis-1 Terminating 2 (36s ago)
+=== prod 16:04:15
+argo-rollouts        argo-rollouts-5f44768bc-mjvk5                                    0/1   CrashLoopBackOff   6 (104s ago)    169m
+cnpg-system          cnpg-cloudnative-pg-87b5b4b85-z8lzm                              0/1   CrashLoopBackOff   6 (2m27s ago)   4h34m
+kube-system          cilium-operator-7988b89676-s5nzz                                 0/1   ImagePullBackOff   0               3m19s
+monitoring           kube-state-metrics-f49595d5c-k9p2c                               0/1   CrashLoopBackOff   7 (119s ago)    70m
+ticketing            a24a1131-c30f-4302-b064-e514ac4d4ca5.canary-http-probe.1-z7n2h   0/1   Error              0               55m
+ticketing            catalog-search-service-576cdc9df-9t972                           0/1   CrashLoopBackOff   2 (20s ago)     3m18s
+ticketing            inventory-lock-service-7c4d9c45d5-wzhr6                          0/1   CrashLoopBackOff   2 (6s ago)      3m18s
+-- restarts>0
+argo-rollouts argo-rollouts-5f44768bc-mjvk5 CrashLoopBackOff 6 (104s ago)
+cnpg-system cnpg-cloudnative-pg-87b5b4b85-z8lzm CrashLoopBackOff 6 (2m27s ago)
+data kafka-main-entity-operator-78f5d59cb6-55z4p Running 5 (53s ago)
+monitoring kube-state-metrics-f49595d5c-k9p2c CrashLoopBackOff 7 (119s ago)
+strimzi-system strimzi-cluster-operator-848c4cbd7d-nb98n Running 2 (2m15s ago)
+ticketing catalog-search-service-576cdc9df-9t972 CrashLoopBackOff 2 (20s ago)
+ticketing inventory-lock-service-7c4d9c45d5-wzhr6 CrashLoopBackOff 2 (6s ago)
+ticketing order-payment-service-74fb6fb989-9jg4b Running 3 (24s ago)
+ticketing settlement-ledger-service-cdd747df5-hfgkl Running 3 (28s ago)

@@ -1,0 +1,7 @@
+R           M
+Scheduled   Successfully assigned default/pulltest to prod-w3
+Pulling     Pulling image "192.168.67.28:30500/ticketing/queue-service:0.1.0"
+Pulled      Successfully pulled image "192.168.67.28:30500/ticketing/queue-service:0.1.0" in 4.138s (4.138s including waiting). Image size: 167515182 bytes.
+Created     Container created
+Started     Container started
+# pod pulltest (nodeName=prod-w2, imagePullPolicy=Always) reached Running 1/1 on prod-w2 at 10.40.0.165; the 'prod-w3' Scheduled event is from an earlier same-named accidental pod (deleted).

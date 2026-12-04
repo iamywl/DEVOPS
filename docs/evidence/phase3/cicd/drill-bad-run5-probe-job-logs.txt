@@ -1,0 +1,10 @@
+[pod/4ea2142e-a9ef-4522-8302-ddf4350b7932.canary-http-probe.1-x9qgw/probe] host=catalog-search-service-canary.ticketing.svc:8080 requests=8 non200=8 error_percent=100 p95_seconds=3.000
+[pod/4ea2142e-a9ef-4522-8302-ddf4350b7932.canary-http-probe.1-x9qgw/probe] FAIL error rate
+[pod/75540d2c-4b9c-439a-b8a5-7394ad109c45.canary-http-probe.1-r2v8g/probe] host=catalog-search-service-canary.ticketing.svc:8080 requests=8 non200=8 error_percent=100 p95_seconds=0.005270
+[pod/75540d2c-4b9c-439a-b8a5-7394ad109c45.canary-http-probe.1-r2v8g/probe] FAIL error rate
+[pod/79ad473a-ecc9-4003-8c05-63e4863fcb17.canary-http-probe.1-hjkw2/probe] host=catalog-search-service-canary.ticketing.svc:8080 requests=8 non200=8 error_percent=100 p95_seconds=0.007432
+[pod/79ad473a-ecc9-4003-8c05-63e4863fcb17.canary-http-probe.1-hjkw2/probe] FAIL error rate
+[pod/e5dd7154-25af-44f9-972b-e60873e12af0.canary-http-probe.1-7zttr/probe] host=catalog-search-service-canary.ticketing.svc:8080 requests=8 non200=8 error_percent=100 p95_seconds=0.004374
+[pod/e5dd7154-25af-44f9-972b-e60873e12af0.canary-http-probe.1-7zttr/probe] FAIL error rate
+[pod/2c9c75f8-5497-43e3-aabc-7d0065fed89e.canary-http-probe.1-rskdg/probe] host=catalog-search-service-canary.ticketing.svc:8080 requests=8 non200=8 error_percent=100 p95_seconds=0.005295
+[pod/2c9c75f8-5497-43e3-aabc-7d0065fed89e.canary-http-probe.1-rskdg/probe] FAIL error rate

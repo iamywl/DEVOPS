@@ -1,0 +1,17 @@
+== platform unhealthy pods
+== dev unhealthy pods
+== prod unhealthy pods
+ticketing            a24a1131-c30f-4302-b064-e514ac4d4ca5.canary-http-probe.1-z7n2h   0/1   Error       0             89m
+== nodes
+platform-cp Ready;platform-w1 Ready;platform-w2 Ready;
+dev-cp Ready;dev-w1 Ready;
+prod-cp Ready;prod-w1 Ready;prod-w2 Ready;prod-w3 Ready;
+== argocd
+ticketing-dev Synced Healthy
+ticketing-prod Synced Healthy
+== prod rollouts
+NAMESPACE   NAME                     DESIRED   CURRENT   UP-TO-DATE   AVAILABLE   AGE
+ticketing   catalog-search-service   3         3         3            3           3h20m
+== dev cnpg
+NAMESPACE   NAME      AGE     INSTANCES   READY   STATUS                     PRIMARY
+data        pg-main   5h11m   2           2       Cluster in healthy state   pg-main-1

@@ -1,0 +1,19 @@
+sequenceDiagram
+    participant C as 클라이언트
+    participant G as edge-gateway
+    participant Q as queue-service
+    participant O as order-payment
+    participant I as inventory-lock
+    participant K as Kafka
+    participant L as ledger · audit
+    C->>G: 대기열 입장
+    G->>Q: 순번 · 입장 토큰 발급
+    C->>G: 주문 (토큰 + Idempotency-Key)
+    G->>O: 토큰 검증 후 전달
+    O->>I: 재고 예약 (Redis Lua 원자 차감)
+    O->>O: 결제 호출 (모의 결제기)
+    O->>I: 예약 확정
+    O->>O: 한 트랜잭션: 주문 + Outbox 행
+    O-->>K: Outbox 릴레이 → order.paid
+    K-->>L: 원장 분개(차변=대변) · 감사 기록
+    Note over O,L: 실패 시 retry 토픽 → DLQ

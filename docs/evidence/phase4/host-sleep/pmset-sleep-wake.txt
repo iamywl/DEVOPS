@@ -1,0 +1,8 @@
+2026-12-04 15:39:55 +0900 Sleep               	Entering Sleep state due to 'Clamshell Sleep':TCPKeepAlive=active Using AC (Charge:100%) 3 secs    
+2026-12-04 15:39:58 +0900 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.70070000 wifibt SMC.OutboxNotEmpty/ Using AC (Charge:100%) 45 secs   
+2026-12-04 15:40:43 +0900 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using AC (Charge:100%) 54 secs   
+2026-12-04 15:41:37 +0900 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.70070000 wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/ Using AC (Charge:100%) 44 secs   
+2026-12-04 15:42:21 +0900 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using AC (Charge:100%) 138 secs  
+2026-12-04 15:44:39 +0900 DarkWake            	DarkWake from Deep Idle [CDNP] : due to smc.70070000 wifibt SMC.OutboxNotEmpty E_RX_IP_PACKET ARPT/ Using AC (Charge:100%) 122 secs  
+2026-12-04 15:46:41 +0900 Sleep               	Entering Sleep state due to 'Maintenance Sleep':TCPKeepAlive=active Using AC (Charge:100%) 501 secs  
+2026-12-04 15:55:02 +0900 Wake                	Wake from Deep Idle [CDNVA] : due to smc.70070000 lid SMC.OutboxNotEmpty/UserActivity Assertion Using AC (Charge:100%)           

@@ -1,0 +1,675 @@
+apiVersion: v1
+items:
+- apiVersion: argoproj.io/v1alpha1
+  kind: AnalysisRun
+  metadata:
+    annotations:
+      rollout.argoproj.io/revision: "11"
+    creationTimestamp: "2026-12-04T04:16:20Z"
+    generation: 7
+    labels:
+      app.kubernetes.io/name: catalog-search-service
+      rollout-type: Background
+      rollouts-pod-template-hash: 5fc745dbc9
+    name: catalog-search-service-5fc745dbc9-11
+    namespace: ticketing
+    ownerReferences:
+    - apiVersion: argoproj.io/v1alpha1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Rollout
+      name: catalog-search-service
+      uid: 51886a8b-f6b8-4503-bffa-5499beeaf225
+    resourceVersion: "41435"
+    uid: e5dd7154-25af-44f9-972b-e60873e12af0
+  spec:
+    args:
+    - name: canary-svc
+      value: catalog-search-service-canary
+    - name: requests
+      value: "8"
+    - name: max-error-percent
+      value: "10"
+    - name: max-p95-seconds
+      value: "1.0"
+    metrics:
+    - consecutiveErrorLimit: 2
+      failureLimit: 0
+      interval: 10s
+      name: canary-http-probe
+      provider:
+        job:
+          metadata:
+            labels:
+              app.kubernetes.io/component: analysis
+              app.kubernetes.io/name: catalog-canary-probe
+              app.kubernetes.io/part-of: ticketing
+          spec:
+            activeDeadlineSeconds: 40
+            backoffLimit: 0
+            template:
+              metadata:
+                labels:
+                  app.kubernetes.io/component: analysis
+                  app.kubernetes.io/name: catalog-canary-probe
+                  app.kubernetes.io/part-of: ticketing
+              spec:
+                automountServiceAccountToken: false
+                containers:
+                - args:
+                  - |
+                    set -u
+                    HOST="{{args.canary-svc}}.ticketing.svc:8080"
+                    N={{args.requests}}; fail=0; : > /tmp/lat
+                    i=0
+                    while [ "$i" -lt "$N" ]; do
+                      out=$(curl -s -o /dev/null -m 3 -w '%{http_code} %{time_total}' "http://$HOST/api/catalog/events") || out="000 3.000"
+                      code=${out%% *}; t=${out#* }
+                      [ "$code" = "200" ] || fail=$((fail + 1))
+                      echo "$t" >> /tmp/lat
+                      i=$((i + 1)); sleep 0.5
+                    done
+                    p95=$(sort -n /tmp/lat | awk '{a[NR]=$1} END{k=int(NR*0.95); if (k<NR*0.95) k++; print a[k]}')
+                    errpct=$((fail * 100 / N))
+                    echo "host=$HOST requests=$N non200=$fail error_percent=$errpct p95_seconds=$p95"
+                    [ "$errpct" -le "{{args.max-error-percent}}" ] || { echo "FAIL error rate"; exit 1; }
+                    awk -v p="$p95" -v m="{{args.max-p95-seconds}}" 'BEGIN{exit !(p+0 <= m+0)}' || { echo "FAIL p95"; exit 1; }
+                    echo OK
+                  command:
+                  - /bin/sh
+                  - -c
+                  image: curlimages/curl:8.11.1
+                  imagePullPolicy: IfNotPresent
+                  name: probe
+                  resources:
+                    limits:
+                      cpu: 100m
+                      memory: 64Mi
+                    requests:
+                      cpu: 10m
+                      memory: 16Mi
+                  securityContext:
+                    allowPrivilegeEscalation: false
+                    capabilities:
+                      drop:
+                      - ALL
+                    readOnlyRootFilesystem: true
+                    runAsNonRoot: true
+                    seccompProfile:
+                      type: RuntimeDefault
+                  volumeMounts:
+                  - mountPath: /tmp
+                    name: tmp
+                restartPolicy: Never
+                securityContext:
+                  runAsGroup: 10001
+                  runAsNonRoot: true
+                  runAsUser: 10001
+                  seccompProfile:
+                    type: RuntimeDefault
+                volumes:
+                - emptyDir:
+                    sizeLimit: 8Mi
+                  name: tmp
+  status:
+    completedAt: "2026-12-04T04:16:29Z"
+    dryRunSummary: {}
+    message: Metric "canary-http-probe" assessed Failed due to failed (1) > failureLimit
+      (0)
+    metricResults:
+    - count: 1
+      failed: 1
+      measurements:
+      - finishedAt: "2026-12-04T04:16:29Z"
+        metadata:
+          job-name: e5dd7154-25af-44f9-972b-e60873e12af0.canary-http-probe.1
+          job-namespace: ticketing
+        phase: Failed
+        resumeAt: "2026-12-04T04:16:29Z"
+        startedAt: "2026-12-04T04:16:20Z"
+      name: canary-http-probe
+      phase: Failed
+    phase: Failed
+    runSummary:
+      count: 1
+      failed: 1
+    startedAt: "2026-12-04T04:16:20Z"
+- apiVersion: argoproj.io/v1alpha1
+  kind: AnalysisRun
+  metadata:
+    annotations:
+      rollout.argoproj.io/revision: "13"
+    creationTimestamp: "2026-12-04T04:17:29Z"
+    generation: 8
+    labels:
+      app.kubernetes.io/name: catalog-search-service
+      rollout-type: Background
+      rollouts-pod-template-hash: 5fc745dbc9
+    name: catalog-search-service-5fc745dbc9-13
+    namespace: ticketing
+    ownerReferences:
+    - apiVersion: argoproj.io/v1alpha1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Rollout
+      name: catalog-search-service
+      uid: 51886a8b-f6b8-4503-bffa-5499beeaf225
+    resourceVersion: "41901"
+    uid: 2c9c75f8-5497-43e3-aabc-7d0065fed89e
+  spec:
+    args:
+    - name: canary-svc
+      value: catalog-search-service-canary
+    - name: requests
+      value: "8"
+    - name: max-error-percent
+      value: "10"
+    - name: max-p95-seconds
+      value: "1.0"
+    metrics:
+    - consecutiveErrorLimit: 2
+      failureLimit: 0
+      interval: 10s
+      name: canary-http-probe
+      provider:
+        job:
+          metadata:
+            labels:
+              app.kubernetes.io/component: analysis
+              app.kubernetes.io/name: catalog-canary-probe
+              app.kubernetes.io/part-of: ticketing
+          spec:
+            activeDeadlineSeconds: 40
+            backoffLimit: 0
+            template:
+              metadata:
+                labels:
+                  app.kubernetes.io/component: analysis
+                  app.kubernetes.io/name: catalog-canary-probe
+                  app.kubernetes.io/part-of: ticketing
+              spec:
+                automountServiceAccountToken: false
+                containers:
+                - args:
+                  - |
+                    set -u
+                    HOST="{{args.canary-svc}}.ticketing.svc:8080"
+                    N={{args.requests}}; fail=0; : > /tmp/lat
+                    i=0
+                    while [ "$i" -lt "$N" ]; do
+                      out=$(curl -s -o /dev/null -m 3 -w '%{http_code} %{time_total}' "http://$HOST/api/catalog/events") || out="000 3.000"
+                      code=${out%% *}; t=${out#* }
+                      [ "$code" = "200" ] || fail=$((fail + 1))
+                      echo "$t" >> /tmp/lat
+                      i=$((i + 1)); sleep 0.5
+                    done
+                    p95=$(sort -n /tmp/lat | awk '{a[NR]=$1} END{k=int(NR*0.95); if (k<NR*0.95) k++; print a[k]}')
+                    errpct=$((fail * 100 / N))
+                    echo "host=$HOST requests=$N non200=$fail error_percent=$errpct p95_seconds=$p95"
+                    [ "$errpct" -le "{{args.max-error-percent}}" ] || { echo "FAIL error rate"; exit 1; }
+                    awk -v p="$p95" -v m="{{args.max-p95-seconds}}" 'BEGIN{exit !(p+0 <= m+0)}' || { echo "FAIL p95"; exit 1; }
+                    echo OK
+                  command:
+                  - /bin/sh
+                  - -c
+                  image: curlimages/curl:8.11.1
+                  imagePullPolicy: IfNotPresent
+                  name: probe
+                  resources:
+                    limits:
+                      cpu: 100m
+                      memory: 64Mi
+                    requests:
+                      cpu: 10m
+                      memory: 16Mi
+                  securityContext:
+                    allowPrivilegeEscalation: false
+                    capabilities:
+                      drop:
+                      - ALL
+                    readOnlyRootFilesystem: true
+                    runAsNonRoot: true
+                    seccompProfile:
+                      type: RuntimeDefault
+                  volumeMounts:
+                  - mountPath: /tmp
+                    name: tmp
+                restartPolicy: Never
+                securityContext:
+                  runAsGroup: 10001
+                  runAsNonRoot: true
+                  runAsUser: 10001
+                  seccompProfile:
+                    type: RuntimeDefault
+                volumes:
+                - emptyDir:
+                    sizeLimit: 8Mi
+                  name: tmp
+  status:
+    completedAt: "2026-12-04T04:17:38Z"
+    dryRunSummary: {}
+    message: Metric "canary-http-probe" assessed Failed due to failed (1) > failureLimit
+      (0)
+    metricResults:
+    - count: 1
+      failed: 1
+      measurements:
+      - finishedAt: "2026-12-04T04:17:38Z"
+        metadata:
+          job-name: 2c9c75f8-5497-43e3-aabc-7d0065fed89e.canary-http-probe.1
+          job-namespace: ticketing
+        phase: Failed
+        resumeAt: "2026-12-04T04:17:38Z"
+        startedAt: "2026-12-04T04:17:29Z"
+      name: canary-http-probe
+      phase: Failed
+    phase: Failed
+    runSummary:
+      count: 1
+      failed: 1
+    startedAt: "2026-12-04T04:17:29Z"
+- apiVersion: argoproj.io/v1alpha1
+  kind: AnalysisRun
+  metadata:
+    annotations:
+      rollout.argoproj.io/revision: "5"
+    creationTimestamp: "2026-12-04T04:12:36Z"
+    generation: 7
+    labels:
+      app.kubernetes.io/name: catalog-search-service
+      rollout-type: Background
+      rollouts-pod-template-hash: 5fc745dbc9
+    name: catalog-search-service-5fc745dbc9-5
+    namespace: ticketing
+    ownerReferences:
+    - apiVersion: argoproj.io/v1alpha1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Rollout
+      name: catalog-search-service
+      uid: 51886a8b-f6b8-4503-bffa-5499beeaf225
+    resourceVersion: "39979"
+    uid: d0f05e6f-2b44-4618-9cc2-71972225db5b
+  spec:
+    args:
+    - name: canary-svc
+      value: catalog-search-service-canary
+    - name: requests
+      value: "8"
+    - name: max-error-percent
+      value: "10"
+    - name: max-p95-seconds
+      value: "1.0"
+    metrics:
+    - consecutiveErrorLimit: 2
+      failureLimit: 0
+      interval: 10s
+      name: canary-http-probe
+      provider:
+        job:
+          metadata:
+            labels:
+              app.kubernetes.io/component: analysis
+              app.kubernetes.io/name: catalog-canary-probe
+              app.kubernetes.io/part-of: ticketing
+          spec:
+            activeDeadlineSeconds: 40
+            backoffLimit: 0
+            template:
+              metadata:
+                labels:
+                  app.kubernetes.io/component: analysis
+                  app.kubernetes.io/name: catalog-canary-probe
+                  app.kubernetes.io/part-of: ticketing
+              spec:
+                automountServiceAccountToken: false
+                containers:
+                - args:
+                  - |
+                    set -u
+                    HOST="{{args.canary-svc}}.ticketing.svc:8080"
+                    N={{args.requests}}; fail=0; : > /tmp/lat
+                    i=0
+                    while [ "$i" -lt "$N" ]; do
+                      out=$(curl -s -o /dev/null -m 3 -w '%{http_code} %{time_total}' "http://$HOST/api/catalog/events") || out="000 3.000"
+                      code=${out%% *}; t=${out#* }
+                      [ "$code" = "200" ] || fail=$((fail + 1))
+                      echo "$t" >> /tmp/lat
+                      i=$((i + 1)); sleep 0.5
+                    done
+                    p95=$(sort -n /tmp/lat | awk '{a[NR]=$1} END{k=int(NR*0.95); if (k<NR*0.95) k++; print a[k]}')
+                    errpct=$((fail * 100 / N))
+                    echo "host=$HOST requests=$N non200=$fail error_percent=$errpct p95_seconds=$p95"
+                    [ "$errpct" -le "{{args.max-error-percent}}" ] || { echo "FAIL error rate"; exit 1; }
+                    awk -v p="$p95" -v m="{{args.max-p95-seconds}}" 'BEGIN{exit !(p+0 <= m+0)}' || { echo "FAIL p95"; exit 1; }
+                    echo OK
+                  command:
+                  - /bin/sh
+                  - -c
+                  image: curlimages/curl:8.11.1
+                  imagePullPolicy: IfNotPresent
+                  name: probe
+                  resources:
+                    limits:
+                      cpu: 100m
+                      memory: 64Mi
+                    requests:
+                      cpu: 10m
+                      memory: 16Mi
+                  securityContext:
+                    allowPrivilegeEscalation: false
+                    capabilities:
+                      drop:
+                      - ALL
+                    readOnlyRootFilesystem: true
+                    runAsNonRoot: true
+                    seccompProfile:
+                      type: RuntimeDefault
+                  volumeMounts:
+                  - mountPath: /tmp
+                    name: tmp
+                restartPolicy: Never
+                securityContext:
+                  runAsGroup: 10001
+                  runAsNonRoot: true
+                  runAsUser: 10001
+                  seccompProfile:
+                    type: RuntimeDefault
+                volumes:
+                - emptyDir:
+                    sizeLimit: 8Mi
+                  name: tmp
+  status:
+    completedAt: "2026-12-04T04:12:45Z"
+    dryRunSummary: {}
+    message: Metric "canary-http-probe" assessed Failed due to failed (1) > failureLimit
+      (0)
+    metricResults:
+    - count: 1
+      failed: 1
+      measurements:
+      - finishedAt: "2026-12-04T04:12:45Z"
+        metadata:
+          job-name: d0f05e6f-2b44-4618-9cc2-71972225db5b.canary-http-probe.1
+          job-namespace: ticketing
+        phase: Failed
+        resumeAt: "2026-12-04T04:12:45Z"
+        startedAt: "2026-12-04T04:12:36Z"
+      name: canary-http-probe
+      phase: Failed
+    phase: Failed
+    runSummary:
+      count: 1
+      failed: 1
+    startedAt: "2026-12-04T04:12:36Z"
+- apiVersion: argoproj.io/v1alpha1
+  kind: AnalysisRun
+  metadata:
+    annotations:
+      rollout.argoproj.io/revision: "7"
+    creationTimestamp: "2026-12-04T04:13:40Z"
+    generation: 7
+    labels:
+      app.kubernetes.io/name: catalog-search-service
+      rollout-type: Background
+      rollouts-pod-template-hash: 5fc745dbc9
+    name: catalog-search-service-5fc745dbc9-7
+    namespace: ticketing
+    ownerReferences:
+    - apiVersion: argoproj.io/v1alpha1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Rollout
+      name: catalog-search-service
+      uid: 51886a8b-f6b8-4503-bffa-5499beeaf225
+    resourceVersion: "40412"
+    uid: f49cede5-a96e-4748-9586-e8989aad222d
+  spec:
+    args:
+    - name: canary-svc
+      value: catalog-search-service-canary
+    - name: requests
+      value: "8"
+    - name: max-error-percent
+      value: "10"
+    - name: max-p95-seconds
+      value: "1.0"
+    metrics:
+    - consecutiveErrorLimit: 2
+      failureLimit: 0
+      interval: 10s
+      name: canary-http-probe
+      provider:
+        job:
+          metadata:
+            labels:
+              app.kubernetes.io/component: analysis
+              app.kubernetes.io/name: catalog-canary-probe
+              app.kubernetes.io/part-of: ticketing
+          spec:
+            activeDeadlineSeconds: 40
+            backoffLimit: 0
+            template:
+              metadata:
+                labels:
+                  app.kubernetes.io/component: analysis
+                  app.kubernetes.io/name: catalog-canary-probe
+                  app.kubernetes.io/part-of: ticketing
+              spec:
+                automountServiceAccountToken: false
+                containers:
+                - args:
+                  - |
+                    set -u
+                    HOST="{{args.canary-svc}}.ticketing.svc:8080"
+                    N={{args.requests}}; fail=0; : > /tmp/lat
+                    i=0
+                    while [ "$i" -lt "$N" ]; do
+                      out=$(curl -s -o /dev/null -m 3 -w '%{http_code} %{time_total}' "http://$HOST/api/catalog/events") || out="000 3.000"
+                      code=${out%% *}; t=${out#* }
+                      [ "$code" = "200" ] || fail=$((fail + 1))
+                      echo "$t" >> /tmp/lat
+                      i=$((i + 1)); sleep 0.5
+                    done
+                    p95=$(sort -n /tmp/lat | awk '{a[NR]=$1} END{k=int(NR*0.95); if (k<NR*0.95) k++; print a[k]}')
+                    errpct=$((fail * 100 / N))
+                    echo "host=$HOST requests=$N non200=$fail error_percent=$errpct p95_seconds=$p95"
+                    [ "$errpct" -le "{{args.max-error-percent}}" ] || { echo "FAIL error rate"; exit 1; }
+                    awk -v p="$p95" -v m="{{args.max-p95-seconds}}" 'BEGIN{exit !(p+0 <= m+0)}' || { echo "FAIL p95"; exit 1; }
+                    echo OK
+                  command:
+                  - /bin/sh
+                  - -c
+                  image: curlimages/curl:8.11.1
+                  imagePullPolicy: IfNotPresent
+                  name: probe
+                  resources:
+                    limits:
+                      cpu: 100m
+                      memory: 64Mi
+                    requests:
+                      cpu: 10m
+                      memory: 16Mi
+                  securityContext:
+                    allowPrivilegeEscalation: false
+                    capabilities:
+                      drop:
+                      - ALL
+                    readOnlyRootFilesystem: true
+                    runAsNonRoot: true
+                    seccompProfile:
+                      type: RuntimeDefault
+                  volumeMounts:
+                  - mountPath: /tmp
+                    name: tmp
+                restartPolicy: Never
+                securityContext:
+                  runAsGroup: 10001
+                  runAsNonRoot: true
+                  runAsUser: 10001
+                  seccompProfile:
+                    type: RuntimeDefault
+                volumes:
+                - emptyDir:
+                    sizeLimit: 8Mi
+                  name: tmp
+  status:
+    completedAt: "2026-12-04T04:13:49Z"
+    dryRunSummary: {}
+    message: Metric "canary-http-probe" assessed Failed due to failed (1) > failureLimit
+      (0)
+    metricResults:
+    - count: 1
+      failed: 1
+      measurements:
+      - finishedAt: "2026-12-04T04:13:49Z"
+        metadata:
+          job-name: f49cede5-a96e-4748-9586-e8989aad222d.canary-http-probe.1
+          job-namespace: ticketing
+        phase: Failed
+        resumeAt: "2026-12-04T04:13:49Z"
+        startedAt: "2026-12-04T04:13:40Z"
+      name: canary-http-probe
+      phase: Failed
+    phase: Failed
+    runSummary:
+      count: 1
+      failed: 1
+    startedAt: "2026-12-04T04:13:40Z"
+- apiVersion: argoproj.io/v1alpha1
+  kind: AnalysisRun
+  metadata:
+    annotations:
+      rollout.argoproj.io/revision: "9"
+    creationTimestamp: "2026-12-04T04:15:05Z"
+    generation: 8
+    labels:
+      app.kubernetes.io/name: catalog-search-service
+      rollout-type: Background
+      rollouts-pod-template-hash: 5fc745dbc9
+    name: catalog-search-service-5fc745dbc9-9
+    namespace: ticketing
+    ownerReferences:
+    - apiVersion: argoproj.io/v1alpha1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Rollout
+      name: catalog-search-service
+      uid: 51886a8b-f6b8-4503-bffa-5499beeaf225
+    resourceVersion: "40952"
+    uid: 159cf3f2-d405-4a8b-aaad-4c93ba63e0f0
+  spec:
+    args:
+    - name: canary-svc
+      value: catalog-search-service-canary
+    - name: requests
+      value: "8"
+    - name: max-error-percent
+      value: "10"
+    - name: max-p95-seconds
+      value: "1.0"
+    metrics:
+    - consecutiveErrorLimit: 2
+      failureLimit: 0
+      interval: 10s
+      name: canary-http-probe
+      provider:
+        job:
+          metadata:
+            labels:
+              app.kubernetes.io/component: analysis
+              app.kubernetes.io/name: catalog-canary-probe
+              app.kubernetes.io/part-of: ticketing
+          spec:
+            activeDeadlineSeconds: 40
+            backoffLimit: 0
+            template:
+              metadata:
+                labels:
+                  app.kubernetes.io/component: analysis
+                  app.kubernetes.io/name: catalog-canary-probe
+                  app.kubernetes.io/part-of: ticketing
+              spec:
+                automountServiceAccountToken: false
+                containers:
+                - args:
+                  - |
+                    set -u
+                    HOST="{{args.canary-svc}}.ticketing.svc:8080"
+                    N={{args.requests}}; fail=0; : > /tmp/lat
+                    i=0
+                    while [ "$i" -lt "$N" ]; do
+                      out=$(curl -s -o /dev/null -m 3 -w '%{http_code} %{time_total}' "http://$HOST/api/catalog/events") || out="000 3.000"
+                      code=${out%% *}; t=${out#* }
+                      [ "$code" = "200" ] || fail=$((fail + 1))
+                      echo "$t" >> /tmp/lat
+                      i=$((i + 1)); sleep 0.5
+                    done
+                    p95=$(sort -n /tmp/lat | awk '{a[NR]=$1} END{k=int(NR*0.95); if (k<NR*0.95) k++; print a[k]}')
+                    errpct=$((fail * 100 / N))
+                    echo "host=$HOST requests=$N non200=$fail error_percent=$errpct p95_seconds=$p95"
+                    [ "$errpct" -le "{{args.max-error-percent}}" ] || { echo "FAIL error rate"; exit 1; }
+                    awk -v p="$p95" -v m="{{args.max-p95-seconds}}" 'BEGIN{exit !(p+0 <= m+0)}' || { echo "FAIL p95"; exit 1; }
+                    echo OK
+                  command:
+                  - /bin/sh
+                  - -c
+                  image: curlimages/curl:8.11.1
+                  imagePullPolicy: IfNotPresent
+                  name: probe
+                  resources:
+                    limits:
+                      cpu: 100m
+                      memory: 64Mi
+                    requests:
+                      cpu: 10m
+                      memory: 16Mi
+                  securityContext:
+                    allowPrivilegeEscalation: false
+                    capabilities:
+                      drop:
+                      - ALL
+                    readOnlyRootFilesystem: true
+                    runAsNonRoot: true
+                    seccompProfile:
+                      type: RuntimeDefault
+                  volumeMounts:
+                  - mountPath: /tmp
+                    name: tmp
+                restartPolicy: Never
+                securityContext:
+                  runAsGroup: 10001
+                  runAsNonRoot: true
+                  runAsUser: 10001
+                  seccompProfile:
+                    type: RuntimeDefault
+                volumes:
+                - emptyDir:
+                    sizeLimit: 8Mi
+                  name: tmp
+  status:
+    completedAt: "2026-12-04T04:15:15Z"
+    dryRunSummary: {}
+    message: Metric "canary-http-probe" assessed Failed due to failed (1) > failureLimit
+      (0)
+    metricResults:
+    - count: 1
+      failed: 1
+      measurements:
+      - finishedAt: "2026-12-04T04:15:15Z"
+        metadata:
+          job-name: 159cf3f2-d405-4a8b-aaad-4c93ba63e0f0.canary-http-probe.1
+          job-namespace: ticketing
+        phase: Failed
+        resumeAt: "2026-12-04T04:15:15Z"
+        startedAt: "2026-12-04T04:15:06Z"
+      name: canary-http-probe
+      phase: Failed
+    phase: Failed
+    runSummary:
+      count: 1
+      failed: 1
+    startedAt: "2026-12-04T04:15:06Z"
+kind: List
+metadata:
+  resourceVersion: ""

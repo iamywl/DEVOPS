@@ -1,0 +1,25 @@
+level=info ts=2026-12-04T06:30:35.378351875Z caller=poller.go:305 msg="writing tenant index" tenant=single-tenant metas=1 compactedMetas=0
+level=info ts=2026-12-04T06:30:35.379556922Z caller=poller.go:252 msg="blocklist poll complete" seconds=0.002601387
+level=info ts=2026-12-04T06:30:35.379604214Z caller=compactor.go:157 msg="enabling compaction"
+level=info ts=2026-12-04T06:30:35.379615256Z caller=tempodb.go:598 msg="compaction and retention enabled."
+level=info ts=2026-12-04T06:30:35.379646839Z caller=module_service.go:82 msg=starting module=querier
+level=info ts=2026-12-04T06:30:35.379722173Z caller=compactor.go:145 msg="starting compaction cycle" tenantID=single-tenant offset=0
+level=info ts=2026-12-04T06:30:35.37973434Z caller=compactor.go:158 msg="compaction cycle complete. No more blocks to compact" tenantID=single-tenant
+level=info ts=2026-12-04T06:30:35.379756631Z caller=worker.go:184 msg="adding connection" addr=127.0.0.1:9095
+level=info ts=2026-12-04T06:30:35.380109466Z caller=worker.go:250 msg="total worker concurrency updated" totalConcurrency=20
+level=info ts=2026-12-04T06:30:35.382455727Z caller=module_service.go:82 msg=starting module=distributor
+ts=2026-12-04T06:30:35Z level=info msg="Starting UDP server for Binary Thrift" component=tempo endpoint=0.0.0.0:6832
+ts=2026-12-04T06:30:35Z level=info msg="Starting UDP server for Compact Thrift" component=tempo endpoint=0.0.0.0:6831
+ts=2026-12-04T06:30:35Z level=info msg="Starting HTTP server for Jaeger Thrift" component=tempo endpoint=0.0.0.0:14268
+ts=2026-12-04T06:30:35Z level=info msg="Starting gRPC server for Jaeger Protobuf" component=tempo endpoint=0.0.0.0:14250
+ts=2026-12-04T06:30:35Z level=info msg="Starting GRPC server" component=tempo endpoint=0.0.0.0:4317
+ts=2026-12-04T06:30:35Z level=info msg="Starting HTTP server" component=tempo endpoint=0.0.0.0:4318
+level=info ts=2026-12-04T06:30:35.518868512Z caller=wal.go:140 msg="replay complete" file=f65df255-7057-44fc-9253-282ce52e3bbf+single-tenant+vParquet4 duration=141.25164ms
+level=info ts=2026-12-04T06:30:35.519919059Z caller=ingester.go:451 msg="wal replay complete"
+level=info ts=2026-12-04T06:30:35.519958476Z caller=ingester.go:465 msg="reloading local blocks" tenants=1
+level=info ts=2026-12-04T06:30:35.520665562Z caller=instance.go:677 tenant=single-tenant msg="reloaded local block" block=09f112bf-de1a-4e15-b239-a54c8f02ed6d flushed=2026-12-04T06:24:34Z
+level=info ts=2026-12-04T06:30:35.520767938Z caller=lifecycler.go:687 msg="not loading tokens from file, tokens file path is empty"
+level=info ts=2026-12-04T06:30:35.520804438Z caller=lifecycler.go:714 msg="instance not found in ring, adding with no tokens" ring=ingester
+level=info ts=2026-12-04T06:30:35.520875146Z caller=lifecycler.go:556 msg="auto-joining cluster after timeout" ring=ingester
+level=info ts=2026-12-04T06:30:35.52087098Z caller=app.go:213 msg="Tempo started"
+level=info ts=2026-12-04T06:30:40.533456546Z caller=flush.go:267 msg="completing block" tenant=single-tenant block=f65df255-7057-44fc-9253-282ce52e3bbf

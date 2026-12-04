@@ -1,0 +1,33 @@
+=== platform
+node/platform-cp cpu req=1 (50%) lim=1 (50%)
+node/platform-cp memory req=560Mi (20%) lim=1364Mi (48%)
+node/platform-w1 cpu req=430m (10%) lim=3300m (82%)
+node/platform-w1 memory req=880Mi (11%) lim=2752Mi (35%)
+node/platform-w2 cpu req=590m (14%) lim=3 (75%)
+node/platform-w2 memory req=1160Mi (14%) lim=2816Mi (36%)
+NAME          CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+platform-cp   97m          4%       1467Mi          52%         
+platform-w1   55m          1%       1074Mi          13%         
+platform-w2   53m          1%       974Mi           12%         
+=== prod
+node/prod-cp cpu req=800m (40%) lim=1 (50%)
+node/prod-cp memory req=420Mi (15%) lim=1Gi (36%)
+node/prod-w1 cpu req=3515m (58%) lim=14950m (249%)
+node/prod-w1 memory req=7420Mi (62%) lim=14068Mi (118%)
+node/prod-w2 cpu req=3125m (52%) lim=15200m (253%)
+node/prod-w2 memory req=7152Mi (60%) lim=13792Mi (116%)
+node/prod-w3 cpu req=3325m (55%) lim=15150m (252%)
+node/prod-w3 memory req=7464Mi (63%) lim=13984Mi (118%)
+NAME      CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+prod-cp   131m         6%       1493Mi          53%         
+prod-w1   200m         3%       3926Mi          33%         
+prod-w2   164m         2%       4101Mi          34%         
+prod-w3   329m         5%       3958Mi          33%         
+=== dev
+node/dev-cp cpu req=1 (50%) lim=1 (50%)
+node/dev-cp memory req=560Mi (20%) lim=1364Mi (48%)
+node/dev-w1 cpu req=3390m (84%) lim=16 (400%)
+node/dev-w1 memory req=7144Mi (72%) lim=12864Mi (131%)
+NAME     CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+dev-cp   150m         7%       1397Mi          50%         
+dev-w1   547m         13%      4960Mi          50%         

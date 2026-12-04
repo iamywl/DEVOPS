@@ -1,0 +1,74 @@
+=== dev: kubectl -n ticketing get vulnerabilityreports -o wide
+NAME                                                REPOSITORY                            TAG             SCANNER   AGE     CRITICAL   HIGH   MEDIUM   LOW   UNKNOWN
+replicaset-596b6bdb96                               ticketing/inventory-lock-service      0.1.3           Trivy     9m49s   2          0      150      15    0
+replicaset-5d4f75dbc9                               ticketing/settlement-ledger-service   0.1.3           Trivy     11m     2          0      150      15    0
+replicaset-7d799c747f                               ticketing/order-payment-service       0.1.3           Trivy     11m     2          0      150      15    0
+replicaset-846f58b4                                 ticketing/notification-audit-worker   0.1.3           Trivy     9m20s   2          0      150      15    0
+replicaset-edge-gateway-7f7768fd9d-edge-gateway     ticketing/edge-gateway                0.1.3           Trivy     10m     2          0      150      15    0
+replicaset-edge-gateway-7f7768fd9d-nginx            nginxinc/nginx-unprivileged           1.28.0-alpine   Trivy     10m     3          33     20       5     143
+replicaset-f87fd79cc                                ticketing/catalog-search-service      0.1.3           Trivy     9m18s   2          0      150      15    0
+replicaset-queue-service-559879d44f-queue-service   ticketing/queue-service               0.1.3           Trivy     10m     2          0      150      15    0
+
+--- 이미지별 집계 (CRITICAL/HIGH/MEDIUM/LOW)
+nginxinc/nginx-unprivileged:1.28.0-alpine	CRITICAL=3	HIGH=33	MEDIUM=20	LOW=5
+ticketing/catalog-search-service:0.1.3	CRITICAL=2	HIGH=0	MEDIUM=150	LOW=15
+ticketing/edge-gateway:0.1.3	CRITICAL=2	HIGH=0	MEDIUM=150	LOW=15
+ticketing/inventory-lock-service:0.1.3	CRITICAL=2	HIGH=0	MEDIUM=150	LOW=15
+ticketing/notification-audit-worker:0.1.3	CRITICAL=2	HIGH=0	MEDIUM=150	LOW=15
+ticketing/order-payment-service:0.1.3	CRITICAL=2	HIGH=0	MEDIUM=150	LOW=15
+ticketing/queue-service:0.1.3	CRITICAL=2	HIGH=0	MEDIUM=150	LOW=15
+ticketing/settlement-ledger-service:0.1.3	CRITICAL=2	HIGH=0	MEDIUM=150	LOW=15
+
+=== prod: kubectl -n ticketing get vulnerabilityreports -o wide
+NAME                                                REPOSITORY                            TAG             SCANNER   AGE     CRITICAL   HIGH   MEDIUM   LOW   UNKNOWN
+job-55b8d77b96                                      curlimages/curl                       8.11.1          Trivy     7m50s   5          16     2        3     98
+job-564bdd5c6d                                      curlimages/curl                       8.11.1          Trivy     7m41s   5          16     2        3     98
+job-5f49d4d589                                      curlimages/curl                       8.11.1          Trivy     7m7s    5          16     2        3     98
+job-6b4f96fb94                                      curlimages/curl                       8.11.1          Trivy     7m10s   5          16     2        3     98
+job-74577d7d46                                      curlimages/curl                       8.11.1          Trivy     5m31s   5          16     2        3     98
+job-7b89b495f5                                      curlimages/curl                       8.11.1          Trivy     5m10s   5          16     2        3     98
+job-86c9db8974                                      curlimages/curl                       8.11.1          Trivy     4m7s    5          16     2        3     98
+job-d7764f69c                                       curlimages/curl                       8.11.1          Trivy     3m39s   5          16     2        3     98
+replicaset-647f76c                                  ticketing/order-payment-service       0.1.3           Trivy     3m41s   2          0      150      15    0
+replicaset-67984547d5                               ticketing/notification-audit-worker   0.1.3           Trivy     6m12s   2          0      150      15    0
+replicaset-6b9c7cc47f                               ticketing/catalog-search-service      0.1.3           Trivy     4m41s   2          0      150      15    0
+replicaset-6c8b69c4c6                               ticketing/inventory-lock-service      0.1.3           Trivy     4m10s   2          0      150      15    0
+replicaset-9f78454fc                                ticketing/settlement-ledger-service   0.1.3           Trivy     3m11s   2          0      150      15    0
+replicaset-edge-gateway-556b5c85df-edge-gateway     ticketing/edge-gateway                0.1.3           Trivy     6m32s   2          0      150      15    0
+replicaset-edge-gateway-556b5c85df-nginx            nginxinc/nginx-unprivileged           1.28.0-alpine   Trivy     6m31s   3          33     20       5     143
+replicaset-queue-service-64d45bbbb8-queue-service   ticketing/queue-service               0.1.3           Trivy     5m9s    2          0      150      15    0
+
+--- 이미지별 집계 (CRITICAL/HIGH/MEDIUM/LOW)
+curlimages/curl:8.11.1	CRITICAL=5	HIGH=16	MEDIUM=2	LOW=3
+nginxinc/nginx-unprivileged:1.28.0-alpine	CRITICAL=3	HIGH=33	MEDIUM=20	LOW=5
+ticketing/catalog-search-service:0.1.3	CRITICAL=2	HIGH=0	MEDIUM=150	LOW=15
+ticketing/edge-gateway:0.1.3	CRITICAL=2	HIGH=0	MEDIUM=150	LOW=15
+ticketing/inventory-lock-service:0.1.3	CRITICAL=2	HIGH=0	MEDIUM=150	LOW=15
+ticketing/notification-audit-worker:0.1.3	CRITICAL=2	HIGH=0	MEDIUM=150	LOW=15
+ticketing/order-payment-service:0.1.3	CRITICAL=2	HIGH=0	MEDIUM=150	LOW=15
+ticketing/queue-service:0.1.3	CRITICAL=2	HIGH=0	MEDIUM=150	LOW=15
+ticketing/settlement-ledger-service:0.1.3	CRITICAL=2	HIGH=0	MEDIUM=150	LOW=15
+
+=== CRITICAL CVE 목록 (prod, 이미지별 unique)
+curlimages/curl	CVE-2026-111497	brotli 1.1.0-r2	fixed=1.1.1-r0
+curlimages/curl	CVE-2026-111497	brotli-dev 1.1.0-r2	fixed=1.1.1-r0
+curlimages/curl	CVE-2026-111497	brotli-libs 1.1.0-r2	fixed=1.1.1-r0
+curlimages/curl	CVE-2026-31789	libcrypto3 3.3.2-r4	fixed=3.3.7-r0
+curlimages/curl	CVE-2026-31789	libssl3 3.3.2-r4	fixed=3.3.7-r0
+nginxinc/nginx-unprivileged	CVE-2026-111497	brotli-libs 1.1.0-r2	fixed=1.1.1-r0
+nginxinc/nginx-unprivileged	CVE-2026-31789	libcrypto3 3.3.5-r0	fixed=3.3.7-r0
+nginxinc/nginx-unprivileged	CVE-2026-31789	libssl3 3.3.5-r0	fixed=3.3.7-r0
+ticketing/catalog-search-service	CVE-2026-47884	org.springframework:spring-webmvc 6.2.19	fixed=7.0.9
+ticketing/catalog-search-service	CVE-2026-47890	org.springframework:spring-webmvc 6.2.19	fixed=7.0.9
+ticketing/edge-gateway	CVE-2026-47890	org.springframework:spring-webflux 6.2.19	fixed=7.0.9
+ticketing/edge-gateway	CVE-2026-47892	org.springframework:spring-webflux 6.2.19	fixed=7.0.9
+ticketing/inventory-lock-service	CVE-2026-47884	org.springframework:spring-webmvc 6.2.19	fixed=7.0.9
+ticketing/inventory-lock-service	CVE-2026-47890	org.springframework:spring-webmvc 6.2.19	fixed=7.0.9
+ticketing/notification-audit-worker	CVE-2026-47884	org.springframework:spring-webmvc 6.2.19	fixed=7.0.9
+ticketing/notification-audit-worker	CVE-2026-47890	org.springframework:spring-webmvc 6.2.19	fixed=7.0.9
+ticketing/order-payment-service	CVE-2026-47884	org.springframework:spring-webmvc 6.2.19	fixed=7.0.9
+ticketing/order-payment-service	CVE-2026-47890	org.springframework:spring-webmvc 6.2.19	fixed=7.0.9
+ticketing/queue-service	CVE-2026-47884	org.springframework:spring-webmvc 6.2.19	fixed=7.0.9
+ticketing/queue-service	CVE-2026-47890	org.springframework:spring-webmvc 6.2.19	fixed=7.0.9
+ticketing/settlement-ledger-service	CVE-2026-47884	org.springframework:spring-webmvc 6.2.19	fixed=7.0.9
+ticketing/settlement-ledger-service	CVE-2026-47890	org.springframework:spring-webmvc 6.2.19	fixed=7.0.9

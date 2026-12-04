@@ -1,0 +1,27 @@
+flowchart LR
+    subgraph OK["실측으로 확인됨"]
+        A1["정합성 테스트 23/23 · 부하 5회<br/>중복결제 0 · 장부 차이 0"]
+        A2["PG primary 종료 3회<br/>쓰기 중단 20.3~23.2 s · 유실 0"]
+        A3["카나리 자동 롤백 20.2~21.9 s"]
+        A4["금지 매니페스트 5/5 거부<br/>네트워크 정책 18/18"]
+        A5["대시보드 5종 · 알림 규칙 45"]
+        A6["호스트 슬립 복구 34분 · 유실 0"]
+    end
+    subgraph WARN["부분 확인 · 주의"]
+        B1["트레이스 연결<br/>동기 구간만, Kafka 이후 끊김"]
+        B2["성공 TPS 12.15 (목표 500 미달)<br/>503 이 시도의 72%"]
+        B3["환불됐는데 좌석 팔림<br/>부하에서 15건 (한계 5)"]
+    end
+    subgraph FAIL["실패"]
+        C1["Gate 2: Trivy CRITICAL 14"]
+        C2["Gate 4: Tempo OOM · 트레이스 단절"]
+        C3["Redis 페일오버 중 초과판매 214"]
+    end
+    subgraph NM["미실행 (축소 실행)"]
+        D1["읽기 RPS · p95 · 캐시 적중률"]
+        D2["E1 · E2 · E5 · E6 · HPA · soak · Gate 5"]
+    end
+    style OK fill:#d5f5e3,stroke:#1e8449
+    style WARN fill:#fdebd0,stroke:#b9770e
+    style FAIL fill:#fadbd8,stroke:#c0392b
+    style NM fill:#f4f6f6,stroke:#7f8c8d,stroke-dasharray: 5 5

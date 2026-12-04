@@ -1,0 +1,41 @@
+### top nodes
+NAME      CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+prod-cp   133m         6%       1572Mi          56%         
+prod-w1   304m         5%       3606Mi          30%         
+prod-w2   1036m        17%      3905Mi          33%         
+prod-w3   347m         5%       3381Mi          28%         
+
+### top pods ticketing
+NAME                                         CPU(cores)   MEMORY(bytes)   
+catalog-search-service-85c7f7f794-4stdl      5m           251Mi           
+catalog-search-service-85c7f7f794-8x67q      3m           243Mi           
+catalog-search-service-85c7f7f794-n7pgv      4m           239Mi           
+edge-gateway-556b5c85df-fh9g2                9m           282Mi           
+edge-gateway-556b5c85df-sj9qn                7m           281Mi           
+edge-gateway-556b5c85df-vfx8c                4m           244Mi           
+inventory-lock-service-546cd5c5bb-8fxxm      22m          323Mi           
+inventory-lock-service-546cd5c5bb-c7b9v      26m          315Mi           
+inventory-lock-service-546cd5c5bb-rbpp2      23m          306Mi           
+notification-audit-worker-67f446f59c-7s97p   34m          251Mi           
+notification-audit-worker-67f446f59c-jppqm   29m          236Mi           
+order-payment-service-5fcb9b658b-99vw2       10m          221Mi           
+order-payment-service-5fcb9b658b-fb8w7       12m          231Mi           
+order-payment-service-5fcb9b658b-vh52l       14m          219Mi           
+queue-service-64d45bbbb8-2g8h8               13m          230Mi           
+queue-service-64d45bbbb8-dpdvc               6m           220Mi           
+queue-service-64d45bbbb8-x86xc               7m           232Mi           
+settlement-ledger-service-98cb9b544-tsrhf    36m          258Mi           
+settlement-ledger-service-98cb9b544-xvtgg    19m          247Mi           
+
+### top pods data
+NAME                                          CPU(cores)   MEMORY(bytes)   
+kafka-main-dual-0                             627m         1307Mi          
+kafka-main-dual-1                             38m          971Mi           
+kafka-main-dual-2                             33m          1048Mi          
+kafka-main-entity-operator-78f5d59cb6-55z4p   2m           166Mi           
+pg-main-1                                     4m           105Mi           
+pg-main-2                                     40m          208Mi           
+pg-main-3                                     3m           109Mi           
+redis-0                                       14m          10Mi            
+redis-1                                       13m          11Mi            
+redis-2                                       12m          10Mi            

@@ -1,0 +1,21 @@
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE     NOMINATED NODE   READINESS GATES
+kafka-main-dual-0                             1/1     Running   0          3m25s   10.20.1.41    dev-w1   <none>           <none>
+kafka-main-entity-operator-6d4b4478fd-x4dkw   1/1     Running   0          81s     10.20.1.49    dev-w1   <none>           <none>
+pg-main-1                                     1/1     Running   0          2m29s   10.20.1.151   dev-w1   <none>           <none>
+pg-main-2                                     1/1     Running   0          2m5s    10.20.1.171   dev-w1   <none>           <none>
+redis-0                                       2/2     Running   0          3m29s   10.20.1.78    dev-w1   <none>           <none>
+redis-1                                       2/2     Running   0          2m58s   10.20.1.150   dev-w1   <none>           <none>
+redis-2                                       2/2     Running   0          2m49s   10.20.1.214   dev-w1   <none>           <none>
+NAME      AGE     INSTANCES   READY   STATUS                     PRIMARY
+pg-main   3m28s   2           2       Cluster in healthy state   pg-main-1
+NAME                                          CPU(cores)   MEMORY(bytes)   
+kafka-main-dual-0                             333m         507Mi           
+kafka-main-entity-operator-6d4b4478fd-x4dkw   3m           146Mi           
+pg-main-1                                     5m           93Mi            
+pg-main-2                                     3m           82Mi            
+redis-0                                       13m          8Mi             
+redis-1                                       11m          9Mi             
+redis-2                                       11m          8Mi             
+NAME     CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+dev-cp   100m         5%       1305Mi          46%         
+dev-w1   185m         4%       1834Mi          18%         

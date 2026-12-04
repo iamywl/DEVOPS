@@ -1,0 +1,18 @@
+# prod after (2026-12-04T06:21:40Z)
+## node/prod-cp
+  cpu                800m (40%)   1 (50%)
+  memory             420Mi (15%)  1Gi (36%)
+## node/prod-w1
+  cpu                3910m (65%)   16950m (282%)
+  memory             8092Mi (68%)  15252Mi (128%)
+## node/prod-w2
+  cpu                2860m (47%)   14700m (245%)
+  memory             6800Mi (57%)  13600Mi (115%)
+## node/prod-w3
+  cpu                3360m (56%)   15550m (259%)
+  memory             7544Mi (63%)  14224Mi (120%)
+NAME      CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+prod-cp   861m         43%      1839Mi          65%         
+prod-w1   345m         5%       5896Mi          49%         
+prod-w2   246m         4%       4971Mi          42%         
+prod-w3   561m         9%       5361Mi          45%         

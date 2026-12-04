@@ -1,0 +1,18 @@
+host_utc=07:04:26
+platform-cp before=06:53:00 after=06:53:01
+host_utc=07:04:27
+platform-cp skew_before=-686s skew_after=-686s
+platform-w1 skew_before=1s skew_after=0s
+platform-w2 skew_before=-685s skew_after=0s
+dev-cp skew_before=-685s skew_after=-686s
+dev-w1 skew_before=-685s skew_after=-685s
+prod-cp skew_before=-685s skew_after=0s
+prod-w1 skew_before=-686s skew_after=0s
+prod-w2 skew_before=-685s skew_after=-686s
+prod-w3 skew_before=-684s skew_after=-685s
+1 200 OK round1 platform-cp skew=0s
+1 200 OK round1 dev-cp skew=0s
+1 200 OK round1 dev-w1 skew=0s
+1 200 OK round1 prod-w2 skew=0s
+2 200 OK round1 prod-w3 skew=0s
+all nodes within 2s

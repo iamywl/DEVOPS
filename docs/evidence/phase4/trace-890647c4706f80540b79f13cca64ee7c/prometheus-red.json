@@ -1,0 +1,51 @@
+{
+ "eval_time": 1796364613,
+ "queries": {
+  "order_post_count_total": "sum by (service) (http_server_requests_seconds_count{cluster=\"prod\",service=\"order-payment-service\",uri=\"/api/orders\",method=\"POST\"})",
+  "inventory_reserve_count_total": "sum by (service) (http_server_requests_seconds_count{cluster=\"prod\",service=\"inventory-lock-service\",uri=\"/internal/inventory/reservations\"})",
+  "gateway_orders_route_count_total": "sum by (routeId, httpStatusCode) (spring_cloud_gateway_requests_seconds_count{cluster=\"prod\",routeId=\"orders\"})",
+  "order_post_p95_seconds_5m": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{cluster=\"prod\",service=\"order-payment-service\",uri=\"/api/orders\",method=\"POST\"}[5m])))",
+  "order_5xx_ratio_5m": "sum(rate(http_server_requests_seconds_count{cluster=\"prod\",service=\"order-payment-service\",status=~\"5..\"}[5m])) / sum(rate(http_server_requests_seconds_count{cluster=\"prod\",service=\"order-payment-service\"}[5m]))"
+ },
+ "results": {
+  "order_post_count_total": [
+   {
+    "metric": {
+     "service": "order-payment-service"
+    },
+    "value": "4"
+   }
+  ],
+  "inventory_reserve_count_total": [
+   {
+    "metric": {
+     "service": "inventory-lock-service"
+    },
+    "value": "4"
+   }
+  ],
+  "gateway_orders_route_count_total": [
+   {
+    "metric": {
+     "httpStatusCode": "200",
+     "routeId": "orders"
+    },
+    "value": "4"
+   },
+   {
+    "metric": {
+     "httpStatusCode": "201",
+     "routeId": "orders"
+    },
+    "value": "4"
+   }
+  ],
+  "order_post_p95_seconds_5m": [
+   {
+    "metric": {},
+    "value": "0.44081488245175776"
+   }
+  ],
+  "order_5xx_ratio_5m": []
+ }
+}

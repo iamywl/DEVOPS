@@ -1,0 +1,3 @@
+NAME STATUS HEALTH
+argocd/ticketing-dev Synced Healthy
+argocd/ticketing-prod Synced Healthy

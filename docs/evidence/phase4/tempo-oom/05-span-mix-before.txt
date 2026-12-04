@@ -1,0 +1,17 @@
+# Tempo span-metrics 기준 최근 20분 스팬 수 (Tempo 가 살아 있던 구간) 상위
+total(20m)= 79040
+9344 inventory-lock-service CLIENT SELECT inventory.outbox
+9339 order-payment-service CLIENT SELECT orders.outbox
+9281 inventory-lock-service INTERNAL OutboxRelay.poll
+9277 order-payment-service INTERNAL OutboxRelay.poll
+6228 settlement-ledger-service CLIENT SELECT ledger.outbox
+6186 settlement-ledger-service INTERNAL OutboxRelay.poll
+5501 inventory-lock-service CLIENT SENTINEL
+5040 inventory-lock-service CLIENT PING
+1882 inventory-lock-service CLIENT EVALSHA
+1866 inventory-lock-service INTERNAL ExpirySweeper.sweep
+1865 queue-service CLIENT SMEMBERS
+1865 queue-service INTERNAL AdmissionScheduler.tick
+1093 edge-gateway CLIENT EVALSHA
+1065 edge-gateway CLIENT GET
+1062 catalog-search-service CLIENT GET

@@ -1,0 +1,61 @@
+# prod before (2026-12-04T05:29:16Z)
+## node/prod-cp
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests     Limits
+  --------           --------     ------
+  cpu                800m (40%)   1 (50%)
+  memory             420Mi (15%)  1Gi (36%)
+  ephemeral-storage  0 (0%)       0 (0%)
+  hugepages-1Gi      0 (0%)       0 (0%)
+  hugepages-2Mi      0 (0%)       0 (0%)
+## node/prod-w1
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests      Limits
+  --------           --------      ------
+  cpu                3515m (58%)   14950m (249%)
+  memory             7420Mi (62%)  14068Mi (118%)
+  ephemeral-storage  0 (0%)        0 (0%)
+  hugepages-1Gi      0 (0%)        0 (0%)
+  hugepages-2Mi      0 (0%)        0 (0%)
+## node/prod-w2
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests      Limits
+  --------           --------      ------
+  cpu                3125m (52%)   15200m (253%)
+  memory             7152Mi (60%)  13792Mi (116%)
+  ephemeral-storage  0 (0%)        0 (0%)
+  hugepages-1Gi      0 (0%)        0 (0%)
+  hugepages-2Mi      0 (0%)        0 (0%)
+## node/prod-w3
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests      Limits
+  --------           --------      ------
+  cpu                3325m (55%)   15150m (252%)
+  memory             7464Mi (63%)  13984Mi (118%)
+  ephemeral-storage  0 (0%)        0 (0%)
+  hugepages-1Gi      0 (0%)        0 (0%)
+  hugepages-2Mi      0 (0%)        0 (0%)
+NAME      CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+prod-cp   127m         6%       1553Mi          55%         
+prod-w1   204m         3%       3981Mi          33%         
+prod-w2   186m         3%       4235Mi          35%         
+prod-w3   211m         3%       3993Mi          33%         
+data                 kafka-main-dual-0                              22m   1167Mi   
+data                 kafka-main-dual-2                              27m   1161Mi   
+data                 kafka-main-dual-1                              29m   1149Mi   
+kube-system          kube-apiserver-prod-cp                         44m   945Mi    
+ticketing            inventory-lock-service-546cd5c5bb-8fxxm        11m   352Mi    
+ticketing            inventory-lock-service-546cd5c5bb-rbpp2        11m   337Mi    
+ticketing            inventory-lock-service-546cd5c5bb-c7b9v        12m   336Mi    
+ticketing            queue-service-64d45bbbb8-x86xc                 3m    325Mi    
+ticketing            edge-gateway-556b5c85df-fh9g2                  4m    309Mi    
+kube-system          cilium-5l6lj                                   30m   308Mi    
+ticketing            edge-gateway-556b5c85df-sj9qn                  3m    300Mi    
+ticketing            edge-gateway-556b5c85df-vfx8c                  2m    295Mi    
+ticketing            catalog-search-service-f7ccbcbc5-gk5dl         3m    283Mi    
+strimzi-system       strimzi-cluster-operator-848c4cbd7d-nb98n      3m    277Mi    
+ticketing            settlement-ledger-service-98cb9b544-tsrhf      10m   271Mi    

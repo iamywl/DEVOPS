@@ -1,0 +1,10 @@
+# dev after (2026-12-04T06:21:40Z)
+## node/dev-cp
+  cpu                1 (50%)      1 (50%)
+  memory             560Mi (20%)  1364Mi (48%)
+## node/dev-w1
+  cpu                3435m (85%)   16600m (415%)
+  memory             7304Mi (74%)  13Gi (135%)
+NAME     CPU(cores)   CPU(%)      MEMORY(bytes)   MEMORY(%)   
+dev-cp   146m         7%          1484Mi          53%         
+dev-w1   <unknown>    <unknown>   <unknown>       <unknown>   

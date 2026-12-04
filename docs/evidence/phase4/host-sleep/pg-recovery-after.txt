@@ -1,0 +1,8 @@
+== PG replication 16:24:05
+ application_name |   state   | sync_state | replay_lsn 
+------------------+-----------+------------+------------
+ pg-main-2        | streaming | quorum     | 0/2C005090
+ pg-main-3        | streaming | quorum     | 0/2C005090
+(2 rows)
+
+Latest checkpoint's TimeLineID:       3

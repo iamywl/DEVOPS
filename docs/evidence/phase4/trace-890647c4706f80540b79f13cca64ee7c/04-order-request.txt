@@ -1,0 +1,1 @@
+request: POST https://192.168.67.33:30843/api/orders  traceparent: 00-890647c4706f80540b79f13cca64ee7c-cc6c27edb76b4093-01  Idempotency-Key: trace-key-1796364460-78146  (token redacted)

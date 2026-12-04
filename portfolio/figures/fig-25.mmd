@@ -1,0 +1,9 @@
+flowchart LR
+    A["가설: 비동기 복제라<br/>승격 시 최근 차감이 사라진다"] --> B["a: 파드 kill<br/>7초 만에 복귀 · 승격 없음<br/>초과판매 0"]
+    B --> C["pod-failure 45s 로 변경<br/>(TS-057)"]
+    C --> D["b: 재고 3,000<br/>승격 T0+2.69 s · I3 +204<br/>한도 미초과"]
+    D --> E["d: 재고 600<br/>승격 T0+2.79 s<br/>PAID 814 > 600"]
+    E --> F["원장은 일치 (장부차 0)<br/>메커니즘은 미규명"]
+    style B fill:#d5f5e3,stroke:#1e8449
+    style E fill:#fadbd8,stroke:#c0392b
+    style F fill:#fdebd0,stroke:#b9770e

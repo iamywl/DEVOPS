@@ -1,0 +1,39 @@
+### H1: plugin-barman-cloud sidecar resources (prod pg-main-*)
+pg-main-1: {"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"50m","memory":"128Mi"}}
+pg-main-2: {"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"50m","memory":"128Mi"}}
+pg-main-3: {"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"50m","memory":"128Mi"}}
+
+### ObjectStore
+{"logLevel":"info","resources":{"limits":{"cpu":"500m","memory":"512Mi"},"requests":{"cpu":"50m","memory":"128Mi"}},"retentionPolicyIntervalSeconds":1800}
+
+### M3: part-of label per pod (prod data ns)
+NAME PART-OF
+kafka-main-dual-0 strimzi-kafka-main
+kafka-main-dual-1 strimzi-kafka-main
+kafka-main-dual-2 strimzi-kafka-main
+kafka-main-entity-operator-78f5d59cb6-55z4p strimzi-kafka-main
+pg-main-1 ticketing
+pg-main-2 ticketing
+pg-main-3 ticketing
+redis-0 ticketing
+redis-1 ticketing
+redis-2 ticketing
+
+### workload objects
+NAME PART-OF
+statefulset.apps/redis ticketing
+ 
+NAME PART-OF
+cluster.postgresql.cnpg.io/pg-main ticketing
+ 
+NAME PART-OF
+kafka.kafka.strimzi.io/kafka-main ticketing
+ 
+NAME PART-OF
+kafkanodepool.kafka.strimzi.io/dual ticketing
+
+### QoS of pg pods
+NAME        QOS
+pg-main-1   Burstable
+pg-main-2   Burstable
+pg-main-3   Burstable

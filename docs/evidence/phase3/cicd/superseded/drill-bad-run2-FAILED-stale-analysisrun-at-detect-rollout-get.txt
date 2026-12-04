@@ -1,0 +1,37 @@
+Name:            catalog-search-service
+Namespace:       ticketing
+Status:          ◌ Progressing
+Message:         more replicas need to be updated
+Strategy:        Canary
+  Step:          0/4
+  SetWeight:     20
+  ActualWeight:  0
+Images:          192.168.67.28:30500/ticketing/catalog-search-service:0.1.3 (canary, stable)
+Replicas:
+  Desired:       3
+  Current:       4
+  Updated:       1
+  Ready:         3
+  Available:     3
+
+NAME                                                                 KIND         STATUS               AGE    INFO
+⟳ catalog-search-service                                             Rollout      ◌ Progressing        6m40s  
+├──# revision:5                                                                                               
+│  └──⧉ catalog-search-service-5fc745dbc9                            ReplicaSet   ◌ Progressing        3m17s  canary
+│     └──□ catalog-search-service-5fc745dbc9-mxq86                   Pod          ◌ ContainerCreating  0s     ready:0/1
+├──# revision:4                                                                                               
+│  └──⧉ catalog-search-service-c5ff7894                              ReplicaSet   ✔ Healthy            5m3s   stable
+│     ├──□ catalog-search-service-c5ff7894-n44sh                     Pod          ✔ Running            5m3s   ready:1/1
+│     ├──□ catalog-search-service-c5ff7894-2759d                     Pod          ✔ Running            4m27s  ready:1/1
+│     └──□ catalog-search-service-c5ff7894-kcx4d                     Pod          ✔ Running            3m47s  ready:1/1
+├──# revision:3                                                                                               
+│  └──α catalog-search-service-5fc745dbc9-3                          AnalysisRun  ✖ Failed             3m5s   ✖ 1
+│     └──⊞ 181ea533-7885-4fb6-a3f5-07036762ab27.canary-http-probe.1  Job          ✖ Failed             3m5s   
+├──# revision:2                                                                                               
+│  └──α catalog-search-service-c5ff7894-2                            AnalysisRun  ? Inconclusive       4m57s  ✔ 3,? 1
+│     ├──⊞ 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1  Job          ✔ Successful         4m57s  
+│     ├──⊞ 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.2  Job          ✔ Successful         4m29s  
+│     ├──⊞ 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3  Job          ✔ Successful         4m10s  
+│     └──⊞ 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.4  Job          ? Inconclusive       3m42s  
+└──# revision:1                                                                                               
+   └──⧉ catalog-search-service-f7ccbcbc5                             ReplicaSet   • ScaledDown         6m40s  

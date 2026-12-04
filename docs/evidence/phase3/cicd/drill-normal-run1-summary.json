@@ -1,0 +1,15 @@
+{
+ "tag": "normal-run1",
+ "mode": "normal",
+ "T0": "13:07:21.984",
+ "first_canary_ready": "13:07:29.039",
+ "gateway_total_in_window": 83,
+ "gateway_non200_in_window": 0,
+ "codes": {
+  "200": 83
+ },
+ "gateway_total_all": 95,
+ "gateway_non200_all": 0,
+ "promoted_healthy": "13:08:49.339",
+ "sec_total": 87.4
+}
