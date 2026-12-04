@@ -20,16 +20,18 @@ flowchart LR
     end
 ```
 
-| Cluster | ID | Node | vCPU | RAM | Disk | Pod CIDR | Service CIDR | LB-IPAM Pool (Tart NAT 192.168.64.0/24) |
+| Cluster | ID | Node | vCPU | RAM | Disk | Pod CIDR | Service CIDR | LB-IPAM Pool (Tart NAT 192.168.67.0/24) — 풀만 유지, 이 호스트에서는 미사용 (TS-011) |
 |---|---|---|---|---|---|---|---|---|
-| `platform` | 1 | `platform-cp`, `platform-w1..2` | 2 / 4 | 3G / 8G | 40G / 80G | `10.10.0.0/16` | `10.110.0.0/16` | `192.168.64.200-209` |
-| `dev` | 2 | `dev-cp`, `dev-w1` | 2 / 4 | 3G / 10G | 40G / 60G | `10.20.0.0/16` | `10.120.0.0/16` | `192.168.64.210-219` |
-| `staging` | 3 | `staging-cp`, `staging-w1` | 2 / 4 | 3G / 6G | 40G / 60G | `10.30.0.0/16` | `10.130.0.0/16` | `192.168.64.220-229` |
-| `prod` | 4 | `prod-cp`, `prod-w1..3` | 2 / 6 | 3G / 12G | 40G / 80G | `10.40.0.0/16` | `10.140.0.0/16` | `192.168.64.230-249` |
+| `platform` | 1 | `platform-cp`, `platform-w1..2` | 2 / 4 | 3G / 8G | 40G / 80G | `10.10.0.0/16` | `10.110.0.0/16` | `192.168.67.200-209` |
+| `dev` | 2 | `dev-cp`, `dev-w1` | 2 / 4 | 3G / 10G | 40G / 60G | `10.20.0.0/16` | `10.120.0.0/16` | `192.168.67.210-219` |
+| `staging` | 3 | `staging-cp`, `staging-w1` | 2 / 4 | 3G / 6G | 40G / 60G | `10.30.0.0/16` | `10.130.0.0/16` | `192.168.67.220-229` |
+| `prod` | 4 | `prod-cp`, `prod-w1..3` | 2 / 6 | 3G / 12G | 40G / 80G | `10.40.0.0/16` | `10.140.0.0/16` | `192.168.67.230-249` |
 
 - vCPU 합계(core) 36 · (full) 42 / 물리 16코어 → 약 2.3×~2.6× 오버커밋. 부하 테스트 시에는 `dev`를 정지(`tart stop`)해 prod에 CPU를 몰아준다.
 - 2026-12-04 축소: 매니페스트 requests 합산(prod ≈18Gi, dev ≈5.5Gi, 미실측) 기준으로 VM을 94GB → 71GB로 줄임. 실제 크기는 Mac 기동 후 `kubectl top nodes` 실측으로 재조정한다.
 - 모든 노드: Ubuntu 24.04 arm64 (`ghcr.io/cirruslabs/ubuntu:24.04`), containerd(SystemdCgroup), kubeadm, **Cilium(kube-proxy replacement, Hubble on)**.
+- **Tart NAT 대역은 호스트마다 다르다**: 이 Mac 에서는 `bridge103 = 192.168.67.1/24` 로 실측(2026-12-04)되어 LB-IPAM 풀을 `192.168.67.x` 로 확정했다. 다른 호스트에서는 `ifconfig | grep 192.168` 로 확인 후 `infra/cluster/networks.conf` 를 맞춘다.
+- **LB-IPAM 풀과 L2 정책은 "Softnet 이 없는 환경용"으로 유지**한다. 이 호스트는 `tart run --net-softnet-allow=0.0.0.0/0`(VM↔VM 통신에 필요)을 쓰고, Softnet 이 VIP 송신을 막아 LB IP 가 도달 불가이므로 크로스 클러스터 접점은 platform-w1 고정 NodePort 를 쓴다(`CONTRACTS.md` §4, TS-011).
 - 기본 StorageClass: **`local-path`**.
 - kubeconfig: `infra/cluster/kubeconfig/<cluster>.yaml` (Git 제외).
 
@@ -53,7 +55,7 @@ flowchart LR
 | `data` | dev, staging, prod | CNPG Cluster, Redis Sentinel, Kafka |
 | `ticketing` | dev, staging, prod | 7개 MSA |
 | `cnpg-system`, `strimzi-system` | dev, staging, prod | 오퍼레이터 |
-| `backup` | platform | MinIO (CNPG 백업 오프클러스터 대상) |
+| `backup` | platform | S3 호환 백업 스토어 — SeaweedFS (MinIO 이미지 수급 불가로 교체, TS-013; 리소스명은 `minio` 유지) |
 
 ## 4. 데이터 계층 엔드포인트 (namespace `data`)
 
@@ -107,7 +109,7 @@ flowchart LR
 | `notification-audit-worker` | 8080 | 8081 | PG RW(`audit`), Kafka |
 
 - 프로브: `GET :8081/actuator/health/liveness`, `GET :8081/actuator/health/readiness`; 메트릭: `:8081/actuator/prometheus`.
-- 이미지: `${REGISTRY:-registry.local:5000}/ticketing/<service>:0.1.0` (Phase 3에서 Harbor로 전환), `USER 10001`, `readOnlyRootFilesystem: true` + `/tmp` emptyDir.
+- 이미지: `192.168.67.28:30500/ticketing/<service>:0.1.3` (platform 레지스트리 고정 NodePort, `CONTRACTS.md` §4; Dockerfile 주석의 빌드 예시는 `${REGISTRY:-192.168.67.28:30500}`. 푸시는 `infra/cicd/push-images.sh`(TS-015). `infra/k8s/base` 의 `registry.local:5000` 은 kustomize `images:` 치환용 자리표시자. Phase 3에서 Harbor로 전환), `USER 10001`, `readOnlyRootFilesystem: true` + `/tmp` emptyDir.
 - JVM 에이전트: 이미지에 `/opt/agents/opentelemetry-javaagent.jar`, `/opt/agents/scouter/agent.java/scouter.agent.jar` 포함, `JAVA_TOOL_OPTIONS`로 on/off.
 
 ### 외부 API (edge-gateway 경유)

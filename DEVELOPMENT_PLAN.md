@@ -1,231 +1,129 @@
-# 📐 DEVELOPMENT_PLAN — HyperScale Flash-Sale · Ticketing · Ledger Cloud-Native Platform
+# 📐 DEVELOPMENT_PLAN — HyperScale 4-Role 통합 플랫폼 마스터 개발 계획
 
-> **목표**: Apple Silicon 멀티클러스터 Kubernetes(`IaC_apple_sillicon`) + DevSecOps 파이프라인(`devsecops`) + WEB/WAS 미들웨어/APM(`Middleware_Hello`) 자산을 기반으로, **초고트래픽 트랜잭션 MSA 플랫폼**을 구축하고 **관측 · DevOps · SRE · 미들웨어** 4대 직무를 단일 통합 프로젝트로 증명한다.
-
----
-
-## 1. 비즈니스 도메인 & 목표 규모 (High-Transaction Targets)
-
-단순 CRUD나 데모 앱(`httpbin`) 대신 **실제 대규모 트래픽 스파이크·동시성 경합·분산 트랜잭션·금융 원장 정합성**이 동시에 발생하는 **"선착순 티켓팅 · 타임세일 커머스 주문/결제/정산 플랫폼"**을 구현한다.
-
-### 🎯 정량적 목표 지표 (Target SLIs / SLOs — Phase 5에서 실측 검증)
-
-| 지표 | 목표치 | 검증 수단 |
-|---|---|---|
-| **검색/조회 처리량 (Read CQRS)** | **5,000+ RPS**, p95 **< 50ms**, Cache Hit Ratio **> 95%** | `k6` Read Spike + Redis/Prometheus |
-| **대기열·주문·결제 (Write TX)** | **1,000+ TPS** (500+ 동시 VU 경합) | `k6` Flash-Sale Contention Test |
-| **데이터 정합성 (Consistency)** | **초과 판매(Overselling) 0건**, **중복 결제 0건**, 원장 대사 오차 **0원** | DB/원장 불변식 SQL 검증 스크립트 |
-| **고가용성 & 장애 복구 (MTTR)** | DB Primary 강제 종료 / WAS Pod Kill 시 **MTTR < 30s** | `Chaos Mesh` + `CloudNativePG` 실측 |
-| **분산 추적 커버리지** | Gateway → Queue → Inventory → Order → Kafka → Ledger **100% Trace 연결** | `OpenTelemetry` + `Grafana Tempo` |
-| **공급망 & 정책 보안** | Trivy `CRITICAL` **0건**, OPA Gatekeeper 위반 배포 **100% 차단** | `Trivy Operator` + `Gatekeeper` |
+> **진짜 목표**: **"트랜잭션이 많이 일어나는 실서비스(선착순 티켓팅 · 주문/결제/정산)"를 무대**로 삼아, **관측(Observability) · DevOps/DevSecOps · SRE · 미들웨어(M/W)** 4개 직무 역량을 단 하나의 통합 플랫폼에서 **실측 데이터와 도해**로 증명한다.
 
 ---
 
-## 2. 7대 고트래픽 마이크로서비스 & 트랜잭션 흐름
+## 1. 프로젝트 미션 & 4-Role 통합 전략
 
-### 🏛 서비스 구성 (Spring Boot 3.x / Java 21 + Nginx / Tomcat)
+- **주객전도 금지 원칙**: 자바 비즈니스 기능을 무리하게 늘리는 것이 목표가 아니다. **핵심 트랜잭션 병목(대기열 · 재고 경합 · 분산 트랜잭션 · 복식부기 원장 · 비동기 DLQ)**을 가장 밀도 있게 설계한 뒤, 그 위에서 **5-Pillar 관측, DevSecOps 자동화, HA Failover/Chaos MTTR, JVM/DB/Nginx 튜닝**을 실측 검증하는 것이 핵심이다.
+- **기반 인프라 재사용**: `IaC_apple_sillicon`의 `platform` 클러스터(Prometheus/Grafana/Loki/Jenkins/ArgoCD/Harbor)는 재설치하지 않고 확장/연동한다(상세 경계: [`CONTRACTS.md`](./CONTRACTS.md)).
 
-| # | 서비스명 | 패턴 / 책임 | 핵심 기술 & 동시성 전략 |
+---
+
+## 2. 현실적 정량 목표 (Target SLIs / SLOs — Phase 5 실측 기준)
+
+Apple Silicon VM 리소스 예산(`prod` 워커 4 vCPU / 16 GB RAM)을 고려한 **달성 가능하고 검증 가능한 목표치**입니다.
+
+| 영역 | 지표 | 목표치 | 검증 수단 |
 |---|---|---|---|
-| **1** | `edge-gateway` | SSL Termination · L7 Routing · Rate Limit · 인증 | **Nginx 1.24 + Spring Cloud Gateway**, OpenSSL 자체 CA, Keycloak OIDC JWT 검증, Redis Token Bucket Rate Limiter, Circuit Breaker |
-| **2** | `queue-service` | **실시간 가상 대기열 엔진** | **Redis `ZSET`** 기반 순번 대기열, 초당 입장 허용률(Admission Rate) 동적 제어, HMAC 서명 입장 토큰 발급 |
-| **3** | `catalog-search-service` | **[Read · CQRS]** 이벤트·좌석·상품 검색/상세 | **Redis Cache-Aside** + **Probabilistic Early Expiration / Mutex(Cache Stampede 방어)** + PostgreSQL Read Replica 분리 |
-| **4** | `inventory-lock-service` | **[High-Contention Write]** 좌석/재고 선점 & 차감 | **Redis Lua Script 원자적 재고 차감** + **Redisson 분산 락** + TTL 기반 미결제 재고 자동 회수 |
-| **5** | `order-payment-service` | **[Distributed TX]** 주문 생성 · 결제 승인 · 보상 | **Idempotency-Key**(중복 결제 방지), **Transactional Outbox Pattern**, **Saga 패턴**(결제 실패 시 재고 보상 이벤트 발행) |
-| **6** | `settlement-ledger-service` | **[Financial Ledger]** 복식부기 정산 원장 & 대사 | **Double-Entry Bookkeeping(차변/대변)**, PostgreSQL **월별 Range 파티셔닝**, 야간/주기적 **주문-결제-원장 자동 대사(Reconciliation)** |
-| **7** | `notification-audit-worker` | **[Async Event]** 알림 발송 · 감사 로그 적재 | **Kafka KRaft Consumer Group** (파티션 병렬 처리), 실패 시 **Retry Topic → Dead Letter Queue(DLQ)** 격리 & 재처리 |
+| **Read (CQRS)** | `catalog-search-service` 처리량 · 응답시간 | **2,000 ~ 5,000+ RPS**, p95 **< 50ms**, Cache Hit **> 95%** | `k6` Read Spike + Redis |
+| **Write (TX)** | `order-tx-service` 선착순 주문/결제 | **500 ~ 1,000+ TPS** (500+ 동시 VU 경합) | `k6` Flash-Sale Contention |
+| **데이터 정합성** | 초과 판매 · 중복 결제 · 원장 대사 오차 | **0건 / 0건 / 0원** | 불변식 SQL 검증 스크립트 |
+| **HA & MTTR** | CNPG Primary Kill / WAS Pod Kill 복구 | **MTTR < 30s**, Rollouts 자동 롤백 **< 60s** | `Chaos Mesh` + `Argo Rollouts` |
+| **5-Pillar 관측** | 단일 주문 E2E Trace ↔ Log ↔ Metric ↔ eBPF ↔ APM | **100% Trace 연결** (`trace_id` 상관조회) | Tempo · Loki · Prom · Hubble · Scouter |
+| **DevSecOps** | Trivy CRITICAL · Gatekeeper 위반 차단 | **0건 / 100% 거부** | `Trivy Operator` + `Gatekeeper` |
 
-### 🔄 핵심 트랜잭션 시퀀스 도해 (Flash-Sale Checkout + Saga + Outbox)
+---
+
+## 3. 4대 핵심 고트래픽 서비스 & 트랜잭션 흐름
+
+7개로 파편화해 OOM을 유발하는 대신, **핵심 트랜잭션 패턴을 모두 응축한 4개 서비스**로 구성합니다.
+
+| # | 서비스명 | 역할 & 핵심 트랜잭션 패턴 |
+|---|---|---|
+| **1** | `edge-gateway` | **Nginx 1.24 (SSL Termination · Round Robin · Rate Limit · `/stub_status`) + Gateway** (`Keycloak OIDC JWT`, Queue Token 검증) |
+| **2** | `catalog-search-service` | **[Read · CQRS]** 이벤트·좌석 검색, **Redis Cache-Aside** + **Cache Stampede 방어**(분산 뮤텍스) + `cnpg-pg-ro` Read Replica 라우팅 |
+| **3** | `order-tx-service` | **[High-Contention Write]** **Redis `ZSET` 대기열** + **Redis Lua Script 원자적 재고 차감** + **`Idempotency-Key` 중복 결제 방지** + **Transactional Outbox** + **Saga 보상 트랜잭션** |
+| **4** | `settlement-worker` | **[Async & Financial]** Kafka Consumer Group + **복식부기 정산 원장(차변/대변)** + PostgreSQL **월별 Range 파티셔닝** + **자동 대사(Reconciliation)** + **Retry/DLQ** |
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as User / k6 (500+ VUs)
-    participant GW as edge-gateway (Nginx + SCG)
-    participant Q as queue-service (Redis ZSET)
+    participant GW as edge-gateway (Nginx+GW)
     participant S as catalog-search (Read CQRS)
-    participant I as inventory-lock (Lua + Redisson)
-    participant O as order-payment (Outbox + Saga)
+    participant W as order-tx (Queue+Lua+Outbox)
+    participant R as Redis Sentinel (ZSET/Lua)
     participant K as Kafka KRaft (+ DLQ)
-    participant L as settlement-ledger (DB Partition)
+    participant L as settlement-worker (Ledger)
+    participant DB as CloudNativePG (RW / RO)
 
-    U->>GW: 1. 이벤트 검색 (GET /api/catalog)
-    GW->>S: Rate Limit 통과 후 Read 라우팅
-    S-->>U: Redis Cache-Aside 응답 (<50ms)
+    U->>GW: 1. 검색 (GET /api/catalog)
+    GW->>S: Rate Limit 통과
+    S->>R: Cache-Aside 조회 (Miss 시 DB RO + 뮤텍스)
+    S-->>U: < 50ms 응답
 
     U->>GW: 2. 대기열 진입 (POST /api/queue/enter)
-    GW->>Q: Redis ZADD + 순번 폴링
-    Q-->>U: 입장 토큰(JWT/HMAC) 발급
+    GW->>W: 대기열 등록
+    W->>R: ZADD queue + 입장 토큰 발급
 
     U->>GW: 3. 선착순 주문/결제 (POST /api/orders + Idempotency-Key)
-    GW->>I: 입장 토큰 검증 후 재고 선점 요청
-    I->>I: Redis Lua Script 원자적 재고 차감 (Oversell=0)
-    I->>O: 주문 생성 & 결제 요청
-    alt 결제 성공
-        O->>O: DB 트랜잭션 내 Order + Outbox 동시 기록
-        O-->>K: Outbox Relay → order.paid 이벤트 발행
-        K->>L: 복식부기 원장(차변/대변) 기록
-        K->>U: notification-audit-worker 알림/감사 완료
+    GW->>W: 입장 토큰 검증 후 실행
+    W->>R: Lua Script 원자적 재고 차감 (Oversell=0)
+    alt 차감 & 결제 성공
+        W->>DB: 단일 TX 내 Order + Outbox 저장 (cnpg-pg-rw)
+        W-->>K: Outbox Relay → order.paid 발행
+        K->>L: 복식부기 원장 기록 (실패 시 order.paid.dlq)
     else 결제 실패 / 타임아웃 (Saga 보상)
-        O-->>K: payment.failed 보상 이벤트 발행
-        K->>I: Redis/DB 재고 원복 (Compensating TX)
+        W-->>K: payment.failed 발행
+        K->>W: Redis/DB 재고 보상 원복
     end
 ```
 
 ---
 
-## 3. 목표 디렉토리 구조 (`DEVOPS/`)
+## 4. 목표 디렉토리 구조 (`DEVOPS/`)
 
 ```text
 DEVOPS/
-├── README.md                          # 통합 진입점 & 4-Role 포트폴리오 내비게이션
-├── DEVELOPMENT_PLAN.md                # 본 마스터 개발 계획서 (Phase 0~6)
-├── CLAUDE.md                          # Claude Code 마스터 지침 & 검증 게이트
-├── PROGRESS.md                        # Phase별 진행 현황 & 실측 수치 보드
+├── README.md · CONTRACTS.md · DEVELOPMENT_PLAN.md · CLAUDE.md · PROGRESS.md
 ├── .claude/
-│   ├── agents/                        # 전담 서브에이전트 6종
-│   │   ├── architect-orchestrator.md
-│   │   ├── msa-backend-engineer.md
-│   │   ├── infra-devops-engineer.md
-│   │   ├── devsecops-engineer.md
-│   │   ├── observability-engineer.md
-│   │   └── sre-chaos-portfolio-engineer.md
-│   └── commands/                      # 슬래시 커맨드 3종
-│       ├── start-phase.md
-│       ├── verify-gate.md
-│       └── update-portfolio.md
-│
-├── services/                          # [Phase 2] 7대 Spring Boot MSA + Nginx/Tomcat
-│   ├── edge-gateway/
-│   ├── queue-service/
-│   ├── catalog-search-service/
-│   ├── inventory-lock-service/
-│   ├── order-payment-service/
-│   ├── settlement-ledger-service/
-│   ├── notification-audit-worker/
-│   └── docker-compose.local.yml       # 로컬 통합 검증 + Scouter APM 연동
-│
-├── infra/                             # [Phase 1, 3] Data HA · Kustomize · CI/CD
-│   ├── data-ha/                       # CloudNativePG, Redis Sentinel, Kafka KRaft, MinIO
-│   ├── k8s/                           # Kustomize base + overlays/{dev,staging,prod}
-│   └── cicd/                          # GitHub Actions / Jenkinsfile, Harbor, ArgoCD, Argo Rollouts
-│
-├── secops/                            # [Phase 3] DevSecOps 통합 보안 레이어
-│   ├── terraform/                     # K8s 멀티프로바이더(NS/Quota/RBAC/NetPol)
-│   ├── ansible/                       # Playbooks (--tags trivy|gatekeeper|vault|falco)
-│   ├── vault/                         # Dynamic DB Secrets & Agent Injector
-│   ├── policies/                      # OPA Gatekeeper Constraints & Cilium L7 Zero-Trust
-│   └── keycloak/                      # OIDC Realm + OpenSSL 자체 CA 스크립트
-│
-├── observability/                     # [Phase 4] 5-Pillar 풀스택 관측성
-│   ├── otel/                          # OpenTelemetry Collector + Java Agent 설정
-│   ├── tempo/                         # Grafana Tempo 분산 추적 저장소
-│   ├── prometheus-loki/               # ServiceMonitor, PrometheusRule(SLI/SLO), Loki
-│   ├── scouter/                       # Scouter Server/Agent(-javaagent) XLog/GC 연동
-│   └── grafana/                       # 통합 대시보드 JSON (RED/USE · Business · APM)
-│
-├── sre/                               # [Phase 5] 부하 · Chaos · 장애 대응 런북
-│   ├── k6/                            # 대기열·스파이크·정합성·Soak 테스트 스크립트
-│   ├── chaos/                         # Chaos Mesh Experiments (PodKill, NetworkDelay, DBFailover)
-│   ├── runbooks/                      # 장애 대응 Runbook & MTTR 실측 보고서
-│   └── reports/                       # 실제 k6 / Chaos 측정 아카이브
-│
-└── portfolio/                         # [Phase 6] 직무 통합 포트폴리오 최종 산출물
-    ├── README.md                      # 4-Role Lens 통합 기술 문서 (Mermaid 도해)
-    ├── slides.md                      # Marp 도해 중심 슬라이드
-    └── generate_ppt.py                # 편집용 PPTX 빌더
+│   ├── agents/       # 7개 단일책임 에이전트 (gate-verifier 포함)
+│   └── commands/     # /start-phase, /verify-gate, /update-portfolio
+├── services/         # [Phase 2] 4개 고트래픽 서비스 + Nginx/Tomcat/Scouter 설정 + docker-compose.local.yml
+├── infra/            # [Phase 1, 3] data-ha(CNPG/Redis/Kafka) · k8s(Kustomize) · cicd(Harbor/ArgoCD/Rollouts)
+├── secops/           # [Phase 3] terraform · ansible · vault · policies(Gatekeeper/Cilium L7/Istio) · keycloak
+├── observability/    # [Phase 4] otel · tempo · prometheus-loki · scouter · grafana
+├── sre/              # [Phase 5] k6 · chaos · runbooks · reports
+└── portfolio/        # [Phase 6] 4-Role 통합 README · Marp slides.md(DEVOPS_Portfolio.pdf/html) · PPTX
 ```
 
 ---
 
-## 4. 단계별 실행 계획 & 완료 기준 (Phase 0 ~ Phase 6)
+## 5. 단계별 실행 계획 & 완료 기준 (Phase 0 ~ Phase 6)
 
-### Phase 0 — 기반 환경 점검 & 경계 검증 (`IaC_apple_sillicon` 연동)
-- **담당**: `architect-orchestrator`, `infra-devops-engineer`
-- **작업 내용**:
-  1. `/Users/ywlee/sideproejct/IaC_apple_sillicon`의 클러스터(`platform`, `dev`, `staging`, `prod`) 가동 상태 및 `kubeconfig/` 접근 검증.
-  2. macOS 호스트 필수 CLI(`tart`, `kubectl`, `helm`, `terraform`, `ansible`, `trivy`, `k6`, `java`, `docker`, `marp`) 버전 점검.
-  3. 각 클러스터 리소스 여유량(`kubectl top nodes`, CPU/RAM) 측정 후 서비스 배치 용량 계획(Capacity Plan) 확정.
-- **완료 기준 (Gate 0)**: `PROGRESS.md`에 클러스터·도구·용량 실측 표 기록 완료.
-
----
+### Phase 0 — 기반 환경 점검 & 경계 검증
+- **실행**: 메인 세션 + `infra-mw-engineer` → **검증**: `gate-verifier`
+- **작업**: `IaC_apple_sillicon` 클러스터(`platform`/`dev`/`staging`/`prod`) 가동 상태·`kubeconfig` 접근 확인, macOS CLI(`tart`, `kubectl`, `helm`, `terraform`, `ansible`, `trivy`, `k6`, `java`, `docker`, `marp`) 점검, `kubectl top nodes` 실측 후 `CONTRACTS.md` 예산표와 대조.
+- **Gate 0 통과 기준**: 4개 클러스터 `Ready`, 필수 CLI 확인, `PROGRESS.md` 실측 용량 기록.
 
 ### Phase 1 — 고가용성 데이터 & 메시징 계층 (`infra/data-ha/`)
-- **담당**: `infra-devops-engineer`
-- **작업 내용**:
-  1. **CloudNativePG**: `dev`/`prod`에 Primary + Standby PostgreSQL 클러스터 배포 (Read Replica 분리, 자동 Failover 활성화).
-  2. **Redis Sentinel**: 대기열(`ZSET`) · 캐시 · Lua 재고 락용 Redis Master/Replica + Sentinel 3노드 구성.
-  3. **Kafka KRaft (또는 RabbitMQ Quorum)**: Outbox/Saga/알림/정산 이벤트용 멀티 파티션 브로커 + **DLQ 토픽** 선언.
-  4. **MinIO / Harbor**: 백업(Velero/CNPG) 및 내부 이미지 레지스트리 연동 확인.
-- **완료 기준 (Gate 1)**: 모든 Stateful Pod `Ready`, CNPG Primary/Replica 복제 정상, Kafka 토픽(원본+DLQ) 생성·송수신 테스트 통과.
+- **실행**: `infra-mw-engineer` → **검증**: `gate-verifier`
+- **작업**: `dev`(경량 1노드) 및 `prod`(HA)에 **CloudNativePG**(Primary+Standby, `cnpg-pg-rw`/`ro`), **Redis Sentinel**(Master/Replica+3 Sentinel), **Kafka KRaft**(`order.paid`, `payment.failed`, `order.paid.dlq`, `audit.events` 토픽 생성) 배포.
+- **Gate 1 통과 기준**: 모든 Stateful Pod `Ready`, CNPG 복제 lag 정상, Kafka 송수신/DLQ 토픽 확인, 클러스터 RAM 예산 이내.
 
----
-
-### Phase 2 — 7대 고트래픽 MSA & 미들웨어 계층 (`services/`)
-- **담당**: `msa-backend-engineer`, `infra-devops-engineer`
-- **작업 내용**:
-  1. **멀티모듈 Gradle/Maven(Java 21 + Spring Boot 3.x)** 구조로 7개 마이크로서비스 구현.
-  2. **동시성 & 정합성 핵심 구현**:
-     - `queue-service`: Redis `ZSET` 대기열 등록/순번 조회/입장 토큰 발급.
-     - `catalog-search-service`: Read 전용 DB 라우팅 + Redis Cache-Aside + 분산 뮤텍스 Stampede 방어.
-     - `inventory-lock-service`: **Redis Lua Script**로 음수 재고 원천 차단 + **Redisson** 락.
-     - `order-payment-service`: `Idempotency-Key` 유니크 제약 + **Transactional Outbox** + **Saga 보상**.
-     - `settlement-ledger-service`: 차변/대변 복식부기 원장 + 월별 파티션 테이블 + 대사 배치 API.
-     - `notification-audit-worker`: 멱등 Consumer + Retry + DLQ 적재.
-  3. **미들웨어/보안 패키징**: `edge-gateway`(Nginx SSL Termination + Spring Cloud Gateway), `Middleware_Hello` 방식 **Tomcat/Spring 이중화 + Scouter `-javaagent` + OTel Agent** 탑재, Non-root(`USER 10001`) 멀티스테이지 Dockerfile 작성.
-  4. `docker-compose.local.yml`로 로컬 1차 기동 및 단위/통합 테스트(Testcontainers 포함) 통과.
-- **완료 기준 (Gate 2)**: 7개 서비스 빌드 100% 성공, 단위/동시성 테스트(100스레드 동시 주문 시 초과판매 0건) 통과, `trivy image` CRITICAL 0건.
-
----
+### Phase 2 — 4대 고트래픽 서비스 & 미들웨어 계층 (`services/`)
+- **실행**: `backend-tx-engineer` + `infra-mw-engineer` → **검증**: `gate-verifier`
+- **작업**: Java 21 / Spring Boot 3.x + Nginx 1.24 구현 — CQRS(Cache-Aside+RO 분리), Redis `ZSET` 대기열, Lua 원자 재고 차감, `Idempotency-Key` + Outbox + Saga 보상, 복식부기 월별 파티션 원장 + 대사 API, Kafka Consumer + DLQ, G1GC/HikariCP 튜닝, OTel+Scouter `-javaagent` 지원, Non-root(`USER 10001`) Dockerfile + `docker-compose.local.yml`.
+- **Gate 2 통과 기준**: `./gradlew test build` 100% PASS, 100스레드 동시성 테스트 `Oversell=0` & `Duplicate=0`, `trivy image` CRITICAL 0건.
 
 ### Phase 3 — DevSecOps & GitOps 파이프라인 (`secops/`, `infra/k8s/`, `infra/cicd/`)
-- **담당**: `devsecops-engineer`, `infra-devops-engineer`
-- **작업 내용**:
-  1. **Terraform (`secops/terraform/`)**: `dev`/`staging`/`prod` 멀티프로바이더로 네임스페이스, `ResourceQuota`, `LimitRange`, `RBAC`, 기본 `NetworkPolicy` 선언.
-  2. **Ansible (`secops/ansible/`)**: `--tags trivy|gatekeeper|vault` 플레이북 작성 (macOS 호스트에서 `kubeconfig`로 원격 API 실행).
-  3. **HashiCorp Vault**: Dynamic PostgreSQL Credentials + Vault Agent Sidecar Injector로 앱에 평문 DB 비밀번호 하드코딩 제거.
-  4. **Zero-Trust & 정책 강제**:
-     - `CiliumNetworkPolicy` **양방향(Ingress + Egress + DNS :53) 화이트리스트** 전 서비스 적용.
-     - `Istio PeerAuthentication STRICT` (mTLS) + `DestinationRule` 서킷브레이커.
-     - `OPA Gatekeeper` 3대 제약(`:latest` 금지, 필수 라벨, 특권 컨테이너 금지) `prod` 적용.
-  5. **Kustomize & Argo Rollouts**: `infra/k8s/overlays/{dev,staging,prod}` (replicas 1/2/3 차등) + `Jenkins/GitHub Actions → Trivy → Harbor → ArgoCD` + **Argo Rollouts Canary 자동 롤백** 구성.
-- **완료 기준 (Gate 3)**: Gatekeeper 위반 YAML 거부 실증, Cilium 비인가 Egress 차단 실증, Vault 동적 시크릿 주입 확인, `dev`/`prod` ArgoCD `Synced & Healthy`.
-
----
+- **실행**: `devsecops-engineer` + `infra-mw-engineer` → **검증**: `gate-verifier`
+- **작업**: Terraform K8s(`NS`/`Quota`/`LimitRange`/`RBAC`), Ansible(`--tags trivy|gatekeeper|vault`), Vault 동적 DB 시크릿 주입, **양방향 `CiliumNetworkPolicy` (Ingress+Egress+DNS :53)**, Istio `STRICT` mTLS(호환 확인), OPA Gatekeeper(`prod`: `:latest` 금지·필수 라벨·특권 차단), Kustomize `overlays/{dev,staging,prod}`, CI→Harbor→ArgoCD + **Argo Rollouts Canary 자동 롤백**.
+- **Gate 3 통과 기준**: `terraform validate` / `kustomize build` 통과, Gatekeeper 위반 YAML 거부 실증, 비인가 Egress 차단 실증, `ArgoCD Synced & Healthy`.
 
 ### Phase 4 — 5-Pillar Full-Stack Observability (`observability/`)
-- **담당**: `observability-engineer`
-- **작업 내용**:
-  1. **OpenTelemetry Collector + Grafana Tempo**: 7개 MSA 전 구간 Trace ID 전파 및 Kafka 비동기 Span 연결.
-  2. **Prometheus + Loki**: Micrometer/Actuator 메트릭 + JSON 구조화 로그(`trace_id` 필드 포함 → Grafana Logs-to-Traces 점프).
-  3. **Hubble eBPF**: 서비스 간 L7 HTTP 메서드/상태코드 및 `DROPPED` 패킷 관측.
-  4. **Scouter APM**: WAS 레벨 `-javaagent` XLog, Active Service, JVM Heap/G1GC 실시간 수집.
-  5. **통합 Grafana 대시보드 & AlertManager**: RED(Rate/Errors/Duration) + 비즈니스 KPI(초당 주문수·대기열 길이·원장 불일치=0) + SLI/SLO Burn-rate 알림 규칙.
-- **완료 기준 (Gate 4)**: 단일 주문 요청에 대해 Grafana에서 **Trace(Tempo) ↔ Log(Loki) ↔ Metric(Prom) ↔ eBPF(Hubble) ↔ XLog(Scouter)** 5-Pillar 교차 조회 실측 스크린샷/데이터 확보.
+- **실행**: `observability-engineer` → **검증**: `gate-verifier`
+- **작업**: 기존 `platform` 스택을 재사용하면서 **Grafana Tempo + OTel Collector + Scouter Server** 추가, JSON 로그 `trace_id` ↔ Tempo ↔ Prometheus RED ↔ Hubble eBPF ↔ Scouter XLog 상관조회 연결, SLI/SLO AlertManager 규칙.
+- **Gate 4 통과 기준**: 실제 주문 1건의 `trace_id`로 5-Pillar 전체 교차 조회 실측 확인, `isDefault` 충돌 0건.
 
----
+### Phase 5 — SRE 부하 테스트 · Chaos Engineering · 장애 런북 (`sre/`)
+- **실행**: `sre-chaos-engineer` + `observability-engineer` → **검증**: `gate-verifier`
+- **작업**: `k6` 4종(`01-read-spike.js`, `02-flash-sale-contention.js`, `03-hpa-cascade.js`, `04-soak-gc.js`) 실행, `Chaos Mesh` 3종(WAS Kill, 300ms 지연→Rollouts 롤백, CNPG Primary Kill→Standby 승격 **MTTR 실측**), 실제 발생 장애 런북 작성.
+- **Gate 5 통과 기준**: 실측 수치(`RPS`, `TPS`, `p95`, `Oversell=0`, `LedgerDiff=0`, `MTTR`)가 `sre/reports/` 원본과 함께 `PROGRESS.md`에 기록됨.
 
-### Phase 5 — SRE 부하 테스트 · Chaos Engineering · 장애 대응 (`sre/`)
-- **담당**: `sre-chaos-portfolio-engineer`, `observability-engineer`
-- **작업 내용**:
-  1. **k6 고트래픽 시나리오 4종 (`sre/k6/`)**:
-     - `01-read-spike.js`: 검색 5,000+ RPS 목표 캐시 히트율·p95/p99 측정.
-     - `02-flash-sale-contention.js`: 한정 재고(예: 1,000개)에 500+ VU 동시 진입 → 초과판매 0건·중복결제 0건 검증.
-     - `03-hpa-cascade.js`: HPA 연쇄 확장 + PDB 최소 가용성 검증.
-     - `04-soak-gc.js`: 장시간 부하 시 Scouter/Prometheus JVM Heap 및 HikariCP 안정성 검증.
-  2. **Chaos Mesh 실험 3종 (`sre/chaos/`)**:
-     - WAS Pod 강제 Kill → Nginx/Gateway 무중단 페일오버 & 5xx 비율 측정.
-     - 네트워크 지연(300ms) 주입 → Istio Circuit Breaker & Argo Rollouts 자동 롤백 발동 검증.
-     - **CloudNativePG Primary 강제 종료** → Standby 승격 **MTTR 실측**.
-  3. **장애 런북 & 트러블슈팅 리포트 (`sre/runbooks/`)**: 실측 중 실제 발생한 장애/병목을 `증상 → 원인 → 해결 → 재발방지`로 문서화.
-- **완료 기준 (Gate 5)**: 모든 실측 수치(`RPS`, `TPS`, `p95`, `Oversell=0`, `MTTR`)가 `PROGRESS.md`와 `sre/reports/`에 검증된 커맨드 출력과 함께 기록됨.
-
----
-
-### Phase 6 — 직무 통합 포트폴리오 패키징 (`portfolio/`)
-- **담당**: `sre-chaos-portfolio-engineer`, `architect-orchestrator`
-- **작업 내용**:
-  1. Phase 0~5의 **실측 수치·아키텍처 도해·실제 트러블슈팅 사례만** 사용하여 `portfolio/README.md`, `portfolio/slides.md`(Marp → PDF/HTML), `portfolio/generate_ppt.py`(PPTX) 작성.
-  2. **4대 직무별(Observability / DevOps·DevSecOps / SRE / Middleware) STAR 자소서 카드 & 면접 Q&A** 완성.
-  3. 최상위 `README.md`와 전 문서 링크 교차 검증(Broken Link 0건) 및 GitHub `main` 최종 배포.
-- **완료 기준 (Gate 6)**: 링크 검증 0 오류, Marp PDF/HTML/PPTX 페이지 오버플로우 0건, 모든 수치가 `PROGRESS.md` 실측치와 100% 일치.
+### Phase 6 — 4-Role 통합 도해 포트폴리오 (`portfolio/`)
+- **실행**: `portfolio-architect` → **검증**: `gate-verifier`
+- **작업**: 실측 결과만 반영한 `portfolio/README.md`, Marp `portfolio/slides.md` → `DEVOPS_Portfolio.pdf`/`.html`, `generate_ppt.py` → `DEVOPS_Portfolio.pptx`, 4-Role STAR 자소서 카드 완성.
+- **Gate 6 통과 기준**: PDF/PPTX 페이지 오버플로우 0건, 마크다운 링크 오류 0건, `PROGRESS.md` 수치와 100% 일치.
