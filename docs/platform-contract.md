@@ -11,23 +11,24 @@
 flowchart LR
     subgraph HOST["macOS Host · M4 Max 128GB"]
         RES["Host Reserve ≈ 24GB\nmacOS · Docker Desktop(build) · k6 · Grafana UI"]
-        subgraph CORE["profile=core (기본) · 94GB"]
-            P["platform\ncp 2C/4G + w×2 4C/12G\n= 28GB"]
-            D["dev\ncp 2C/4G + w×1 4C/10G\n= 14GB"]
-            PR["prod\ncp 2C/4G + w×3 6C/16G\n= 52GB"]
+        subgraph CORE["profile=core (기본) · 71GB"]
+            P["platform\ncp 2C/3G + w×2 4C/8G\n= 19GB"]
+            D["dev\ncp 2C/3G + w×1 4C/10G\n= 13GB"]
+            PR["prod\ncp 2C/3G + w×3 6C/12G\n= 39GB"]
         end
-        S["staging (profile=full 추가)\ncp 2C/4G + w×1 4C/6G\n= 10GB"]
+        S["staging (profile=full 추가)\ncp 2C/3G + w×1 4C/6G\n= 9GB"]
     end
 ```
 
 | Cluster | ID | Node | vCPU | RAM | Disk | Pod CIDR | Service CIDR | LB-IPAM Pool (Tart NAT 192.168.64.0/24) |
 |---|---|---|---|---|---|---|---|---|
-| `platform` | 1 | `platform-cp`, `platform-w1..2` | 2 / 4 | 4G / 12G | 40G / 80G | `10.10.0.0/16` | `10.110.0.0/16` | `192.168.64.200-209` |
-| `dev` | 2 | `dev-cp`, `dev-w1` | 2 / 4 | 4G / 10G | 40G / 60G | `10.20.0.0/16` | `10.120.0.0/16` | `192.168.64.210-219` |
-| `staging` | 3 | `staging-cp`, `staging-w1` | 2 / 4 | 4G / 6G | 40G / 60G | `10.30.0.0/16` | `10.130.0.0/16` | `192.168.64.220-229` |
-| `prod` | 4 | `prod-cp`, `prod-w1..3` | 2 / 6 | 4G / 16G | 40G / 80G | `10.40.0.0/16` | `10.140.0.0/16` | `192.168.64.230-249` |
+| `platform` | 1 | `platform-cp`, `platform-w1..2` | 2 / 4 | 3G / 8G | 40G / 80G | `10.10.0.0/16` | `10.110.0.0/16` | `192.168.64.200-209` |
+| `dev` | 2 | `dev-cp`, `dev-w1` | 2 / 4 | 3G / 10G | 40G / 60G | `10.20.0.0/16` | `10.120.0.0/16` | `192.168.64.210-219` |
+| `staging` | 3 | `staging-cp`, `staging-w1` | 2 / 4 | 3G / 6G | 40G / 60G | `10.30.0.0/16` | `10.130.0.0/16` | `192.168.64.220-229` |
+| `prod` | 4 | `prod-cp`, `prod-w1..3` | 2 / 6 | 3G / 12G | 40G / 80G | `10.40.0.0/16` | `10.140.0.0/16` | `192.168.64.230-249` |
 
 - vCPU 합계(core) 36 · (full) 42 / 물리 16코어 → 약 2.3×~2.6× 오버커밋. 부하 테스트 시에는 `dev`를 정지(`tart stop`)해 prod에 CPU를 몰아준다.
+- 2026-12-04 축소: 매니페스트 requests 합산(prod ≈18Gi, dev ≈5.5Gi, 미실측) 기준으로 VM을 94GB → 71GB로 줄임. 실제 크기는 Mac 기동 후 `kubectl top nodes` 실측으로 재조정한다.
 - 모든 노드: Ubuntu 24.04 arm64 (`ghcr.io/cirruslabs/ubuntu:24.04`), containerd(SystemdCgroup), kubeadm, **Cilium(kube-proxy replacement, Hubble on)**.
 - 기본 StorageClass: **`local-path`**.
 - kubeconfig: `infra/cluster/kubeconfig/<cluster>.yaml` (Git 제외).

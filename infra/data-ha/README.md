@@ -127,7 +127,7 @@ infra/data-ha/
 |---|---|---|---|---|---|---|---|
 | dev | 1 × 4vCPU/10GB | 2 × 512Mi/768Mi | 480Mi/960Mi | 1 × 768Mi/1Gi | 192Mi/384Mi | **CPU 1.0/5.6 · 메모리 2.4Gi/3.8Gi** | CNPG+Strimzi ≈ 384Mi/640Mi |
 | staging | 1 × 4vCPU/6GB | 2 × 384Mi/640Mi | 264Mi/528Mi | 1 × 512Mi/768Mi | 128Mi/256Mi | **CPU 0.8/4.5 · 메모리 1.6Gi/2.8Gi** | 동일 ≈ 384Mi/640Mi |
-| prod | 3 × 6vCPU/16GB | 3 × 1Gi/2Gi | 1.3Gi/2.5Gi | 3 × 1.5Gi/2Gi | 192Mi/384Mi | **CPU 3.4/16.1 · 메모리 9.0Gi/14.9Gi** (클러스터 총 48GB 의 ≈19% req) | CNPG+Strimzi+cert-manager+plugin ≈ 0.56Gi/1.1Gi |
+| prod | 3 × 6vCPU/12GB | 3 × 1Gi/2Gi | 1.3Gi/2.5Gi | 3 × 1.5Gi/2Gi | 192Mi/384Mi | **CPU 3.4/16.1 · 메모리 9.0Gi/14.9Gi** (워커 총 36GB 의 ≈25% req) | CNPG+Strimzi+cert-manager+plugin ≈ 0.56Gi/1.1Gi |
 
 - staging 은 노드 RAM 6GB 라 가장 빠듯하다. 데이터 계층 req ≈ 2.0Gi(오퍼레이터 포함) → 앱 7개를 replicas 1 · 낮은 Xmx 로 얹어야 하며, 부족하면 `overlays/staging` 의 PG/Redis/Kafka 패치 값을 줄인다.
 - prod 스토리지(local-path): PG 3×(15Gi+5Gi WAL), Kafka 3×15Gi, Redis 3×2Gi ≈ 111Gi / 워커 3대(워커당 약 37Gi, 디스크 80G).

@@ -1,4 +1,4 @@
-# prod: 워커 3대(6vCPU/16GB). PG 3(sync) / Redis 3 + 3 Sentinel / Kafka 3 dual-role. 전부 hostname 기준 required anti-affinity.
+# prod: 워커 3대(6vCPU/12GB). PG 3(sync) / Redis 3 + 3 Sentinel / Kafka 3 dual-role. 전부 hostname 기준 required anti-affinity.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:

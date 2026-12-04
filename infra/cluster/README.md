@@ -59,15 +59,15 @@ sequenceDiagram
 
 | Cluster | 노드 | vCPU | RAM | Disk | profile |
 |---|---|---|---|---|---|
-| platform | cp + w×2 | 2 / 4 | 4G / 12G | 40G / 80G | core |
-| dev | cp + w×1 | 2 / 4 | 4G / 10G | 40G / 60G | core |
-| prod | cp + w×3 | 2 / 6 | 4G / 16G | 40G / 80G | core |
-| staging | cp + w×1 | 2 / 4 | 4G / 6G | 40G / 60G | full 만 |
-| **core 합계** | 9 VM | 36 | **94G** | | 94 + 호스트 예비 24 = 118G <= 128G |
-| **full 합계** | 11 VM | 42 | **104G** | | 104 + 24 = 128G (여유 0, 경계값) |
+| platform | cp + w×2 | 2 / 4 | 3G / 8G | 40G / 80G | core |
+| dev | cp + w×1 | 2 / 4 | 3G / 10G | 40G / 60G | core |
+| prod | cp + w×3 | 2 / 6 | 3G / 12G | 40G / 80G | core |
+| staging | cp + w×1 | 2 / 4 | 3G / 6G | 40G / 60G | full 만 |
+| **core 합계** | 9 VM | 36 | **71G** | | 71 + 호스트 예비 24 = 95G <= 128G |
+| **full 합계** | 11 VM | 42 | **80G** | | 80 + 24 = 104G <= 128G |
 
 `00-preflight.sh`는 `sysctl -n hw.memsize`로 물리 RAM을 읽고 `VM RAM 합 + HOST_RESERVE_GB(24) > 물리 RAM`이면 실패한다.
-`full`은 128GiB 기기에서 정확히 경계값이므로 부하 테스트 중에는 권장하지 않는다.
+`full`도 24GB 여유가 남지만, CPU 오버커밋(42 vCPU / 16코어) 때문에 부하 테스트 중에는 staging을 정지하는 것을 권장한다.
 
 ## 스크립트
 
