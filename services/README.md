@@ -145,7 +145,7 @@ cd services
 ./gradlew integrationTest               # @Tag("integration") Testcontainers (Redis/Postgres/Kafka) - Docker 필요
 
 # 이미지 (build context = services/)
-docker build -f order-payment-service/Dockerfile -t registry.local:5000/ticketing/order-payment-service:0.1.0 .
+docker build -f order-payment-service/Dockerfile -t 192.168.67.28:30500/ticketing/order-payment-service:0.1.3 .
 ./regen-dockerfiles.sh                  # Dockerfile.template -> 7개 Dockerfile 재생성
 
 # 로컬 통합 기동
