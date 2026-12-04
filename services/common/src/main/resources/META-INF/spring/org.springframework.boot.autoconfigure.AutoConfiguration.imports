@@ -1,0 +1,3 @@
+com.devops.ticketing.common.web.PlatformWebAutoConfiguration
+com.devops.ticketing.common.outbox.OutboxAutoConfiguration
+com.devops.ticketing.common.kafka.PlatformKafkaAutoConfiguration

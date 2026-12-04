@@ -1,0 +1,53 @@
+# Common Cilium 1.20.5 values. Per-cluster values (cluster.name/id,
+# k8sServiceHost/Port, ipam pod CIDR) are passed with --set by scripts/04-cilium.sh.
+kubeProxyReplacement: true
+routingMode: tunnel
+tunnelProtocol: vxlan
+
+ipam:
+  mode: cluster-pool
+  operator:
+    clusterPoolIPv4MaskSize: 24
+
+# LB-IPAM + ARP announcement of LoadBalancer IPs on the Tart NAT segment
+l2announcements:
+  enabled: true
+k8sClientRateLimit:
+  qps: 20
+  burst: 40
+
+hubble:
+  enabled: true
+  relay:
+    enabled: true
+    resources:
+      requests: {cpu: 50m, memory: 64Mi}
+  ui:
+    enabled: true
+    frontend:
+      resources:
+        requests: {cpu: 20m, memory: 32Mi}
+    backend:
+      resources:
+        requests: {cpu: 20m, memory: 32Mi}
+  metrics:
+    enabled:
+      - dns
+      - drop
+      - tcp
+      - flow
+      - icmp
+      - http
+
+resources:
+  requests: {cpu: 100m, memory: 256Mi}
+envoy:
+  resources:
+    requests: {cpu: 50m, memory: 64Mi}
+operator:
+  replicas: 1
+  resources:
+    requests: {cpu: 50m, memory: 64Mi}
+
+prometheus:
+  enabled: true

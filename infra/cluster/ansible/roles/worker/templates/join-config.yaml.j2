@@ -1,0 +1,15 @@
+# Managed by Ansible. Token/hash parsed from `kubeadm token create --print-join-command`.
+apiVersion: kubeadm.k8s.io/v1beta4
+kind: JoinConfiguration
+discovery:
+  bootstrapToken:
+    apiServerEndpoint: "{{ hostvars[groups[cluster_name ~ '_cp'][0]].ansible_host }}:6443"
+    token: "{{ join_cmd.stdout | regex_search('--token (\\S+)', '\\1') | first }}"
+    caCertHashes:
+      - "{{ join_cmd.stdout | regex_search('--discovery-token-ca-cert-hash (\\S+)', '\\1') | first }}"
+nodeRegistration:
+  name: {{ inventory_hostname }}
+  criSocket: unix:///run/containerd/containerd.sock
+  kubeletExtraArgs:
+    - name: node-ip
+      value: "{{ ansible_host }}"

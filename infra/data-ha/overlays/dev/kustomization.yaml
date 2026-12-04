@@ -1,0 +1,9 @@
+# dev: 워커 1대(4vCPU/10GB). base 기본값이 dev 규모(PG 2 / Redis 3 소형 / Kafka 1 브로커)다.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+labels:
+  - pairs:
+      environment: dev
+    includeSelectors: false

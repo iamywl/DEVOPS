@@ -1,0 +1,44 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ticketing
+resources:
+- ../../base
+# Optional APM agents (OTel + Scouter); uncomment once images bundle them and observability stack is up:
+#components:
+#- ../../components/apm-agents
+replicas:
+- {name: edge-gateway, count: 1}
+- {name: queue-service, count: 1}
+- {name: catalog-search-service, count: 1}
+- {name: inventory-lock-service, count: 1}
+- {name: order-payment-service, count: 1}
+- {name: settlement-ledger-service, count: 1}
+- {name: notification-audit-worker, count: 1}
+images:
+- name: registry.local:5000/ticketing/edge-gateway
+  newTag: 0.1.0
+- name: registry.local:5000/ticketing/queue-service
+  newTag: 0.1.0
+- name: registry.local:5000/ticketing/catalog-search-service
+  newTag: 0.1.0
+- name: registry.local:5000/ticketing/inventory-lock-service
+  newTag: 0.1.0
+- name: registry.local:5000/ticketing/order-payment-service
+  newTag: 0.1.0
+- name: registry.local:5000/ticketing/settlement-ledger-service
+  newTag: 0.1.0
+- name: registry.local:5000/ticketing/notification-audit-worker
+  newTag: 0.1.0
+configMapGenerator:
+- name: app-jvm
+  behavior: merge
+  literals:
+  - JVM_BASE_OPTS=-XX:MaxRAMPercentage=70 -XX:+UseG1GC -XX:TieredStopAtLevel=1
+patches:
+- target: {kind: HorizontalPodAutoscaler}
+  patch: |-
+    - {op: replace, path: /spec/minReplicas, value: 1}
+    - {op: replace, path: /spec/maxReplicas, value: 2}
+- target: {kind: PodDisruptionBudget}
+  patch: |-
+    - {op: replace, path: /spec/minAvailable, value: 0}

@@ -9,9 +9,9 @@
 | Phase | 단계명 | 담당 에이전트 | 상태 | 검증 게이트 | 비고 |
 |---|---|---|---|---|---|
 | **Setup** | 레포 초기화 · 개발계획 · Claude 멀티에이전트 구성 | Architect | ✅ DONE | — | `DEVELOPMENT_PLAN.md`, `.claude/` 완료 |
-| **Phase 0** | 기반 환경 점검 (`IaC_apple_sillicon` 클러스터/CLI/용량) | Architect · Infra | ⬜ TODO | Gate 0 | — |
-| **Phase 1** | 데이터·메시징 HA (CNPG · Redis Sentinel · Kafka KRaft) | Infra/DevOps | ⬜ TODO | Gate 1 | — |
-| **Phase 2** | 7대 고트래픽 MSA & 미들웨어 (CQRS · Lua · Outbox · Saga) | MSA Backend · Infra | ⬜ TODO | Gate 2 | — |
+| **Phase 0** | 기반 환경 점검 (`IaC_apple_sillicon` 클러스터/CLI/용량) | Architect · Infra | 🟡 코드 작성 완료 · Mac 미실행 | Gate 0 | `infra/cluster/` — shellcheck·ansible syntax·helm template 통과, VM/kubeadm 실행 전 |
+| **Phase 1** | 데이터·메시징 HA (CNPG · Redis Sentinel · Kafka KRaft) | Infra/DevOps | 🟡 코드 작성 완료 · Mac 미실행 | Gate 1 | `infra/data-ha/` — kustomize·kubeconform(CRD 스키마 포함) 통과, 클러스터 배포 전 |
+| **Phase 2** | 7대 고트래픽 MSA & 미들웨어 (CQRS · Lua · Outbox · Saga) | MSA Backend · Infra | 🟡 코드 작성 완료 · 통합테스트 미실행 | Gate 2 | `services/` + `infra/k8s/` — `./gradlew build` 단위테스트 35/35 통과(Linux), Testcontainers·docker build·trivy 미실행 |
 | **Phase 3** | DevSecOps & GitOps (TF · Ansible · Vault · Trivy · Gatekeeper · Rollouts) | DevSecOps · Infra | ⬜ TODO | Gate 3 | — |
 | **Phase 4** | 5-Pillar Observability (Prom · Loki · OTel/Tempo · Hubble · Scouter) | Observability | ⬜ TODO | Gate 4 | — |
 | **Phase 5** | SRE 부하 테스트 (k6) · Chaos Mesh · 장애 런북 | SRE/Chaos | ⬜ TODO | Gate 5 | — |

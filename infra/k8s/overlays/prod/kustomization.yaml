@@ -1,0 +1,199 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ticketing
+resources:
+- ../../base
+# Optional APM agents (OTel + Scouter); uncomment once images bundle them and observability stack is up:
+#components:
+#- ../../components/apm-agents
+replicas:
+- {name: edge-gateway, count: 3}
+- {name: queue-service, count: 3}
+- {name: catalog-search-service, count: 3}
+- {name: inventory-lock-service, count: 3}
+- {name: order-payment-service, count: 3}
+- {name: settlement-ledger-service, count: 2}
+- {name: notification-audit-worker, count: 2}
+images:
+- name: registry.local:5000/ticketing/edge-gateway
+  newTag: 0.1.0
+- name: registry.local:5000/ticketing/queue-service
+  newTag: 0.1.0
+- name: registry.local:5000/ticketing/catalog-search-service
+  newTag: 0.1.0
+- name: registry.local:5000/ticketing/inventory-lock-service
+  newTag: 0.1.0
+- name: registry.local:5000/ticketing/order-payment-service
+  newTag: 0.1.0
+- name: registry.local:5000/ticketing/settlement-ledger-service
+  newTag: 0.1.0
+- name: registry.local:5000/ticketing/notification-audit-worker
+  newTag: 0.1.0
+configMapGenerator:
+- name: app-jvm
+  behavior: merge
+  literals:
+  - JVM_BASE_OPTS=-XX:MaxRAMPercentage=75 -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp
+patches:
+- target: {kind: HorizontalPodAutoscaler, name: edge-gateway}
+  patch: |-
+    - {op: replace, path: /spec/minReplicas, value: 3}
+- target: {kind: PodDisruptionBudget, name: edge-gateway}
+  patch: |-
+    - {op: replace, path: /spec/minAvailable, value: 2}
+- target: {kind: Deployment, name: edge-gateway}
+  patch: |-
+    - op: add
+      path: /spec/template/spec/topologySpreadConstraints
+      value:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector: {matchLabels: {app.kubernetes.io/name: edge-gateway}}
+    - op: add
+      path: /spec/template/spec/affinity
+      value:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector: {matchLabels: {app.kubernetes.io/name: edge-gateway}}
+- target: {kind: HorizontalPodAutoscaler, name: queue-service}
+  patch: |-
+    - {op: replace, path: /spec/minReplicas, value: 3}
+- target: {kind: PodDisruptionBudget, name: queue-service}
+  patch: |-
+    - {op: replace, path: /spec/minAvailable, value: 2}
+- target: {kind: Deployment, name: queue-service}
+  patch: |-
+    - op: add
+      path: /spec/template/spec/topologySpreadConstraints
+      value:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector: {matchLabels: {app.kubernetes.io/name: queue-service}}
+    - op: add
+      path: /spec/template/spec/affinity
+      value:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector: {matchLabels: {app.kubernetes.io/name: queue-service}}
+- target: {kind: HorizontalPodAutoscaler, name: catalog-search-service}
+  patch: |-
+    - {op: replace, path: /spec/minReplicas, value: 3}
+- target: {kind: PodDisruptionBudget, name: catalog-search-service}
+  patch: |-
+    - {op: replace, path: /spec/minAvailable, value: 2}
+- target: {kind: Deployment, name: catalog-search-service}
+  patch: |-
+    - op: add
+      path: /spec/template/spec/topologySpreadConstraints
+      value:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector: {matchLabels: {app.kubernetes.io/name: catalog-search-service}}
+    - op: add
+      path: /spec/template/spec/affinity
+      value:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector: {matchLabels: {app.kubernetes.io/name: catalog-search-service}}
+- target: {kind: HorizontalPodAutoscaler, name: inventory-lock-service}
+  patch: |-
+    - {op: replace, path: /spec/minReplicas, value: 3}
+- target: {kind: PodDisruptionBudget, name: inventory-lock-service}
+  patch: |-
+    - {op: replace, path: /spec/minAvailable, value: 2}
+- target: {kind: Deployment, name: inventory-lock-service}
+  patch: |-
+    - op: add
+      path: /spec/template/spec/topologySpreadConstraints
+      value:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector: {matchLabels: {app.kubernetes.io/name: inventory-lock-service}}
+    - op: add
+      path: /spec/template/spec/affinity
+      value:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector: {matchLabels: {app.kubernetes.io/name: inventory-lock-service}}
+- target: {kind: HorizontalPodAutoscaler, name: order-payment-service}
+  patch: |-
+    - {op: replace, path: /spec/minReplicas, value: 3}
+- target: {kind: PodDisruptionBudget, name: order-payment-service}
+  patch: |-
+    - {op: replace, path: /spec/minAvailable, value: 2}
+- target: {kind: Deployment, name: order-payment-service}
+  patch: |-
+    - op: add
+      path: /spec/template/spec/topologySpreadConstraints
+      value:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector: {matchLabels: {app.kubernetes.io/name: order-payment-service}}
+    - op: add
+      path: /spec/template/spec/affinity
+      value:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector: {matchLabels: {app.kubernetes.io/name: order-payment-service}}
+- target: {kind: HorizontalPodAutoscaler, name: settlement-ledger-service}
+  patch: |-
+    - {op: replace, path: /spec/minReplicas, value: 2}
+- target: {kind: Deployment, name: settlement-ledger-service}
+  patch: |-
+    - op: add
+      path: /spec/template/spec/topologySpreadConstraints
+      value:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector: {matchLabels: {app.kubernetes.io/name: settlement-ledger-service}}
+    - op: add
+      path: /spec/template/spec/affinity
+      value:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector: {matchLabels: {app.kubernetes.io/name: settlement-ledger-service}}
+- target: {kind: HorizontalPodAutoscaler, name: notification-audit-worker}
+  patch: |-
+    - {op: replace, path: /spec/minReplicas, value: 2}
+- target: {kind: Deployment, name: notification-audit-worker}
+  patch: |-
+    - op: add
+      path: /spec/template/spec/topologySpreadConstraints
+      value:
+      - maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+        labelSelector: {matchLabels: {app.kubernetes.io/name: notification-audit-worker}}
+    - op: add
+      path: /spec/template/spec/affinity
+      value:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              labelSelector: {matchLabels: {app.kubernetes.io/name: notification-audit-worker}}

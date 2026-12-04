@@ -1,0 +1,81 @@
+# CNPG Database CR (선언적 DB 프로비저닝). owner 롤은 Cluster.spec.managed.roles 에서 생성된다.
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: pg-main-catalog
+  labels:
+    app.kubernetes.io/name: pg-main
+    app.kubernetes.io/component: database
+spec:
+  cluster:
+    name: pg-main
+  name: catalog
+  owner: catalog_app
+  encoding: UTF8
+  ensure: present
+  databaseReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: pg-main-inventory
+  labels:
+    app.kubernetes.io/name: pg-main
+    app.kubernetes.io/component: database
+spec:
+  cluster:
+    name: pg-main
+  name: inventory
+  owner: inventory_app
+  encoding: UTF8
+  ensure: present
+  databaseReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: pg-main-orders
+  labels:
+    app.kubernetes.io/name: pg-main
+    app.kubernetes.io/component: database
+spec:
+  cluster:
+    name: pg-main
+  name: orders
+  owner: order_app
+  encoding: UTF8
+  ensure: present
+  databaseReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: pg-main-ledger
+  labels:
+    app.kubernetes.io/name: pg-main
+    app.kubernetes.io/component: database
+spec:
+  cluster:
+    name: pg-main
+  name: ledger
+  owner: ledger_app
+  encoding: UTF8
+  ensure: present
+  databaseReclaimPolicy: retain
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: pg-main-audit
+  labels:
+    app.kubernetes.io/name: pg-main
+    app.kubernetes.io/component: database
+spec:
+  cluster:
+    name: pg-main
+  name: audit
+  owner: audit_app
+  encoding: UTF8
+  ensure: present
+  databaseReclaimPolicy: retain

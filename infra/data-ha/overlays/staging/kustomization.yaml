@@ -1,0 +1,18 @@
+# staging: 워커 1대(4vCPU/6GB) -> dev 보다 더 작게. 앱 7개 + 관측 에이전트 여유 확보가 목적.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+labels:
+  - pairs:
+      environment: staging
+    includeSelectors: false
+configMapGenerator:
+  - name: redis-tuning
+    behavior: merge
+    literals:
+      - maxmemory=48mb
+patches:
+  - path: patch-cnpg.yaml
+  - path: patch-redis.yaml
+  - path: patch-kafka.yaml

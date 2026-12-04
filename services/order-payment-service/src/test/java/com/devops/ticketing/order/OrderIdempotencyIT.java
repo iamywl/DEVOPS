@@ -1,0 +1,248 @@
+package com.devops.ticketing.order;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.sun.net.httpserver.HttpServer;
+import java.math.BigDecimal;
+import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.context.TestConfiguration;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Import;
+import org.springframework.context.annotation.Primary;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+
+/**
+ * Zero duplicate charge / zero oversell at the order layer, with a stub inventory HTTP server and real PostgreSQL.
+ * Needs Docker: ./gradlew :order-payment-service:integrationTest
+ */
+@Tag("integration")
+@Testcontainers
+@SpringBootTest(properties = {"platform.outbox.relay.enabled=false", "spring.kafka.listener.auto-startup=false"})
+@Import(OrderIdempotencyIT.TestGateway.class)
+class OrderIdempotencyIT {
+
+    @Container
+    static final PostgreSQLContainer PG = new PostgreSQLContainer("postgres:17.12-alpine");
+
+    // ---- stub inventory ----------------------------------------------------------------------------------------
+    static final AtomicInteger stock = new AtomicInteger();
+    static final AtomicInteger reserveCalls = new AtomicInteger();
+    static final AtomicBoolean inventoryDown = new AtomicBoolean();
+    static final Map<String, String> reservations = new ConcurrentHashMap<>();
+    static final ObjectMapper MAPPER = new ObjectMapper();
+    static HttpServer server;
+
+    static {
+        try {
+            server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+            server.setExecutor(Executors.newFixedThreadPool(64));
+            server.createContext("/internal/inventory/reservations", ex -> {
+                String path = ex.getRequestURI().getPath();
+                byte[] in = ex.getRequestBody().readAllBytes();
+                int code;
+                String body = "{}";
+                if (inventoryDown.get()) {
+                    code = 500;
+                } else if (path.endsWith("/confirm")) {
+                    code = 200;
+                } else {
+                    reserveCalls.incrementAndGet();
+                    JsonNode n = MAPPER.readTree(in);
+                    String orderId = n.get("orderId").asText();
+                    synchronized (stock) {
+                        String existing = reservations.get(orderId);
+                        if (existing != null) {
+                            code = 200;
+                            body = "{\"reservationId\":\"" + existing + "\",\"expiresAt\":\"2099-01-01T00:00:00Z\"}";
+                        } else if (stock.get() > 0) {
+                            stock.decrementAndGet();
+                            String id = UUID.randomUUID().toString();
+                            reservations.put(orderId, id);
+                            code = 201;
+                            body = "{\"reservationId\":\"" + id + "\",\"expiresAt\":\"2099-01-01T00:00:00Z\"}";
+                        } else {
+                            code = 409;
+                        }
+                    }
+                }
+                byte[] out = body.getBytes(StandardCharsets.UTF_8);
+                ex.getResponseHeaders().add("Content-Type", "application/json");
+                ex.sendResponseHeaders(code, out.length == 0 ? -1 : out.length);
+                try (var os = ex.getResponseBody()) { os.write(out); }
+            });
+            server.start();
+        } catch (java.io.IOException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
+    @AfterAll
+    static void stopServer() {
+        server.stop(0);
+    }
+
+    // ---- controllable payment gateway -------------------------------------------------------------------------
+    static final AtomicBoolean declineAll = new AtomicBoolean();
+    static final AtomicInteger charges = new AtomicInteger();
+
+    @TestConfiguration
+    static class TestGateway {
+        @Bean
+        @Primary
+        PaymentGateway testGateway() {
+            Map<String, PaymentGateway.Result> byOrder = new ConcurrentHashMap<>();
+            return new PaymentGateway() {
+                @Override public Result charge(String orderId, BigDecimal amount) {
+                    return byOrder.computeIfAbsent(orderId, id -> {
+                        charges.incrementAndGet();
+                        return declineAll.get() ? new Result(false, null, "DECLINED_TEST") : new Result(true, "ref-" + id, null);
+                    });
+                }
+                @Override public void refund(String ref) {}
+            };
+        }
+    }
+
+    @DynamicPropertySource
+    static void props(DynamicPropertyRegistry r) {
+        r.add("spring.datasource.url", PG::getJdbcUrl);
+        r.add("spring.datasource.username", PG::getUsername);
+        r.add("spring.datasource.password", PG::getPassword);
+        r.add("orders.inventory.base-url", () -> "http://127.0.0.1:" + server.getAddress().getPort());
+    }
+
+    @Autowired OrderService service;
+    @Autowired JdbcTemplate jdbc;
+
+    @BeforeEach
+    void reset() {
+        jdbc.execute("TRUNCATE orders, payments, idempotency_keys, outbox");
+        stock.set(0);
+        reserveCalls.set(0);
+        charges.set(0);
+        inventoryDown.set(false);
+        declineAll.set(false);
+        reservations.clear();
+    }
+
+    private static OrderRequest req(String user) {
+        return new OrderRequest("evt-1001", "VIP", 1, new BigDecimal("220000.00"), "KRW", user);
+    }
+
+    @Test
+    void twentyConcurrentRequestsWithTheSameKeyExecuteExactlyOnce() throws Exception {
+        stock.set(5);
+        List<OrderService.Outcome> outcomes = concurrently(20, i -> service.place("same-key-1", req("u1")));
+        assertThat(outcomes).allSatisfy(o -> assertThat(o.status()).isEqualTo(201));
+        assertThat(outcomes.stream().map(OrderService.Outcome::body).distinct()).hasSize(1);
+        assertThat(outcomes.stream().filter(o -> !o.replay())).as("exactly one real execution").hasSize(1);
+
+        assertThat(count("orders")).isEqualTo(1);
+        assertThat(count("payments")).as("no duplicate charge").isEqualTo(1);
+        assertThat(count("outbox")).as("order.created + order.paid").isEqualTo(2);
+        assertThat(reserveCalls.get()).isEqualTo(1);
+        assertThat(charges.get()).isEqualTo(1);
+        assertThat(stock.get()).isEqualTo(4);
+    }
+
+    @Test
+    void sameKeyWithDifferentBodyIsRejectedWith422() {
+        stock.set(5);
+        assertThat(service.place("k-422", req("u1")).status()).isEqualTo(201);
+        var other = new OrderRequest("evt-1001", "VIP", 2, new BigDecimal("440000.00"), "KRW", "u1");
+        assertThat(service.place("k-422", other).status()).isEqualTo(422);
+        assertThat(count("orders")).isEqualTo(1);
+    }
+
+    @Test
+    void hundredThreadsAgainstStock30_exactly30Paid_oversellZero() throws Exception {
+        stock.set(30);
+        List<OrderService.Outcome> outcomes = concurrently(100, i -> service.place("key-" + i, req("user-" + i)));
+        long paid = outcomes.stream().filter(o -> o.status() == 201).count();
+        long soldOut = outcomes.stream().filter(o -> o.status() == 409).count();
+        assertThat(paid).isEqualTo(30);
+        assertThat(soldOut).isEqualTo(70);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM orders WHERE status = 'PAID'", Integer.class)).isEqualTo(30);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM payments WHERE status = 'SUCCEEDED'", Integer.class)).as("one charge per paid order").isEqualTo(30);
+        assertThat(jdbc.queryForObject("SELECT count(*) FROM outbox WHERE topic = 'order.paid'", Integer.class)).isEqualTo(30);
+        assertThat(stock.get()).isZero();
+        assertThat(charges.get()).isEqualTo(30);
+    }
+
+    @Test
+    void paymentFailureWritesPaymentFailedOutboxAndReplayDoesNotRecharge() {
+        stock.set(3);
+        declineAll.set(true);
+        var first = service.place("k-fail", req("u1"));
+        assertThat(first.status()).isEqualTo(402);
+        assertThat(jdbc.queryForObject("SELECT status FROM orders", String.class)).isEqualTo("PAYMENT_FAILED");
+        assertThat(jdbc.queryForList("SELECT topic FROM outbox ORDER BY id", String.class)).containsExactly("order.created", "payment.failed");
+
+        declineAll.set(false);
+        var replay = service.place("k-fail", req("u1"));
+        assertThat(replay.status()).isEqualTo(402);
+        assertThat(replay.replay()).isTrue();
+        assertThat(charges.get()).isEqualTo(1);
+    }
+
+    @Test
+    void inventoryOutageReturns503AndTheKeyCanBeRetried() {
+        stock.set(3);
+        inventoryDown.set(true);
+        assertThat(service.place("k-down", req("u1")).status()).isEqualTo(503);
+        assertThat(count("idempotency_keys")).as("claim released after transient failure").isZero();
+
+        inventoryDown.set(false);
+        assertThat(service.place("k-down", req("u1")).status()).isEqualTo(201);
+        assertThat(count("orders")).isEqualTo(1);
+    }
+
+    private int count(String table) {
+        return jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class);
+    }
+
+    private interface Call<T> { T run(int i) throws Exception; }
+
+    private static <T> List<T> concurrently(int n, Call<T> call) throws Exception {
+        ExecutorService pool = Executors.newFixedThreadPool(n);
+        CountDownLatch go = new CountDownLatch(1);
+        List<Future<T>> fs = new ArrayList<>();
+        for (int i = 0; i < n; i++) {
+            final int idx = i;
+            fs.add(pool.submit(() -> {
+                go.await();
+                return call.run(idx);
+            }));
+        }
+        go.countDown();
+        List<T> out = new ArrayList<>();
+        for (Future<T> f : fs) out.add(f.get());
+        pool.shutdown();
+        return out;
+    }
+}

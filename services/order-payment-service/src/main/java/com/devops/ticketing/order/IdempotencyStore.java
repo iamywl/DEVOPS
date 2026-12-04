@@ -1,0 +1,76 @@
+package com.devops.ticketing.order;
+
+import java.time.Duration;
+import java.util.List;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Repository;
+
+/**
+ * {@code Idempotency-Key} registry. The PRIMARY KEY on {@code idempotency_key} is the arbiter: of N concurrent
+ * requests with the same key exactly one INSERT wins and executes; the others observe the row.
+ * All methods except {@link #complete} run in their own autocommit statement so a claim is immediately visible.
+ */
+@Repository
+public class IdempotencyStore {
+
+    public enum Claim { ACQUIRED, COMPLETED, IN_PROGRESS, MISMATCH }
+
+    public record Stored(Claim claim, int responseStatus, String responseBody) {
+        static Stored of(Claim c) { return new Stored(c, 0, null); }
+    }
+
+    private final JdbcTemplate jdbc;
+    private final OrderProperties props;
+
+    public IdempotencyStore(JdbcTemplate jdbc, OrderProperties props) {
+        this.jdbc = jdbc;
+        this.props = props;
+    }
+
+    public Stored claim(String key, String requestHash) {
+        int inserted = jdbc.update(
+                "INSERT INTO idempotency_keys(idempotency_key, request_hash, status) VALUES (?, ?, 'IN_PROGRESS') ON CONFLICT DO NOTHING",
+                key, requestHash);
+        if (inserted == 1) return Stored.of(Claim.ACQUIRED);
+
+        List<Object[]> rows = jdbc.query(
+                "SELECT request_hash, status, response_status, response_body FROM idempotency_keys WHERE idempotency_key = ?",
+                (rs, i) -> new Object[] {rs.getString(1), rs.getString(2), rs.getInt(3), rs.getString(4)}, key);
+        if (rows.isEmpty()) return claim(key, requestHash); // owner released the key between our INSERT and SELECT
+        Object[] r = rows.get(0);
+        if (!requestHash.equals(((String) r[0]).trim())) return Stored.of(Claim.MISMATCH);
+        if ("COMPLETED".equals(r[1])) return new Stored(Claim.COMPLETED, (Integer) r[2], (String) r[3]);
+
+        // IN_PROGRESS: take over only if the owner looks dead (crash) - compare-and-set on locked_at
+        int taken = jdbc.update(
+                "UPDATE idempotency_keys SET locked_at = now() WHERE idempotency_key = ? AND status = 'IN_PROGRESS' "
+                        + "AND locked_at < now() - (? * interval '1 millisecond')",
+                key, props.idempotency().staleAfter().toMillis());
+        return Stored.of(taken == 1 ? Claim.ACQUIRED : Claim.IN_PROGRESS);
+    }
+
+    /** Must run inside the same transaction as the order + outbox rows. */
+    public void complete(String key, int status, String body, java.util.UUID orderId) {
+        jdbc.update("UPDATE idempotency_keys SET status = 'COMPLETED', response_status = ?, response_body = ?, order_id = ?, "
+                + "completed_at = now() WHERE idempotency_key = ?", status, body, orderId, key);
+    }
+
+    /** Transient failure: free the key so the client can retry with the same key. */
+    public void release(String key) {
+        jdbc.update("DELETE FROM idempotency_keys WHERE idempotency_key = ? AND status = 'IN_PROGRESS'", key);
+    }
+
+    public Stored load(String key) {
+        List<Stored> l = jdbc.query("SELECT status, response_status, response_body FROM idempotency_keys WHERE idempotency_key = ?",
+                (rs, i) -> "COMPLETED".equals(rs.getString(1))
+                        ? new Stored(Claim.COMPLETED, rs.getInt(2), rs.getString(3)) : Stored.of(Claim.IN_PROGRESS), key);
+        return l.isEmpty() ? null : l.get(0);
+    }
+
+    @Scheduled(cron = "0 17 * * * *")
+    public void purgeOld() {
+        Duration d = props.idempotency().retention();
+        jdbc.update("DELETE FROM idempotency_keys WHERE status = 'COMPLETED' AND created_at < now() - (? * interval '1 second')", d.toSeconds());
+    }
+}

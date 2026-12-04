@@ -1,0 +1,164 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: edge-gateway
+  labels: &labels
+    app.kubernetes.io/name: edge-gateway
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: gateway
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: edge-gateway
+  template:
+    metadata:
+      labels: *labels
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9090"
+        prometheus.io/path: /actuator/prometheus
+    spec:
+      serviceAccountName: edge-gateway
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: edge-gateway
+        image: registry.local:5000/ticketing/edge-gateway:0.1.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - {name: http, containerPort: 8081}
+        - {name: http-mgmt, containerPort: 9090}
+        env:
+          - name: SPRING_PROFILES_ACTIVE
+            value: "k8s"
+          - name: SERVER_PORT
+            value: "8081"
+          - name: MANAGEMENT_SERVER_PORT
+            value: "9090"
+          - name: OBJ_NAME
+            valueFrom:
+              fieldRef:
+                fieldPath: metadata.labels['app.kubernetes.io/name']
+          - name: JVM_BASE_OPTS
+            valueFrom:
+              configMapKeyRef:
+                name: app-jvm
+                key: JVM_BASE_OPTS
+          - name: JVM_AGENT_OPTS
+            valueFrom:
+              configMapKeyRef:
+                name: app-jvm
+                key: JVM_AGENT_OPTS
+          - name: JAVA_TOOL_OPTIONS
+            value: "$(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)"
+          - name: REDIS_SENTINEL_NODES
+            value: "redis-sentinel.data.svc:26379"
+          - name: REDIS_SENTINEL_MASTER
+            value: "mymaster"
+          - name: REDIS_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: redis-auth
+                key: password
+          - name: ADMISSION_HMAC_SECRET
+            valueFrom:
+              secretKeyRef:
+                name: queue-admission-hmac
+                key: secret
+          - name: CATALOG_URI
+            value: "http://catalog-search-service:8080"
+          - name: QUEUE_URI
+            value: "http://queue-service:8080"
+          - name: ORDER_URI
+            value: "http://order-payment-service:8080"
+          - name: LEDGER_URI
+            value: "http://settlement-ledger-service:8080"
+        startupProbe:
+          httpGet: {path: /actuator/health/liveness, port: 9090}
+          periodSeconds: 5
+          failureThreshold: 36
+          timeoutSeconds: 3
+        livenessProbe:
+          httpGet: {path: /actuator/health/liveness, port: 9090}
+          periodSeconds: 10
+          failureThreshold: 3
+          timeoutSeconds: 3
+        readinessProbe:
+          httpGet: {path: /actuator/health/readiness, port: 9090}
+          periodSeconds: 10
+          failureThreshold: 3
+          timeoutSeconds: 3
+        resources:
+          requests: {cpu: 250m, memory: 512Mi}
+          limits: {cpu: "1", memory: 768Mi}
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 10001
+          runAsGroup: 10001
+          capabilities:
+            drop: [ALL]
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+        - {name: tmp, mountPath: /tmp}
+      - name: nginx
+        image: nginxinc/nginx-unprivileged:1.28.0-alpine
+        imagePullPolicy: IfNotPresent
+        args: ["nginx", "-g", "daemon off;"]
+        ports:
+        - {name: https, containerPort: 8443}
+        - {name: http-edge, containerPort: 8080}
+        - {name: http-nginx-mgmt, containerPort: 8082}
+        startupProbe:
+          httpGet: {path: /healthz, port: 8082}
+          periodSeconds: 2
+          failureThreshold: 30
+        livenessProbe:
+          httpGet: {path: /healthz, port: 8082}
+          periodSeconds: 10
+          failureThreshold: 3
+        readinessProbe:
+          httpGet: {path: /healthz, port: 8082}
+          periodSeconds: 5
+          failureThreshold: 3
+        resources:
+          requests: {cpu: 100m, memory: 64Mi}
+          limits: {cpu: 500m, memory: 128Mi}
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 10001
+          runAsGroup: 10001
+          capabilities:
+            drop: [ALL]
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+        - {name: tmp, mountPath: /tmp}
+        - {name: nginx-conf, mountPath: /etc/nginx/nginx.conf, subPath: nginx.conf, readOnly: true}
+        - {name: tls, mountPath: /etc/nginx/tls, readOnly: true}
+      volumes:
+      - name: tmp
+        emptyDir: {sizeLimit: 256Mi}
+      - name: nginx-conf
+        configMap:
+          name: edge-gateway-nginx
+      - name: tls
+        secret:
+          secretName: edge-gateway-tls
+          defaultMode: 0440

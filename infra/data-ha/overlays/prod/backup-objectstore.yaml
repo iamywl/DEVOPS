@@ -1,0 +1,24 @@
+# Barman Cloud Plugin (v0.16.0, cnpg-system 에 설치) 용 ObjectStore.
+# 대상: platform 클러스터 MinIO (Cilium LB IPAM 고정 IP). 자격증명 Secret minio-backup-creds 는 scripts/create-secrets.sh prod 가 생성.
+apiVersion: barmancloud.cnpg.io/v1
+kind: ObjectStore
+metadata:
+  name: minio-store
+  labels:
+    app.kubernetes.io/name: pg-main
+spec:
+  retentionPolicy: 14d
+  configuration:
+    destinationPath: s3://cnpg-backups/
+    endpointURL: http://192.168.64.200:9000
+    s3Credentials:
+      accessKeyId:
+        name: minio-backup-creds
+        key: ACCESS_KEY_ID
+      secretAccessKey:
+        name: minio-backup-creds
+        key: ACCESS_SECRET_KEY
+    wal:
+      compression: gzip
+    data:
+      compression: gzip

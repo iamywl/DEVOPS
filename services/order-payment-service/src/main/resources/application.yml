@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: order-payment-service
+  config:
+    import: classpath:platform-common.yml
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/orders}
+    username: ${DB_USERNAME:order_app}
+    password: ${DB_PASSWORD:}
+    hikari:
+      pool-name: orders-write
+      maximum-pool-size: ${DB_POOL_MAX:30}
+      minimum-idle: ${DB_POOL_MIN_IDLE:5}
+      connection-timeout: 3000
+      max-lifetime: 1500000
+
+server:
+  port: ${SERVER_PORT:8080}
+  tomcat:
+    threads:
+      max: ${TOMCAT_MAX_THREADS:200}
+management:
+  server:
+    port: ${MANAGEMENT_SERVER_PORT:8081}
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState,db
+
+platform:
+  outbox:
+    enabled: true
+    relay:
+      enabled: true
+      batch-size: 100
+      poll-interval-ms: 200
+
+orders:
+  inventory:
+    base-url: ${INVENTORY_BASE_URL:http://localhost:8083}
+    connect-timeout: 500ms
+    read-timeout: 2s
+  idempotency:
+    wait-timeout: 5s          # a concurrent duplicate waits this long for the first request to finish
+    poll-interval: 50ms
+    stale-after: 60s          # an IN_PROGRESS claim older than this is considered crashed and may be taken over
+    retention: 24h
+
+# SIMULATION ONLY - there is no real payment provider. Used to exercise the Saga compensation path.
+payment:
+  mock:
+    failure-rate: ${PAYMENT_MOCK_FAILURE_RATE:0.0}   # 0.0 .. 1.0 probability of a declined charge
+    latency-ms: ${PAYMENT_MOCK_LATENCY_MS:50}
+    jitter-ms: ${PAYMENT_MOCK_JITTER_MS:20}

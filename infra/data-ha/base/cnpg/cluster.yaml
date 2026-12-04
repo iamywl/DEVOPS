@@ -1,0 +1,103 @@
+# CloudNativePG Cluster (operator 1.30.2, PostgreSQL 17).
+# 기본값은 dev/staging 규모. prod 는 overlays/prod 에서 패치한다.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg-main
+  labels:
+    app.kubernetes.io/name: pg-main
+    app.kubernetes.io/component: postgres
+    app.kubernetes.io/part-of: ticketing-platform
+spec:
+  description: "Ticketing platform main PostgreSQL (primary + hot standby)"
+  instances: 2
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.11
+  imagePullPolicy: IfNotPresent
+  primaryUpdateStrategy: unsupervised
+  primaryUpdateMethod: switchover
+  enablePDB: true            # 오퍼레이터가 PDB(primary / replicas)를 관리
+  enableSuperuserAccess: false
+
+  storage:
+    storageClass: local-path
+    size: 5Gi
+  walStorage:
+    storageClass: local-path
+    size: 2Gi
+
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: "1"
+      memory: 768Mi
+
+  postgresql:
+    parameters:
+      max_connections: "100"
+      shared_buffers: 128MB
+      effective_cache_size: 384MB
+      work_mem: 4MB
+      maintenance_work_mem: 64MB
+      wal_compression: "on"
+      max_wal_size: 1GB
+      min_wal_size: 256MB
+      checkpoint_completion_target: "0.9"
+      random_page_cost: "1.1"
+      log_min_duration_statement: "500"
+      log_checkpoints: "on"
+      log_lock_waits: "on"
+
+  affinity:
+    enablePodAntiAffinity: true
+    topologyKey: kubernetes.io/hostname
+    podAntiAffinityType: preferred   # dev/staging 은 워커가 1대 -> preferred. prod 는 required 로 패치.
+
+  # 앱 롤: 비밀번호는 basic-auth Secret(pg-*-app, 라벨 cnpg.io/reload=true) 에서 읽는다.
+  managed:
+    roles:
+      - name: catalog_app
+        ensure: present
+        login: true
+        inherit: true
+        connectionLimit: 40
+        comment: catalog-search-service
+        passwordSecret:
+          name: pg-catalog-app
+      - name: inventory_app
+        ensure: present
+        login: true
+        inherit: true
+        connectionLimit: 40
+        comment: inventory-lock-service
+        passwordSecret:
+          name: pg-inventory-app
+      - name: order_app
+        ensure: present
+        login: true
+        inherit: true
+        connectionLimit: 40
+        comment: order-payment-service
+        passwordSecret:
+          name: pg-orders-app
+      - name: ledger_app
+        ensure: present
+        login: true
+        inherit: true
+        connectionLimit: 40
+        comment: settlement-ledger-service
+        passwordSecret:
+          name: pg-ledger-app
+      - name: audit_app
+        ensure: present
+        login: true
+        inherit: true
+        connectionLimit: 40
+        comment: notification-audit-worker
+        passwordSecret:
+          name: pg-audit-app
+
+  # Phase 4(관측성)에서 true 로 전환 (Prometheus Operator 의 PodMonitor CRD 필요).
+  monitoring:
+    enablePodMonitor: false

@@ -1,0 +1,48 @@
+spring:
+  application:
+    name: settlement-ledger-service
+  config:
+    import: classpath:platform-common.yml
+  datasource:                       # WRITE pool (DB_URL -> pg-main-rw): consumer, Flyway, partition DDL, outbox
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/ledger}
+    username: ${DB_USERNAME:ledger_app}
+    password: ${DB_PASSWORD:}
+    hikari:
+      pool-name: ledger-write
+      maximum-pool-size: ${DB_POOL_MAX:15}
+      minimum-idle: 3
+      connection-timeout: 3000
+
+server:
+  port: ${SERVER_PORT:8080}
+management:
+  server:
+    port: ${MANAGEMENT_SERVER_PORT:8081}
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState,db
+
+platform:
+  outbox:
+    enabled: true
+  kafka:
+    retry:
+      enabled: true
+
+ledger:
+  read-datasource:                  # READ pool (DB_READ_URL -> pg-main-ro): reconciliation API
+    url: ${DB_READ_URL:${DB_URL:jdbc:postgresql://localhost:5432/ledger}}
+    username: ${DB_USERNAME:ledger_app}
+    password: ${DB_PASSWORD:}
+    hikari:
+      pool-name: ledger-read
+      maximum-pool-size: ${DB_READ_POOL_MAX:8}
+      minimum-idle: 1
+      connection-timeout: 2000
+      read-only: true
+  fee-rate: ${LEDGER_FEE_RATE:0.03}              # platform fee booked to 4100, rest to 4000
+  business-zone: ${LEDGER_BUSINESS_ZONE:Asia/Seoul}
+  partitions-ahead: 12
+  reconcile-cron: "0 30 3 * * *"                 # nightly: reconcile yesterday

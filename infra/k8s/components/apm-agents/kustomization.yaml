@@ -1,0 +1,27 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+# OPTIONAL: enable by adding `components: [../../components/apm-agents]` to an overlay (see commented line in overlays).
+# Requires images that bundle /opt/agents/opentelemetry-javaagent.jar and /opt/agents/scouter/agent.java/scouter.agent.jar.
+configMapGenerator:
+- name: app-jvm
+  behavior: merge
+  literals:
+  - JVM_AGENT_OPTS=-javaagent:/opt/agents/opentelemetry-javaagent.jar -javaagent:/opt/agents/scouter/agent.java/scouter.agent.jar -Dscouter.config=/tmp/scouter.conf -Dlog_dir=/tmp/scouter -Dnet_collector_ip=scouter-server.observability.svc
+patches:
+- target: {kind: Deployment}
+  patch: |-
+    - op: add
+      path: /spec/template/spec/containers/0/env/-
+      value: {name: OTEL_SERVICE_NAME, valueFrom: {fieldRef: {fieldPath: "metadata.labels['app.kubernetes.io/name']"}}}
+    - op: add
+      path: /spec/template/spec/containers/0/env/-
+      value: {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector.observability.svc:4317"}
+    - op: add
+      path: /spec/template/spec/containers/0/env/-
+      value: {name: OTEL_EXPORTER_OTLP_PROTOCOL, value: grpc}
+    - op: add
+      path: /spec/template/spec/containers/0/env/-
+      value: {name: OTEL_RESOURCE_ATTRIBUTES, value: "service.namespace=ticketing"}
+    - op: add
+      path: /spec/template/spec/containers/0/env/-
+      value: {name: MANAGEMENT_TRACING_ENABLED, value: "false"}

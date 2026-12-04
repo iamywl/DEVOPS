@@ -1,0 +1,13 @@
+# cloudnative-pg chart 0.29.2 (operator 1.30.2). 클러스터 전역 감시(기본) — data 네임스페이스의 Cluster 를 관리.
+replicaCount: 1
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+crds:
+  create: true
+monitoring:
+  podMonitorEnabled: false   # Phase 4 에서 true

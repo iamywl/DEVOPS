@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Namespace `ticketing` and all Secrets are created by infra/data-ha (not here).
+namespace: ticketing
+resources:
+- edge-gateway
+- queue-service
+- catalog-search-service
+- inventory-lock-service
+- order-payment-service
+- settlement-ledger-service
+- notification-audit-worker
+# Shared JVM flags. Agents are OFF here; components/apm-agents merges JVM_AGENT_OPTS.
+configMapGenerator:
+- name: app-jvm
+  literals:
+  - JVM_BASE_OPTS=-XX:MaxRAMPercentage=75 -XX:+UseG1GC
+  - JVM_AGENT_OPTS=-Dagents.enabled=false

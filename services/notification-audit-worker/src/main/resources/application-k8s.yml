@@ -1,0 +1,1 @@
+# DB_*, KAFKA_BOOTSTRAP_SERVERS come from the environment (application.yml). No Redis dependency.

@@ -1,0 +1,73 @@
+# prod: 워커 3대(6vCPU/16GB). PG 3(sync) / Redis 3 + 3 Sentinel / Kafka 3 dual-role. 전부 hostname 기준 required anti-affinity.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - backup-objectstore.yaml
+  - scheduled-backup.yaml
+labels:
+  - pairs:
+      environment: prod
+    includeSelectors: false
+configMapGenerator:
+  - name: redis-tuning
+    behavior: merge
+    literals:
+      - maxmemory=400mb
+patches:
+  - path: patch-cnpg.yaml
+  - path: patch-redis.yaml
+  - path: patch-kafka.yaml
+  # Redis: required pod anti-affinity (워커당 1 파드)
+  - target:
+      kind: StatefulSet
+      name: redis
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/affinity
+        value:
+          podAntiAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              - topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    app.kubernetes.io/name: redis
+      - op: replace
+        path: /spec/volumeClaimTemplates/0/spec/resources/requests/storage
+        value: 2Gi
+  # Kafka: required pod anti-affinity
+  - target:
+      kind: KafkaNodePool
+      name: dual
+    patch: |-
+      - op: replace
+        path: /spec/template/pod/affinity
+        value:
+          podAntiAffinity:
+            requiredDuringSchedulingIgnoredDuringExecution:
+              - topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchLabels:
+                    strimzi.io/cluster: kafka-main
+                    strimzi.io/pool-name: dual
+  # Topics: 계약 표 (main 12/3, retry·dlq 3/3)
+  - target:
+      kind: KafkaTopic
+      labelSelector: data-ha.ticketing/tier=main
+    patch: |-
+      - op: replace
+        path: /spec/partitions
+        value: 12
+      - op: replace
+        path: /spec/replicas
+        value: 3
+  - target:
+      kind: KafkaTopic
+      labelSelector: data-ha.ticketing/tier in (retry,dlq)
+    patch: |-
+      - op: replace
+        path: /spec/partitions
+        value: 3
+      - op: replace
+        path: /spec/replicas
+        value: 3

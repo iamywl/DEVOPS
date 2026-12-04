@@ -1,0 +1,44 @@
+---
+- name: Create apt keyring dir
+  ansible.builtin.file:
+    path: /etc/apt/keyrings
+    state: directory
+    mode: "0755"
+
+- name: Fetch Kubernetes apt signing key (armored; apt accepts .asc in signed-by)
+  ansible.builtin.get_url:
+    url: "{{ k8s_apt_repo }}Release.key"
+    dest: /etc/apt/keyrings/kubernetes-apt-keyring.asc
+    mode: "0644"
+
+- name: Add Kubernetes apt repository
+  ansible.builtin.copy:
+    dest: /etc/apt/sources.list.d/kubernetes.list
+    content: "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.asc] {{ k8s_apt_repo }} /\n"
+    mode: "0644"
+  register: k8s_repo
+
+- name: Install pinned kubelet/kubeadm/kubectl
+  ansible.builtin.apt:
+    name:
+      - "kubelet={{ k8s_pkg_version }}"
+      - "kubeadm={{ k8s_pkg_version }}"
+      - "kubectl={{ k8s_pkg_version }}"
+    state: present
+    update_cache: "{{ k8s_repo.changed }}"
+    allow_change_held_packages: true
+    lock_timeout: 180
+
+- name: Hold kubernetes packages
+  ansible.builtin.dpkg_selections:
+    name: "{{ item }}"
+    selection: hold
+  loop:
+    - kubelet
+    - kubeadm
+    - kubectl
+
+- name: Enable kubelet (starts crash-looping until kubeadm init/join; expected)
+  ansible.builtin.systemd:
+    name: kubelet
+    enabled: true

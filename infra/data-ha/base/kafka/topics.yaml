@@ -1,0 +1,197 @@
+# 계약(platform-contract.md §5) 토픽. 기본값은 dev/staging(RF=1 단일 브로커); prod 오버레이가 tier 라벨 selector 로 partitions/replicas 패치.
+# tier=main: 3/1 (prod 12/3) · tier=retry,dlq: 1/1 (prod 3/3). DLQ 는 장애 분석을 위해 보존 30일.
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: order.created
+  labels:
+    strimzi.io/cluster: kafka-main
+    data-ha.ticketing/tier: main
+spec:
+  partitions: 3
+  replicas: 1
+  config:
+    retention.ms: 604800000
+    cleanup.policy: delete
+    compression.type: producer
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: order.paid
+  labels:
+    strimzi.io/cluster: kafka-main
+    data-ha.ticketing/tier: main
+spec:
+  partitions: 3
+  replicas: 1
+  config:
+    retention.ms: 604800000
+    cleanup.policy: delete
+    compression.type: producer
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: payment.failed
+  labels:
+    strimzi.io/cluster: kafka-main
+    data-ha.ticketing/tier: main
+spec:
+  partitions: 3
+  replicas: 1
+  config:
+    retention.ms: 604800000
+    cleanup.policy: delete
+    compression.type: producer
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: inventory.released
+  labels:
+    strimzi.io/cluster: kafka-main
+    data-ha.ticketing/tier: main
+spec:
+  partitions: 3
+  replicas: 1
+  config:
+    retention.ms: 604800000
+    cleanup.policy: delete
+    compression.type: producer
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: ledger.posted
+  labels:
+    strimzi.io/cluster: kafka-main
+    data-ha.ticketing/tier: main
+spec:
+  partitions: 3
+  replicas: 1
+  config:
+    retention.ms: 604800000
+    cleanup.policy: delete
+    compression.type: producer
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: order.paid.retry
+  labels:
+    strimzi.io/cluster: kafka-main
+    data-ha.ticketing/tier: retry
+spec:
+  partitions: 1
+  replicas: 1
+  config:
+    retention.ms: 259200000
+    cleanup.policy: delete
+    compression.type: producer
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: order.paid.dlq
+  labels:
+    strimzi.io/cluster: kafka-main
+    data-ha.ticketing/tier: dlq
+spec:
+  partitions: 1
+  replicas: 1
+  config:
+    retention.ms: 2592000000
+    cleanup.policy: delete
+    compression.type: producer
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: payment.failed.retry
+  labels:
+    strimzi.io/cluster: kafka-main
+    data-ha.ticketing/tier: retry
+spec:
+  partitions: 1
+  replicas: 1
+  config:
+    retention.ms: 259200000
+    cleanup.policy: delete
+    compression.type: producer
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: payment.failed.dlq
+  labels:
+    strimzi.io/cluster: kafka-main
+    data-ha.ticketing/tier: dlq
+spec:
+  partitions: 1
+  replicas: 1
+  config:
+    retention.ms: 2592000000
+    cleanup.policy: delete
+    compression.type: producer
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: ledger.posted.retry
+  labels:
+    strimzi.io/cluster: kafka-main
+    data-ha.ticketing/tier: retry
+spec:
+  partitions: 1
+  replicas: 1
+  config:
+    retention.ms: 259200000
+    cleanup.policy: delete
+    compression.type: producer
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: ledger.posted.dlq
+  labels:
+    strimzi.io/cluster: kafka-main
+    data-ha.ticketing/tier: dlq
+spec:
+  partitions: 1
+  replicas: 1
+  config:
+    retention.ms: 2592000000
+    cleanup.policy: delete
+    compression.type: producer
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: order.created.dlq
+  labels:
+    strimzi.io/cluster: kafka-main
+    data-ha.ticketing/tier: dlq
+spec:
+  partitions: 1
+  replicas: 1
+  config:
+    retention.ms: 2592000000
+    cleanup.policy: delete
+    compression.type: producer
+---
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: inventory.released.dlq
+  labels:
+    strimzi.io/cluster: kafka-main
+    data-ha.ticketing/tier: dlq
+spec:
+  partitions: 1
+  replicas: 1
+  config:
+    retention.ms: 2592000000
+    cleanup.policy: delete
+    compression.type: producer

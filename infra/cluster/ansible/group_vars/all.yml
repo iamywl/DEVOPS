@@ -1,0 +1,10 @@
+---
+# Pinned versions. Contract: Kubernetes 1.35.x via pkgs.k8s.io v1.35.
+# Latest 1.35 patch checked 2026-12-03: https://dl.k8s.io/release/stable-1.35.txt = v1.35.11
+# and the apt Packages index lists kubeadm 1.35.11-1.1.
+k8s_minor: "v1.35"
+k8s_version: "v1.35.11"
+k8s_pkg_version: "1.35.11-1.1"
+# Must match kubeadm's default for 1.35.11 (cmd/kubeadm/app/constants PauseVersion).
+pause_image: "registry.k8s.io/pause:3.10.1"
+k8s_apt_repo: "https://pkgs.k8s.io/core:/stable:/{{ k8s_minor }}/deb/"

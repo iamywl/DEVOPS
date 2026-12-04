@@ -1,0 +1,49 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio-headless
+  labels:
+    app.kubernetes.io/name: minio
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: minio
+  ports:
+    - name: api
+      port: 9000
+      targetPort: api
+---
+# S3 API 외부 노출: Cilium LB IPAM 으로 192.168.64.200 고정 (platform pool 192.168.64.200-209).
+# 선행조건: infra/cluster 가 CiliumLoadBalancerIPPool + L2 announcement 를 설정해 둘 것.
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio
+  labels:
+    app.kubernetes.io/name: minio
+  annotations:
+    lbipam.cilium.io/ips: "192.168.64.200"
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/name: minio
+  ports:
+    - name: api
+      port: 9000
+      targetPort: api
+---
+# 콘솔은 외부 노출하지 않음: kubectl -n backup port-forward svc/minio-console 9001
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio-console
+  labels:
+    app.kubernetes.io/name: minio
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: minio
+  ports:
+    - name: console
+      port: 9001
+      targetPort: console

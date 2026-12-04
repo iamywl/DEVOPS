@@ -1,0 +1,9 @@
+# plugin-barman-cloud chart 0.9.0 (app v0.16.0). CNPG 오퍼레이터와 같은 네임스페이스(cnpg-system)에 설치해야 한다.
+replicaCount: 1
+resources:
+  requests:
+    cpu: 20m
+    memory: 48Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi

@@ -1,0 +1,42 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg-main
+spec:
+  instances: 3
+  storage:
+    size: 15Gi
+  walStorage:
+    size: 5Gi
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: "2"
+      memory: 2Gi
+  postgresql:
+    parameters:
+      max_connections: "200"
+      shared_buffers: 512MB
+      effective_cache_size: 1GB
+      work_mem: 8MB
+      maintenance_work_mem: 128MB
+      max_wal_size: 2GB
+      min_wal_size: 512MB
+    # RPO=0 지향: standby 1대 이상의 ACK 필수(any 1 = quorum). standby 가 2대 모두 사라지면 쓰기가 블록된다(의도).
+    synchronous:
+      method: any
+      number: 1
+      dataDurability: required
+      failoverQuorum: true
+  affinity:
+    enablePodAntiAffinity: true
+    topologyKey: kubernetes.io/hostname
+    podAntiAffinityType: required
+  # WAL 아카이빙 + 베이스 백업: Barman Cloud Plugin -> ObjectStore minio-store (backup-objectstore.yaml)
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: minio-store

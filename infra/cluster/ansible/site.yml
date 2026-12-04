@@ -1,0 +1,21 @@
+---
+# Run from the macOS host: ansible-playbook site.yml --limit <cluster>
+- name: Node baseline (OS, containerd, kube packages)
+  hosts: all
+  become: true
+  roles:
+    - common
+    - containerd
+    - kube_packages
+
+- name: Initialise control planes
+  hosts: control_plane
+  become: true
+  roles:
+    - control_plane
+
+- name: Join workers
+  hosts: workers
+  become: true
+  roles:
+    - worker

@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: notification-audit-worker
+  config:
+    import: classpath:platform-common.yml
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/audit}
+    username: ${DB_USERNAME:audit_app}
+    password: ${DB_PASSWORD:}
+    hikari:
+      pool-name: audit-write
+      maximum-pool-size: ${DB_POOL_MAX:10}
+      minimum-idle: 2
+      connection-timeout: 3000
+
+server:
+  port: ${SERVER_PORT:8080}
+management:
+  server:
+    port: ${MANAGEMENT_SERVER_PORT:8081}
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState,db
+
+platform:
+  kafka:
+    retry:
+      enabled: true
+      # contract provisions .retry/.dlq only for order.paid, payment.failed, ledger.posted (see docs/platform-contract.md).
+      # Add order.created / inventory.released here once their .dlq topics are provisioned.
+      dlq-only-topics: ${KAFKA_DLQ_ONLY_TOPICS:}
+
+# SIMULATION: no real e-mail/SMS/push provider is called.
+notification:
+  simulate:
+    failure-rate: ${NOTIFICATION_SIMULATED_FAILURE_RATE:0.0}

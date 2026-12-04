@@ -1,0 +1,54 @@
+spring:
+  application:
+    name: inventory-lock-service
+  config:
+    import: classpath:platform-common.yml
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/inventory}
+    username: ${DB_USERNAME:inventory_app}
+    password: ${DB_PASSWORD:}
+    hikari:
+      pool-name: inventory-write
+      maximum-pool-size: ${DB_POOL_MAX:20}
+      minimum-idle: ${DB_POOL_MIN_IDLE:5}
+      connection-timeout: 3000
+      max-lifetime: 1500000
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 1s
+      lettuce:
+        pool:
+          enabled: true
+          max-active: ${REDIS_POOL_MAX:64}
+
+server:
+  port: ${SERVER_PORT:8080}
+  tomcat:
+    threads:
+      max: ${TOMCAT_MAX_THREADS:200}
+management:
+  server:
+    port: ${MANAGEMENT_SERVER_PORT:8081}
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState,db,redis
+
+platform:
+  outbox:
+    enabled: true
+  kafka:
+    retry:
+      enabled: true
+
+inventory:
+  reservation-ttl: ${INVENTORY_RESERVATION_TTL:300s}
+  hash-grace: 60s            # reservation hash outlives the hold so status stays queryable
+  confirmed-retention: 24h
+  lock-wait: 2s
+  sweep-interval-ms: ${INVENTORY_SWEEP_INTERVAL_MS:1000}
+  sweep-batch: 200

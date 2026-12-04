@@ -1,0 +1,101 @@
+spring:
+  application:
+    name: edge-gateway
+  config:
+    import: classpath:platform-common.yml
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 500ms
+  cloud:
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 1000
+            response-timeout: 25s
+          routes:
+            - id: catalog
+              uri: ${CATALOG_URI:http://localhost:8083}
+              predicates:
+                - Path=/api/catalog/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@clientKeyResolver}"
+                    redis-rate-limiter.replenishRate: ${RATE_CATALOG_RPS:500}
+                    redis-rate-limiter.burstCapacity: ${RATE_CATALOG_BURST:1000}
+                    redis-rate-limiter.requestedTokens: 1
+                - name: CircuitBreaker
+                  args:
+                    name: catalog
+                    fallbackUri: forward:/fallback/catalog
+                    statusCodes: BAD_GATEWAY,GATEWAY_TIMEOUT
+            - id: queue
+              uri: ${QUEUE_URI:http://localhost:8082}
+              predicates:
+                - Path=/api/queue/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@clientKeyResolver}"
+                    redis-rate-limiter.replenishRate: ${RATE_QUEUE_RPS:50}
+                    redis-rate-limiter.burstCapacity: ${RATE_QUEUE_BURST:100}
+                    redis-rate-limiter.requestedTokens: 1
+                - name: CircuitBreaker
+                  args:
+                    name: queue
+                    fallbackUri: forward:/fallback/queue
+                    statusCodes: BAD_GATEWAY,GATEWAY_TIMEOUT
+            - id: orders
+              uri: ${ORDER_URI:http://localhost:8085}
+              predicates:
+                - Path=/api/orders/**,/api/orders
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@clientKeyResolver}"
+                    redis-rate-limiter.replenishRate: ${RATE_ORDER_RPS:20}
+                    redis-rate-limiter.burstCapacity: ${RATE_ORDER_BURST:40}
+                    redis-rate-limiter.requestedTokens: 1
+                - name: CircuitBreaker
+                  args:
+                    name: orders
+                    fallbackUri: forward:/fallback/orders
+                    statusCodes: BAD_GATEWAY,GATEWAY_TIMEOUT
+            - id: ledger
+              uri: ${LEDGER_URI:http://localhost:8086}
+              predicates:
+                - Path=/api/ledger/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    key-resolver: "#{@clientKeyResolver}"
+                    redis-rate-limiter.replenishRate: ${RATE_LEDGER_RPS:10}
+                    redis-rate-limiter.burstCapacity: ${RATE_LEDGER_BURST:20}
+                    redis-rate-limiter.requestedTokens: 1
+                - name: CircuitBreaker
+                  args:
+                    name: ledger
+                    fallbackUri: forward:/fallback/ledger
+                    statusCodes: BAD_GATEWAY,GATEWAY_TIMEOUT
+
+# Nginx (same pod) terminates TLS and forwards to this SCG on 8081; actuator is on 9090.
+server:
+  port: ${SERVER_PORT:8081}
+management:
+  server:
+    port: ${MANAGEMENT_SERVER_PORT:9090}
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState
+
+gateway:
+  trust-forwarded-for: ${GATEWAY_TRUST_FORWARDED_FOR:true}   # true only because Nginx overwrites X-Forwarded-For
+  admission:
+    # local default only; the k8s profile requires ADMISSION_HMAC_SECRET (shared with queue-service)
+    hmac-secret: ${ADMISSION_HMAC_SECRET:local-dev-only-admission-hmac-secret-0123456789}

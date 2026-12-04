@@ -1,0 +1,58 @@
+spring:
+  application:
+    name: catalog-search-service
+  config:
+    import: classpath:platform-common.yml
+  datasource:                         # WRITE pool: Flyway + seed/admin only (DB_URL -> pg-main-rw)
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/catalog}
+    username: ${DB_USERNAME:catalog_app}
+    password: ${DB_PASSWORD:}
+    hikari:
+      pool-name: catalog-write
+      maximum-pool-size: ${DB_WRITE_POOL_MAX:3}
+      minimum-idle: 1
+      connection-timeout: 3000
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      timeout: 1s
+      lettuce:
+        pool:
+          enabled: true
+          max-active: ${REDIS_POOL_MAX:32}
+
+server:
+  port: ${SERVER_PORT:8080}
+management:
+  server:
+    port: ${MANAGEMENT_SERVER_PORT:8081}
+  endpoint:
+    health:
+      group:
+        readiness:
+          include: readinessState,db
+
+catalog:
+  read-datasource:                    # READ pool (DB_READ_URL -> pg-main-ro standby), independent sizing/scaling
+    url: ${DB_READ_URL:${DB_URL:jdbc:postgresql://localhost:5432/catalog}}
+    username: ${DB_USERNAME:catalog_app}
+    password: ${DB_PASSWORD:}
+    hikari:
+      pool-name: catalog-read
+      maximum-pool-size: ${DB_READ_POOL_MAX:20}
+      minimum-idle: 4
+      connection-timeout: 2000
+      read-only: true
+  cache:
+    ttl: ${CATALOG_CACHE_TTL:60s}
+    negative-ttl: 30s
+    jitter-ratio: 0.1
+    beta: 1.0                         # XFetch beta: >1 refreshes earlier, <1 later
+    lock-ttl: 5s
+    wait-timeout: 1s
+    wait-poll: 20ms
+    fallback-concurrency: 10

@@ -1,0 +1,114 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification-audit-worker
+  labels: &labels
+    app.kubernetes.io/name: notification-audit-worker
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: worker
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: notification-audit-worker
+  template:
+    metadata:
+      labels: *labels
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8081"
+        prometheus.io/path: /actuator/prometheus
+    spec:
+      serviceAccountName: notification-audit-worker
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 45
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+      - name: notification-audit-worker
+        image: registry.local:5000/ticketing/notification-audit-worker:0.1.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - {name: http, containerPort: 8080}
+        - {name: http-mgmt, containerPort: 8081}
+        env:
+          - name: SPRING_PROFILES_ACTIVE
+            value: "k8s"
+          - name: KAFKA_DLQ_ONLY_TOPICS
+            value: "order.created,inventory.released"
+          - name: SERVER_PORT
+            value: "8080"
+          - name: MANAGEMENT_SERVER_PORT
+            value: "8081"
+          - name: OBJ_NAME
+            valueFrom:
+              fieldRef:
+                fieldPath: metadata.labels['app.kubernetes.io/name']
+          - name: JVM_BASE_OPTS
+            valueFrom:
+              configMapKeyRef:
+                name: app-jvm
+                key: JVM_BASE_OPTS
+          - name: JVM_AGENT_OPTS
+            valueFrom:
+              configMapKeyRef:
+                name: app-jvm
+                key: JVM_AGENT_OPTS
+          - name: JAVA_TOOL_OPTIONS
+            value: "$(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)"
+          - name: DB_URL
+            value: "jdbc:postgresql://pg-main-rw.data.svc:5432/audit"
+          - name: DB_USERNAME
+            valueFrom:
+              secretKeyRef:
+                name: pg-audit-app
+                key: username
+          - name: DB_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: pg-audit-app
+                key: password
+          - name: KAFKA_BOOTSTRAP_SERVERS
+            value: "kafka-main-kafka-bootstrap.data.svc:9092"
+        startupProbe:
+          httpGet: {path: /actuator/health/liveness, port: 8081}
+          periodSeconds: 5
+          failureThreshold: 36
+          timeoutSeconds: 3
+        livenessProbe:
+          httpGet: {path: /actuator/health/liveness, port: 8081}
+          periodSeconds: 10
+          failureThreshold: 3
+          timeoutSeconds: 3
+        readinessProbe:
+          httpGet: {path: /actuator/health/readiness, port: 8081}
+          periodSeconds: 10
+          failureThreshold: 3
+          timeoutSeconds: 3
+        resources:
+          requests: {cpu: 200m, memory: 384Mi}
+          limits: {cpu: "1", memory: 768Mi}
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 10001
+          runAsGroup: 10001
+          capabilities:
+            drop: [ALL]
+          seccompProfile:
+            type: RuntimeDefault
+        volumeMounts:
+        - {name: tmp, mountPath: /tmp}
+      volumes:
+      - name: tmp
+        emptyDir: {sizeLimit: 256Mi}

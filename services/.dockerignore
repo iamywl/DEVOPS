@@ -1,0 +1,14 @@
+**/build/
+**/.gradle/
+.gradle/
+**/*.log
+**/*.hprof
+.env
+.env.*
+!.env.example
+edge-gateway/nginx/certs/
+docker-compose.local.yml
+Dockerfile.template
+**/README.md
+README.md
+.idea/

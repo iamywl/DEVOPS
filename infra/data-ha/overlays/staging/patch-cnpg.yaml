@@ -1,0 +1,24 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg-main
+spec:
+  instances: 2
+  storage:
+    size: 4Gi
+  walStorage:
+    size: 2Gi
+  resources:
+    requests:
+      cpu: 200m
+      memory: 384Mi
+    limits:
+      cpu: "1"
+      memory: 640Mi
+  postgresql:
+    parameters:
+      max_connections: "80"
+      shared_buffers: 96MB
+      effective_cache_size: 256MB
+      work_mem: 3MB
+      maintenance_work_mem: 48MB

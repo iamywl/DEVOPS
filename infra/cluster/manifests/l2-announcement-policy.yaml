@@ -1,0 +1,15 @@
+# CiliumL2AnnouncementPolicy is still served only as cilium.io/v2alpha1 in 1.20.5
+# (verified in pkg/k8s/apis/cilium.io/v2alpha1/register.go at tag v1.20.5).
+apiVersion: cilium.io/v2alpha1
+kind: CiliumL2AnnouncementPolicy
+metadata:
+  name: default-l2
+spec:
+  loadBalancerIPs: true
+  externalIPs: false
+  interfaces:
+    - "^(enp|ens|eth).*"
+  nodeSelector:
+    matchExpressions:
+      - key: node-role.kubernetes.io/control-plane
+        operator: DoesNotExist

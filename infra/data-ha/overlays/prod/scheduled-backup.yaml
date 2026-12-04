@@ -1,0 +1,16 @@
+# 매일 02:00(UTC) 베이스 백업. CNPG cron 은 초 단위 6필드. 기본 target=prefer-standby.
+apiVersion: postgresql.cnpg.io/v1
+kind: ScheduledBackup
+metadata:
+  name: pg-main-daily
+  labels:
+    app.kubernetes.io/name: pg-main
+spec:
+  schedule: "0 0 2 * * *"
+  immediate: true
+  backupOwnerReference: self
+  cluster:
+    name: pg-main
+  method: plugin
+  pluginConfiguration:
+    name: barman-cloud.cloudnative-pg.io

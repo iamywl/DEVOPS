@@ -1,0 +1,77 @@
+# Shared defaults imported by every service:  spring.config.import: classpath:platform-common.yml
+# NOTE: imported documents win over the importing file, so only keys that services never override live here.
+# (server.port / management.server.port / datasource / redis are declared per service.)
+server:
+  shutdown: graceful
+
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: ${SHUTDOWN_TIMEOUT:30s}
+  main:
+    banner-mode: "off"
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+        delivery.timeout.ms: 30000
+        linger.ms: 5
+    consumer:
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      isolation-level: read_committed
+      properties:
+        # topics are provisioned by Strimzi KafkaTopic CRs; never auto-create from clients
+        allow.auto.create.topics: false
+    admin:
+      fail-fast: false
+    template:
+      observation-enabled: true      # W3C traceparent -> Kafka headers
+    listener:
+      observation-enabled: true      # extract traceparent from Kafka headers
+      ack-mode: record
+      concurrency: ${KAFKA_LISTENER_CONCURRENCY:3}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      show-details: never
+      # liveness/readiness groups keep Boot defaults (livenessState / readinessState); services extend readiness themselves
+  health:
+    kafka:
+      enabled: false
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+  tracing:
+    # Micrometer bridge only provides trace context (MDC/Kafka propagation); spans are exported by the OTel javaagent.
+    # Set MANAGEMENT_TRACING_ENABLED=false when the javaagent is attached to avoid two competing trace contexts.
+    enabled: ${MANAGEMENT_TRACING_ENABLED:true}
+    sampling:
+      probability: ${TRACING_SAMPLING_PROBABILITY:1.0}
+
+logging:
+  structured:
+    format:
+      console: logstash
+    json:
+      rename:
+        traceId: trace_id
+        spanId: span_id
+      add:
+        service: ${spring.application.name}

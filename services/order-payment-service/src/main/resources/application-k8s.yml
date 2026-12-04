@@ -1,0 +1,4 @@
+# DB_*, KAFKA_BOOTSTRAP_SERVERS and INVENTORY_BASE_URL are resolved in application.yml from the environment.
+orders:
+  inventory:
+    base-url: ${INVENTORY_BASE_URL}

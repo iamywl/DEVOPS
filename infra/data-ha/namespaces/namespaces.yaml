@@ -1,0 +1,24 @@
+# data-ha 가 소유하는 네임스페이스. 시크릿 복제 대상인 ticketing 도 여기서 함께 생성한다.
+# PSA: enforce=baseline, audit/warn=restricted.
+#   - redis / CNPG / Strimzi 파드는 restricted 를 만족하도록 작성했지만(런타임 미검증),
+#     실제 클러스터에서 `kubectl get events -n data | grep -i "would violate"` 가 0건임을 확인한 뒤
+#     enforce 를 restricted 로 올린다 (README 참조).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: data
+  labels:
+    app.kubernetes.io/part-of: ticketing-platform
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ticketing
+  labels:
+    app.kubernetes.io/part-of: ticketing-platform
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/warn: restricted

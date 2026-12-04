@@ -35,3 +35,11 @@ build/
 node_modules/
 dist/
 sre/reports/raw/
+
+# infra/cluster generated state (ssh key, IPs, logs, inventory)
+infra/cluster/.state/
+infra/cluster/ansible/inventory/hosts.ini
+
+# services/ local artifacts (self-signed certs, heap dumps)
+services/edge-gateway/nginx/certs/
+services/**/hs_err_pid*.log

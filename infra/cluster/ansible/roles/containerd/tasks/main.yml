@@ -1,0 +1,22 @@
+---
+- name: Install containerd
+  ansible.builtin.apt:
+    name: containerd
+    state: present
+    lock_timeout: 180
+
+- name: Configure containerd (SystemdCgroup, pinned pause image)
+  ansible.builtin.template:
+    src: config.toml.j2
+    dest: /etc/containerd/config.toml
+    mode: "0644"
+  notify: Restart containerd
+
+- name: Enable containerd
+  ansible.builtin.systemd:
+    name: containerd
+    enabled: true
+    state: started
+
+- name: Flush handlers so kubeadm sees the final CRI config
+  ansible.builtin.meta: flush_handlers
