@@ -62,9 +62,12 @@
 | TS-052 | 4 | 알림이 이 사고의 핵심 증상(노드 NotReady·시계·복제 중단·Vault 봉인·Redis 페일오버)을 잡지 못함 | 중간 | 미해결 — 제안만 |
 | TS-053 | 5 | 부하 중 INVENTORY_CONFIRM_FAILED 가 자연 발생해 환불된 주문의 좌석이 팔린 채 남음(한계 5 재현, 매 실행 4~15건) | 높음 | 미해결 — 기록만 |
 | TS-054 | 5 | Redis 페일오버 중 재고 600 에 PAID 814 = 초과판매 214(한계 2 재현) | 높음 | 미해결 — 기록만 |
-| TS-055 | 5 | 게이트웨이 bulkhead(파드당 동시 25)가 503 발생 원인(G1 확증); 02 에서 시도의 72% 가 503 | 높음 | 미해결 — 기록만 |
+| TS-055 | 5 | 게이트웨이 bulkhead(파드당 동시 25)가 503 발생 원인(G1 확증); 02 에서 시도의 72% 가 503 | 높음 | 해결(TS-058, 재측정은 [bottleneck-analysis §4](../performance/bottleneck-analysis.md)) |
 | TS-056 | 5 | `verify.sh prod` 의 Kafka 라운드트립이 부하 후 토픽 증가로 20s 타임아웃 FAIL(검증 스크립트 한계) | 낮음 | 미해결 — 기록만 |
 | TS-057 | 5 | `measure-mttr.sh redis-kill` 이 승격 없는 파드 복귀에서 180s 대기, 계획서 pod-kill 로는 승격이 안 일어남(P13) | 낮음 | 해결(pod-failure 변형으로 우회) |
+| TS-058 | 5 | 반응형 CircuitBreaker 가 숨은 bulkhead(25)를 강제하고 그 거절을 서킷 실패로 셈 | 높음 | 해결(한도 100 + 거절 무시) |
+| TS-059 | 5 | 05 를 REPEAT=2 로 돌리면 100·150 수준이 전부 403 | 낮음 | 해결(수준을 나눠 재실행) |
+| TS-060 | 5 | 게이트웨이를 고치자 02 의 201 이 985 → 405 로 감소(재고 서비스 Hikari 고갈) | 높음 | 미해결 — 기록만 |
 
 ---
 
@@ -581,7 +584,8 @@ flowchart LR
 ## TS-055 — 게이트웨이 bulkhead 가 503 의 원인 (G1 확증)
 
 **결론**: 파드별 도착이 25 를 넘으면 정확히 25 건만 통과, 나머지는 ≤0.24s 에 503. 거절이 서킷브레이커 `failed` 로 집계되어 150 수준에서 OPEN(`not_permitted` 32). 02 에서 503(gw) 4,128/5,737.
-- **증빙**: `sre/reports/05-gateway-burst/`, `sre/runbooks/gateway-bulkhead-503.md`. 미적용.
+- **증빙**: `sre/reports/05-gateway-burst/`, `sre/runbooks/gateway-bulkhead-503.md`.
+- **상태**: 해결 — TS-058 로 수정, 재측정 결과는 [`docs/performance/bottleneck-analysis.md` §4](../performance/bottleneck-analysis.md), 원본 `sre/reports/after-gateway-fix/`.
 
 ## TS-056 — `verify.sh prod` Kafka 라운드트립 실패
 
@@ -590,3 +594,16 @@ flowchart LR
 ## TS-057 — Redis master 파드 kill 은 승격 없이 7초 만에 복귀
 
 **결론**: PodChaos pod-kill 로 master 를 삭제하면 StatefulSet 이 7초(07:52:28Z→07:52:35Z) 안에 되살려 Sentinel 승격이 일어나지 않았고, `measure-mttr.sh` 는 `recovery_condition_met=no` 로 180s 를 기다렸다. 승격을 보려고 `pod-failure 45s` 로 바꿔 실행(b/d). 스크립트 결함이 아니라 승격 조건(P13) 때문. 증빙: `sre/reports/e4-redis-kill/a-podkill-load/chaos-redis-kill/`.
+
+## TS-058 — 25 는 반응형 CircuitBreaker 가 숨겨 넣은 bulkhead 였다
+
+**결론**: `spring-cloud-circuitbreaker-resilience4j` 3.3.3 의 반응형 구현은 `enableSemaphoreDefaultBulkhead=false` 를 **무시**하고 모든 라우트에 `BulkheadConfig` 기본값(동시 25, 대기 0)을 끼운다. 이 bulkhead 가 서킷브레이커 연산자 안쪽에 있어 `BulkheadFullException` 이 실패로 집계됐다. 끌 수 없으므로 `Customizer<ReactiveResilience4jBulkheadProvider>` 로 한도를 100(주문 Tomcat 200 × 3 파드 ÷ 게이트웨이 최대 6 파드)으로 올리고, 서킷브레이커에 `ignoreExceptions(BulkheadFullException)` 을 걸었다. 새 의존성 `resilience4j-bulkhead` 는 컴파일 시점에 필요했다(런타임에는 이미 있었음). 검증: 단위 5건, 재측정 시 서킷 `failed` 0 · `not_permitted` 0. 증빙: [`bottleneck-analysis` §4.1~4.3](../performance/bottleneck-analysis.md), `sre/reports/after-gateway-fix/`.
+
+## TS-059 — 05 에서 수준 100·150 이 전부 403
+
+**결론**: `REPEAT=2` 로 10~150 을 한 번에 돌리자 7분이 걸려, `setup()` 이 미리 받아 둔 입장 토큰(TTL 5분, `QUEUE_TOKEN_TTL`)이 만료돼 뒤쪽 수준이 `AdmissionTokenFilter` 에서 403 이 됐다. 서버 결함이 아니라 시험 도구의 가정 문제. 100·150 만 `BURST_LEVELS=100,150 REPEAT=2` 로 재실행했다(`after-gateway-fix/05/run-b-levels-100-150/`). 스크립트는 수정하지 않았다.
+
+## TS-060 — 게이트웨이를 고치자 선착순 성공이 줄었다
+
+**결론**: 02 에서 201 985 → 405, 구간 TPS 12.15 → 5.59. 게이트웨이 503 은 4,128 → 526 으로 줄었지만 요청이 더 멀리 가서 `inventory-lock-service` 의 confirm 이 Hikari 풀(20, 대기 3s) 고갈로 500 을 1,203건 냈고(`hikaricp_connections_timeout_total` +1,258, 대기 최대 74), 주문 서비스의 inventory 서킷이 열려 503 9,263 건. 환불된 주문의 재고 확정 잔존(한계 5)도 15 → 486 으로 커졌다. 초과판매·중복결제·원장 차이는 0. 풀이 막힌 직접 원인(행 잠금 경합 추정)은 재고 서비스 ERROR 로그가 `trace_id has already been written` 로 묻혀 **확인하지 못했다**. 이번 범위 밖이라 수정하지 않음. 증빙: [`bottleneck-analysis` §4.5](../performance/bottleneck-analysis.md).
+- **추가 관찰**: 02 직후 HPA 가 주문 서비스를 7 개까지 늘리자 4번째 이후 파드가 `FATAL: too many connections for role` 로 기동에 실패(CrashLoopBackOff), 부하가 끝나 HPA 가 줄일 때까지 `smoke.sh prod` 의 `deploy.ready` 가 FAIL. 스케일아웃만으로는 DB 풀 문제를 풀 수 없다. 수정하지 않았다.

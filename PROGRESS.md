@@ -66,7 +66,7 @@
 | Trivy (7개 이미지 `0.1.3`, 이미지당) | CRITICAL 0 | **CRITICAL 4~8 → 2, HIGH 7~11 → 0** (합계 CRITICAL 14) — 잔여는 Spring Framework 6.2.19(수정 버전 7.0.9 뿐). **기준 미충족** | 2026-12-04 | [`docs/evidence/phase2/trivy/`](./docs/evidence/phase2/trivy/) |
 | 검색/조회 처리량 (Read) | 2,000~5,000+ RPS, p95 < 50ms | *(미측정 — 부하 01 미실행)* | — | — |
 | Cache Hit Ratio | > 95% | *(미측정 — 부하 01 미실행)* | — | — |
-| 선착순 주문/결제 (Write) | 500~1,000+ TPS | **12.15 TPS — 미달** (게이트웨이 bulkhead 503 이 시도의 72%, 기본 속도 제한·토큰 재사용 조건) | 2026-12-04 | [`sre/reports/02-flash-sale/`](./sre/reports/02-flash-sale/) |
+| 선착순 주문/결제 (Write) | 500~1,000+ TPS | **12.15 TPS → 게이트웨이 수정 후 5.59 TPS — 미달** (병목이 재고 서비스 DB 풀로 이동, §3-6) | 2026-12-04 | [`docs/performance/bottleneck-analysis.md`](./docs/performance/bottleneck-analysis.md) |
 | 클러스터 E2E 초과판매 / 중복결제 / 원장 오차 | 0 / 0 / 0 | 평시 부하 **0 / 0 / 0.00** · **Redis 장애 중 초과판매 214** | 2026-12-04 | [`sre/reports/`](./sre/reports/) |
 | CNPG Primary Failover MTTR | < 30s | **20.31 / 23.18 / 20.27 초** (3회, 유실 0) | 2026-12-04 | [`sre/reports/e3-cnpg-kill/`](./sre/reports/e3-cnpg-kill/) |
 | Argo Rollouts Canary 자동 롤백 | < 60s | **20.2 ~ 21.9 초 (6회, 불량 유형 1종 · 20% 단계)** | 2026-12-04 | [`docs/evidence/phase3/cicd/`](./docs/evidence/phase3/cicd/) |
@@ -194,6 +194,26 @@
 
 ---
 
+### 3-6. 게이트웨이 병목 수정과 재측정 (2026-12-04 17:30 ~ 17:50, edge-gateway 0.1.3 → 0.1.4)
+
+**결론**: 게이트웨이의 숨은 동시 제한(라이브러리 기본값 25)과 서킷브레이커 연쇄는 **고쳤다** — 같은 부하에서 게이트웨이 503 이 4,128 → 526, 버스트 시험에서는 전 수준 0. 그러나 선착순 성공은 **985 → 405 로 줄었다**. 앞단이 열리자 병목이 **재고 서비스의 DB 연결 풀(20개)** 로 옮겨갔다. 초과판매·중복결제·원장 차이는 0 으로 유지됐다.
+
+| 항목 (선착순 02, 같은 조건) | 수정 전 | 수정 후 |
+|---|---|---|
+| 주문 시도 | 5,737 | 9,816 |
+| 성공(201) · 구간 TPS | 985 · 12.15 | **405 · 5.59** |
+| 503 게이트웨이 | 4,128 | 526 (한도 100 의 정상 거절, 서킷 실패 0) |
+| 503 주문 → 재고 불가 | 9 | **7,125** (재고 서비스 Hikari 타임아웃 +1,258, confirm 500 × 1,203) |
+| "환불됐는데 좌석 확정 잔존" (한계 5) | 15 | **486** |
+| 초과판매 · 중복결제 · 원장 차이 | 0 · 0 · 0.00 | **0 · 0 · 0.00** |
+| 호스트 CPU 유휴 최저 | 14.8% | **1.25%** (발생기 영향 배제 불가) |
+
+- 새로 드러난 운영 위험: HPA 가 주문 서비스를 7개까지 늘리자 4번째 이후 파드가 `too many connections for role` 로 기동 실패(DB 롤당 연결 한도, TS-060).
+- 단위 테스트 40 + 통합 23 통과(신규 `CircuitBreakerBulkheadTest` 5건). dev · prod 스모크 38 PASS, ArgoCD Synced & Healthy.
+- 상세: [`docs/performance/bottleneck-analysis.md`](./docs/performance/bottleneck-analysis.md) §4 · 원본: [`sre/reports/after-gateway-fix/`](./sre/reports/after-gateway-fix/)
+
+---
+
 ## 4. 실측 트러블슈팅 로그 인덱스
 
 전체 기록: [`docs/troubleshooting/README.md`](./docs/troubleshooting/README.md)
@@ -252,6 +272,9 @@
 | TS-052 | — | 알림이 사고의 대부분을 못 잡음 | **미해결** (규칙 제안만) |
 | TS-053 | 5 | 부하 중 "결제 성공 → 재고 확정 실패 → 환불, 좌석은 팔림" 자연 발생 (한계 5) | **미해결** (개발 단계) |
 | TS-054 | 5 | **Redis 페일오버 중 초과판매 214 건** (한계 2) | **미해결** (개발 단계) |
-| TS-055 | 5 | 게이트웨이 503 의 원인 = 파드당 bulkhead 25 (G1) | 원인 확정, **미해결** (개발 단계) |
+| TS-055 | 5 | 게이트웨이 503 의 원인 = 파드당 bulkhead 25 (G1) | 해결 (TS-058) |
 | TS-056 | 5 | `verify.sh` Kafka 라운드트립이 부하 후 20 초 타임아웃 | 미해결 (검증 스크립트) |
 | TS-057 | 5 | Redis 파드 kill 은 7 초 만에 재기동해 승격이 일어나지 않음 | 관찰 (실험 설계에 반영) |
+| TS-058 | 5 | 게이트웨이 25 의 정체 — 반응형 서킷브레이커가 끌 수 없는 bulkhead 를 끼움 | 해결 (한도 100, 서킷이 bulkhead 거절 무시) |
+| TS-059 | 5 | 버스트 시험에서 입장 토큰 5분 만료로 전부 403 | 해결 (시험 분할) |
+| TS-060 | 5 | 게이트웨이를 열자 재고 서비스 DB 풀 고갈 · DB 롤 연결 한도 초과 | **미해결** (다음 병목) |

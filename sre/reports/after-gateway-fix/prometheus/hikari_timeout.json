@@ -1,0 +1,1 @@
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"pool":"orders-write"},"value":[1796373720,"0"]},{"metric":{"pool":"inventory-write"},"value":[1796373720,"1257.607668425504"]}]}}

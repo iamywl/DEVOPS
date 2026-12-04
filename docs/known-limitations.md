@@ -252,6 +252,8 @@ flowchart LR
 
 ### G1. 버스트에서 게이트웨이 서킷브레이커가 정상 주문을 거절한다
 
+> **해결됨(2026-12-04)** — 원인은 반응형 Spring Cloud CircuitBreaker 의 기본 bulkhead(25)와 그 거절의 실패 집계였다. 한도 100·거절 무시로 수정, 게이트웨이 503 이 05 전 수준 0, 02 에서 4,128 → 526. 단 02 의 성공은 늘지 않았고(985 → 405) 병목이 재고 서비스로 이동했다. 결과: [`docs/performance/bottleneck-analysis.md` §4](./performance/bottleneck-analysis.md), TS-055.
+
 **한 줄 결론**: 재고 20 에 동시 주문 60건을 보냈더니 35건이 주문 서비스에 닿지도 못하고 `503 UPSTREAM_UNAVAILABLE` 로 거절됐다. 정합성은 지켜졌지만(초과판매 0), 선착순 순간에 정상 요청이 버려지는 **가용성 결함**이다.
 
 - **관측**: dev, 게이트웨이 `192.168.67.31:30880`, 서로 다른 `Idempotency-Key` 60건 동시 → 201×20, 409×5, 503×35. 게이트웨이 메트릭에서 서킷브레이커 `orders` 가 `not_permitted` 20, `failed` 15, 조회 시점 state `open`. `failed` 15건의 소요시간 합이 0.6ms 라 실제 다운스트림 호출이 아닌 것으로 보인다. 게이트웨이·주문 서비스 로그에 WARN/ERROR 없음.

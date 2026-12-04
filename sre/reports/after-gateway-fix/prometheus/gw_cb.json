@@ -1,0 +1,1 @@
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"kind":"failed","name":"orders"},"value":[1796373720,"0"]},{"metric":{"kind":"ignored","name":"orders"},"value":[1796373720,"670.7083833333334"]},{"metric":{"kind":"successful","name":"orders"},"value":[1796373720,"11961.847416666667"]}]}}

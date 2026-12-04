@@ -1,0 +1,19 @@
+{"level":10,"rep":0,"started_ms":1796372867667,"wall_ms":557,"status":{"201":10}}
+{"level":10,"rep":1,"started_ms":1796372888225,"wall_ms":446,"status":{"201":10}}
+{"level":20,"rep":0,"started_ms":1796372908675,"wall_ms":898,"status":{"201":20}}
+{"level":20,"rep":1,"started_ms":1796372929575,"wall_ms":974,"status":{"201":20}}
+{"level":25,"rep":0,"started_ms":1796372950551,"wall_ms":809,"status":{"201":25}}
+{"level":25,"rep":1,"started_ms":1796372971361,"wall_ms":1113,"status":{"201":25}}
+{"level":26,"rep":0,"started_ms":1796372992477,"wall_ms":1173,"status":{"201":26}}
+{"level":26,"rep":1,"started_ms":1796373013651,"wall_ms":1119,"status":{"201":26}}
+{"level":30,"rep":0,"started_ms":1796373034773,"wall_ms":1371,"status":{"201":30}}
+{"level":30,"rep":1,"started_ms":1796373056145,"wall_ms":1279,"status":{"201":30}}
+{"level":40,"rep":0,"started_ms":1796373077428,"wall_ms":1739,"status":{"201":40}}
+{"level":40,"rep":1,"started_ms":1796373099169,"wall_ms":1652,"status":{"201":40}}
+{"level":60,"rep":0,"started_ms":1796373120825,"wall_ms":1874,"status":{"201":60}}
+{"level":60,"rep":1,"started_ms":1796373142703,"wall_ms":2581,"status":{"201":60}}
+{"level":100,"rep":0,"started_ms":1796373165289,"wall_ms":49,"status":{"403":100}}
+{"level":100,"rep":1,"started_ms":1796373185343,"wall_ms":91,"status":{"403":100}}
+{"level":150,"rep":0,"started_ms":1796373205436,"wall_ms":107,"status":{"403":150}}
+{"level":150,"rep":1,"started_ms":1796373225544,"wall_ms":95,"status":{"403":150}}
+derived: {"ord_201":422,"ord_429":0,"ord_503_gw_fallback":0,"ord_503_inventory_unavailable":0,"ord_503_other":0,"note":"수준별 분포는 console 의 BURSTLEVEL 줄(burst-levels.jsonl) 참고"}
