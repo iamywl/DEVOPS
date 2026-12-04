@@ -1,0 +1,48 @@
+# Chaos Mesh 2.8.9 (chart 2.8.9 / app v2.8.9) — prod `chaos-mesh` NS 전용. 설치 절차는 sre/README.md "Chaos Mesh 설치" 참조.
+#   helm upgrade --install chaos-mesh chaos-mesh --repo https://charts.chaos-mesh.org --version 2.8.9 -n chaos-mesh -f sre/chaos/values.yaml
+# 버전 선택 근거: 2026-12-04 charts.chaos-mesh.org/index.yaml 의 최신 2.8.9(2026-11-28). 공식 Supported Releases 표에서 2.8 = 지원 중, K8s 1.35~1.37.
+#   (2.8.9 는 나온 지 1주라 실전 이력이 적다 — 실행 시 문제가 있으면 2.8.8 로 내린다. 값 호환은 같은 2.8 계열.)
+clusterScoped: true
+enableProfiling: false
+timezone: "UTC"
+
+images:
+  # cr.chaos-mesh.dev 는 ghcr.io 프록시. 노드가 ghcr.io 에서 직접 받는 것은 CNPG 이미지(ghcr.io/cloudnative-pg/...)로 이미 실증됨.
+  # arm64 매니페스트 존재는 `docker manifest inspect ghcr.io/chaos-mesh/{chaos-mesh,chaos-daemon}:v2.8.9` 로 확인함(amd64+arm64).
+  registry: ghcr.io
+  tag: v2.8.9           # latest 금지(계약)
+
+controllerManager:
+  replicaCount: 1       # 기본 3 -> 1 (메모리 예산; 리더 선출은 단일이어도 동작)
+  enableFilterNamespace: true   # `chaos-mesh.org/inject=enabled` 어노테이션이 붙은 NS 의 파드만 대상 -> ticketing, data 만 켜서 폭발 반경 제한
+  allowHostNetworkTesting: false
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {cpu: 500m, memory: 512Mi}
+  podChaos:
+    podFailure: {}
+
+chaosDaemon:
+  runtime: containerd                           # 이 클러스터는 containerd 2.2.1 (kubectl get nodes -o wide 로 확인)
+  socketPath: /run/containerd/containerd.sock   # 공식 설치 문서가 안내하는 값
+  privileged: true                              # 필수: netns 진입/tc/iptables/cgroup 조작
+  mtls:
+    enabled: true
+  resources:
+    requests: {cpu: 50m, memory: 64Mi}
+    limits: {cpu: 500m, memory: 256Mi}
+
+dashboard:
+  create: false   # 대시보드 비활성(공격 표면·메모리 절약). 실험은 kubectl 로 적용한다.
+
+dnsServer:
+  create: false   # DNSChaos 를 쓰지 않는다
+
+prometheus:
+  create: false   # 번들 Prometheus 금지 — platform 의 kube-prometheus-stack 이 있다(중복 설치 금지 원칙)
+
+webhook:
+  FailurePolicy: Fail   # 영향 범위는 chaos-mesh.org CR 의 생성/수정뿐(파드 생성 경로에는 개입하지 않음). 컨트롤러가 죽으면 실험 적용이 거부될 뿐이다.
+  timeoutSeconds: 5
+  certManager:
+    enabled: false      # helm 이 자체 CA/인증서를 생성. (cert-manager 연동은 불필요한 의존)

@@ -1,0 +1,12 @@
+# 크로스 클러스터 접점 (CONTRACTS.md §4). 차트가 NodePort 를 직접 지원하지 않는 Loki 용 별도 Service.
+apiVersion: v1
+kind: Service
+metadata:
+  name: loki-nodeport
+  namespace: monitoring
+  labels: {app.kubernetes.io/name: loki-nodeport, app.kubernetes.io/part-of: ticketing, app.kubernetes.io/component: observability}
+spec:
+  type: NodePort
+  selector: {app.kubernetes.io/name: loki, app.kubernetes.io/instance: loki, app.kubernetes.io/component: single-binary}
+  ports:
+    - {name: http, port: 3100, targetPort: http-metrics, nodePort: 30310}

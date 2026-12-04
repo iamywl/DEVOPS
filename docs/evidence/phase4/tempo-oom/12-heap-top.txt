@@ -1,0 +1,20 @@
+File: tempo
+Build ID: b00415e0fa9e3cf64f4d1275420feb951b146288
+Type: inuse_space
+Time: Dec 4, 2026 at 3:39pm (KST)
+Showing nodes accounting for 551.85MB, 91.18% of 605.23MB total
+Dropped 151 nodes (cum <= 3.03MB)
+Showing top 12 nodes out of 90
+      flat  flat%   sum%        cum   cum%
+  229.37MB 37.90% 37.90%   229.37MB 37.90%  github.com/parquet-go/parquet-go.(*bufferPool).newBuffer
+   81.32MB 13.44% 51.33%    81.32MB 13.44%  bufio.NewReaderSize (inline)
+   74.27MB 12.27% 63.60%   156.56MB 25.87%  github.com/parquet-go/parquet-go.newRowGroupRows
+   62.14MB 10.27% 73.87%    62.14MB 10.27%  github.com/parquet-go/parquet-go.newRepeatedColumnBuffer
+   44.48MB  7.35% 81.22%    44.48MB  7.35%  github.com/parquet-go/parquet-go.init.newChunkMemoryBufferPool.func3
+   18.99MB  3.14% 84.36%    21.86MB  3.61%  github.com/parquet-go/parquet-go.(*repeatedColumnBuffer).writeRow
+   12.29MB  2.03% 86.39%    12.29MB  2.03%  reflect.unsafe_NewArray
+       9MB  1.49% 87.88%       13MB  2.15%  github.com/parquet-go/parquet-go.(*columnLoader).open
+    7.86MB  1.30% 89.17%     7.86MB  1.30%  github.com/grafana/tempo/tempodb/encoding/common.NewIDMap[go.shape.int64]
+    4.45MB  0.73% 89.91%     4.45MB  0.73%  github.com/parquet-go/parquet-go.newByteArrayColumnBuffer
+       4MB  0.66% 90.57%        4MB  0.66%  slices.Grow[go.shape.[]string,go.shape.string] (inline)
+    3.69MB  0.61% 91.18%     3.69MB  0.61%  github.com/parquet-go/parquet-go.newIndexedColumnBuffer

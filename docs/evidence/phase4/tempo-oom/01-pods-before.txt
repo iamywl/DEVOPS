@@ -1,0 +1,4 @@
+NAME                                                    READY   STATUS             RESTARTS       AGE   IP            NODE          NOMINATED NODE   READINESS GATES
+otel-collector-opentelemetry-collector-b5c59f6d-rln4f   1/1     Running            0              58m   10.10.2.19    platform-w1   <none>           <none>
+scouter-server-0                                        1/1     Running            0              56m   10.10.1.183   platform-w2   <none>           <none>
+tempo-0                                                 0/1     CrashLoopBackOff   6 (107s ago)   59m   10.10.1.48    platform-w2   <none>           <none>

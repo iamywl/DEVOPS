@@ -1,0 +1,20 @@
+NAME                                         READY   STATUS    RESTARTS   AGE   IP            NODE      NOMINATED NODE   READINESS GATES
+catalog-search-service-85c7f7f794-4stdl      1/1     Running   0          46s   10.40.3.51    prod-w3   <none>           <none>
+catalog-search-service-85c7f7f794-8x67q      1/1     Running   0          46s   10.40.1.131   prod-w1   <none>           <none>
+catalog-search-service-85c7f7f794-n7pgv      1/1     Running   0          46s   10.40.0.23    prod-w2   <none>           <none>
+edge-gateway-556b5c85df-fh9g2                2/2     Running   0          46s   10.40.0.182   prod-w2   <none>           <none>
+edge-gateway-556b5c85df-sj9qn                2/2     Running   0          46s   10.40.3.97    prod-w3   <none>           <none>
+edge-gateway-556b5c85df-vfx8c                2/2     Running   0          46s   10.40.1.14    prod-w1   <none>           <none>
+inventory-lock-service-546cd5c5bb-8fxxm      1/1     Running   0          46s   10.40.0.145   prod-w2   <none>           <none>
+inventory-lock-service-546cd5c5bb-c7b9v      1/1     Running   0          46s   10.40.1.53    prod-w1   <none>           <none>
+inventory-lock-service-546cd5c5bb-rbpp2      1/1     Running   0          46s   10.40.3.210   prod-w3   <none>           <none>
+notification-audit-worker-67f446f59c-7s97p   1/1     Running   0          46s   10.40.1.63    prod-w1   <none>           <none>
+notification-audit-worker-67f446f59c-jppqm   1/1     Running   0          46s   10.40.3.110   prod-w3   <none>           <none>
+order-payment-service-5fcb9b658b-99vw2       1/1     Running   0          46s   10.40.0.248   prod-w2   <none>           <none>
+order-payment-service-5fcb9b658b-fb8w7       1/1     Running   0          46s   10.40.1.29    prod-w1   <none>           <none>
+order-payment-service-5fcb9b658b-vh52l       1/1     Running   0          46s   10.40.3.159   prod-w3   <none>           <none>
+queue-service-64d45bbbb8-2g8h8               1/1     Running   0          46s   10.40.1.240   prod-w1   <none>           <none>
+queue-service-64d45bbbb8-dpdvc               1/1     Running   0          46s   10.40.0.140   prod-w2   <none>           <none>
+queue-service-64d45bbbb8-x86xc               1/1     Running   0          46s   10.40.3.172   prod-w3   <none>           <none>
+settlement-ledger-service-98cb9b544-tsrhf    1/1     Running   0          46s   10.40.1.138   prod-w1   <none>           <none>
+settlement-ledger-service-98cb9b544-xvtgg    1/1     Running   0          46s   10.40.0.219   prod-w2   <none>           <none>

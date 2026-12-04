@@ -1,0 +1,168 @@
+
+===== /ConfigMap ticketing/app-jvm-ttfcfd9ftg ======
+8a9
+>     argocd.argoproj.io/tracking-id: ticketing-prod:/ConfigMap:ticketing/app-jvm-ttfcfd9ftg
+
+===== /ConfigMap ticketing/edge-gateway-nginx-d5tdd6dmgg ======
+123a124
+>     argocd.argoproj.io/tracking-id: ticketing-prod:/ConfigMap:ticketing/edge-gateway-nginx-d5tdd6dmgg
+
+===== /Service ticketing/catalog-search-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:/Service:ticketing/catalog-search-service
+
+===== /Service ticketing/catalog-search-service-canary ======
+5a6
+>     argocd.argoproj.io/tracking-id: ticketing-prod:/Service:ticketing/catalog-search-service-canary
+
+===== /Service ticketing/catalog-search-service-stable ======
+5a6
+>     argocd.argoproj.io/tracking-id: ticketing-prod:/Service:ticketing/catalog-search-service-stable
+
+===== /Service ticketing/edge-gateway ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:/Service:ticketing/edge-gateway
+
+===== /Service ticketing/edge-gateway-mgmt ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:/Service:ticketing/edge-gateway-mgmt
+
+===== /Service ticketing/inventory-lock-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:/Service:ticketing/inventory-lock-service
+
+===== /Service ticketing/notification-audit-worker ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:/Service:ticketing/notification-audit-worker
+
+===== /Service ticketing/order-payment-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:/Service:ticketing/order-payment-service
+
+===== /Service ticketing/queue-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:/Service:ticketing/queue-service
+
+===== /Service ticketing/settlement-ledger-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:/Service:ticketing/settlement-ledger-service
+
+===== /ServiceAccount ticketing/catalog-search-service ======
+5a6
+>     argocd.argoproj.io/tracking-id: ticketing-prod:/ServiceAccount:ticketing/catalog-search-service
+
+===== /ServiceAccount ticketing/edge-gateway ======
+5a6
+>     argocd.argoproj.io/tracking-id: ticketing-prod:/ServiceAccount:ticketing/edge-gateway
+
+===== /ServiceAccount ticketing/inventory-lock-service ======
+5a6
+>     argocd.argoproj.io/tracking-id: ticketing-prod:/ServiceAccount:ticketing/inventory-lock-service
+
+===== /ServiceAccount ticketing/notification-audit-worker ======
+5a6
+>     argocd.argoproj.io/tracking-id: ticketing-prod:/ServiceAccount:ticketing/notification-audit-worker
+
+===== /ServiceAccount ticketing/order-payment-service ======
+5a6
+>     argocd.argoproj.io/tracking-id: ticketing-prod:/ServiceAccount:ticketing/order-payment-service
+
+===== /ServiceAccount ticketing/queue-service ======
+5a6
+>     argocd.argoproj.io/tracking-id: ticketing-prod:/ServiceAccount:ticketing/queue-service
+
+===== /ServiceAccount ticketing/settlement-ledger-service ======
+5a6
+>     argocd.argoproj.io/tracking-id: ticketing-prod:/ServiceAccount:ticketing/settlement-ledger-service
+
+===== apps/Deployment ticketing/catalog-search-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:apps/Deployment:ticketing/catalog-search-service
+
+===== apps/Deployment ticketing/edge-gateway ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:apps/Deployment:ticketing/edge-gateway
+
+===== apps/Deployment ticketing/inventory-lock-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:apps/Deployment:ticketing/inventory-lock-service
+
+===== apps/Deployment ticketing/notification-audit-worker ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:apps/Deployment:ticketing/notification-audit-worker
+
+===== apps/Deployment ticketing/order-payment-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:apps/Deployment:ticketing/order-payment-service
+
+===== apps/Deployment ticketing/queue-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:apps/Deployment:ticketing/queue-service
+
+===== apps/Deployment ticketing/settlement-ledger-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:apps/Deployment:ticketing/settlement-ledger-service
+
+===== argoproj.io/AnalysisTemplate ticketing/catalog-canary-health ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:argoproj.io/AnalysisTemplate:ticketing/catalog-canary-health
+
+===== argoproj.io/Rollout ticketing/catalog-search-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:argoproj.io/Rollout:ticketing/catalog-search-service
+
+===== autoscaling/HorizontalPodAutoscaler ticketing/catalog-search-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:autoscaling/HorizontalPodAutoscaler:ticketing/catalog-search-service
+
+===== autoscaling/HorizontalPodAutoscaler ticketing/edge-gateway ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:autoscaling/HorizontalPodAutoscaler:ticketing/edge-gateway
+
+===== autoscaling/HorizontalPodAutoscaler ticketing/inventory-lock-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:autoscaling/HorizontalPodAutoscaler:ticketing/inventory-lock-service
+
+===== autoscaling/HorizontalPodAutoscaler ticketing/notification-audit-worker ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:autoscaling/HorizontalPodAutoscaler:ticketing/notification-audit-worker
+
+===== autoscaling/HorizontalPodAutoscaler ticketing/order-payment-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:autoscaling/HorizontalPodAutoscaler:ticketing/order-payment-service
+
+===== autoscaling/HorizontalPodAutoscaler ticketing/queue-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:autoscaling/HorizontalPodAutoscaler:ticketing/queue-service
+
+===== autoscaling/HorizontalPodAutoscaler ticketing/settlement-ledger-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:autoscaling/HorizontalPodAutoscaler:ticketing/settlement-ledger-service
+
+===== policy/PodDisruptionBudget ticketing/catalog-search-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:policy/PodDisruptionBudget:ticketing/catalog-search-service
+
+===== policy/PodDisruptionBudget ticketing/edge-gateway ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:policy/PodDisruptionBudget:ticketing/edge-gateway
+
+===== policy/PodDisruptionBudget ticketing/inventory-lock-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:policy/PodDisruptionBudget:ticketing/inventory-lock-service
+
+===== policy/PodDisruptionBudget ticketing/notification-audit-worker ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:policy/PodDisruptionBudget:ticketing/notification-audit-worker
+
+===== policy/PodDisruptionBudget ticketing/order-payment-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:policy/PodDisruptionBudget:ticketing/order-payment-service
+
+===== policy/PodDisruptionBudget ticketing/queue-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:policy/PodDisruptionBudget:ticketing/queue-service
+
+===== policy/PodDisruptionBudget ticketing/settlement-ledger-service ======
+4a5
+>     argocd.argoproj.io/tracking-id: ticketing-prod:policy/PodDisruptionBudget:ticketing/settlement-ledger-service

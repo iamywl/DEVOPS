@@ -1,0 +1,33 @@
+# prod ticketing BEFORE agents 2026-12-04T05:52:22Z
+catalog-search-service-f7ccbcbc5-8cz99       3m    269Mi   
+catalog-search-service-f7ccbcbc5-gk5dl       3m    285Mi   
+catalog-search-service-f7ccbcbc5-xf6sz       3m    256Mi   
+edge-gateway-556b5c85df-fh9g2                3m    309Mi   
+edge-gateway-556b5c85df-sj9qn                2m    301Mi   
+edge-gateway-556b5c85df-vfx8c                3m    298Mi   
+inventory-lock-service-546cd5c5bb-8fxxm      10m   354Mi   
+inventory-lock-service-546cd5c5bb-c7b9v      11m   337Mi   
+inventory-lock-service-546cd5c5bb-rbpp2      17m   340Mi   
+notification-audit-worker-67f446f59c-7s97p   13m   264Mi   
+notification-audit-worker-67f446f59c-jppqm   12m   253Mi   
+order-payment-service-5fcb9b658b-99vw2       3m    253Mi   
+order-payment-service-5fcb9b658b-fb8w7       6m    256Mi   
+order-payment-service-5fcb9b658b-vh52l       4m    261Mi   
+queue-service-64d45bbbb8-2g8h8               3m    258Mi   
+queue-service-64d45bbbb8-dpdvc               4m    254Mi   
+queue-service-64d45bbbb8-x86xc               7m    305Mi   
+settlement-ledger-service-98cb9b544-tsrhf    9m    272Mi   
+settlement-ledger-service-98cb9b544-xvtgg    10m   265Mi   
+
+edge-gateway Started GatewayApplication in 4.996 seconds (process running for 5.487)
+queue-service Started QueueApplication in 3.947 seconds (process running for 4.201)
+catalog-search-service Started CatalogApplication in 4.682 seconds (process running for 4.947)
+inventory-lock-service Started InventoryApplication in 6.521 seconds (process running for 6.814)
+order-payment-service Started OrderApplication in 4.951 seconds (process running for 5.236)
+settlement-ledger-service Started LedgerApplication in 4.945 seconds (process running for 5.193)
+notification-audit-worker Started AuditApplication in 4.902 seconds (process running for 5.172)
+
+Name:               prod-cp	  cpu                800m (40%)   1 (50%)	  memory             420Mi (15%)  1Gi (36%)
+Name:               prod-w1	  cpu                3540m (59%)   15250m (254%)	  memory             7484Mi (63%)  14260Mi (120%)
+Name:               prod-w2	  cpu                3210m (53%)   16200m (270%)	  memory             7376Mi (62%)  14496Mi (122%)
+Name:               prod-w3	  cpu                3350m (55%)   15450m (257%)	  memory             7528Mi (63%)  14176Mi (119%)

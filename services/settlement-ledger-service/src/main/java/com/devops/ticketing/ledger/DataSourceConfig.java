@@ -28,6 +28,18 @@ class DataSourceConfig {
         return props.initializeDataSourceBuilder().type(HikariDataSource.class).build();
     }
 
+    /**
+     * Declaring {@code readJdbcTemplate} below makes Boot's JdbcTemplateAutoConfiguration back off
+     * ({@code @ConditionalOnMissingBean(JdbcOperations)}), so the write-side template must be explicit.
+     * Without it every unqualified {@code JdbcTemplate} resolved to the READ pool and ran in autocommit,
+     * outside the posting transaction (found by LedgerPostingIT on first real run, 2026-12-04).
+     */
+    @Bean
+    @Primary
+    JdbcTemplate jdbcTemplate(DataSource dataSource) {
+        return new JdbcTemplate(dataSource);
+    }
+
     @Bean
     @ConfigurationProperties("ledger.read-datasource")
     DataSourceProperties readDataSourceProperties() {

@@ -1,0 +1,98 @@
+### kubectl get pods -n data -o wide
+NAME                                          READY   STATUS    RESTARTS   AGE     IP            NODE      NOMINATED NODE   READINESS GATES
+kafka-main-dual-0                             1/1     Running   0          14m     10.40.0.116   prod-w2   <none>           <none>
+kafka-main-dual-1                             1/1     Running   0          14m     10.40.3.26    prod-w3   <none>           <none>
+kafka-main-dual-2                             1/1     Running   0          14m     10.40.1.82    prod-w1   <none>           <none>
+kafka-main-entity-operator-78f5d59cb6-55z4p   1/1     Running   0          10m     10.40.0.134   prod-w2   <none>           <none>
+pg-main-1                                     2/2     Running   0          8m8s    10.40.1.39    prod-w1   <none>           <none>
+pg-main-2                                     2/2     Running   0          2m18s   10.40.3.203   prod-w3   <none>           <none>
+pg-main-3                                     2/2     Running   0          76s     10.40.0.39    prod-w2   <none>           <none>
+redis-0                                       2/2     Running   0          14m     10.40.1.118   prod-w1   <none>           <none>
+redis-1                                       2/2     Running   0          13m     10.40.3.104   prod-w3   <none>           <none>
+redis-2                                       2/2     Running   0          10m     10.40.0.14    prod-w2   <none>           <none>
+
+### kubectl get cluster -n data
+NAME      AGE   INSTANCES   READY   STATUS                     PRIMARY
+pg-main   14m   3           3       Cluster in healthy state   pg-main-1
+
+### pg_stat_replication (primary)
+ application_name |   state   | sync_state | sent_lsn  | replay_lsn 
+------------------+-----------+------------+-----------+------------
+ pg-main-2        | streaming | quorum     | 0/9000060 | 0/9000060
+ pg-main-3        | streaming | quorum     | 0/9000060 | 0/9000060
+(2 rows)
+
+### services
+NAME                         TYPE        CLUSTER-IP       EXTERNAL-IP   PORT(S)                                        AGE
+kafka-main-kafka-bootstrap   ClusterIP   10.140.129.113   <none>        9091/TCP,9092/TCP,9093/TCP                     14m
+kafka-main-kafka-brokers     ClusterIP   None             <none>        9090/TCP,9091/TCP,8443/TCP,9092/TCP,9093/TCP   14m
+pg-main-r                    ClusterIP   10.140.144.25    <none>        5432/TCP                                       14m
+pg-main-ro                   ClusterIP   10.140.171.132   <none>        5432/TCP                                       14m
+pg-main-rw                   ClusterIP   10.140.130.135   <none>        5432/TCP                                       14m
+redis-headless               ClusterIP   None             <none>        6379/TCP,26379/TCP                             14m
+redis-sentinel               ClusterIP   10.140.179.3     <none>        26379/TCP                                      14m
+### backups
+NAME                           AGE    CLUSTER   METHOD   PHASE       ERROR
+pg-main-daily-20261204022639   9m4s   pg-main   plugin   completed   
+### kafka topics
+NAME                     CLUSTER      PARTITIONS   REPLICATION FACTOR   READY
+inventory.released       kafka-main   12           3                    True
+inventory.released.dlq   kafka-main   3            3                    True
+ledger.posted            kafka-main   12           3                    True
+ledger.posted.dlq        kafka-main   3            3                    True
+ledger.posted.retry      kafka-main   3            3                    True
+order.created            kafka-main   12           3                    True
+order.created.dlq        kafka-main   3            3                    True
+order.paid               kafka-main   12           3                    True
+order.paid.dlq           kafka-main   3            3                    True
+order.paid.retry         kafka-main   3            3                    True
+payment.failed           kafka-main   12           3                    True
+payment.failed.dlq       kafka-main   3            3                    True
+payment.failed.retry     kafka-main   3            3                    True
+### top pods
+NAME                                          CPU(cores)   MEMORY(bytes)   
+kafka-main-dual-0                             53m          660Mi           
+kafka-main-dual-1                             37m          517Mi           
+kafka-main-dual-2                             74m          473Mi           
+kafka-main-entity-operator-78f5d59cb6-55z4p   2m           156Mi           
+pg-main-1                                     4m           138Mi           
+pg-main-2                                     4m           83Mi            
+pg-main-3                                     4m           79Mi            
+redis-0                                       11m          8Mi             
+redis-1                                       11m          9Mi             
+redis-2                                       11m          8Mi             
+### top nodes
+NAME      CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+prod-cp   96m          4%       1398Mi          50%         
+prod-w1   132m         2%       1284Mi          10%         
+prod-w2   154m         2%       1783Mi          15%         
+prod-w3   121m         2%       1357Mi          11%         
+### allocatable vs requests
+Name:               prod-cp
+  memory:             2959592Ki
+Allocatable:
+  memory:             2857192Ki
+Allocated resources:
+  cpu                800m (40%)   1 (50%)
+  memory             420Mi (15%)  1Gi (36%)
+Name:               prod-w1
+  memory:             12211508Ki
+Allocatable:
+  memory:             12109108Ki
+Allocated resources:
+  cpu                1565m (26%)   6200m (103%)
+  memory             3580Mi (30%)  6324Mi (53%)
+Name:               prod-w2
+  memory:             12211508Ki
+Allocatable:
+  memory:             12109108Ki
+Allocated resources:
+  cpu                1475m (24%)   7700m (128%)
+  memory             3888Mi (32%)  7008Mi (59%)
+Name:               prod-w3
+  memory:             12211508Ki
+Allocatable:
+  memory:             12109108Ki
+Allocated resources:
+  cpu                1475m (24%)   6900m (114%)
+  memory             3752Mi (31%)  6496Mi (54%)

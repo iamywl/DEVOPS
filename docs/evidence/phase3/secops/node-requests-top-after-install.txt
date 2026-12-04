@@ -1,0 +1,73 @@
+=== dev: kubectl describe nodes (Allocated resources)
+Name:               dev-cp
+  cpu                1 (50%)      1 (50%)
+  memory             560Mi (20%)  1364Mi (48%)
+Name:               dev-w1
+  cpu                3350m (83%)   15600m (390%)
+  memory             7080Mi (72%)  12608Mi (128%)
+--- allocatable
+dev-cp cpu=2 mem=2857192Ki
+dev-w1 cpu=4 mem=10049280Ki
+--- kubectl top nodes
+NAME     CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+dev-cp   117m         5%       1362Mi          48%         
+dev-w1   237m         5%       4978Mi          50%         
+
+=== prod: kubectl describe nodes (Allocated resources)
+Name:               prod-cp
+  cpu                800m (40%)   1 (50%)
+  memory             420Mi (15%)  1Gi (36%)
+Name:               prod-w1
+  cpu                3515m (58%)   14950m (249%)
+  memory             7420Mi (62%)  14068Mi (118%)
+Name:               prod-w2
+  cpu                3125m (52%)   15200m (253%)
+  memory             7152Mi (60%)  13792Mi (116%)
+Name:               prod-w3
+  cpu                3325m (55%)   15150m (252%)
+  memory             7464Mi (63%)  13984Mi (118%)
+--- allocatable
+prod-cp cpu=2 mem=2857192Ki
+prod-w1 cpu=6 mem=12109108Ki
+prod-w2 cpu=6 mem=12109108Ki
+prod-w3 cpu=6 mem=12109108Ki
+--- kubectl top nodes
+NAME      CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+prod-cp   145m         7%       1495Mi          53%         
+prod-w1   198m         3%       3951Mi          33%         
+prod-w2   180m         3%       4174Mi          35%         
+prod-w3   421m         7%       3968Mi          33%         
+
+=== platform: kubectl describe nodes (Allocated resources)
+Name:               platform-cp
+  cpu                1 (50%)      1 (50%)
+  memory             560Mi (20%)  1364Mi (48%)
+Name:               platform-w1
+  cpu                430m (10%)   3300m (82%)
+  memory             880Mi (11%)  2752Mi (35%)
+Name:               platform-w2
+  cpu                590m (14%)    3 (75%)
+  memory             1160Mi (14%)  2816Mi (36%)
+--- allocatable
+platform-cp cpu=2 mem=2857192Ki
+platform-w1 cpu=4 mem=8001292Ki
+platform-w2 cpu=4 mem=8001292Ki
+--- kubectl top nodes
+NAME          CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+platform-cp   87m          4%       1511Mi          54%         
+platform-w1   52m          1%       1060Mi          13%         
+platform-w2   51m          1%       987Mi           12%         
+
+=== dev: top pods (security components)
+NAME                              CPU(cores)   MEMORY(bytes)   
+trivy-operator-86679d4f74-7n9gt   2m           31Mi            
+=== prod: top pods (security components)
+NAME                              CPU(cores)   MEMORY(bytes)   
+trivy-operator-7445ffdd9b-kt2w5   1m           30Mi            
+NAME                                           CPU(cores)   MEMORY(bytes)   
+gatekeeper-audit-78cc6c474f-gzsqf              64m          83Mi            
+gatekeeper-controller-manager-d4f77655-6cm2v   5m           71Mi            
+gatekeeper-controller-manager-d4f77655-b9fjx   5m           72Mi            
+=== platform vault
+NAME      CPU(cores)   MEMORY(bytes)   
+vault-0   10m          33Mi            

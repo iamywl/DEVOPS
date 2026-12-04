@@ -1,0 +1,270 @@
+LAST SEEN   TYPE      REASON                    OBJECT                                                               MESSAGE
+54m         Normal    Scheduled                 pod/queue-service-64d45bbbb8-2g8h8                                   Successfully assigned ticketing/queue-service-64d45bbbb8-2g8h8 to prod-w1
+54m         Normal    SuccessfulCreate          replicaset/notification-audit-worker-67f446f59c                      Created pod: notification-audit-worker-67f446f59c-7s97p
+54m         Normal    SuccessfulCreate          replicaset/settlement-ledger-service-98cb9b544                       Created pod: settlement-ledger-service-98cb9b544-xvtgg
+54m         Normal    SuccessfulCreate          replicaset/settlement-ledger-service-98cb9b544                       Created pod: settlement-ledger-service-98cb9b544-tsrhf
+54m         Normal    Scheduled                 pod/notification-audit-worker-67f446f59c-7s97p                       Successfully assigned ticketing/notification-audit-worker-67f446f59c-7s97p to prod-w1
+54m         Normal    ScalingReplicaSet         deployment/inventory-lock-service                                    Scaled up replica set inventory-lock-service-546cd5c5bb from 0 to 3
+54m         Normal    Scheduled                 pod/inventory-lock-service-546cd5c5bb-rbpp2                          Successfully assigned ticketing/inventory-lock-service-546cd5c5bb-rbpp2 to prod-w3
+54m         Normal    Scheduled                 pod/order-payment-service-5fcb9b658b-fb8w7                           Successfully assigned ticketing/order-payment-service-5fcb9b658b-fb8w7 to prod-w1
+54m         Normal    Scheduled                 pod/order-payment-service-5fcb9b658b-vh52l                           Successfully assigned ticketing/order-payment-service-5fcb9b658b-vh52l to prod-w3
+54m         Normal    Scheduled                 pod/settlement-ledger-service-98cb9b544-xvtgg                        Successfully assigned ticketing/settlement-ledger-service-98cb9b544-xvtgg to prod-w2
+54m         Normal    ScalingReplicaSet         deployment/edge-gateway                                              Scaled up replica set edge-gateway-556b5c85df from 0 to 3
+54m         Normal    SuccessfulCreate          replicaset/edge-gateway-556b5c85df                                   Created pod: edge-gateway-556b5c85df-fh9g2
+54m         Normal    SuccessfulCreate          replicaset/edge-gateway-556b5c85df                                   Created pod: edge-gateway-556b5c85df-vfx8c
+54m         Normal    SuccessfulCreate          replicaset/edge-gateway-556b5c85df                                   Created pod: edge-gateway-556b5c85df-sj9qn
+54m         Normal    Scheduled                 pod/order-payment-service-5fcb9b658b-99vw2                           Successfully assigned ticketing/order-payment-service-5fcb9b658b-99vw2 to prod-w2
+54m         Normal    Scheduled                 pod/settlement-ledger-service-98cb9b544-tsrhf                        Successfully assigned ticketing/settlement-ledger-service-98cb9b544-tsrhf to prod-w1
+54m         Normal    ScalingReplicaSet         deployment/queue-service                                             Scaled up replica set queue-service-64d45bbbb8 from 0 to 3
+54m         Normal    SuccessfulCreate          replicaset/queue-service-64d45bbbb8                                  Created pod: queue-service-64d45bbbb8-dpdvc
+54m         Normal    SuccessfulCreate          replicaset/queue-service-64d45bbbb8                                  Created pod: queue-service-64d45bbbb8-x86xc
+54m         Normal    SuccessfulCreate          replicaset/queue-service-64d45bbbb8                                  Created pod: queue-service-64d45bbbb8-2g8h8
+54m         Normal    SuccessfulCreate          replicaset/catalog-search-service-85c7f7f794                         Created pod: catalog-search-service-85c7f7f794-4stdl
+54m         Normal    Scheduled                 pod/edge-gateway-556b5c85df-vfx8c                                    Successfully assigned ticketing/edge-gateway-556b5c85df-vfx8c to prod-w1
+54m         Normal    Scheduled                 pod/notification-audit-worker-67f446f59c-jppqm                       Successfully assigned ticketing/notification-audit-worker-67f446f59c-jppqm to prod-w3
+54m         Normal    ScalingReplicaSet         deployment/catalog-search-service                                    Scaled up replica set catalog-search-service-85c7f7f794 from 0 to 3
+54m         Normal    SuccessfulCreate          replicaset/catalog-search-service-85c7f7f794                         Created pod: catalog-search-service-85c7f7f794-n7pgv
+54m         Normal    Scheduled                 pod/queue-service-64d45bbbb8-x86xc                                   Successfully assigned ticketing/queue-service-64d45bbbb8-x86xc to prod-w3
+54m         Normal    SuccessfulCreate          replicaset/catalog-search-service-85c7f7f794                         Created pod: catalog-search-service-85c7f7f794-8x67q
+54m         Normal    ScalingReplicaSet         deployment/notification-audit-worker                                 Scaled up replica set notification-audit-worker-67f446f59c from 0 to 2
+54m         Normal    Scheduled                 pod/catalog-search-service-85c7f7f794-n7pgv                          Successfully assigned ticketing/catalog-search-service-85c7f7f794-n7pgv to prod-w2
+54m         Normal    Scheduled                 pod/edge-gateway-556b5c85df-sj9qn                                    Successfully assigned ticketing/edge-gateway-556b5c85df-sj9qn to prod-w3
+54m         Normal    Scheduled                 pod/inventory-lock-service-546cd5c5bb-c7b9v                          Successfully assigned ticketing/inventory-lock-service-546cd5c5bb-c7b9v to prod-w1
+54m         Normal    Scheduled                 pod/queue-service-64d45bbbb8-dpdvc                                   Successfully assigned ticketing/queue-service-64d45bbbb8-dpdvc to prod-w2
+54m         Normal    SuccessfulCreate          replicaset/notification-audit-worker-67f446f59c                      Created pod: notification-audit-worker-67f446f59c-jppqm
+54m         Normal    ScalingReplicaSet         deployment/settlement-ledger-service                                 Scaled up replica set settlement-ledger-service-98cb9b544 from 0 to 2
+54m         Normal    SuccessfulCreate          replicaset/inventory-lock-service-546cd5c5bb                         Created pod: inventory-lock-service-546cd5c5bb-8fxxm
+54m         Normal    SuccessfulCreate          replicaset/inventory-lock-service-546cd5c5bb                         Created pod: inventory-lock-service-546cd5c5bb-c7b9v
+54m         Normal    Scheduled                 pod/catalog-search-service-85c7f7f794-8x67q                          Successfully assigned ticketing/catalog-search-service-85c7f7f794-8x67q to prod-w1
+54m         Normal    SuccessfulCreate          replicaset/order-payment-service-5fcb9b658b                          Created pod: order-payment-service-5fcb9b658b-fb8w7
+54m         Normal    ScalingReplicaSet         deployment/order-payment-service                                     Scaled up replica set order-payment-service-5fcb9b658b from 0 to 3
+54m         Normal    SuccessfulCreate          replicaset/order-payment-service-5fcb9b658b                          Created pod: order-payment-service-5fcb9b658b-99vw2
+54m         Normal    SuccessfulCreate          replicaset/order-payment-service-5fcb9b658b                          Created pod: order-payment-service-5fcb9b658b-vh52l
+54m         Normal    Scheduled                 pod/catalog-search-service-85c7f7f794-4stdl                          Successfully assigned ticketing/catalog-search-service-85c7f7f794-4stdl to prod-w3
+54m         Normal    SuccessfulCreate          replicaset/inventory-lock-service-546cd5c5bb                         Created pod: inventory-lock-service-546cd5c5bb-rbpp2
+54m         Normal    Scheduled                 pod/inventory-lock-service-546cd5c5bb-8fxxm                          Successfully assigned ticketing/inventory-lock-service-546cd5c5bb-8fxxm to prod-w2
+54m         Normal    Scheduled                 pod/edge-gateway-556b5c85df-fh9g2                                    Successfully assigned ticketing/edge-gateway-556b5c85df-fh9g2 to prod-w2
+54m         Normal    Pulling                   pod/inventory-lock-service-546cd5c5bb-8fxxm                          Pulling image "192.168.67.28:30500/ticketing/inventory-lock-service:0.1.3"
+54m         Normal    Pulling                   pod/catalog-search-service-85c7f7f794-n7pgv                          Pulling image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3"
+54m         Normal    Pulling                   pod/inventory-lock-service-546cd5c5bb-rbpp2                          Pulling image "192.168.67.28:30500/ticketing/inventory-lock-service:0.1.3"
+54m         Normal    Pulling                   pod/queue-service-64d45bbbb8-2g8h8                                   Pulling image "192.168.67.28:30500/ticketing/queue-service:0.1.3"
+54m         Normal    Pulling                   pod/catalog-search-service-85c7f7f794-4stdl                          Pulling image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3"
+54m         Normal    Pulling                   pod/settlement-ledger-service-98cb9b544-xvtgg                        Pulling image "192.168.67.28:30500/ticketing/settlement-ledger-service:0.1.3"
+54m         Normal    Pulling                   pod/order-payment-service-5fcb9b658b-vh52l                           Pulling image "192.168.67.28:30500/ticketing/order-payment-service:0.1.3"
+54m         Normal    Pulling                   pod/notification-audit-worker-67f446f59c-jppqm                       Pulling image "192.168.67.28:30500/ticketing/notification-audit-worker:0.1.3"
+54m         Normal    Pulling                   pod/notification-audit-worker-67f446f59c-7s97p                       Pulling image "192.168.67.28:30500/ticketing/notification-audit-worker:0.1.3"
+54m         Normal    Pulling                   pod/inventory-lock-service-546cd5c5bb-c7b9v                          Pulling image "192.168.67.28:30500/ticketing/inventory-lock-service:0.1.3"
+54m         Normal    Pulling                   pod/edge-gateway-556b5c85df-sj9qn                                    Pulling image "192.168.67.28:30500/ticketing/edge-gateway:0.1.3"
+54m         Normal    Pulling                   pod/order-payment-service-5fcb9b658b-99vw2                           Pulling image "192.168.67.28:30500/ticketing/order-payment-service:0.1.3"
+54m         Normal    Pulling                   pod/edge-gateway-556b5c85df-fh9g2                                    Pulling image "192.168.67.28:30500/ticketing/edge-gateway:0.1.3"
+54m         Normal    Pulling                   pod/settlement-ledger-service-98cb9b544-tsrhf                        Pulling image "192.168.67.28:30500/ticketing/settlement-ledger-service:0.1.3"
+54m         Normal    Pulling                   pod/catalog-search-service-85c7f7f794-8x67q                          Pulling image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3"
+54m         Normal    Pulling                   pod/order-payment-service-5fcb9b658b-fb8w7                           Pulling image "192.168.67.28:30500/ticketing/order-payment-service:0.1.3"
+54m         Normal    Pulling                   pod/queue-service-64d45bbbb8-dpdvc                                   Pulling image "192.168.67.28:30500/ticketing/queue-service:0.1.3"
+54m         Normal    Pulling                   pod/edge-gateway-556b5c85df-vfx8c                                    Pulling image "192.168.67.28:30500/ticketing/edge-gateway:0.1.3"
+54m         Normal    Pulling                   pod/queue-service-64d45bbbb8-x86xc                                   Pulling image "192.168.67.28:30500/ticketing/queue-service:0.1.3"
+54m         Normal    Created                   pod/inventory-lock-service-546cd5c5bb-8fxxm                          Container created
+54m         Normal    Pulled                    pod/inventory-lock-service-546cd5c5bb-8fxxm                          Successfully pulled image "192.168.67.28:30500/ticketing/inventory-lock-service:0.1.3" in 4.199s (4.199s including waiting). Image size: 203657177 bytes.
+54m         Normal    Started                   pod/inventory-lock-service-546cd5c5bb-8fxxm                          Container started
+54m         Normal    Created                   pod/catalog-search-service-85c7f7f794-n7pgv                          Container created
+54m         Normal    Created                   pod/edge-gateway-556b5c85df-sj9qn                                    Container created
+54m         Normal    Pulled                    pod/edge-gateway-556b5c85df-sj9qn                                    Successfully pulled image "192.168.67.28:30500/ticketing/edge-gateway:0.1.3" in 6.327s (6.327s including waiting). Image size: 174476023 bytes.
+54m         Normal    Pulled                    pod/catalog-search-service-85c7f7f794-n7pgv                          Successfully pulled image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" in 2.477s (6.366s including waiting). Image size: 169900127 bytes.
+54m         Normal    Started                   pod/catalog-search-service-85c7f7f794-n7pgv                          Container started
+54m         Normal    Pulling                   pod/edge-gateway-556b5c85df-sj9qn                                    Pulling image "nginxinc/nginx-unprivileged:1.28.0-alpine"
+54m         Normal    Started                   pod/inventory-lock-service-546cd5c5bb-c7b9v                          Container started
+54m         Normal    Started                   pod/edge-gateway-556b5c85df-sj9qn                                    Container started
+54m         Normal    Created                   pod/inventory-lock-service-546cd5c5bb-c7b9v                          Container created
+54m         Normal    Pulled                    pod/inventory-lock-service-546cd5c5bb-c7b9v                          Successfully pulled image "192.168.67.28:30500/ticketing/inventory-lock-service:0.1.3" in 7.085s (7.085s including waiting). Image size: 203657177 bytes.
+54m         Warning   Unhealthy                 pod/catalog-search-service-85c7f7f794-n7pgv                          Startup probe failed: Get "http://10.40.0.23:8081/actuator/health/liveness": dial tcp 10.40.0.23:8081: connect: connection refused
+54m         Warning   Unhealthy                 pod/inventory-lock-service-546cd5c5bb-8fxxm                          Startup probe failed: Get "http://10.40.0.145:8081/actuator/health/liveness": dial tcp 10.40.0.145:8081: connect: connection refused
+54m         Normal    Pulled                    pod/edge-gateway-556b5c85df-fh9g2                                    Successfully pulled image "192.168.67.28:30500/ticketing/edge-gateway:0.1.3" in 3.499s (9.69s including waiting). Image size: 174476023 bytes.
+54m         Normal    Pulled                    pod/inventory-lock-service-546cd5c5bb-rbpp2                          Successfully pulled image "192.168.67.28:30500/ticketing/inventory-lock-service:0.1.3" in 4.029s (10.31s including waiting). Image size: 203657177 bytes.
+54m         Normal    Created                   pod/edge-gateway-556b5c85df-fh9g2                                    Container created
+54m         Normal    Pulling                   pod/edge-gateway-556b5c85df-fh9g2                                    Pulling image "nginxinc/nginx-unprivileged:1.28.0-alpine"
+54m         Normal    Started                   pod/edge-gateway-556b5c85df-fh9g2                                    Container started
+54m         Normal    Created                   pod/catalog-search-service-85c7f7f794-8x67q                          Container created
+54m         Normal    Started                   pod/inventory-lock-service-546cd5c5bb-rbpp2                          Container started
+54m         Normal    Pulled                    pod/catalog-search-service-85c7f7f794-8x67q                          Successfully pulled image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" in 3.915s (10.88s including waiting). Image size: 169900127 bytes.
+54m         Normal    Created                   pod/inventory-lock-service-546cd5c5bb-rbpp2                          Container created
+54m         Normal    Started                   pod/catalog-search-service-85c7f7f794-8x67q                          Container started
+54m         Warning   Unhealthy                 pod/inventory-lock-service-546cd5c5bb-rbpp2                          Startup probe failed: Get "http://10.40.3.210:8081/actuator/health/liveness": dial tcp 10.40.3.210:8081: connect: connection refused
+54m         Warning   Unhealthy                 pod/catalog-search-service-85c7f7f794-8x67q                          Startup probe failed: Get "http://10.40.1.131:8081/actuator/health/liveness": dial tcp 10.40.1.131:8081: connect: connection refused
+54m         Normal    Pulled                    pod/order-payment-service-5fcb9b658b-99vw2                           Successfully pulled image "192.168.67.28:30500/ticketing/order-payment-service:0.1.3" in 3.808s (13.232s including waiting). Image size: 180168372 bytes.
+54m         Warning   Unhealthy                 pod/inventory-lock-service-546cd5c5bb-c7b9v                          Startup probe failed: Get "http://10.40.1.53:8081/actuator/health/liveness": dial tcp 10.40.1.53:8081: connect: connection refused
+54m         Normal    Created                   pod/order-payment-service-5fcb9b658b-99vw2                           Container created
+54m         Normal    Started                   pod/order-payment-service-5fcb9b658b-99vw2                           Container started
+54m         Normal    Pulled                    pod/catalog-search-service-85c7f7f794-4stdl                          Successfully pulled image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" in 4.563s (14.816s including waiting). Image size: 169900127 bytes.
+54m         Normal    Pulled                    pod/edge-gateway-556b5c85df-vfx8c                                    Successfully pulled image "192.168.67.28:30500/ticketing/edge-gateway:0.1.3" in 4.468s (15.042s including waiting). Image size: 174476023 bytes.
+54m         Normal    Created                   pod/catalog-search-service-85c7f7f794-4stdl                          Container created
+54m         Normal    Started                   pod/catalog-search-service-85c7f7f794-4stdl                          Container started
+54m         Normal    Pulled                    pod/queue-service-64d45bbbb8-dpdvc                                   Successfully pulled image "192.168.67.28:30500/ticketing/queue-service:0.1.3" in 2.047s (14.956s including waiting). Image size: 167515186 bytes.
+54m         Normal    Started                   pod/queue-service-64d45bbbb8-dpdvc                                   Container started
+54m         Normal    Started                   pod/edge-gateway-556b5c85df-vfx8c                                    Container started
+54m         Normal    Created                   pod/queue-service-64d45bbbb8-dpdvc                                   Container created
+54m         Normal    Created                   pod/edge-gateway-556b5c85df-vfx8c                                    Container created
+54m         Normal    Pulling                   pod/edge-gateway-556b5c85df-vfx8c                                    Pulling image "nginxinc/nginx-unprivileged:1.28.0-alpine"
+54m         Warning   Unhealthy                 pod/catalog-search-service-85c7f7f794-4stdl                          Startup probe failed: Get "http://10.40.3.51:8081/actuator/health/liveness": dial tcp 10.40.3.51:8081: connect: connection refused
+54m         Warning   Unhealthy                 pod/order-payment-service-5fcb9b658b-99vw2                           Startup probe failed: Get "http://10.40.0.248:8081/actuator/health/liveness": dial tcp 10.40.0.248:8081: connect: connection refused
+54m         Warning   Unhealthy                 pod/queue-service-64d45bbbb8-dpdvc                                   Startup probe failed: Get "http://10.40.0.140:8081/actuator/health/liveness": dial tcp 10.40.0.140:8081: connect: connection refused
+54m         Normal    Started                   pod/notification-audit-worker-67f446f59c-jppqm                       Container started
+54m         Normal    Created                   pod/notification-audit-worker-67f446f59c-jppqm                       Container created
+54m         Normal    Pulled                    pod/notification-audit-worker-67f446f59c-jppqm                       Successfully pulled image "192.168.67.28:30500/ticketing/notification-audit-worker:0.1.3" in 4.049s (18.823s including waiting). Image size: 179781929 bytes.
+54m         Normal    Pulled                    pod/notification-audit-worker-67f446f59c-7s97p                       Successfully pulled image "192.168.67.28:30500/ticketing/notification-audit-worker:0.1.3" in 4.27s (19.251s including waiting). Image size: 179781929 bytes.
+54m         Normal    Started                   pod/settlement-ledger-service-98cb9b544-xvtgg                        Container started
+54m         Normal    Pulled                    pod/settlement-ledger-service-98cb9b544-xvtgg                        Successfully pulled image "192.168.67.28:30500/ticketing/settlement-ledger-service:0.1.3" in 4.595s (19.432s including waiting). Image size: 179799010 bytes.
+54m         Normal    Started                   pod/notification-audit-worker-67f446f59c-7s97p                       Container started
+54m         Normal    Created                   pod/notification-audit-worker-67f446f59c-7s97p                       Container created
+54m         Normal    Created                   pod/settlement-ledger-service-98cb9b544-xvtgg                        Container created
+54m         Normal    Started                   pod/order-payment-service-5fcb9b658b-vh52l                           Container started
+54m         Normal    Created                   pod/order-payment-service-5fcb9b658b-vh52l                           Container created
+54m         Normal    Pulled                    pod/order-payment-service-5fcb9b658b-vh52l                           Successfully pulled image "192.168.67.28:30500/ticketing/order-payment-service:0.1.3" in 3.234s (21.845s including waiting). Image size: 180168372 bytes.
+54m         Normal    Pulled                    pod/order-payment-service-5fcb9b658b-fb8w7                           Successfully pulled image "192.168.67.28:30500/ticketing/order-payment-service:0.1.3" in 3.151s (22.339s including waiting). Image size: 180168372 bytes.
+54m         Normal    Started                   pod/order-payment-service-5fcb9b658b-fb8w7                           Container started
+54m         Warning   Unhealthy                 pod/order-payment-service-5fcb9b658b-vh52l                           Startup probe failed: Get "http://10.40.3.159:8081/actuator/health/liveness": dial tcp 10.40.3.159:8081: connect: connection refused
+54m         Normal    Created                   pod/order-payment-service-5fcb9b658b-fb8w7                           Container created
+54m         Warning   Unhealthy                 pod/notification-audit-worker-67f446f59c-7s97p                       Startup probe failed: Get "http://10.40.1.63:8081/actuator/health/liveness": dial tcp 10.40.1.63:8081: connect: connection refused
+54m         Warning   Unhealthy                 pod/notification-audit-worker-67f446f59c-jppqm                       Startup probe failed: Get "http://10.40.3.110:8081/actuator/health/liveness": dial tcp 10.40.3.110:8081: connect: connection refused
+54m         Warning   Unhealthy                 pod/settlement-ledger-service-98cb9b544-xvtgg                        Startup probe failed: Get "http://10.40.0.219:8081/actuator/health/liveness": dial tcp 10.40.0.219:8081: connect: connection refused
+54m         Normal    Pulled                    pod/queue-service-64d45bbbb8-x86xc                                   Successfully pulled image "192.168.67.28:30500/ticketing/queue-service:0.1.3" in 3.37s (25.184s including waiting). Image size: 167515186 bytes.
+54m         Normal    Created                   pod/queue-service-64d45bbbb8-x86xc                                   Container created
+54m         Normal    Started                   pod/queue-service-64d45bbbb8-x86xc                                   Container started
+54m         Normal    Pulled                    pod/queue-service-64d45bbbb8-2g8h8                                   Successfully pulled image "192.168.67.28:30500/ticketing/queue-service:0.1.3" in 3.568s (25.707s including waiting). Image size: 167515186 bytes.
+54m         Normal    Started                   pod/queue-service-64d45bbbb8-2g8h8                                   Container started
+54m         Normal    Created                   pod/queue-service-64d45bbbb8-2g8h8                                   Container created
+54m         Warning   Unhealthy                 pod/queue-service-64d45bbbb8-2g8h8                                   Startup probe failed: Get "http://10.40.1.240:8081/actuator/health/liveness": dial tcp 10.40.1.240:8081: connect: connection refused
+54m         Warning   Unhealthy                 pod/queue-service-64d45bbbb8-x86xc                                   Startup probe failed: Get "http://10.40.3.172:8081/actuator/health/liveness": dial tcp 10.40.3.172:8081: connect: connection refused
+54m         Normal    Created                   pod/edge-gateway-556b5c85df-fh9g2                                    Container created
+54m         Normal    Pulled                    pod/settlement-ledger-service-98cb9b544-tsrhf                        Successfully pulled image "192.168.67.28:30500/ticketing/settlement-ledger-service:0.1.3" in 2.827s (28.511s including waiting). Image size: 179799010 bytes.
+54m         Normal    Started                   pod/settlement-ledger-service-98cb9b544-tsrhf                        Container started
+54m         Normal    Created                   pod/settlement-ledger-service-98cb9b544-tsrhf                        Container created
+54m         Normal    Started                   pod/edge-gateway-556b5c85df-fh9g2                                    Container started
+54m         Normal    Pulled                    pod/edge-gateway-556b5c85df-fh9g2                                    Successfully pulled image "nginxinc/nginx-unprivileged:1.28.0-alpine" in 9.249s (19.141s including waiting). Image size: 21862468 bytes.
+54m         Warning   Unhealthy                 pod/settlement-ledger-service-98cb9b544-tsrhf                        Startup probe failed: Get "http://10.40.1.138:8081/actuator/health/liveness": dial tcp 10.40.1.138:8081: connect: connection refused
+54m         Normal    Pulled                    pod/edge-gateway-556b5c85df-sj9qn                                    Successfully pulled image "nginxinc/nginx-unprivileged:1.28.0-alpine" in 9.807s (28.55s including waiting). Image size: 21862468 bytes.
+54m         Normal    Created                   pod/edge-gateway-556b5c85df-sj9qn                                    Container created
+54m         Normal    Started                   pod/edge-gateway-556b5c85df-sj9qn                                    Container started
+53m         Normal    Started                   pod/edge-gateway-556b5c85df-vfx8c                                    Container started
+53m         Normal    Created                   pod/edge-gateway-556b5c85df-vfx8c                                    Container created
+53m         Normal    Pulled                    pod/edge-gateway-556b5c85df-vfx8c                                    Successfully pulled image "nginxinc/nginx-unprivileged:1.28.0-alpine" in 11.652s (24.912s including waiting). Image size: 21862468 bytes.
+4m          Normal    RolloutUpdated            rollout/catalog-search-service                                       Rollout updated to revision 1
+4m          Normal    RolloutAddedToInformer    rollout/catalog-search-service                                       Rollout resource added to informer: ticketing/catalog-search-service
+4m          Normal    SuccessfulCreate          replicaset/catalog-search-service-f7ccbcbc5                          Created pod: catalog-search-service-f7ccbcbc5-4955v
+4m          Normal    RolloutCompleted          rollout/catalog-search-service                                       Rollout completed update to revision 1 (f7ccbcbc5): Initial deploy
+4m          Normal    ScalingReplicaSet         rollout/catalog-search-service                                       Scaled up ReplicaSet catalog-search-service-f7ccbcbc5 (revision 1) from 0 to 3
+4m          Normal    SuccessfulCreate          replicaset/catalog-search-service-f7ccbcbc5                          Created pod: catalog-search-service-f7ccbcbc5-2mrcl
+4m          Normal    Scheduled                 pod/catalog-search-service-f7ccbcbc5-4955v                           Successfully assigned ticketing/catalog-search-service-f7ccbcbc5-4955v to prod-w2
+4m          Normal    SuccessfulCreate          replicaset/catalog-search-service-f7ccbcbc5                          Created pod: catalog-search-service-f7ccbcbc5-h2p28
+4m          Normal    RolloutNotCompleted       rollout/catalog-search-service                                       Rollout not completed, started update to revision 1 (f7ccbcbc5)
+3m59s       Normal    Scheduled                 pod/catalog-search-service-f7ccbcbc5-2mrcl                           Successfully assigned ticketing/catalog-search-service-f7ccbcbc5-2mrcl to prod-w3
+3m59s       Normal    Pulled                    pod/catalog-search-service-f7ccbcbc5-2mrcl                           Container image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" already present on machine and can be accessed by the pod
+3m59s       Normal    Pulled                    pod/catalog-search-service-f7ccbcbc5-4955v                           Container image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" already present on machine and can be accessed by the pod
+3m59s       Normal    Scheduled                 pod/catalog-search-service-f7ccbcbc5-h2p28                           Successfully assigned ticketing/catalog-search-service-f7ccbcbc5-h2p28 to prod-w1
+3m59s       Normal    Started                   pod/catalog-search-service-f7ccbcbc5-4955v                           Container started
+3m59s       Normal    Pulled                    pod/catalog-search-service-f7ccbcbc5-h2p28                           Container image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" already present on machine and can be accessed by the pod
+3m59s       Normal    Created                   pod/catalog-search-service-f7ccbcbc5-4955v                           Container created
+3m58s       Normal    Started                   pod/catalog-search-service-f7ccbcbc5-h2p28                           Container started
+3m58s       Normal    Created                   pod/catalog-search-service-f7ccbcbc5-2mrcl                           Container created
+3m58s       Normal    Created                   pod/catalog-search-service-f7ccbcbc5-h2p28                           Container created
+3m58s       Normal    Started                   pod/catalog-search-service-f7ccbcbc5-2mrcl                           Container started
+3m54s       Warning   Unhealthy                 pod/catalog-search-service-f7ccbcbc5-h2p28                           Startup probe failed: Get "http://10.40.1.123:8081/actuator/health/liveness": dial tcp 10.40.1.123:8081: connect: connection refused
+3m54s       Warning   Unhealthy                 pod/catalog-search-service-f7ccbcbc5-2mrcl                           Startup probe failed: Get "http://10.40.3.23:8081/actuator/health/liveness": dial tcp 10.40.3.23:8081: connect: connection refused
+3m54s       Warning   Unhealthy                 pod/catalog-search-service-f7ccbcbc5-4955v                           Startup probe failed: Get "http://10.40.0.52:8081/actuator/health/liveness": dial tcp 10.40.0.52:8081: connect: connection refused
+3m49s       Normal    SwitchService             rollout/catalog-search-service                                       Switched selector for service 'catalog-search-service-canary' from '' to 'f7ccbcbc5'
+3m49s       Normal    SwitchService             rollout/catalog-search-service                                       Switched selector for service 'catalog-search-service-stable' from '' to 'f7ccbcbc5'
+3m48s       Normal    SuccessfulDelete          replicaset/catalog-search-service-85c7f7f794                         Deleted pod: catalog-search-service-85c7f7f794-n7pgv
+3m48s       Normal    Killing                   pod/catalog-search-service-85c7f7f794-4stdl                          Stopping container catalog-search-service
+3m48s       Normal    SuccessfulDelete          replicaset/catalog-search-service-85c7f7f794                         Deleted pod: catalog-search-service-85c7f7f794-8x67q
+3m48s       Normal    SuccessfulDelete          replicaset/catalog-search-service-85c7f7f794                         Deleted pod: catalog-search-service-85c7f7f794-4stdl
+3m48s       Normal    ScalingReplicaSet         deployment/catalog-search-service                                    Scaled down replica set catalog-search-service-85c7f7f794 from 3 to 0
+3m48s       Normal    Killing                   pod/catalog-search-service-85c7f7f794-n7pgv                          Stopping container catalog-search-service
+3m48s       Normal    Killing                   pod/catalog-search-service-85c7f7f794-8x67q                          Stopping container catalog-search-service
+2m23s       Normal    NewReplicaSetCreated      rollout/catalog-search-service                                       Created ReplicaSet catalog-search-service-c5ff7894 (revision 2)
+2m23s       Normal    ScalingReplicaSet         rollout/catalog-search-service                                       Scaled up ReplicaSet catalog-search-service-c5ff7894 (revision 2) from 0 to 1
+2m23s       Normal    Created                   pod/catalog-search-service-c5ff7894-n44sh                            Container created
+2m23s       Normal    Pulled                    pod/catalog-search-service-c5ff7894-n44sh                            Container image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" already present on machine and can be accessed by the pod
+2m23s       Normal    Scheduled                 pod/catalog-search-service-c5ff7894-n44sh                            Successfully assigned ticketing/catalog-search-service-c5ff7894-n44sh to prod-w2
+2m23s       Normal    RolloutUpdated            rollout/catalog-search-service                                       Rollout updated to revision 2
+2m23s       Normal    SuccessfulCreate          replicaset/catalog-search-service-c5ff7894                           Created pod: catalog-search-service-c5ff7894-n44sh
+2m23s       Normal    RolloutNotCompleted       rollout/catalog-search-service                                       Rollout not completed, started update to revision 2 (c5ff7894)
+2m22s       Normal    Started                   pod/catalog-search-service-c5ff7894-n44sh                            Container started
+2m17s       Normal    RolloutStepCompleted      rollout/catalog-search-service                                       Rollout step 1/4 completed (setWeight: 20)
+2m17s       Normal    Scheduled                 pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1-dmttj   Successfully assigned ticketing/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1-dmttj to prod-w3
+2m17s       Normal    SuccessfulCreate          job/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1         Created pod: 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1-dmttj
+2m17s       Normal    SwitchService             rollout/catalog-search-service                                       Switched selector for service 'catalog-search-service-canary' from 'f7ccbcbc5' to 'c5ff7894'
+2m17s       Normal    AnalysisRunRunning        rollout/catalog-search-service                                       Background Analysis Run 'catalog-search-service-c5ff7894-2' Status New: 'Running' Previous: ''
+2m16s       Normal    Pulling                   pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1-dmttj   Pulling image "curlimages/curl:8.11.1"
+2m10s       Normal    Started                   pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1-dmttj   Container started
+2m10s       Normal    Pulled                    pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1-dmttj   Successfully pulled image "curlimages/curl:8.11.1" in 6.411s (6.411s including waiting). Image size: 9850389 bytes.
+2m10s       Normal    Created                   pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1-dmttj   Container created
+2m3s        Normal    Completed                 job/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1         Job completed
+109s        Normal    SuccessfulCreate          job/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.2         Created pod: 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.2-pkgrx
+109s        Normal    Started                   pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.2-pkgrx   Container started
+109s        Normal    Created                   pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.2-pkgrx   Container created
+109s        Normal    Pulled                    pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.2-pkgrx   Container image "curlimages/curl:8.11.1" already present on machine and can be accessed by the pod
+109s        Normal    Scheduled                 pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.2-pkgrx   Successfully assigned ticketing/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.2-pkgrx to prod-w3
+107s        Normal    Scheduled                 pod/catalog-search-service-c5ff7894-2759d                            Successfully assigned ticketing/catalog-search-service-c5ff7894-2759d to prod-w3
+107s        Normal    ScalingReplicaSet         rollout/catalog-search-service                                       Scaled down ReplicaSet catalog-search-service-f7ccbcbc5 (revision 1) from 3 to 2
+107s        Normal    RolloutStepCompleted      rollout/catalog-search-service                                       Rollout step 2/4 completed (pause: 30s)
+107s        Normal    SuccessfulCreate          replicaset/catalog-search-service-c5ff7894                           Created pod: catalog-search-service-c5ff7894-2759d
+107s        Normal    Killing                   pod/catalog-search-service-f7ccbcbc5-4955v                           Stopping container catalog-search-service
+107s        Normal    ScalingReplicaSet         rollout/catalog-search-service                                       Scaled up ReplicaSet catalog-search-service-c5ff7894 (revision 2) from 1 to 2
+107s        Normal    SuccessfulDelete          replicaset/catalog-search-service-f7ccbcbc5                          Deleted pod: catalog-search-service-f7ccbcbc5-4955v
+107s        Normal    Pulled                    pod/catalog-search-service-c5ff7894-2759d                            Container image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" already present on machine and can be accessed by the pod
+107s        Normal    Created                   pod/catalog-search-service-c5ff7894-2759d                            Container created
+107s        Normal    Started                   pod/catalog-search-service-c5ff7894-2759d                            Container started
+102s        Normal    Completed                 job/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.2         Job completed
+102s        Warning   Unhealthy                 pod/catalog-search-service-c5ff7894-2759d                            Startup probe failed: Get "http://10.40.3.55:8081/actuator/health/liveness": dial tcp 10.40.3.55:8081: connect: connection refused
+97s         Normal    RolloutPaused             rollout/catalog-search-service                                       Rollout is paused (CanaryPauseStep)
+97s         Normal    RolloutStepCompleted      rollout/catalog-search-service                                       Rollout step 3/4 completed (setWeight: 50)
+90s         Normal    Scheduled                 pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3-v4gvz   Successfully assigned ticketing/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3-v4gvz to prod-w2
+90s         Normal    Pulling                   pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3-v4gvz   Pulling image "curlimages/curl:8.11.1"
+90s         Normal    SuccessfulCreate          job/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3         Created pod: 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3-v4gvz
+82s         Normal    Started                   pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3-v4gvz   Container started
+82s         Normal    Pulled                    pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3-v4gvz   Successfully pulled image "curlimages/curl:8.11.1" in 7.364s (7.364s including waiting). Image size: 9850389 bytes.
+82s         Normal    Created                   pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3-v4gvz   Container created
+75s         Normal    Completed                 job/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3         Job completed
+67s         Normal    Scheduled                 pod/catalog-search-service-c5ff7894-kcx4d                            Successfully assigned ticketing/catalog-search-service-c5ff7894-kcx4d to prod-w2
+67s         Normal    Started                   pod/catalog-search-service-c5ff7894-kcx4d                            Container started
+67s         Normal    SuccessfulDelete          replicaset/catalog-search-service-f7ccbcbc5                          Deleted pod: catalog-search-service-f7ccbcbc5-2mrcl
+67s         Normal    RolloutResumed            rollout/catalog-search-service                                       Rollout is resumed
+67s         Normal    ScalingReplicaSet         rollout/catalog-search-service                                       Scaled down ReplicaSet catalog-search-service-f7ccbcbc5 (revision 1) from 2 to 1
+67s         Normal    RolloutStepCompleted      rollout/catalog-search-service                                       Rollout step 4/4 completed (pause: 30s)
+67s         Normal    ScalingReplicaSet         rollout/catalog-search-service                                       Scaled up ReplicaSet catalog-search-service-c5ff7894 (revision 2) from 2 to 3
+67s         Normal    SuccessfulCreate          replicaset/catalog-search-service-c5ff7894                           Created pod: catalog-search-service-c5ff7894-kcx4d
+67s         Normal    Killing                   pod/catalog-search-service-f7ccbcbc5-2mrcl                           Stopping container catalog-search-service
+67s         Normal    Pulled                    pod/catalog-search-service-c5ff7894-kcx4d                            Container image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" already present on machine and can be accessed by the pod
+67s         Normal    Created                   pod/catalog-search-service-c5ff7894-kcx4d                            Container created
+63s         Normal    Scheduled                 pod/gk-test-ok                                                       Successfully assigned ticketing/gk-test-ok to prod-w3
+63s         Normal    Started                   pod/gk-test-ok                                                       Container started
+63s         Normal    Created                   pod/gk-test-ok                                                       Container created
+63s         Normal    Pulled                    pod/gk-test-ok                                                       Container image "registry.k8s.io/pause:3.10.1" already present on machine and can be accessed by the pod
+62s         Warning   Unhealthy                 pod/catalog-search-service-c5ff7894-kcx4d                            Startup probe failed: Get "http://10.40.0.132:8081/actuator/health/liveness": dial tcp 10.40.0.132:8081: connect: connection refused
+62s         Normal    SuccessfulCreate          job/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.4         Created pod: 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.4-q4pgp
+62s         Normal    Started                   pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.4-q4pgp   Container started
+62s         Normal    Created                   pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.4-q4pgp   Container created
+62s         Normal    Pulled                    pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.4-q4pgp   Container image "curlimages/curl:8.11.1" already present on machine and can be accessed by the pod
+62s         Normal    Scheduled                 pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.4-q4pgp   Successfully assigned ticketing/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.4-q4pgp to prod-w3
+57s         Normal    MetricInconclusive        analysisrun/catalog-search-service-c5ff7894-2                        Metric 'canary-http-probe' Completed. Result: Inconclusive
+57s         Normal    SuccessfulDelete          replicaset/catalog-search-service-f7ccbcbc5                          Deleted pod: catalog-search-service-f7ccbcbc5-h2p28
+57s         Normal    Killing                   pod/catalog-search-service-f7ccbcbc5-h2p28                           Stopping container catalog-search-service
+57s         Normal    AnalysisRunInconclusive   analysisrun/catalog-search-service-c5ff7894-2                        Analysis Completed. Result: Inconclusive
+48s         Normal    Killing                   pod/gk-test-ok                                                       Stopping container pause
+36s         Normal    Started                   pod/catalog-search-service-5fc745dbc9-jdgvf                          Container started
+36s         Normal    SuccessfulCreate          replicaset/catalog-search-service-5fc745dbc9                         Created pod: catalog-search-service-5fc745dbc9-jdgvf
+36s         Normal    Pulled                    pod/catalog-search-service-5fc745dbc9-jdgvf                          Container image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" already present on machine and can be accessed by the pod
+36s         Normal    Created                   pod/catalog-search-service-5fc745dbc9-jdgvf                          Container created
+36s         Normal    Scheduled                 pod/catalog-search-service-5fc745dbc9-jdgvf                          Successfully assigned ticketing/catalog-search-service-5fc745dbc9-jdgvf to prod-w1
+31s         Warning   Unhealthy                 pod/catalog-search-service-5fc745dbc9-jdgvf                          Startup probe failed: Get "http://10.40.1.227:8081/actuator/health/liveness": dial tcp 10.40.1.227:8081: connect: connection refused
+25s         Normal    Scheduled                 pod/181ea533-7885-4fb6-a3f5-07036762ab27.canary-http-probe.1-qfnbk   Successfully assigned ticketing/181ea533-7885-4fb6-a3f5-07036762ab27.canary-http-probe.1-qfnbk to prod-w3
+25s         Normal    SuccessfulCreate          job/181ea533-7885-4fb6-a3f5-07036762ab27.canary-http-probe.1         Created pod: 181ea533-7885-4fb6-a3f5-07036762ab27.canary-http-probe.1-qfnbk
+24s         Normal    Pulled                    pod/181ea533-7885-4fb6-a3f5-07036762ab27.canary-http-probe.1-qfnbk   Container image "curlimages/curl:8.11.1" already present on machine and can be accessed by the pod
+24s         Normal    Created                   pod/181ea533-7885-4fb6-a3f5-07036762ab27.canary-http-probe.1-qfnbk   Container created
+24s         Normal    Started                   pod/181ea533-7885-4fb6-a3f5-07036762ab27.canary-http-probe.1-qfnbk   Container started
+17s         Warning   BackoffLimitExceeded      job/181ea533-7885-4fb6-a3f5-07036762ab27.canary-http-probe.1         Job has reached the specified backoff limit
+16s         Warning   RolloutAborted            rollout/catalog-search-service                                       Rollout aborted update to revision 3: Background analysis phase error/failed: Metric "canary-http-probe" assessed Failed due to failed (1) > failureLimit (0)
+16s         Warning   AnalysisRunFailed         analysisrun/catalog-search-service-5fc745dbc9-3                      Analysis Completed. Result: Failed
+16s         Warning   MetricFailed              analysisrun/catalog-search-service-5fc745dbc9-3                      Metric 'canary-http-probe' Completed. Result: Failed
+16s         Warning   AnalysisRunFailed         rollout/catalog-search-service                                       Background Analysis Run 'catalog-search-service-5fc745dbc9-3' Status New: 'Failed' Previous: 'Running'
+16s         Normal    SuccessfulDelete          replicaset/catalog-search-service-5fc745dbc9                         Deleted pod: catalog-search-service-5fc745dbc9-jdgvf
+16s         Normal    Killing                   pod/catalog-search-service-5fc745dbc9-jdgvf                          Stopping container catalog-search-service

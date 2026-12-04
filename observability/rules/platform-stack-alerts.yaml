@@ -1,0 +1,64 @@
+# 관측 스택 자체의 다운/재시작/OOM 을 잡는 알림 (platform 클러스터의 kube-state-metrics 기반). Tempo OOM CrashLoop 을 놓친 사건(TS-045)의 재발 방지.
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: observability-stack-alerts
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: observability-stack-alerts
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: observability-rules
+spec:
+  groups:
+    - name: observability.stack
+      rules:
+        - alert: ObsStackContainerRestarting
+          expr: |-
+            increase(kube_pod_container_status_restarts_total{cluster="platform",namespace=~"monitoring|observability"}[15m]) > 0
+          for: 0m
+          labels: {severity: warning}
+          annotations:
+            summary: "관측 스택 컨테이너 재시작"
+            description: "{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) 15분 내 {{ $value }}회"
+        - alert: ObsStackContainerOOMKilled
+          expr: |-
+            kube_pod_container_status_last_terminated_reason{cluster="platform",namespace=~"monitoring|observability",reason="OOMKilled"} == 1
+            and on (namespace, pod, container) (increase(kube_pod_container_status_restarts_total{cluster="platform"}[30m]) > 0)
+          for: 0m
+          labels: {severity: critical}
+          annotations:
+            summary: "관측 스택 컨테이너 OOMKilled (최근 30분 내 재시작과 함께)"
+            description: "{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) 마지막 종료 사유 OOMKilled"
+        - alert: ObsStackPodCrashLoop
+          expr: |-
+            kube_pod_container_status_waiting_reason{cluster="platform",namespace=~"monitoring|observability",reason=~"CrashLoopBackOff|ImagePullBackOff|ErrImagePull"} == 1
+          for: 1m
+          labels: {severity: critical}
+          annotations:
+            summary: "관측 스택 파드가 CrashLoopBackOff/ImagePull 실패"
+            description: "{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) {{ $labels.reason }}"
+        - alert: ObsStackPodNotReady
+          expr: |-
+            kube_pod_status_ready{cluster="platform",namespace=~"monitoring|observability",condition="false"} == 1
+          for: 3m
+          labels: {severity: critical}
+          annotations:
+            summary: "관측 스택 파드 NotReady"
+            description: "{{ $labels.namespace }}/{{ $labels.pod }}"
+        - alert: ObsStackTargetDown
+          expr: |-
+            up{cluster="platform",job=~"kube-prometheus-stack-prometheus|kube-prometheus-stack-alertmanager|kube-prometheus-stack-grafana|loki|tempo|otel-collector.*|scouter.*"} == 0
+          for: 3m
+          labels: {severity: critical}
+          annotations:
+            summary: "관측 스택 스크레이프 대상 다운"
+            description: "{{ $labels.job }} {{ $labels.instance }}"
+        - alert: ObsStackMemoryNearLimit
+          expr: |-
+            max by (namespace, pod, container) (container_memory_working_set_bytes{cluster="platform",namespace=~"monitoring|observability",container!=""})
+            / on (namespace, pod, container) max by (namespace, pod, container) (kube_pod_container_resource_limits{cluster="platform",resource="memory"}) > 0.85
+          for: 5m
+          labels: {severity: warning}
+          annotations:
+            summary: "관측 스택 컨테이너 메모리가 limit 의 85% 초과 (OOM 직전)"
+            description: "{{ $labels.namespace }}/{{ $labels.pod }} ({{ $labels.container }}) {{ $value | humanizePercentage }}"

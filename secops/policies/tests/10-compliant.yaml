@@ -1,0 +1,24 @@
+# 정상: 3종 정책 모두 통과해야 한다 (고정 태그 + 라벨 3종 + non-root + requests/limits)
+apiVersion: v1
+kind: Pod
+metadata:
+  name: gk-test-ok
+  namespace: ticketing
+  labels:
+    app.kubernetes.io/name: gk-test
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: test
+spec:
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    seccompProfile: {type: RuntimeDefault}
+  containers:
+    - name: pause
+      image: registry.k8s.io/pause:3.10.1
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities: {drop: [ALL]}
+      resources: {requests: {cpu: 10m, memory: 16Mi}, limits: {cpu: 50m, memory: 32Mi}}

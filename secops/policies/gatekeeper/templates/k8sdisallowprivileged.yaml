@@ -1,0 +1,46 @@
+apiVersion: templates.gatekeeper.sh/v1
+kind: ConstraintTemplate
+metadata:
+  name: k8sdisallowprivileged
+  labels:
+    app.kubernetes.io/name: k8sdisallowprivileged
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: policy
+  annotations:
+    description: "securityContext.privileged: true 컨테이너(init/ephemeral 포함)를 금지한다."
+spec:
+  crd:
+    spec:
+      names:
+        kind: K8sDisallowPrivileged
+  targets:
+    - target: admission.k8s.gatekeeper.sh
+      rego: |
+        package k8sdisallowprivileged
+
+        pod_spec := input.review.object.spec { input.review.kind.kind == "Pod" }
+        pod_spec := input.review.object.spec.template.spec {
+          input.review.kind.kind == "Deployment"
+        } else := input.review.object.spec.template.spec {
+          input.review.kind.kind == "StatefulSet"
+        } else := input.review.object.spec.template.spec {
+          input.review.kind.kind == "DaemonSet"
+        } else := input.review.object.spec.template.spec {
+          input.review.kind.kind == "ReplicaSet"
+        } else := input.review.object.spec.template.spec {
+          input.review.kind.kind == "Job"
+        } else := input.review.object.spec.template.spec {
+          input.review.kind.kind == "Rollout"
+        } else := input.review.object.spec.jobTemplate.spec.template.spec {
+          input.review.kind.kind == "CronJob"
+        }
+
+        all_containers[c] { c := pod_spec.containers[_] }
+        all_containers[c] { c := pod_spec.initContainers[_] }
+        all_containers[c] { c := pod_spec.ephemeralContainers[_] }
+
+        violation[{"msg": msg}] {
+          c := all_containers[_]
+          c.securityContext.privileged == true
+          msg := sprintf("container <%v> is privileged (securityContext.privileged=true), which is forbidden", [c.name])
+        }

@@ -1,0 +1,23 @@
+# dev 클러스터 data NS: Vault(platform)가 PG primary 에 닿기 위한 최소 노출 (TS-011 — LB VIP 불가, NodePort 만 가능).
+#  - 대상: CNPG primary 파드 1종(cnpg.io/instanceRole=primary)만. replica/ro 는 노출하지 않는다.
+#  - externalTrafficPolicy: Local -> primary 가 떠 있는 노드에서만 응답하고 소스 IP 를 보존한다(감사/pg_hba 확장 대비).
+#  - 포트 30532: 기존 계약 NodePort(30500/30900/30300...)·edge(30843/30880)와 충돌 없음.
+# 잔여 위험(문서화): data NS 에는 아직 CiliumNetworkPolicy 가 없어 Tart 서브넷(192.168.67.0/24)의 누구나 이 포트로 PG 에 TCP 접속 가능.
+# 방어선은 (1) PG 계정 인증(scram-sha-256), (2) Vault 전용 계정 vault_admin 은 SUPERUSER 가 아님, (3) TLS. 다음 단계: data NS CNP 로 소스 제한.
+apiVersion: v1
+kind: Service
+metadata:
+  name: pg-main-vault-nodeport
+  namespace: data
+  labels:
+    app.kubernetes.io/name: pg-main-vault-nodeport
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: secrets-access
+spec:
+  type: NodePort
+  externalTrafficPolicy: Local
+  selector:
+    cnpg.io/cluster: pg-main
+    cnpg.io/instanceRole: primary
+  ports:
+    - {name: postgres, port: 5432, targetPort: 5432, nodePort: 30532, protocol: TCP}

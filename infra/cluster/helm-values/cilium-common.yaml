@@ -31,13 +31,15 @@ hubble:
       resources:
         requests: {cpu: 20m, memory: 32Mi}
   metrics:
+    # Phase 4: 기본 라벨(노드 단위)만으로는 서비스별 플로우/드롭을 볼 수 없어 labelsContext 로 네임스페이스·워크로드를 라벨에 추가.
+    # 카디널리티: 워크로드 수(~20) 제곱 규모 이내. 적용 결과는 docs/evidence/phase4/cilium/ 참조.
     enabled:
-      - dns
-      - drop
-      - tcp
-      - flow
+      - "dns:query;labelsContext=source_namespace,source_workload,destination_namespace"
+      - "drop:labelsContext=source_namespace,source_workload,destination_namespace,destination_workload,traffic_direction"
+      - "tcp:labelsContext=source_namespace,source_workload,destination_namespace,destination_workload"
+      - "flow:labelsContext=source_namespace,source_workload,destination_namespace,destination_workload,traffic_direction"
       - icmp
-      - http
+      - "http:labelsContext=source_namespace,source_workload,destination_namespace,destination_workload,traffic_direction"
 
 resources:
   requests: {cpu: 100m, memory: 256Mi}

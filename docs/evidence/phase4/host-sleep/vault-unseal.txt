@@ -1,0 +1,6 @@
+command terminated with exit code 2
+init: 이미 초기화됨
+command terminated with exit code 2
+unseal: 완료
+vault status: initialized=true sealed=false version=2.2.2 storage=file
+health=000

@@ -1,0 +1,14 @@
+flowchart LR
+    IMPL["구현 에이전트<br/>코드 · 인프라 · 증빙"] -->|"완료 보고"| GV{"gate-verifier<br/>독립 재실행 · 읽기 전용"}
+    GV -->|"ALL PASS"| DONE["메인 세션이<br/>PROGRESS.md 를 DONE 으로 갱신"]
+    GV -->|"FAIL 있음"| FIX["원인 수정 후 재검증<br/>또는 사용자 방침으로 이월"]
+    FIX --> GV
+    G2["Gate 2: 서킷브레이커 503 · Trivy 14"] -.-> GV
+    G3["Gate 3: 계약 누락 · fail-open"] -.-> GV
+    G4["Gate 4: Tempo OOM · 트레이스 단절"] -.-> GV
+    G5["Gate 5: 독립 검증 미수행"] -.-> GV
+    style G2 fill:#fadbd8,stroke:#c0392b
+    style G4 fill:#fadbd8,stroke:#c0392b
+    style G5 fill:#f4f6f6,stroke:#7f8c8d,stroke-dasharray: 5 5
+    style G3 fill:#fdebd0,stroke:#b9770e
+    style DONE fill:#d5f5e3,stroke:#1e8449

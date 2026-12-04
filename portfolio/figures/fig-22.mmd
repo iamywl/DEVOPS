@@ -1,0 +1,8 @@
+flowchart TB
+    A["Gate 4 검증: Tempo CrashLoop<br/>exemplar 0, datasource no route"] --> B["WAL 폭주? → 아님<br/>WAL 61 MB · 블록 360 KB"]
+    B --> C["힙 프로파일: parquet-go 버퍼 상위<br/>= 블록 완성 시 일시 메모리"]
+    C --> D["입력 스팬 약 117/s<br/>60% 가 OutboxRelay.poll"]
+    D --> E["조치: limit 2Gi · GOMEMLIMIT · 소음 스팬 필터<br/>자체 감시 알림 6종(고장 중 firing 확인)"]
+    E --> F["약 11분 재시작 0<br/>이후 클러스터 정지로 재검증 미수행"]
+    style A fill:#fadbd8,stroke:#c0392b
+    style F fill:#fdebd0,stroke:#b9770e

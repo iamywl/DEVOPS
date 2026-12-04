@@ -1,0 +1,42 @@
+== BEFORE pg-main-3 rebuild 16:20:00
+## orders
+public.flyway_schema_history count=1 max_created_at=
+public.idempotency_keys count=27 max_created_at=2026-12-04 07:16:28.969862+00
+public.orders count=27 max_created_at=2026-12-04 07:16:29.250397+00
+public.outbox count=54 max_created_at=2026-12-04 07:16:29.250397+00
+public.payments count=27 max_created_at=2026-12-04 07:16:29.008315+00
+## ledger
+public.account count=3 max_created_at=
+public.flyway_schema_history count=2 max_created_at=
+public.journal_entry count=27 max_created_at=2026-12-04 07:16:29.413738+00
+public.ledger_posting count=81 max_created_at=2026-12-04 07:16:29.413738+00
+public.ledger_posting_202611 count=0 max_created_at=
+public.ledger_posting_202612 count=81 max_created_at=2026-12-04 07:16:29.413738+00
+public.ledger_posting_202701 count=0 max_created_at=
+public.ledger_posting_202702 count=0 max_created_at=
+public.ledger_posting_202703 count=0 max_created_at=
+public.ledger_posting_202704 count=0 max_created_at=
+public.ledger_posting_202705 count=0 max_created_at=
+public.ledger_posting_202706 count=0 max_created_at=
+public.ledger_posting_202707 count=0 max_created_at=
+public.ledger_posting_202708 count=0 max_created_at=
+public.ledger_posting_202709 count=0 max_created_at=
+public.ledger_posting_202710 count=0 max_created_at=
+public.ledger_posting_202711 count=0 max_created_at=
+public.ledger_posting_202712 count=0 max_created_at=
+public.order_paid_projection count=27 max_created_at=2026-12-04 07:16:29.413738+00
+public.outbox count=27 max_created_at=2026-12-04 07:16:29.413738+00
+public.processed_events count=27 max_created_at=
+public.reconciliation_run count=0 max_created_at=
+## inventory
+public.flyway_schema_history count=1 max_created_at=
+public.inventory_item count=1 max_created_at=
+public.outbox count=0 max_created_at=
+public.processed_events count=0 max_created_at=
+public.reservation count=27 max_created_at=2026-12-04 07:16:29.186265+00
+## catalog
+public.event count=3 max_created_at=
+public.flyway_schema_history count=2 max_created_at=
+public.product count=3 max_created_at=
+public.seat_section count=7 max_created_at=
+## audit

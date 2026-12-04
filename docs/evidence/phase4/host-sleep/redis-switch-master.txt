@@ -1,0 +1,6 @@
+== redis-0
+1:X 04 Dec 2026 02:46:35.911 # +switch-master mymaster redis-0.redis-headless.data.svc.cluster.local 6379 redis-1.redis-headless.data.svc.cluster.local 6379
+1:X 04 Dec 2026 06:52:28.309 # +switch-master mymaster redis-1.redis-headless.data.svc.cluster.local 6379 redis-2.redis-headless.data.svc.cluster.local 6379
+== redis-2
+1:X 04 Dec 2026 02:46:35.911 # +switch-master mymaster redis-0.redis-headless.data.svc.cluster.local 6379 redis-1.redis-headless.data.svc.cluster.local 6379
+1:X 04 Dec 2026 06:52:00.661 # +switch-master mymaster redis-1.redis-headless.data.svc.cluster.local 6379 redis-2.redis-headless.data.svc.cluster.local 6379

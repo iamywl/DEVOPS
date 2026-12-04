@@ -18,7 +18,10 @@ spring:
       properties:
         enable.idempotence: true
         max.in.flight.requests.per.connection: 5
+        # Kafka requires delivery.timeout.ms >= linger.ms + request.timeout.ms (default request timeout is 30000,
+        # which made every producer fail to construct; found by AuditPipelineIT on first real run, 2026-12-04).
         delivery.timeout.ms: 30000
+        request.timeout.ms: 10000
         linger.ms: 5
     consumer:
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer

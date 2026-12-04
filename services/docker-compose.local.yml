@@ -124,7 +124,7 @@ services:
     build:
       context: .
       dockerfile: edge-gateway/Dockerfile
-    image: ticketing/edge-gateway:0.1.0
+    image: ticketing/edge-gateway:0.1.3
     depends_on:
       redis:
         condition: service_healthy
@@ -148,7 +148,7 @@ services:
     build:
       context: .
       dockerfile: queue-service/Dockerfile
-    image: ticketing/queue-service:0.1.0
+    image: ticketing/queue-service:0.1.3
     depends_on:
       redis:
         condition: service_healthy
@@ -168,7 +168,7 @@ services:
     build:
       context: .
       dockerfile: catalog-search-service/Dockerfile
-    image: ticketing/catalog-search-service:0.1.0
+    image: ticketing/catalog-search-service:0.1.3
     depends_on:
       postgres:
         condition: service_healthy
@@ -192,7 +192,7 @@ services:
     build:
       context: .
       dockerfile: inventory-lock-service/Dockerfile
-    image: ticketing/inventory-lock-service:0.1.0
+    image: ticketing/inventory-lock-service:0.1.3
     depends_on:
       postgres:
         condition: service_healthy
@@ -217,7 +217,7 @@ services:
     build:
       context: .
       dockerfile: order-payment-service/Dockerfile
-    image: ticketing/order-payment-service:0.1.0
+    image: ticketing/order-payment-service:0.1.3
     depends_on:
       postgres:
         condition: service_healthy
@@ -242,7 +242,7 @@ services:
     build:
       context: .
       dockerfile: settlement-ledger-service/Dockerfile
-    image: ticketing/settlement-ledger-service:0.1.0
+    image: ticketing/settlement-ledger-service:0.1.3
     depends_on:
       postgres:
         condition: service_healthy
@@ -264,7 +264,7 @@ services:
     build:
       context: .
       dockerfile: notification-audit-worker/Dockerfile
-    image: ticketing/notification-audit-worker:0.1.0
+    image: ticketing/notification-audit-worker:0.1.3
     depends_on:
       postgres:
         condition: service_healthy

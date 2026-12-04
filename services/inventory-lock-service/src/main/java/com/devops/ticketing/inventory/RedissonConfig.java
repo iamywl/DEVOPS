@@ -16,10 +16,18 @@ class RedissonConfig {
     @Bean(destroyMethod = "shutdown")
     RedissonClient redisson(RedisProperties p) {
         Config config = new Config();
+        // Redisson 3.52 follows every lock acquire/unlock on a replicated (Sentinel) deployment with `WAITAOF 1 <replicas> <slavesSyncTimeout>`
+        // (default 1000 ms). Against our Redis (appendfsync everysec, 2 replicas) that blocks ~1 s per lock operation, i.e. 2-5 s per
+        // confirm/release, which exceeds the order service's inventory read timeout -> retries -> intermittent 503 -> the order is
+        // refunded (observed on dev, TS-018). checkLockSyncedSlaves=false alone only suppresses the "no slave synced" exception
+        // (verified: WAITAOF is still sent), so the wait itself is cut to 10 ms. The lock only serialises concurrent confirm/release
+        // of ONE reservation; both are idempotent and guarded by Lua + PG, so replica/AOF-synced locks buy nothing here.
+        config.setCheckLockSyncedSlaves(false);
+        config.setSlavesSyncTimeout(10);
         String password = StringUtils.hasText(p.getPassword()) ? p.getPassword() : null;
         RedisProperties.Sentinel s = p.getSentinel();
         if (s != null && s.getNodes() != null && !s.getNodes().isEmpty()) {
-            List<String> nodes = s.getNodes().stream().map(n -> n.startsWith("redis") ? n : "redis://" + n).toList();
+            List<String> nodes = s.getNodes().stream().map(n -> n.contains("://") ? n : "redis://" + n).toList();
             var sc = config.useSentinelServers()
                     .setMasterName(s.getMaster())
                     .addSentinelAddress(nodes.toArray(String[]::new))

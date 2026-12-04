@@ -5,7 +5,7 @@ metadata:
   name: dual
   labels:
     strimzi.io/cluster: kafka-main
-    app.kubernetes.io/part-of: ticketing-platform
+    app.kubernetes.io/part-of: ticketing
 spec:
   replicas: 1
   roles:

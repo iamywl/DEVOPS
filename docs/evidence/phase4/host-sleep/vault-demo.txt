@@ -1,0 +1,15 @@
+== 5) vault lease revoke -> 접속 실패
+All revocation operations queued successfully!
+All revocation operations queued successfully!
+PASS revoke 후 RO 접속 실패: psql: error: connection to server at "pg-main-rw.data.svc" (10.120.28.248), port 5432 failed: FATAL:  password authentication failed for user "v-token-ticketin-08xIkHTN4GDUHH7SY1Pr-1796369051"
+PASS revoke 후 RW 접속 실패: psql: error: connection to server at "pg-main-rw.data.svc" (10.120.28.248), port 5432 failed: FATAL:  password authentication failed for user "v-root-ticketin-PjYK7qVwUAno8cHJu0at-1796369051"
+PASS PG 에서 동적 롤 삭제 확인 (남은 롤 0)
+== 6) TTL 만료 (임시 역할 ticketing-ro-ttl-demo: default_ttl=20s, max_ttl=30s)
+issued: username=v-root-ticketin-CdaLejcEw6apAgsFmlne-1796369052 lease_duration=20s
+PASS 만료 전 접속 성공: connected-before-expiry
+… 50초 대기 (TTL 20s + Vault 만료 처리)
+PASS TTL 만료 후 접속 실패: psql: error: connection to server at "pg-main-rw.data.svc" (10.120.28.248), port 5432 failed: FATAL:  password authentication failed for user "v-root-ticketin-CdaLejcEw6apAgsFmlne-1796369052"
+만료 후 PG 에 남은 롤 수: 0 (0 이면 Vault 가 revocation_statements 로 삭제)
+임시 역할 삭제, allowed_roles 원복
+
+RESULT FAIL (vault demo)

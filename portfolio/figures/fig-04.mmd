@@ -1,0 +1,15 @@
+flowchart LR
+    SRC["소스"] --> LINT["lint"] --> BUILD["build · 단위 35 PASS"] --> TEST["통합 23 PASS"] --> IMG["이미지 7 PASS"]
+    IMG --> TRIVY{"Trivy 게이트<br/>CRITICAL 0 ?"}
+    TRIVY -->|"CRITICAL 14 → FAIL"| STOP["push · propose 미실행<br/>(의도된 동작)"]
+    TRIVY -. "통과 시" .-> ARGO["ArgoCD 수동 Sync"]
+    ARGO --> GK["Gatekeeper 5/5 거부<br/>+ Cilium 18/18"]
+    GK --> RO["Rollout 카나리 20→50→100%"]
+    RO --> AN{"분석 통과?"}
+    AN -->|"아니오"| RB["자동 abort 20.2~21.9 s"]
+    AN -->|"예"| PROMO["승격 87.4 s · 93.8 s"]
+    style TRIVY fill:#fadbd8,stroke:#c0392b
+    style STOP fill:#fadbd8,stroke:#c0392b
+    style RB fill:#d5f5e3,stroke:#1e8449
+    style PROMO fill:#d5f5e3,stroke:#1e8449
+    style ARGO stroke-dasharray: 5 5

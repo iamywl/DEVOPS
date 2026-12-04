@@ -1,0 +1,84 @@
+# Prometheus 가 없는 Phase 3 시점의 카나리 판정: `job` provider.
+# 카나리 Service(= 카나리 파드만)로 GET /api/catalog/events 를 N 회 호출해 (a) 비-200 비율 (b) p95 지연을 직접 잰다.
+# Phase 4 이후에는 infra/cicd/argo-rollouts/drafts/analysis-prometheus.draft.yaml (미검증) 로 교체한다.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: catalog-canary-health
+  labels:
+    app.kubernetes.io/name: catalog-search-service
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: backend
+spec:
+  args:
+  - name: canary-svc
+  - {name: requests, value: "8"}
+  - {name: max-error-percent, value: "10"}     # 8 회 중 비-200 이 1 회(12.5%)라도 나오면 실패
+  - {name: max-p95-seconds, value: "1.0"}
+  metrics:
+  - name: canary-http-probe
+    interval: 10s
+    failureLimit: 0                 # 한 번이라도 실패하면 분석 Failed -> Rollout abort
+    consecutiveErrorLimit: 2
+    provider:
+      job:
+        metadata:
+          labels:
+            app.kubernetes.io/name: catalog-canary-probe
+            app.kubernetes.io/part-of: ticketing
+            app.kubernetes.io/component: analysis
+        spec:
+          backoffLimit: 0
+          activeDeadlineSeconds: 40
+          template:
+            metadata:
+              labels:
+                app.kubernetes.io/name: catalog-canary-probe
+                app.kubernetes.io/part-of: ticketing
+                app.kubernetes.io/component: analysis
+            spec:
+              restartPolicy: Never
+              automountServiceAccountToken: false
+              securityContext:
+                runAsNonRoot: true
+                runAsUser: 10001
+                runAsGroup: 10001
+                seccompProfile: {type: RuntimeDefault}
+              containers:
+              - name: probe
+                image: curlimages/curl:8.11.1
+                imagePullPolicy: IfNotPresent
+                command: ["/bin/sh", "-c"]
+                args:
+                - |
+                  set -u
+                  HOST="{{args.canary-svc}}.ticketing.svc:8080"
+                  N={{args.requests}}; fail=0; : > /tmp/lat
+                  i=0
+                  while [ "$i" -lt "$N" ]; do
+                    out=$(curl -s -o /dev/null -m 3 -w '%{http_code} %{time_total}' "http://$HOST/api/catalog/events") || out="000 3.000"
+                    code=${out%% *}; t=${out#* }
+                    [ "$code" = "200" ] || fail=$((fail + 1))
+                    echo "$t" >> /tmp/lat
+                    i=$((i + 1)); sleep 0.5
+                  done
+                  p95=$(sort -n /tmp/lat | awk '{a[NR]=$1} END{k=int(NR*0.95); if (k<NR*0.95) k++; print a[k]}')
+                  errpct=$((fail * 100 / N))
+                  echo "host=$HOST requests=$N non200=$fail error_percent=$errpct p95_seconds=$p95"
+                  [ "$errpct" -le "{{args.max-error-percent}}" ] || { echo "FAIL error rate"; exit 1; }
+                  awk -v p="$p95" -v m="{{args.max-p95-seconds}}" 'BEGIN{exit !(p+0 <= m+0)}' || { echo "FAIL p95"; exit 1; }
+                  echo OK
+                resources:
+                  requests: {cpu: 10m, memory: 16Mi}
+                  limits: {cpu: 100m, memory: 64Mi}
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  readOnlyRootFilesystem: true
+                  runAsNonRoot: true
+                  capabilities: {drop: [ALL]}
+                  seccompProfile: {type: RuntimeDefault}
+                volumeMounts:
+                - {name: tmp, mountPath: /tmp}
+              volumes:
+              - name: tmp
+                emptyDir: {sizeLimit: 8Mi}

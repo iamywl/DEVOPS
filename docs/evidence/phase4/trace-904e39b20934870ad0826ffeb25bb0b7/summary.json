@@ -1,0 +1,174 @@
+{
+  "trace_id": "904e39b20934870ad0826ffeb25bb0b7",
+  "order_id": "b610cd09-d88d-3dd9-b8d7-4622fe170e62",
+  "window": {
+    "start": 1796364431,
+    "end": 1796364431
+  },
+  "tempo": {
+    "spans": 35,
+    "services": {
+      "edge-gateway": 6,
+      "inventory-lock-service": 16,
+      "order-payment-service": 13
+    },
+    "roots_or_external_parent": [
+      "edge-gateway:GET orders",
+      "edge-gateway:POST orders"
+    ],
+    "kafka_spans_in_trace": 0
+  },
+  "tempo_kafka_legs": [
+    {
+      "trace_id": "95f2124591c94b8a4df060a51df42ce9",
+      "same_as_order_trace": false,
+      "root": "settlement-ledger-service:OutboxRelay.poll",
+      "spans": 6,
+      "services": [
+        "notification-audit-worker",
+        "settlement-ledger-service"
+      ],
+      "kafka_spans": [
+        "settlement-ledger-service:ledger.posted publish",
+        "notification-audit-worker:ledger.posted process"
+      ]
+    },
+    {
+      "trace_id": "12d79192a441a572d650c15d8236d94f",
+      "same_as_order_trace": false,
+      "root": "order-payment-service:OutboxRelay.poll",
+      "spans": 22,
+      "services": [
+        "notification-audit-worker",
+        "order-payment-service",
+        "settlement-ledger-service"
+      ],
+      "kafka_spans": [
+        "order-payment-service:order.created publish",
+        "order-payment-service:order.paid publish",
+        "notification-audit-worker:order.created process",
+        "notification-audit-worker:order.paid process",
+        "settlement-ledger-service:order.paid process"
+      ]
+    }
+  ],
+  "loki_by_trace_id": {
+    "lines": 5,
+    "services": {
+      "inventory-lock-service": 3,
+      "edge-gateway": 2
+    }
+  },
+  "loki_by_order_id": {
+    "lines": 2,
+    "services": {
+      "edge-gateway": 1,
+      "notification-audit-worker": 1
+    }
+  },
+  "prometheus_red": {
+    "order_post_count_total": "4",
+    "inventory_reserve_count_total": "4",
+    "gateway_orders_route_count_total": "4",
+    "order_post_p95_seconds_5m": "0.4418694279201784",
+    "order_5xx_ratio_5m": null
+  },
+  "prometheus_exemplar": {
+    "series_with_exemplars_in_window": 160,
+    "exemplars_matching_trace_id": 27,
+    "examples": [
+      [
+        "edge-gateway",
+        "EVALSHA",
+        "904e39b20934870ad0826ffeb25bb0b7"
+      ],
+      [
+        "inventory-lock-service",
+        "DB Query",
+        "904e39b20934870ad0826ffeb25bb0b7"
+      ],
+      [
+        "inventory-lock-service",
+        "DEL",
+        "904e39b20934870ad0826ffeb25bb0b7"
+      ],
+      [
+        "inventory-lock-service",
+        "HEXISTS",
+        "904e39b20934870ad0826ffeb25bb0b7"
+      ],
+      [
+        "inventory-lock-service",
+        "HGETALL",
+        "904e39b20934870ad0826ffeb25bb0b7"
+      ]
+    ]
+  },
+  "hubble": {
+    "flows_in_window": 1296,
+    "l7_flows": 0,
+    "edge->order:8080": true,
+    "order->inventory:8080": true,
+    "order->data:5432": true,
+    "dropped": 0
+  },
+  "scouter": {
+    "xlogs_in_window": 59,
+    "xlogs_with_trace_id_in_profile": 6,
+    "objects": [
+      "edge-gateway",
+      "inventory-lock-service",
+      "order-payment-service"
+    ],
+    "xlog": [
+      {
+        "obj": "inventory-lock-service",
+        "service": "/internal/inventory/reservations<POST>",
+        "elapsed_ms": "65",
+        "gxid": "2381539704298754153",
+        "txid": "-8199624730359909292",
+        "caller": "2381539704298754153"
+      },
+      {
+        "obj": "edge-gateway",
+        "service": "/api/orders/b610cd09-d88d-3dd9-b8d7-4622fe170e62",
+        "elapsed_ms": "14",
+        "gxid": "6028389058346063350",
+        "txid": "6028389058346063350",
+        "caller": "0"
+      },
+      {
+        "obj": "order-payment-service",
+        "service": "/api/orders/{orderId}<GET>",
+        "elapsed_ms": "2",
+        "gxid": "0",
+        "txid": "7042314890382785250",
+        "caller": "0"
+      },
+      {
+        "obj": "edge-gateway",
+        "service": "/api/orders",
+        "elapsed_ms": "375",
+        "gxid": "5900470347892654593",
+        "txid": "5900470347892654593",
+        "caller": "0"
+      },
+      {
+        "obj": "order-payment-service",
+        "service": "/api/orders",
+        "elapsed_ms": "345",
+        "gxid": "2381539704298754153",
+        "txid": "2381539704298754153",
+        "caller": "0"
+      },
+      {
+        "obj": "inventory-lock-service",
+        "service": "/internal/inventory/reservations/{id}/confirm<POST>",
+        "elapsed_ms": "155",
+        "gxid": "2381539704298754153",
+        "txid": "8113517166810878596",
+        "caller": "2381539704298754153"
+      }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+== dev/ticketing
+Name:            ticketing-quota
+Namespace:       ticketing
+Resource         Used    Hard
+--------         ----    ----
+limits.cpu       7500m   12
+limits.memory    6528Mi  12Gi
+pods             7       20
+requests.cpu     1750m   3
+requests.memory  3392Mi  6Gi
+== dev/data
+Name:                   data-quota
+Namespace:              data
+Resource                Used    Hard
+--------                ----    ----
+limits.cpu              5600m   9
+limits.memory           3904Mi  8Gi
+persistentvolumeclaims  8       10
+pods                    7       25
+requests.cpu            1010m   2
+requests.memory         2464Mi  5Gi
+requests.storage        22Gi    60Gi
+== prod/ticketing
+Name:            ticketing-quota
+Namespace:       ticketing
+Resource         Used     Hard
+--------         ----     ----
+limits.cpu       20500m   40
+limits.memory    18048Mi  28Gi
+pods             19       60
+requests.cpu     4850m    10
+requests.memory  9408Mi   16Gi
+== prod/data
+Name:                   data-quota
+Namespace:              data
+Resource                Used     Hard
+--------                ----     ----
+limits.cpu              17600m   24
+limits.memory           16800Mi  24Gi
+persistentvolumeclaims  12       20
+pods                    10       40
+requests.cpu            3575m    6
+requests.memory         9552Mi   14Gi
+requests.storage        111Gi    150Gi

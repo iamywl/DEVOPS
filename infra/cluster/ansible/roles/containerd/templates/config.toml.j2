@@ -1,8 +1,13 @@
-# Managed by Ansible. Minimal CRI config (valid for containerd 1.7.x and 2.x).
+# Managed by Ansible. Minimal CRI config in the v2 schema. containerd 2.x auto-migrates it to v3 at load time
+# (journal: "Configuration migrated from version 2"); verified on 2.2.1 via `containerd config dump` + real pull (TS-012).
 version = 2
 
 [plugins."io.containerd.grpc.v1.cri"]
   sandbox_image = "{{ pause_image }}"
+
+# Per-registry host config (platform in-cluster registry over plain HTTP, CONTRACTS.md section 4)
+[plugins."io.containerd.grpc.v1.cri".registry]
+  config_path = "/etc/containerd/certs.d"
 
 [plugins."io.containerd.grpc.v1.cri".containerd.runtimes.runc]
   runtime_type = "io.containerd.runc.v2"

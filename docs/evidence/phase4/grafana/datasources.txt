@@ -1,0 +1,7 @@
+Alertmanager alertmanager alertmanager isDefault= False
+Loki loki loki isDefault= False
+Prometheus prometheus prometheus isDefault= True
+Tempo tempo tempo isDefault= False
+prometheus health: OK Successfully queried the Prometheus API.
+loki health: OK Data source successfully connected.
+tempo health: OK Data source is working

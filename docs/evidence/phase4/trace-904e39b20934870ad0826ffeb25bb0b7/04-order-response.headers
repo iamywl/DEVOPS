@@ -1,0 +1,12 @@
+HTTP/2 201 
+server: nginx
+date: Fri, 04 Dec 2026 06:07:11 GMT
+content-type: application/json
+content-length: 131
+x-ratelimit-remaining: 39
+x-ratelimit-requested-tokens: 1
+x-ratelimit-burst-capacity: 40
+x-ratelimit-replenish-rate: 20
+set-cookie: SCOUTER=x1gm62skm8s6of; Max-Age=2147483647; Expires=Wed, 22 Dec 2094 09:21:18 GMT; Path=/
+set-cookie: SCOUTER=z6fooqfpd7rnih; Max-Age=2147483647; Expires=Wed, 22 Dec 2094 09:21:18 GMT; Path=/
+

@@ -1,0 +1,574 @@
+apiVersion: v1
+items:
+- apiVersion: constraints.gatekeeper.sh/v1beta1
+  kind: K8sDisallowLatestTag
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"constraints.gatekeeper.sh/v1beta1","kind":"K8sDisallowLatestTag","metadata":{"annotations":{},"labels":{"app.kubernetes.io/component":"policy","app.kubernetes.io/name":"data-disallow-latest-tag","app.kubernetes.io/part-of":"ticketing"},"name":"data-disallow-latest-tag"},"spec":{"enforcementAction":"dryrun","match":{"kinds":[{"apiGroups":[""],"kinds":["Pod"]},{"apiGroups":["apps"],"kinds":["Deployment","StatefulSet","DaemonSet","ReplicaSet"]},{"apiGroups":["batch"],"kinds":["Job","CronJob"]},{"apiGroups":["argoproj.io"],"kinds":["Rollout"]}],"namespaces":["data"]}}}
+    creationTimestamp: "2026-12-04T04:05:47Z"
+    generation: 1
+    labels:
+      app.kubernetes.io/component: policy
+      app.kubernetes.io/name: data-disallow-latest-tag
+      app.kubernetes.io/part-of: ticketing
+    name: data-disallow-latest-tag
+    resourceVersion: "39050"
+    uid: 3cbbe9e7-71ef-4d8b-a6f7-b9f9c9eefdfe
+  spec:
+    enforcementAction: dryrun
+    match:
+      kinds:
+      - apiGroups:
+        - ""
+        kinds:
+        - Pod
+      - apiGroups:
+        - apps
+        kinds:
+        - Deployment
+        - StatefulSet
+        - DaemonSet
+        - ReplicaSet
+      - apiGroups:
+        - batch
+        kinds:
+        - Job
+        - CronJob
+      - apiGroups:
+        - argoproj.io
+        kinds:
+        - Rollout
+      namespaces:
+      - data
+  status:
+    auditTimestamp: "2026-12-04T04:09:58Z"
+    byPod:
+    - constraintUID: 3cbbe9e7-71ef-4d8b-a6f7-b9f9c9eefdfe
+      enforced: true
+      enforcementPointsStatus:
+      - enforcementPoint: vap.k8s.io
+        message: K8sNativeValidation engine is missing
+        observedGeneration: 1
+        state: error
+      id: gatekeeper-audit-78cc6c474f-cvp2d
+      observedGeneration: 1
+      operations:
+      - audit
+      - generate
+      - mutation-status
+      - status
+    - constraintUID: 3cbbe9e7-71ef-4d8b-a6f7-b9f9c9eefdfe
+      enforced: true
+      id: gatekeeper-controller-manager-d4f77655-6cm2v
+      observedGeneration: 1
+      operations:
+      - mutation-webhook
+      - webhook
+    - constraintUID: 3cbbe9e7-71ef-4d8b-a6f7-b9f9c9eefdfe
+      enforced: true
+      id: gatekeeper-controller-manager-d4f77655-b9fjx
+      observedGeneration: 1
+      operations:
+      - mutation-webhook
+      - webhook
+    totalViolations: 0
+- apiVersion: constraints.gatekeeper.sh/v1beta1
+  kind: K8sDisallowLatestTag
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"constraints.gatekeeper.sh/v1beta1","kind":"K8sDisallowLatestTag","metadata":{"annotations":{},"labels":{"app.kubernetes.io/component":"policy","app.kubernetes.io/name":"ticketing-disallow-latest-tag","app.kubernetes.io/part-of":"ticketing"},"name":"ticketing-disallow-latest-tag"},"spec":{"enforcementAction":"deny","match":{"kinds":[{"apiGroups":[""],"kinds":["Pod"]},{"apiGroups":["apps"],"kinds":["Deployment","StatefulSet","DaemonSet","ReplicaSet"]},{"apiGroups":["batch"],"kinds":["Job","CronJob"]},{"apiGroups":["argoproj.io"],"kinds":["Rollout"]}],"namespaces":["ticketing"]}}}
+    creationTimestamp: "2026-12-04T04:05:47Z"
+    generation: 2
+    labels:
+      app.kubernetes.io/component: policy
+      app.kubernetes.io/name: ticketing-disallow-latest-tag
+      app.kubernetes.io/part-of: ticketing
+    name: ticketing-disallow-latest-tag
+    resourceVersion: "39051"
+    uid: d2995501-8aac-44b5-b05c-9b7495bc678d
+  spec:
+    enforcementAction: deny
+    match:
+      kinds:
+      - apiGroups:
+        - ""
+        kinds:
+        - Pod
+      - apiGroups:
+        - apps
+        kinds:
+        - Deployment
+        - StatefulSet
+        - DaemonSet
+        - ReplicaSet
+      - apiGroups:
+        - batch
+        kinds:
+        - Job
+        - CronJob
+      - apiGroups:
+        - argoproj.io
+        kinds:
+        - Rollout
+      namespaces:
+      - ticketing
+  status:
+    auditTimestamp: "2026-12-04T04:09:58Z"
+    byPod:
+    - constraintUID: d2995501-8aac-44b5-b05c-9b7495bc678d
+      enforced: true
+      enforcementPointsStatus:
+      - enforcementPoint: vap.k8s.io
+        message: K8sNativeValidation engine is missing
+        observedGeneration: 2
+        state: error
+      id: gatekeeper-audit-78cc6c474f-cvp2d
+      observedGeneration: 2
+      operations:
+      - audit
+      - generate
+      - mutation-status
+      - status
+    - constraintUID: d2995501-8aac-44b5-b05c-9b7495bc678d
+      enforced: true
+      id: gatekeeper-controller-manager-d4f77655-6cm2v
+      observedGeneration: 2
+      operations:
+      - mutation-webhook
+      - webhook
+    - constraintUID: d2995501-8aac-44b5-b05c-9b7495bc678d
+      enforced: true
+      id: gatekeeper-controller-manager-d4f77655-b9fjx
+      observedGeneration: 2
+      operations:
+      - mutation-webhook
+      - webhook
+    totalViolations: 0
+- apiVersion: constraints.gatekeeper.sh/v1beta1
+  kind: K8sDisallowPrivileged
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"constraints.gatekeeper.sh/v1beta1","kind":"K8sDisallowPrivileged","metadata":{"annotations":{},"labels":{"app.kubernetes.io/component":"policy","app.kubernetes.io/name":"data-disallow-privileged","app.kubernetes.io/part-of":"ticketing"},"name":"data-disallow-privileged"},"spec":{"enforcementAction":"dryrun","match":{"kinds":[{"apiGroups":[""],"kinds":["Pod"]},{"apiGroups":["apps"],"kinds":["Deployment","StatefulSet","DaemonSet","ReplicaSet"]},{"apiGroups":["batch"],"kinds":["Job","CronJob"]},{"apiGroups":["argoproj.io"],"kinds":["Rollout"]}],"namespaces":["data"]}}}
+    creationTimestamp: "2026-12-04T04:05:47Z"
+    generation: 1
+    labels:
+      app.kubernetes.io/component: policy
+      app.kubernetes.io/name: data-disallow-privileged
+      app.kubernetes.io/part-of: ticketing
+    name: data-disallow-privileged
+    resourceVersion: "39052"
+    uid: 52103cb7-246d-4a07-8926-873279ab8f56
+  spec:
+    enforcementAction: dryrun
+    match:
+      kinds:
+      - apiGroups:
+        - ""
+        kinds:
+        - Pod
+      - apiGroups:
+        - apps
+        kinds:
+        - Deployment
+        - StatefulSet
+        - DaemonSet
+        - ReplicaSet
+      - apiGroups:
+        - batch
+        kinds:
+        - Job
+        - CronJob
+      - apiGroups:
+        - argoproj.io
+        kinds:
+        - Rollout
+      namespaces:
+      - data
+  status:
+    auditTimestamp: "2026-12-04T04:09:58Z"
+    byPod:
+    - constraintUID: 52103cb7-246d-4a07-8926-873279ab8f56
+      enforced: true
+      enforcementPointsStatus:
+      - enforcementPoint: vap.k8s.io
+        message: K8sNativeValidation engine is missing
+        observedGeneration: 1
+        state: error
+      id: gatekeeper-audit-78cc6c474f-cvp2d
+      observedGeneration: 1
+      operations:
+      - audit
+      - generate
+      - mutation-status
+      - status
+    - constraintUID: 52103cb7-246d-4a07-8926-873279ab8f56
+      enforced: true
+      id: gatekeeper-controller-manager-d4f77655-6cm2v
+      observedGeneration: 1
+      operations:
+      - mutation-webhook
+      - webhook
+    - constraintUID: 52103cb7-246d-4a07-8926-873279ab8f56
+      enforced: true
+      id: gatekeeper-controller-manager-d4f77655-b9fjx
+      observedGeneration: 1
+      operations:
+      - mutation-webhook
+      - webhook
+    totalViolations: 0
+- apiVersion: constraints.gatekeeper.sh/v1beta1
+  kind: K8sDisallowPrivileged
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"constraints.gatekeeper.sh/v1beta1","kind":"K8sDisallowPrivileged","metadata":{"annotations":{},"labels":{"app.kubernetes.io/component":"policy","app.kubernetes.io/name":"ticketing-disallow-privileged","app.kubernetes.io/part-of":"ticketing"},"name":"ticketing-disallow-privileged"},"spec":{"enforcementAction":"deny","match":{"kinds":[{"apiGroups":[""],"kinds":["Pod"]},{"apiGroups":["apps"],"kinds":["Deployment","StatefulSet","DaemonSet","ReplicaSet"]},{"apiGroups":["batch"],"kinds":["Job","CronJob"]},{"apiGroups":["argoproj.io"],"kinds":["Rollout"]}],"namespaces":["ticketing"]}}}
+    creationTimestamp: "2026-12-04T04:05:47Z"
+    generation: 2
+    labels:
+      app.kubernetes.io/component: policy
+      app.kubernetes.io/name: ticketing-disallow-privileged
+      app.kubernetes.io/part-of: ticketing
+    name: ticketing-disallow-privileged
+    resourceVersion: "39053"
+    uid: 8e87413c-1ec1-4624-8fd1-cefe99076426
+  spec:
+    enforcementAction: deny
+    match:
+      kinds:
+      - apiGroups:
+        - ""
+        kinds:
+        - Pod
+      - apiGroups:
+        - apps
+        kinds:
+        - Deployment
+        - StatefulSet
+        - DaemonSet
+        - ReplicaSet
+      - apiGroups:
+        - batch
+        kinds:
+        - Job
+        - CronJob
+      - apiGroups:
+        - argoproj.io
+        kinds:
+        - Rollout
+      namespaces:
+      - ticketing
+  status:
+    auditTimestamp: "2026-12-04T04:09:58Z"
+    byPod:
+    - constraintUID: 8e87413c-1ec1-4624-8fd1-cefe99076426
+      enforced: true
+      enforcementPointsStatus:
+      - enforcementPoint: vap.k8s.io
+        message: K8sNativeValidation engine is missing
+        observedGeneration: 2
+        state: error
+      id: gatekeeper-audit-78cc6c474f-cvp2d
+      observedGeneration: 2
+      operations:
+      - audit
+      - generate
+      - mutation-status
+      - status
+    - constraintUID: 8e87413c-1ec1-4624-8fd1-cefe99076426
+      enforced: true
+      id: gatekeeper-controller-manager-d4f77655-6cm2v
+      observedGeneration: 2
+      operations:
+      - mutation-webhook
+      - webhook
+    - constraintUID: 8e87413c-1ec1-4624-8fd1-cefe99076426
+      enforced: true
+      id: gatekeeper-controller-manager-d4f77655-b9fjx
+      observedGeneration: 2
+      operations:
+      - mutation-webhook
+      - webhook
+    totalViolations: 0
+- apiVersion: constraints.gatekeeper.sh/v1beta1
+  kind: K8sRequiredLabelsTicketing
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"constraints.gatekeeper.sh/v1beta1","kind":"K8sRequiredLabelsTicketing","metadata":{"annotations":{},"labels":{"app.kubernetes.io/component":"policy","app.kubernetes.io/name":"data-required-labels","app.kubernetes.io/part-of":"ticketing"},"name":"data-required-labels"},"spec":{"enforcementAction":"dryrun","match":{"kinds":[{"apiGroups":[""],"kinds":["Pod"]},{"apiGroups":["apps"],"kinds":["Deployment","StatefulSet","DaemonSet","ReplicaSet"]},{"apiGroups":["batch"],"kinds":["Job","CronJob"]},{"apiGroups":["argoproj.io"],"kinds":["Rollout"]}],"namespaces":["data"]},"parameters":{"labels":[{"allowedRegex":".+","key":"app.kubernetes.io/name"},{"allowedRegex":"^ticketing$","key":"app.kubernetes.io/part-of"},{"allowedRegex":".+","key":"app.kubernetes.io/component"}]}}}
+    creationTimestamp: "2026-12-04T04:05:47Z"
+    generation: 1
+    labels:
+      app.kubernetes.io/component: policy
+      app.kubernetes.io/name: data-required-labels
+      app.kubernetes.io/part-of: ticketing
+    name: data-required-labels
+    resourceVersion: "39048"
+    uid: f3af7e03-07df-4545-8123-f88248bff06d
+  spec:
+    enforcementAction: dryrun
+    match:
+      kinds:
+      - apiGroups:
+        - ""
+        kinds:
+        - Pod
+      - apiGroups:
+        - apps
+        kinds:
+        - Deployment
+        - StatefulSet
+        - DaemonSet
+        - ReplicaSet
+      - apiGroups:
+        - batch
+        kinds:
+        - Job
+        - CronJob
+      - apiGroups:
+        - argoproj.io
+        kinds:
+        - Rollout
+      namespaces:
+      - data
+    parameters:
+      labels:
+      - allowedRegex: .+
+        key: app.kubernetes.io/name
+      - allowedRegex: ^ticketing$
+        key: app.kubernetes.io/part-of
+      - allowedRegex: .+
+        key: app.kubernetes.io/component
+  status:
+    auditTimestamp: "2026-12-04T04:09:58Z"
+    byPod:
+    - constraintUID: f3af7e03-07df-4545-8123-f88248bff06d
+      enforced: true
+      enforcementPointsStatus:
+      - enforcementPoint: vap.k8s.io
+        message: K8sNativeValidation engine is missing
+        observedGeneration: 1
+        state: error
+      id: gatekeeper-audit-78cc6c474f-cvp2d
+      observedGeneration: 1
+      operations:
+      - audit
+      - generate
+      - mutation-status
+      - status
+    - constraintUID: f3af7e03-07df-4545-8123-f88248bff06d
+      enforced: true
+      id: gatekeeper-controller-manager-d4f77655-6cm2v
+      observedGeneration: 1
+      operations:
+      - mutation-webhook
+      - webhook
+    - constraintUID: f3af7e03-07df-4545-8123-f88248bff06d
+      enforced: true
+      id: gatekeeper-controller-manager-d4f77655-b9fjx
+      observedGeneration: 1
+      operations:
+      - mutation-webhook
+      - webhook
+    totalViolations: 15
+    violations:
+    - enforcementAction: dryrun
+      group: apps
+      kind: ReplicaSet
+      message: ReplicaSet <kafka-main-entity-operator-78f5d59cb6> label <app.kubernetes.io/part-of=strimzi-kafka-main>
+        does not match required value regex <^ticketing$>
+      name: kafka-main-entity-operator-78f5d59cb6
+      namespace: data
+      version: v1
+    - enforcementAction: dryrun
+      group: apps
+      kind: ReplicaSet
+      message: ReplicaSet <kafka-main-entity-operator-78f5d59cb6> is missing required
+        label <app.kubernetes.io/component>
+      name: kafka-main-entity-operator-78f5d59cb6
+      namespace: data
+      version: v1
+    - enforcementAction: dryrun
+      group: apps
+      kind: Deployment
+      message: Deployment <kafka-main-entity-operator> label <app.kubernetes.io/part-of=strimzi-kafka-main>
+        does not match required value regex <^ticketing$>
+      name: kafka-main-entity-operator
+      namespace: data
+      version: v1
+    - enforcementAction: dryrun
+      group: apps
+      kind: Deployment
+      message: Deployment <kafka-main-entity-operator> is missing required label <app.kubernetes.io/component>
+      name: kafka-main-entity-operator
+      namespace: data
+      version: v1
+    - enforcementAction: dryrun
+      group: ""
+      kind: Pod
+      message: Pod <kafka-main-entity-operator-78f5d59cb6-55z4p> label <app.kubernetes.io/part-of=strimzi-kafka-main>
+        does not match required value regex <^ticketing$>
+      name: kafka-main-entity-operator-78f5d59cb6-55z4p
+      namespace: data
+      version: v1
+    - enforcementAction: dryrun
+      group: ""
+      kind: Pod
+      message: Pod <kafka-main-entity-operator-78f5d59cb6-55z4p> is missing required
+        label <app.kubernetes.io/component>
+      name: kafka-main-entity-operator-78f5d59cb6-55z4p
+      namespace: data
+      version: v1
+    - enforcementAction: dryrun
+      group: ""
+      kind: Pod
+      message: Pod <kafka-main-dual-2> label <app.kubernetes.io/part-of=strimzi-kafka-main>
+        does not match required value regex <^ticketing$>
+      name: kafka-main-dual-2
+      namespace: data
+      version: v1
+    - enforcementAction: dryrun
+      group: ""
+      kind: Pod
+      message: Pod <kafka-main-dual-2> is missing required label <app.kubernetes.io/component>
+      name: kafka-main-dual-2
+      namespace: data
+      version: v1
+    - enforcementAction: dryrun
+      group: ""
+      kind: Pod
+      message: Pod <kafka-main-dual-1> label <app.kubernetes.io/part-of=strimzi-kafka-main>
+        does not match required value regex <^ticketing$>
+      name: kafka-main-dual-1
+      namespace: data
+      version: v1
+    - enforcementAction: dryrun
+      group: ""
+      kind: Pod
+      message: Pod <kafka-main-dual-1> is missing required label <app.kubernetes.io/component>
+      name: kafka-main-dual-1
+      namespace: data
+      version: v1
+    - enforcementAction: dryrun
+      group: ""
+      kind: Pod
+      message: Pod <kafka-main-dual-0> label <app.kubernetes.io/part-of=strimzi-kafka-main>
+        does not match required value regex <^ticketing$>
+      name: kafka-main-dual-0
+      namespace: data
+      version: v1
+    - enforcementAction: dryrun
+      group: ""
+      kind: Pod
+      message: Pod <kafka-main-dual-0> is missing required label <app.kubernetes.io/component>
+      name: kafka-main-dual-0
+      namespace: data
+      version: v1
+    - enforcementAction: dryrun
+      group: ""
+      kind: Pod
+      message: Pod <gk-test-labels-data> label <app.kubernetes.io/part-of=other-project>
+        does not match required value regex <^ticketing$>
+      name: gk-test-labels-data
+      namespace: data
+      version: v1
+    - enforcementAction: dryrun
+      group: ""
+      kind: Pod
+      message: Pod <gk-test-labels-data> is missing required label <app.kubernetes.io/name>
+      name: gk-test-labels-data
+      namespace: data
+      version: v1
+    - enforcementAction: dryrun
+      group: ""
+      kind: Pod
+      message: Pod <gk-test-labels-data> is missing required label <app.kubernetes.io/component>
+      name: gk-test-labels-data
+      namespace: data
+      version: v1
+- apiVersion: constraints.gatekeeper.sh/v1beta1
+  kind: K8sRequiredLabelsTicketing
+  metadata:
+    annotations:
+      kubectl.kubernetes.io/last-applied-configuration: |
+        {"apiVersion":"constraints.gatekeeper.sh/v1beta1","kind":"K8sRequiredLabelsTicketing","metadata":{"annotations":{},"labels":{"app.kubernetes.io/component":"policy","app.kubernetes.io/name":"ticketing-required-labels","app.kubernetes.io/part-of":"ticketing"},"name":"ticketing-required-labels"},"spec":{"enforcementAction":"deny","match":{"kinds":[{"apiGroups":[""],"kinds":["Pod"]},{"apiGroups":["apps"],"kinds":["Deployment","StatefulSet","DaemonSet","ReplicaSet"]},{"apiGroups":["batch"],"kinds":["Job","CronJob"]},{"apiGroups":["argoproj.io"],"kinds":["Rollout"]}],"namespaces":["ticketing"]},"parameters":{"labels":[{"allowedRegex":".+","key":"app.kubernetes.io/name"},{"allowedRegex":"^ticketing$","key":"app.kubernetes.io/part-of"},{"allowedRegex":".+","key":"app.kubernetes.io/component"}]}}}
+    creationTimestamp: "2026-12-04T04:05:47Z"
+    generation: 2
+    labels:
+      app.kubernetes.io/component: policy
+      app.kubernetes.io/name: ticketing-required-labels
+      app.kubernetes.io/part-of: ticketing
+    name: ticketing-required-labels
+    resourceVersion: "39049"
+    uid: cf388d82-6781-459b-af71-0e3af6305386
+  spec:
+    enforcementAction: deny
+    match:
+      kinds:
+      - apiGroups:
+        - ""
+        kinds:
+        - Pod
+      - apiGroups:
+        - apps
+        kinds:
+        - Deployment
+        - StatefulSet
+        - DaemonSet
+        - ReplicaSet
+      - apiGroups:
+        - batch
+        kinds:
+        - Job
+        - CronJob
+      - apiGroups:
+        - argoproj.io
+        kinds:
+        - Rollout
+      namespaces:
+      - ticketing
+    parameters:
+      labels:
+      - allowedRegex: .+
+        key: app.kubernetes.io/name
+      - allowedRegex: ^ticketing$
+        key: app.kubernetes.io/part-of
+      - allowedRegex: .+
+        key: app.kubernetes.io/component
+  status:
+    auditTimestamp: "2026-12-04T04:09:58Z"
+    byPod:
+    - constraintUID: cf388d82-6781-459b-af71-0e3af6305386
+      enforced: true
+      enforcementPointsStatus:
+      - enforcementPoint: vap.k8s.io
+        message: K8sNativeValidation engine is missing
+        observedGeneration: 2
+        state: error
+      id: gatekeeper-audit-78cc6c474f-cvp2d
+      observedGeneration: 2
+      operations:
+      - audit
+      - generate
+      - mutation-status
+      - status
+    - constraintUID: cf388d82-6781-459b-af71-0e3af6305386
+      enforced: true
+      id: gatekeeper-controller-manager-d4f77655-6cm2v
+      observedGeneration: 2
+      operations:
+      - mutation-webhook
+      - webhook
+    - constraintUID: cf388d82-6781-459b-af71-0e3af6305386
+      enforced: true
+      id: gatekeeper-controller-manager-d4f77655-b9fjx
+      observedGeneration: 2
+      operations:
+      - mutation-webhook
+      - webhook
+    totalViolations: 0
+kind: List
+metadata:
+  resourceVersion: ""

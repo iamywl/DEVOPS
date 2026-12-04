@@ -1,0 +1,298 @@
+apiVersion: v1
+items:
+- apiVersion: argoproj.io/v1alpha1
+  kind: AnalysisRun
+  metadata:
+    annotations:
+      rollout.argoproj.io/revision: "3"
+    creationTimestamp: "2026-12-04T04:09:20Z"
+    generation: 8
+    labels:
+      app.kubernetes.io/name: catalog-search-service
+      rollout-type: Background
+      rollouts-pod-template-hash: 5fc745dbc9
+    name: catalog-search-service-5fc745dbc9-3
+    namespace: ticketing
+    ownerReferences:
+    - apiVersion: argoproj.io/v1alpha1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Rollout
+      name: catalog-search-service
+      uid: 51886a8b-f6b8-4503-bffa-5499beeaf225
+    resourceVersion: "38867"
+    uid: 181ea533-7885-4fb6-a3f5-07036762ab27
+  spec:
+    args:
+    - name: canary-svc
+      value: catalog-search-service-canary
+    - name: requests
+      value: "8"
+    - name: max-error-percent
+      value: "10"
+    - name: max-p95-seconds
+      value: "1.0"
+    metrics:
+    - consecutiveErrorLimit: 2
+      failureLimit: 0
+      interval: 10s
+      name: canary-http-probe
+      provider:
+        job:
+          metadata:
+            labels:
+              app.kubernetes.io/component: analysis
+              app.kubernetes.io/name: catalog-canary-probe
+              app.kubernetes.io/part-of: ticketing
+          spec:
+            activeDeadlineSeconds: 40
+            backoffLimit: 0
+            template:
+              metadata:
+                labels:
+                  app.kubernetes.io/component: analysis
+                  app.kubernetes.io/name: catalog-canary-probe
+                  app.kubernetes.io/part-of: ticketing
+              spec:
+                automountServiceAccountToken: false
+                containers:
+                - args:
+                  - |
+                    set -u
+                    HOST="{{args.canary-svc}}.ticketing.svc:8080"
+                    N={{args.requests}}; fail=0; : > /tmp/lat
+                    i=0
+                    while [ "$i" -lt "$N" ]; do
+                      out=$(curl -s -o /dev/null -m 3 -w '%{http_code} %{time_total}' "http://$HOST/api/catalog/events") || out="000 3.000"
+                      code=${out%% *}; t=${out#* }
+                      [ "$code" = "200" ] || fail=$((fail + 1))
+                      echo "$t" >> /tmp/lat
+                      i=$((i + 1)); sleep 0.5
+                    done
+                    p95=$(sort -n /tmp/lat | awk '{a[NR]=$1} END{k=int(NR*0.95); if (k<NR*0.95) k++; print a[k]}')
+                    errpct=$((fail * 100 / N))
+                    echo "host=$HOST requests=$N non200=$fail error_percent=$errpct p95_seconds=$p95"
+                    [ "$errpct" -le "{{args.max-error-percent}}" ] || { echo "FAIL error rate"; exit 1; }
+                    awk -v p="$p95" -v m="{{args.max-p95-seconds}}" 'BEGIN{exit !(p+0 <= m+0)}' || { echo "FAIL p95"; exit 1; }
+                    echo OK
+                  command:
+                  - /bin/sh
+                  - -c
+                  image: curlimages/curl:8.11.1
+                  imagePullPolicy: IfNotPresent
+                  name: probe
+                  resources:
+                    limits:
+                      cpu: 100m
+                      memory: 64Mi
+                    requests:
+                      cpu: 10m
+                      memory: 16Mi
+                  securityContext:
+                    allowPrivilegeEscalation: false
+                    capabilities:
+                      drop:
+                      - ALL
+                    readOnlyRootFilesystem: true
+                    runAsNonRoot: true
+                    seccompProfile:
+                      type: RuntimeDefault
+                  volumeMounts:
+                  - mountPath: /tmp
+                    name: tmp
+                restartPolicy: Never
+                securityContext:
+                  runAsGroup: 10001
+                  runAsNonRoot: true
+                  runAsUser: 10001
+                  seccompProfile:
+                    type: RuntimeDefault
+                volumes:
+                - emptyDir:
+                    sizeLimit: 8Mi
+                  name: tmp
+  status:
+    completedAt: "2026-12-04T04:09:29Z"
+    dryRunSummary: {}
+    message: Metric "canary-http-probe" assessed Failed due to failed (1) > failureLimit
+      (0)
+    metricResults:
+    - count: 1
+      failed: 1
+      measurements:
+      - finishedAt: "2026-12-04T04:09:29Z"
+        metadata:
+          job-name: 181ea533-7885-4fb6-a3f5-07036762ab27.canary-http-probe.1
+          job-namespace: ticketing
+        phase: Failed
+        resumeAt: "2026-12-04T04:09:29Z"
+        startedAt: "2026-12-04T04:09:20Z"
+      name: canary-http-probe
+      phase: Failed
+    phase: Failed
+    runSummary:
+      count: 1
+      failed: 1
+    startedAt: "2026-12-04T04:09:20Z"
+- apiVersion: argoproj.io/v1alpha1
+  kind: AnalysisRun
+  metadata:
+    annotations:
+      rollout.argoproj.io/revision: "2"
+    creationTimestamp: "2026-12-04T04:07:28Z"
+    generation: 33
+    labels:
+      app.kubernetes.io/name: catalog-search-service
+      rollout-type: Background
+      rollouts-pod-template-hash: c5ff7894
+    name: catalog-search-service-c5ff7894-2
+    namespace: ticketing
+    ownerReferences:
+    - apiVersion: argoproj.io/v1alpha1
+      blockOwnerDeletion: true
+      controller: true
+      kind: Rollout
+      name: catalog-search-service
+      uid: 51886a8b-f6b8-4503-bffa-5499beeaf225
+    resourceVersion: "38541"
+    uid: 2122274f-4a6b-478e-a15d-2f159cabbd28
+  spec:
+    args:
+    - name: canary-svc
+      value: catalog-search-service-canary
+    - name: requests
+      value: "8"
+    - name: max-error-percent
+      value: "10"
+    - name: max-p95-seconds
+      value: "1.0"
+    metrics:
+    - consecutiveErrorLimit: 2
+      failureLimit: 0
+      interval: 10s
+      name: canary-http-probe
+      provider:
+        job:
+          metadata:
+            labels:
+              app.kubernetes.io/component: analysis
+              app.kubernetes.io/name: catalog-canary-probe
+              app.kubernetes.io/part-of: ticketing
+          spec:
+            activeDeadlineSeconds: 40
+            backoffLimit: 0
+            template:
+              metadata:
+                labels:
+                  app.kubernetes.io/component: analysis
+                  app.kubernetes.io/name: catalog-canary-probe
+                  app.kubernetes.io/part-of: ticketing
+              spec:
+                automountServiceAccountToken: false
+                containers:
+                - args:
+                  - |
+                    set -u
+                    HOST="{{args.canary-svc}}.ticketing.svc:8080"
+                    N={{args.requests}}; fail=0; : > /tmp/lat
+                    i=0
+                    while [ "$i" -lt "$N" ]; do
+                      out=$(curl -s -o /dev/null -m 3 -w '%{http_code} %{time_total}' "http://$HOST/api/catalog/events") || out="000 3.000"
+                      code=${out%% *}; t=${out#* }
+                      [ "$code" = "200" ] || fail=$((fail + 1))
+                      echo "$t" >> /tmp/lat
+                      i=$((i + 1)); sleep 0.5
+                    done
+                    p95=$(sort -n /tmp/lat | awk '{a[NR]=$1} END{k=int(NR*0.95); if (k<NR*0.95) k++; print a[k]}')
+                    errpct=$((fail * 100 / N))
+                    echo "host=$HOST requests=$N non200=$fail error_percent=$errpct p95_seconds=$p95"
+                    [ "$errpct" -le "{{args.max-error-percent}}" ] || { echo "FAIL error rate"; exit 1; }
+                    awk -v p="$p95" -v m="{{args.max-p95-seconds}}" 'BEGIN{exit !(p+0 <= m+0)}' || { echo "FAIL p95"; exit 1; }
+                    echo OK
+                  command:
+                  - /bin/sh
+                  - -c
+                  image: curlimages/curl:8.11.1
+                  imagePullPolicy: IfNotPresent
+                  name: probe
+                  resources:
+                    limits:
+                      cpu: 100m
+                      memory: 64Mi
+                    requests:
+                      cpu: 10m
+                      memory: 16Mi
+                  securityContext:
+                    allowPrivilegeEscalation: false
+                    capabilities:
+                      drop:
+                      - ALL
+                    readOnlyRootFilesystem: true
+                    runAsNonRoot: true
+                    seccompProfile:
+                      type: RuntimeDefault
+                  volumeMounts:
+                  - mountPath: /tmp
+                    name: tmp
+                restartPolicy: Never
+                securityContext:
+                  runAsGroup: 10001
+                  runAsNonRoot: true
+                  runAsUser: 10001
+                  seccompProfile:
+                    type: RuntimeDefault
+                volumes:
+                - emptyDir:
+                    sizeLimit: 8Mi
+                  name: tmp
+    terminate: true
+  status:
+    completedAt: "2026-12-04T04:08:48Z"
+    dryRunSummary: {}
+    message: 'Metric "canary-http-probe" assessed Inconclusive due to inconclusive
+      (1) > inconclusiveLimit (0): "Error Message: Metric Terminated"'
+    metricResults:
+    - count: 4
+      inconclusive: 1
+      measurements:
+      - finishedAt: "2026-12-04T04:07:46Z"
+        metadata:
+          job-name: 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1
+          job-namespace: ticketing
+        phase: Successful
+        resumeAt: "2026-12-04T04:07:46Z"
+        startedAt: "2026-12-04T04:07:28Z"
+      - finishedAt: "2026-12-04T04:08:05Z"
+        metadata:
+          job-name: 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.2
+          job-namespace: ticketing
+        phase: Successful
+        resumeAt: "2026-12-04T04:08:05Z"
+        startedAt: "2026-12-04T04:07:56Z"
+      - finishedAt: "2026-12-04T04:08:33Z"
+        metadata:
+          job-name: 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3
+          job-namespace: ticketing
+        phase: Successful
+        resumeAt: "2026-12-04T04:08:33Z"
+        startedAt: "2026-12-04T04:08:15Z"
+      - finishedAt: "2026-12-04T04:08:48Z"
+        message: Metric Terminated
+        metadata:
+          job-name: 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.4
+          job-namespace: ticketing
+        phase: Inconclusive
+        resumeAt: "2026-12-04T04:08:49Z"
+        startedAt: "2026-12-04T04:08:43Z"
+      message: Metric Terminated
+      name: canary-http-probe
+      phase: Inconclusive
+      successful: 3
+    phase: Inconclusive
+    runSummary:
+      count: 1
+      inconclusive: 1
+    startedAt: "2026-12-04T04:07:28Z"
+kind: List
+metadata:
+  resourceVersion: ""

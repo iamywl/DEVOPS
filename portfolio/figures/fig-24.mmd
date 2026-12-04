@@ -1,0 +1,12 @@
+flowchart LR
+    T0["15:39:55 클램셸 슬립<br/>VM 9대 정지"] --> T1["15:55:02 Wake<br/>약 15분 정지"]
+    T1 --> T2["16:04 노드 9/9 (wake 후 9분)<br/>VM 시계 -685 s"]
+    T2 --> T3["16:05 수동 시계 교정<br/>'all nodes within 2s'"]
+    T3 --> T4["prod: PG 분기 · Redis 페일오버<br/>Vault 봉인 · 파드 CrashLoop"]
+    T4 --> T5["16:20 pg-main-3 재클론 · 16:21 catalog 재시작<br/>16:26 Vault unseal (prod 약 15분 + 수동)"]
+    T5 --> T6["16:28~29 smoke prod 38 PASS<br/>완전 정상화 34분 · 유실 0"]
+    T3 --> D1["dev: 20분 안에 정상"]
+    style T0 fill:#fadbd8,stroke:#c0392b
+    style T4 fill:#fdebd0,stroke:#b9770e
+    style T6 fill:#d5f5e3,stroke:#1e8449
+    style D1 fill:#d5f5e3,stroke:#1e8449

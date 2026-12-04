@@ -1,0 +1,43 @@
+Name:            catalog-search-service
+Namespace:       ticketing
+Status:          ✖ Degraded
+Message:         RolloutAborted: Rollout aborted update to revision 15: Background analysis phase error/failed: Metric "canary-http-probe" assessed Failed due to failed (1) > failureLimit (0)
+Strategy:        Canary
+  Step:          0/4
+  SetWeight:     0
+  ActualWeight:  33
+Images:          192.168.67.28:30500/ticketing/catalog-search-service:0.1.3 (canary, stable)
+Replicas:
+  Desired:       3
+  Current:       4
+  Updated:       1
+  Ready:         3
+  Available:     3
+
+NAME                                                                 KIND         STATUS               AGE    INFO
+⟳ catalog-search-service                                             Rollout      ✖ Degraded           13m    
+├──# revision:15                                                                                              
+│  ├──⧉ catalog-search-service-5fc745dbc9                            ReplicaSet   ✔ Healthy            10m    canary
+│  │  ├──□ catalog-search-service-5fc745dbc9-kvplz                   Pod          ✔ Running            48s    ready:1/1
+│  │  └──□ catalog-search-service-5fc745dbc9-fw7dw                   Pod          ◌ Terminating        7s     ready:0/1
+│  └──α catalog-search-service-5fc745dbc9-15                         AnalysisRun  ✖ Failed             37s    ✖ 1
+│     └──⊞ 4ea2142e-a9ef-4522-8302-ddf4350b7932.canary-http-probe.1  Job          ✖ Failed             37s    
+├──# revision:14                                                                                              
+│  └──⧉ catalog-search-service-c5ff7894                              ReplicaSet   ◌ Progressing        11m    stable
+│     ├──□ catalog-search-service-c5ff7894-2759d                     Pod          ✔ Running            11m    ready:1/1
+│     ├──□ catalog-search-service-c5ff7894-kcx4d                     Pod          ✔ Running            10m    ready:1/1
+│     └──□ catalog-search-service-c5ff7894-2q2px                     Pod          ◌ ContainerCreating  0s     ready:0/1
+├──# revision:13                                                                                              
+│  └──α catalog-search-service-5fc745dbc9-13                         AnalysisRun  ✖ Failed             102s   ✖ 1
+│     └──⊞ 2c9c75f8-5497-43e3-aabc-7d0065fed89e.canary-http-probe.1  Job          ✖ Failed             102s   
+├──# revision:11                                                                                              
+│  └──α catalog-search-service-5fc745dbc9-11                         AnalysisRun  ✖ Failed             2m51s  ✖ 1
+│     └──⊞ e5dd7154-25af-44f9-972b-e60873e12af0.canary-http-probe.1  Job          ✖ Failed             2m51s  
+├──# revision:9                                                                                               
+│  └──α catalog-search-service-5fc745dbc9-9                          AnalysisRun  ✖ Failed             4m6s   ✖ 1
+│     └──⊞ 159cf3f2-d405-4a8b-aaad-4c93ba63e0f0.canary-http-probe.1  Job          ✖ Failed             4m5s   
+├──# revision:7                                                                                               
+│  └──α catalog-search-service-5fc745dbc9-7                          AnalysisRun  ✖ Failed             5m31s  ✖ 1
+│     └──⊞ f49cede5-a96e-4748-9586-e8989aad222d.canary-http-probe.1  Job          ✖ Failed             5m31s  
+└──# revision:1                                                                                               
+   └──⧉ catalog-search-service-f7ccbcbc5                             ReplicaSet   • ScaledDown         13m    

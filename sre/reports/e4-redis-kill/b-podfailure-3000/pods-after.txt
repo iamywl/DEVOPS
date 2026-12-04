@@ -1,0 +1,3 @@
+redis-0                                       2/2     Running   0             5h13m   10.40.1.143   prod-w1   <none>           <none>
+redis-1                                       2/2     Running   0             67m     10.40.3.202   prod-w3   <none>           <none>
+redis-2                                       2/2     Running   8 (69s ago)   7m9s    10.40.0.96    prod-w2   <none>           <none>

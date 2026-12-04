@@ -1,0 +1,27 @@
+# prod `ticketing`: JVM 에이전트 -> platform 관측 수집기 Egress (default-deny 위에 얹는 allow, secops/ 의 파일은 수정하지 않음).
+# 대상은 platform-w1 (192.168.67.28) 의 고정 NodePort 뿐이다 (CONTRACTS.md §4):
+#   30317/TCP OTLP gRPC · 30318/TCP OTLP HTTP · 30610/TCP+UDP Scouter
+# platform 은 다른 클러스터라 prod 의 Cilium 에서는 클러스터 외부 IP -> CIDR 규칙으로 매칭한다 (Hubble 분류는 README 의 증빙 참조).
+# DNS(kube-dns :53) 는 secops 의 서비스별 정책이 이미 허용한다. 이 정책은 에이전트가 붙는 앱 파드(part-of=ticketing)에만 적용.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: observability-egress-platform
+  namespace: ticketing
+  labels:
+    app.kubernetes.io/name: observability-egress-platform-netpol
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: network-policy
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: ticketing
+  egress:
+    - toCIDR:
+        - 192.168.67.28/32
+      toPorts:
+        - ports:
+            - {port: "30317", protocol: TCP}
+            - {port: "30318", protocol: TCP}
+            - {port: "30610", protocol: TCP}
+            - {port: "30610", protocol: UDP}

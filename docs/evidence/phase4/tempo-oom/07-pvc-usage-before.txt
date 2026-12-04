@@ -1,0 +1,19 @@
+# PVC 사용량 (tempo-0 중지 후)
+4.8M	/var/tempo/generator
+360.0K	/var/tempo/traces
+61.1M	/var/tempo/wal
+
+/var/tempo/wal:
+total 20
+drwx------    5 10001    10001         4096 Dec  4 06:30 .
+drwxrwxrwx    5 root     root          4096 Dec  4 05:32 ..
+drwx------    2 10001    10001         4096 Dec  4 06:30 65382ee9-28a2-4b5d-85f7-a612281e26af+single-tenant+vParquet4
+drwx------    3 10001    10001         4096 Dec  4 06:24 blocks
+drwx------    2 10001    10001         4096 Dec  4 06:24 f65df255-7057-44fc-9253-282ce52e3bbf+single-tenant+vParquet4
+
+/var/tempo/wal/blocks:
+total 12
+drwx------    3 10001    10001         4096 Dec  4 06:24 .
+drwx------    5 10001    10001         4096 Dec  4 06:30 ..
+drwx------    3 10001    10001         4096 Dec  4 06:24 single-tenant
+/dev/vda1                71.1G     10.8G     60.3G  15% /var/tempo

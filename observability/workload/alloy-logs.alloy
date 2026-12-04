@@ -1,0 +1,111 @@
+// Grafana Alloy (logs, DaemonSet) — 같은 노드의 ticketing/data 파드 로그를 k8s API 로 스트리밍 -> platform Loki (192.168.67.28:30310)
+// hostPath/root 불필요 (loki.source.kubernetes). Promtail 은 2026-03 EOL 이라 선택하지 않았다.
+logging {
+  level = "info"
+}
+
+discovery.kubernetes "pods" {
+  role = "pod"
+  namespaces {
+    names = ["ticketing", "data"]
+  }
+  selectors {
+    role  = "pod"
+    field = "spec.nodeName=" + sys.env("NODE_NAME")
+  }
+}
+
+discovery.relabel "pods" {
+  targets = discovery.kubernetes.pods.targets
+  rule {
+    source_labels = ["__meta_kubernetes_pod_phase"]
+    regex         = "Running"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    target_label  = "namespace"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label  = "pod"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_name"]
+    target_label  = "container"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_node_name"]
+    target_label  = "node"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+    target_label  = "service"
+  }
+  // 라벨이 없는 파드(CNPG 등)는 pod 라벨 기반 폴백
+  rule {
+    source_labels = ["service", "__meta_kubernetes_pod_label_cnpg_io_cluster"]
+    regex         = ";(.+)"
+    replacement   = "$1"
+    target_label  = "service"
+  }
+  rule {
+    source_labels = ["service", "__meta_kubernetes_pod_label_strimzi_io_cluster"]
+    regex         = ";(.+)"
+    replacement   = "$1"
+    target_label  = "service"
+  }
+  rule {
+    replacement  = sys.env("CLUSTER_NAME")
+    target_label = "cluster"
+  }
+  rule {
+    replacement  = "kubernetes"
+    target_label = "job"
+  }
+}
+
+loki.source.kubernetes "pods" {
+  targets    = discovery.relabel.pods.output
+  forward_to = [loki.process.json.receiver]
+}
+
+loki.process "json" {
+  forward_to = [loki.write.platform.receiver]
+  // 서비스 로그는 logstash JSON. 아닌 줄(nginx 접근로그는 별도 JSON, 일반 텍스트)은 추출 없이 통과한다.
+  stage.json {
+    expressions = {
+      level    = "level",
+      trace_id = "trace_id",
+      span_id  = "span_id",
+    }
+  }
+  // edge nginx 접근로그(JSON): 클라이언트가 보낸 W3C traceparent 에서 trace_id 를 뽑는다 (없으면 매치 안 됨 -> 무시)
+  stage.json {
+    expressions = {
+      traceparent = "traceparent",
+    }
+  }
+  stage.regex {
+    expression = "^00-(?P<trace_id>[0-9a-f]{32})-"
+    source     = "traceparent"
+  }
+  stage.labels {
+    values = {
+      level = "",
+    }
+  }
+  // 카디널리티가 큰 trace_id/span_id 는 라벨이 아니라 structured metadata
+  stage.structured_metadata {
+    values = {
+      trace_id = "",
+      span_id  = "",
+    }
+  }
+}
+
+loki.write "platform" {
+  endpoint {
+    url = "http://192.168.67.28:30310/loki/api/v1/push"
+  }
+}

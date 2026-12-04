@@ -1,0 +1,4 @@
+target: master=redis-2
+T0_ms=1796370748405
+applied_ms=1796370748564 apply_rc=0
+recovery_condition_met=no waited_s=180

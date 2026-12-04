@@ -1,0 +1,9 @@
+### M3 dev
+NAME PART-OF
+kafka-main-dual-0 strimzi-kafka-main
+kafka-main-entity-operator-6d4b4478fd-6sd4b strimzi-kafka-main
+pg-main-1 ticketing
+pg-main-2 ticketing
+redis-0 ticketing
+redis-1 ticketing
+redis-2 ticketing

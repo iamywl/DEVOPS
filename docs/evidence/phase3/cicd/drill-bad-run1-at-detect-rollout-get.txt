@@ -1,0 +1,35 @@
+Name:            catalog-search-service
+Namespace:       ticketing
+Status:          ✖ Degraded
+Message:         RolloutAborted: Rollout aborted update to revision 3: Background analysis phase error/failed: Metric "canary-http-probe" assessed Failed due to failed (1) > failureLimit (0)
+Strategy:        Canary
+  Step:          0/4
+  SetWeight:     0
+  ActualWeight:  0
+Images:          192.168.67.28:30500/ticketing/catalog-search-service:0.1.3 (stable)
+Replicas:
+  Desired:       3
+  Current:       3
+  Updated:       0
+  Ready:         3
+  Available:     3
+
+NAME                                                                 KIND         STATUS          AGE    INFO
+⟳ catalog-search-service                                             Rollout      ✖ Degraded      3m44s  
+├──# revision:3                                                                                          
+│  ├──⧉ catalog-search-service-5fc745dbc9                            ReplicaSet   • ScaledDown    21s    canary
+│  │  └──□ catalog-search-service-5fc745dbc9-jdgvf                   Pod          ◌ Terminating   20s    ready:0/1
+│  └──α catalog-search-service-5fc745dbc9-3                          AnalysisRun  ✖ Failed        9s     ✖ 1
+│     └──⊞ 181ea533-7885-4fb6-a3f5-07036762ab27.canary-http-probe.1  Job          ✖ Failed        9s     
+├──# revision:2                                                                                          
+│  ├──⧉ catalog-search-service-c5ff7894                              ReplicaSet   ✔ Healthy       2m7s   stable
+│  │  ├──□ catalog-search-service-c5ff7894-n44sh                     Pod          ✔ Running       2m7s   ready:1/1
+│  │  ├──□ catalog-search-service-c5ff7894-2759d                     Pod          ✔ Running       91s    ready:1/1
+│  │  └──□ catalog-search-service-c5ff7894-kcx4d                     Pod          ✔ Running       51s    ready:1/1
+│  └──α catalog-search-service-c5ff7894-2                            AnalysisRun  ? Inconclusive  2m1s   ✔ 3,? 1
+│     ├──⊞ 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1  Job          ✔ Successful    2m1s   
+│     ├──⊞ 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.2  Job          ✔ Successful    93s    
+│     ├──⊞ 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3  Job          ✔ Successful    74s    
+│     └──⊞ 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.4  Job          ? Inconclusive  46s    
+└──# revision:1                                                                                          
+   └──⧉ catalog-search-service-f7ccbcbc5                             ReplicaSet   • ScaledDown    3m44s  

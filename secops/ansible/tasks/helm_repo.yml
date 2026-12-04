@@ -1,0 +1,10 @@
+# 인자: repo_name, repo_url  — 이미 같은 URL 로 등록돼 있으면 changed=false
+- name: "helm repo list ({{ repo_name }})"
+  ansible.builtin.command: helm repo list -o json
+  register: _repos
+  changed_when: false
+  failed_when: _repos.rc not in [0, 1]   # 등록된 repo 가 없으면 rc=1("no repositories")
+
+- name: "helm repo add {{ repo_name }}"
+  ansible.builtin.command: helm repo add {{ repo_name }} {{ repo_url }}
+  when: (_repos.stdout | default('[]') | from_json | selectattr('name', 'equalto', repo_name) | selectattr('url', 'equalto', repo_url) | list | length) == 0

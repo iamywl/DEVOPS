@@ -1,64 +1,57 @@
 # CLAUDE.md — `DEVOPS` 통합 플랫폼 마스터 지침
 
-이 문서는 `/Users/ywlee/sideproejct/DEVOPS` 저장소에서 Claude Code 및 모든 서브에이전트(`.claude/agents/*`)가 반드시 따라야 하는 아키텍처 원칙, 작업 규칙, 에이전트 위임 체계, 검증 게이트를 정의합니다.
+이 문서는 `/Users/ywlee/sideproejct/DEVOPS`에서 **메인 Claude Code 세션(총괄 오케스트레이터)**과 모든 서브에이전트(`.claude/agents/*`)가 반드시 준수해야 하는 규칙입니다.
 
 ---
 
-## 1. 프로젝트 미션 & 목표
+## 1. 프로젝트 목표와 오케스트레이션 구조
 
-1. **단일 통합 플랫폼**: Apple Silicon 멀티클러스터 Kubernetes 기반 위에 **초대규모 선착순 티켓팅 · 커머스 주문 · 결제 · 정산 MSA(7개 서비스)**와 **HA 데이터 계층 · DevSecOps · 5-Pillar 관측성 · Chaos/SRE**를 통합 구축한다.
-2. **4-Role 직무 포트폴리오**: 이 하나의 플랫폼으로 **관측(Observability) · DevOps/DevSecOps · SRE · 미들웨어(M/W)** 4대 직무를 모두 설득력 있게 증명한다.
-3. **기반 레포지토리 (읽기 전용 참조 — 함부로 수정 금지)**:
-   - 인프라/K8s/SRE 대시보드: `/Users/ywlee/sideproejct/IaC_apple_sillicon`
-   - DevSecOps 레이어 패턴: `/Users/ywlee/sideproejct/devsecops`
-   - Linux WEB/WAS/Scouter APM 패턴: `/Users/ywlee/sideproejct/middle_ware`
+- **프로젝트 목표**: 고트래픽 선착순 티켓팅·주문·결제·정산 시스템(7개 MSA · 계약: `CONTRACTS.md` → `docs/platform-contract.md`)을 무대로 삼아, **관측(Observability) · DevOps/DevSecOps · SRE · 미들웨어(M/W)** 4개 직무 역량을 실측 데이터와 도해로 증명하는 단일 통합 플랫폼 구축.
+- **오케스트레이션 방식 (중요)**:
+  - Claude Code에서 **서브에이전트는 다른 서브에이전트를 호출할 수 없습니다.**
+  - 따라서 **메인 세션이 총괄 오케스트레이터**로서 `CONTRACTS.md` · `DEVELOPMENT_PLAN.md` · `PROGRESS.md`를 읽고, 도메인 서브에이전트에게 작업을 위임한 뒤, 반드시 독립 검증 에이전트인 **`gate-verifier`**에게 검증을 맡긴 결과로만 Gate를 통과시킵니다.
 
 ---
 
-## 2. 절대 준수 엔지니어링 원칙 (Non-Negotiable Rules)
+## 2. 절대 준수 원칙 (Anti-Patterns & Guardrails)
 
-1. **실측 원칙 (No Fake Metrics)**:
-   - `PROGRESS.md`, `sre/reports/`, `portfolio/`에 기록하는 모든 성능·가용성·보안 수치는 **반드시 실제 명령/테스트 실행 출력에서 관측한 값만** 사용한다.
-   - 미실행·미측정 항목을 임의로 채우거나 추정치로 완료 처리하지 않는다.
-2. **도해화 원칙 (Diagram-First)**:
-   - 모든 README, 아키텍처 문서, 트러블슈팅 리포트, 슬라이드(`portfolio/slides.md`)는 텍스트 나열 대신 **Mermaid 다이어그램 / 시각적 블록 흐름도**를 최우선으로 사용한다.
-3. **실행 환경 분리 (macOS 호스트 제어 vs Tart VM 런타임)**:
-   - `tart`, `terraform`, `ansible-playbook`, `kubectl`, `helm`, `trivy`, `k6`, `docker` CLI는 **macOS 호스트에서 kubeconfig/원격 API로 실행**한다.
-   - Tart VM 내부에는 K8s/containerd/Cilium 런타임과 워크로드 Pod만 실행하며, VM SSH는 디버깅 시에만 사용한다.
-4. **Zero-Trust 양방향 대칭 설계**:
-   - `CiliumNetworkPolicy` 작성 시 수신(**Ingress**)만 열지 말고 송신(**Egress**, 특히 `kube-dns :53` + 다운스트림 포트)을 반드시 대칭으로 허용한다.
-   - `Istio PeerAuthentication STRICT` 적용 시 헬스체크/DB/레거시 통신과의 mTLS 충돌 여부를 즉시 검증한다.
-5. **보안 및 공급망 위생**:
-   - 컨테이너 이미지는 Non-root(`USER 10001`), Read-only rootfs 가능 여부 점검, 리소스 `requests`/`limits` 필수 명시, `:latest` 태그 금지(버전 또는 `@sha256` 다이제스트 고정).
-   - 평문 시크릿/토큰/패스워드를 Git에 절대 커밋하지 않는다 (Vault / Sealed Secrets / `.env` 제외).
-6. **멱등성 및 에러 표면화**:
-   - 모든 설치/운영 스크립트는 `2>/dev/null`로 에러를 숨기지 않고, 실패 후 재실행해도 안전하게 수렴(Idempotent)하도록 작성한다.
-7. **단계별 게이트 & 커밋 통제**:
-   - 한 번에 한 Phase만 진행하며, `DEVELOPMENT_PLAN.md`의 **Gate(0~6)**를 모두 통과하고 `PROGRESS.md`를 갱신하기 전에는 다음 Phase로 넘어가지 않는다.
-   - **사용자 승인 없이 임의로 `git push` 하지 않는다** (단, 사용자가 명시적으로 커밋/푸시를 지시한 경우는 예외).
+1. **계약 준수 (`CONTRACTS.md` 우선)**:
+   - 포트, 네임스페이스, 서비스 DNS명, 토픽명, Vault 경로, 클러스터 배치, LB IP는 반드시 [`CONTRACTS.md`](./CONTRACTS.md)와 [`docs/platform-contract.md`](./docs/platform-contract.md)를 따른다. 에이전트 정의에 옛 이름(4개 서비스·`hyperscale`·`data-ha`)이 남아 있으면 `CONTRACTS.md` §2 매핑표가 우선한다.
+   - 클러스터는 `infra/cluster`(Tart, `core` 프로필)로 자체 구축하며, `platform` 클러스터의 관측/GitOps 스택은 **한 번만 설치하고 이후에는 확장**한다(중복 설치 금지).
+2. **실측 원칙 (No Fake Metrics · No Mocked Gates)**:
+   - `PROGRESS.md`, `sre/reports/`, `portfolio/`에는 실제 명령 실행 출력에서 관측한 수치만 기록한다.
+   - 테스트를 통과시키기 위해 Assertion을 완화하거나 Mock으로 실측을 대체하지 않는다.
+3. **도해화 원칙 (Diagram-First)**:
+   - 모든 README, 아키텍처, 트러블슈팅, 슬라이드는 텍스트 나열 대신 **Mermaid 다이어그램 / 시각적 흐름도**를 최우선으로 작성한다.
+4. **실행 환경 분리**:
+   - `kubectl`, `helm`, `terraform`, `ansible-playbook`, `trivy`, `k6`, `docker`는 **macOS 호스트에서 `infra/cluster/kubeconfig/<cluster>.yaml`로 실행**한다. VM 내부 SSH는 디버깅 전용.
+5. **Zero-Trust 대칭성 & 공급망 보안**:
+   - `CiliumNetworkPolicy`는 **Ingress + Egress(`kube-dns :53` 포함) 양방향**으로 선언한다.
+   - Non-root(`USER 10001`), `requests`/`limits` 명시, `:latest` 태그 금지, 평문 시크릿 커밋 금지.
+6. **기반 레포 수정 금지 & 임의 Push 금지**:
+   - `/Users/ywlee/sideproejct/{IaC_apple_sillicon,devsecops,middle_ware}`는 읽기 전용 참조만 한다.
+   - **사용자 승인 없이 임의로 `git commit`/`git push` 하지 않는다.**
 
 ---
 
-## 3. 에이전트 위임 매트릭스 (Multi-Agent Orchestration)
+## 3. Phase별 에이전트 위임 매트릭스
 
-작업을 시작하기 전 반드시 `DEVELOPMENT_PLAN.md`와 `PROGRESS.md`를 읽고, 아래 소유권에 따라 `.claude/agents/`의 전담 서브에이전트에게 작업을 분배한다.
-
-| 에이전트 | 파일 | 소유 디렉토리 | 담당 Phase |
+| Phase | 실행 에이전트 (Implementation) | 독립 검증 에이전트 (Verification) | 소유 디렉토리 |
 |---|---|---|---|
-| **Architect Orchestrator** | `.claude/agents/architect-orchestrator.md` | 루트 문서(`DEVELOPMENT_PLAN.md`, `PROGRESS.md`, `CLAUDE.md`) | 전체 조율 · Phase 0, 6 |
-| **MSA Backend Engineer** | `.claude/agents/msa-backend-engineer.md` | `services/` | Phase 2 |
-| **Infra & DevOps Engineer** | `.claude/agents/infra-devops-engineer.md` | `infra/` (`data-ha/`, `k8s/`, `cicd/`) | Phase 0, 1, 2(Dockerfile/MW), 3(GitOps) |
-| **DevSecOps Engineer** | `.claude/agents/devsecops-engineer.md` | `secops/` (`terraform/`, `ansible/`, `vault/`, `policies/`, `keycloak/`) | Phase 3 |
-| **Observability Engineer** | `.claude/agents/observability-engineer.md` | `observability/` (`otel/`, `tempo/`, `prometheus-loki/`, `scouter/`, `grafana/`) | Phase 4, 5(메트릭 검증) |
-| **SRE · Chaos · Portfolio Engineer** | `.claude/agents/sre-chaos-portfolio-engineer.md` | `sre/`, `portfolio/` | Phase 5, 6 |
+| **Phase 0** | 메인 세션 + `infra-mw-engineer` | `gate-verifier` | `infra/cluster/`, `PROGRESS.md` |
+| **Phase 1** | `infra-mw-engineer` | `gate-verifier` | `infra/data-ha/` |
+| **Phase 2** | `backend-tx-engineer` + `infra-mw-engineer` | `gate-verifier` | `services/` |
+| **Phase 3** | `devsecops-engineer` + `infra-mw-engineer` | `gate-verifier` | `secops/`, `infra/k8s/`, `infra/cicd/` |
+| **Phase 4** | `observability-engineer` | `gate-verifier` | `observability/` |
+| **Phase 5** | `sre-chaos-engineer` + `observability-engineer` | `gate-verifier` | `sre/` |
+| **Phase 6** | `portfolio-architect` | `gate-verifier` | `portfolio/`, `README.md` |
 
 ---
 
-## 4. 표준 검증 게이트 체크리스트 (Gate Verification)
+## 4. 표준 Phase 실행 워크플로우
 
-각 Phase 종료 시 `/verify-gate <phase>` 또는 아래 점검을 반드시 수행한다:
-- **코드/빌드**: `./gradlew test build` (또는 Maven) 100% 통과, `docker build` 성공
-- **K8s/IaC 문법**: `kubectl apply --dry-run=client`, `kustomize build`, `terraform validate`, `ansible-playbook --syntax-check`
-- **보안**: `trivy fs` / `trivy image` CRITICAL 0건, Gatekeeper 위반 리소스 차단 확인, 평문 시크릿 스캔 0건
-- **정합성/관측**: 동시성 주문 테스트 `Oversell = 0`, Tempo Trace ↔ Loki Log ↔ Scouter XLog 연결 확인
-- **문서**: `PROGRESS.md` 실측값 갱신 및 마크다운 링크 검증 오류 0건
+1. 메인 세션이 `CONTRACTS.md`, `DEVELOPMENT_PLAN.md`, `PROGRESS.md`를 읽고 이전 Phase가 `DONE`인지 확인한다.
+2. 해당 Phase의 실행 에이전트에게 **입력 파일(CONTRACTS.md)·소유 경로·완료 조건**을 명시해 위임한다 (소유 경로가 다르면 병렬 호출 가능).
+3. 구현 완료 후 반드시 읽기 전용 **`gate-verifier`** 에이전트를 호출해 `/verify-gate <N>` 항목을 독립 검증한다.
+4. `gate-verifier`가 **ALL PASS**를 보고할 때만 메인 세션이 `PROGRESS.md`를 `DONE`과 실측 수치로 갱신한다. FAIL이 있으면 원인 수정 후 재검증한다.
+5. 사용자에게 결과와 검증 출력을 보고하고 커밋/푸시 여부를 확인받는다.

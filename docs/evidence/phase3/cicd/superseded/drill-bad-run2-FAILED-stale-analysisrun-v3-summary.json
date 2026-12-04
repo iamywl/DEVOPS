@@ -1,0 +1,20 @@
+{
+ "tag": "bad-run2",
+ "mode": "bad",
+ "T0": "13:14:55.162",
+ "first_canary_ready": "13:15:06.171",
+ "gateway_total_in_window": 21,
+ "gateway_non200_in_window": 0,
+ "codes": {
+  "200": 21
+ },
+ "gateway_total_all": 38,
+ "gateway_non200_all": 0,
+ "analysis_failed_observed": "13:14:56.004",
+ "stable_full_ready": "13:14:56.004",
+ "recovered_canary_gone": "13:15:16.290",
+ "sec_detect_to_stable_full": 0.0,
+ "sec_detect_to_canary_gone": 20.3,
+ "sec_deploy_to_detect": 0.8,
+ "sec_deploy_to_recovered": 21.1
+}

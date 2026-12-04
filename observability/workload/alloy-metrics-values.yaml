@@ -1,0 +1,11 @@
+controller:
+  type: deployment
+  replicas: 1
+alloy:
+  resources:
+    requests: {cpu: 50m, memory: 128Mi}
+    limits: {cpu: 500m, memory: 384Mi}
+  extraEnv:
+    - {name: CLUSTER_NAME, value: PLACEHOLDER}   # install-workload.sh 가 --set 으로 덮어쓴다 (dev|prod)
+    - name: REDIS_PASSWORD
+      valueFrom: {secretKeyRef: {name: redis-auth-exporter, key: password}}

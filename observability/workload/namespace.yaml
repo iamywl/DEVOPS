@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+  labels:
+    app.kubernetes.io/name: monitoring
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: observability-collector
+    # PodSecurity: hostPath/hostNetwork/root 를 쓰지 않으므로 baseline 이상을 강제할 수 있다 (로그는 API 스트리밍 방식)
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted

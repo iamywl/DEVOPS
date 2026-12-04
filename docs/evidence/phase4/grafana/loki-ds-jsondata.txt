@@ -1,0 +1,1 @@
+{"derivedFields": [{"datasourceUid": "tempo", "matcherRegex": "trace_id", "matcherType": "label", "name": "trace_id", "url": "${__value.raw}", "urlDisplayLabel": "Tempo trace"}]}

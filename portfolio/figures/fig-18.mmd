@@ -1,0 +1,7 @@
+flowchart LR
+    A["증상<br/>COMMIT 시점에 검사돼야 할<br/>지연 제약 트리거가<br/>INSERT 직후 발화"] --> B["좁히기<br/>TransactionTemplate 은<br/>쓰기 풀 트랜잭션을 연다<br/>그런데 SQL 은?"]
+    B --> C["원인<br/>readJdbcTemplate 빈 직접 정의<br/>→ 자동구성이 JdbcTemplate 생략<br/>→ 무한정자 주입이 전부 읽기 풀"]
+    C --> D["해결<br/>@Primary 쓰기용 JdbcTemplate 명시"]
+    D --> E["결과<br/>통합 17/23 → 23/23"]
+    style A fill:#fadbd8,stroke:#c0392b
+    style E fill:#d5f5e3,stroke:#1e8449

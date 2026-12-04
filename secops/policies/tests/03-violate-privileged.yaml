@@ -1,0 +1,17 @@
+# 위반 3: privileged 컨테이너 -> K8sDisallowPrivileged 가 거부해야 한다
+apiVersion: v1
+kind: Pod
+metadata:
+  name: gk-test-privileged
+  namespace: ticketing
+  labels:
+    app.kubernetes.io/name: gk-test
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: test
+spec:
+  containers:
+    - name: pause
+      image: registry.k8s.io/pause:3.10.1
+      securityContext:
+        privileged: true
+      resources: {requests: {cpu: 10m, memory: 16Mi}, limits: {cpu: 50m, memory: 32Mi}}

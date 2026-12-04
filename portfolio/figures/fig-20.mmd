@@ -1,0 +1,8 @@
+flowchart TB
+    A["증상: 스모크 주문 402<br/>직접 호출 reserve 5~10 ms인데<br/>confirm · release 만 1.7~5.1 s"] --> B["가설: 락 해제/확정 경로 지연"]
+    B --> C["Redis MONITOR<br/>EVALSHA → WAITAOF 1 2 1000 → ..."]
+    C --> D["1차: setCheckLockSyncedSlaves false<br/>바이트코드 확인 결과 WAITAOF 는 남음<br/>confirm 평균 2.0 s 그대로"]
+    D --> E["2차: + setSlavesSyncTimeout 10<br/>confirm 5회 78~188 ms"]
+    E --> F["dev 스모크 5/5 · prod 3/3 PASS"]
+    style D fill:#fdebd0,stroke:#b9770e
+    style F fill:#d5f5e3,stroke:#1e8449

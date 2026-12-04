@@ -1,0 +1,5 @@
+NAME                                    READY   STATUS    RESTARTS   AGE   IP            NODE      NOMINATED NODE   READINESS GATES
+chaos-controller-manager-c987bc-z4zzz   1/1     Running   0          32m   10.40.0.165   prod-w2   <none>           <none>
+chaos-daemon-dgmnd                      1/1     Running   0          32m   10.40.1.126   prod-w1   <none>           <none>
+chaos-daemon-m5mkd                      1/1     Running   0          32m   10.40.0.201   prod-w2   <none>           <none>
+chaos-daemon-xnq26                      1/1     Running   0          32m   10.40.3.33    prod-w3   <none>           <none>

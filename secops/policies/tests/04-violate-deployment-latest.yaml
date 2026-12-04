@@ -1,0 +1,25 @@
+# 위반 4(보강): 워크로드(Deployment) 단계에서도 막는지 — 파드 생성 전에 Deployment 자체가 거부돼야 한다
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gk-test-deploy
+  namespace: ticketing
+  labels:
+    app.kubernetes.io/name: gk-test
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: test
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: gk-test}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: gk-test
+        app.kubernetes.io/part-of: ticketing
+        app.kubernetes.io/component: test
+    spec:
+      containers:
+        - name: pause
+          image: registry.k8s.io/pause:latest
+          resources: {requests: {cpu: 10m, memory: 16Mi}, limits: {cpu: 50m, memory: 32Mi}}

@@ -5,12 +5,41 @@
     state: present
     lock_timeout: 180
 
+# Ubuntu 24.04's apt containerd ships no /etc/containerd (found on first real run, 2026-12-04)
+- name: Ensure /etc/containerd exists
+  ansible.builtin.file:
+    path: /etc/containerd
+    state: directory
+    mode: "0755"
+
 - name: Configure containerd (SystemdCgroup, pinned pause image)
   ansible.builtin.template:
     src: config.toml.j2
     dest: /etc/containerd/config.toml
     mode: "0644"
   notify: Restart containerd
+
+- name: Registry host dir for the platform registry (plain HTTP on the lab NAT)
+  ansible.builtin.file:
+    path: "/etc/containerd/certs.d/{{ platform_registry }}"
+    state: directory
+    mode: "0755"
+
+- name: Allow pulling from the platform registry over HTTP
+  ansible.builtin.copy:
+    dest: "/etc/containerd/certs.d/{{ platform_registry }}/hosts.toml"
+    mode: "0644"
+    content: |
+      server = "http://{{ platform_registry }}"
+      [host."http://{{ platform_registry }}"]
+        capabilities = ["pull", "resolve"]
+  notify: Restart containerd
+
+# Registry moved from the LB-IPAM VIP to platform-w1 NodePort (TS-011/TS-012): drop the stale host dir.
+- name: Remove stale hosts.toml dir of the retired VIP registry address
+  ansible.builtin.file:
+    path: /etc/containerd/certs.d/192.168.67.201:5000
+    state: absent
 
 - name: Enable containerd
   ansible.builtin.systemd:
