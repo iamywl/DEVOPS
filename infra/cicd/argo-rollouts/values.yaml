@@ -1,0 +1,18 @@
+# argo/argo-rollouts chart 2.43.12 (appVersion v1.10.2) -- prod 클러스터 전용 (CONTRACTS §3).
+# helm upgrade --install argo-rollouts argo/argo-rollouts --version 2.43.12 -n argo-rollouts --create-namespace \
+#   -f infra/cicd/argo-rollouts/values.yaml --kubeconfig infra/cluster/kubeconfig/prod.yaml
+controller:
+  replicas: 2            # leader election; 1 대가 죽어도 다른 1 대가 이어받는다
+  image:
+    tag: v1.10.2         # 차트 기본(appVersion)과 같지만 명시 고정
+  resources:
+    requests: {cpu: 50m, memory: 64Mi}
+    limits: {cpu: 250m, memory: 192Mi}
+  podLabels:
+    app.kubernetes.io/part-of: ticketing
+  metrics:
+    enabled: true        # Phase 4 에서 Prometheus 가 스크레이프 (ServiceMonitor 는 그때 켠다)
+installCRDs: true
+keepCRDs: true
+dashboard:
+  enabled: false

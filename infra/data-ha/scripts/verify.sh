@@ -6,7 +6,7 @@ set -euo pipefail
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_common.sh"
 
 require_cluster "${1:-}"
-need_cmd kubectl
+need_cmd kubectl curl
 
 FAILED=0
 pass() { printf 'PASS %s\n' "$*"; }
@@ -23,16 +23,16 @@ verify_platform() {
   local ok
   ok=$(kc -n backup get job minio-init -o 'jsonpath={.status.succeeded}')
   check_eq minio.bucket-job.succeeded 1 "${ok:-0}"
-  local ip
-  ip=$(kc -n backup get svc minio -o 'jsonpath={.status.loadBalancer.ingress[0].ip}')
-  check_eq minio.lb.ip 192.168.64.200 "$ip"
-  if command -v curl >/dev/null; then
-    if curl -fsS --max-time 5 http://192.168.64.200:9000/minio/health/ready >/dev/null; then
-      pass "minio.health.from-host: http://192.168.64.200:9000 ready"
-    else
-      warn "minio.health.from-host: LB IP not reachable from this host (check Cilium L2 announcement / route)"
-    fi
-  fi
+  local np
+  np=$(kc -n backup get svc minio -o 'jsonpath={.spec.ports[?(@.name=="api")].nodePort}')
+  check_eq minio.svc.nodeport 30900 "${np:-}"
+  # S3 게이트웨이 실제 응답: 백업 계정으로 cnpg-backups 목록 조회 (SigV4, 자격증명은 argv 에 노출하지 않고 stdin 으로 전달)
+  local ak sk code
+  ak=$(kc -n backup get secret minio-backup-user -o 'jsonpath={.data.ACCESS_KEY_ID}' | base64 -d)
+  sk=$(kc -n backup get secret minio-backup-user -o 'jsonpath={.data.ACCESS_SECRET_KEY}' | base64 -d)
+  code=$(printf 'user = "%s:%s"\n' "$ak" "$sk" | curl -s -o /dev/null -w '%{http_code}' --max-time 10 -K - \
+    --aws-sigv4 "aws:amz:us-east-1:s3" "http://192.168.67.28:30900/cnpg-backups?list-type=2" || true)
+  check_eq minio.s3.list-bucket.from-host-nodeport "200" "$code"
 }
 
 verify_pods_ready() {
@@ -128,21 +128,34 @@ BOOT=localhost:9092
 kafka_exec() { kc -n data exec kafka-main-dual-0 -c kafka -- "$@"; }
 
 verify_kafka() {
-  local topics t missing
-  topics=$(kafka_exec "$KBIN/kafka-topics.sh" --bootstrap-server "$BOOT" --list)
-  missing=""
-  for t in order.created order.paid payment.failed inventory.released ledger.posted \
-           order.paid.retry order.paid.dlq payment.failed.retry payment.failed.dlq ledger.posted.retry ledger.posted.dlq; do
-    if ! echo "$topics" | grep -qx "$t"; then missing="$missing $t"; fi
+  # 계약 §5 의 13개 토픽 전부(메인 5 + retry 3 + dlq 3 + retry 없이 DLQ 직행 2)의 존재 + partitions/RF 를 토픽별로 검사한다.
+  local main_topics="order.created order.paid payment.failed inventory.released ledger.posted"
+  local aux_topics="order.paid.retry order.paid.dlq payment.failed.retry payment.failed.dlq ledger.posted.retry ledger.posted.dlq order.created.dlq inventory.released.dlq"
+  local main_p main_rf aux_p aux_rf
+  if [ "$CLUSTER" = "prod" ]; then main_p=12; main_rf=3; aux_p=3; aux_rf=3; else main_p=3; main_rf=1; aux_p=1; aux_rf=1; fi
+  local all_desc t line p rf want_p want_rf ok=0 n=0
+  all_desc=$(kafka_exec "$KBIN/kafka-topics.sh" --bootstrap-server "$BOOT" --describe)
+  for t in $main_topics $aux_topics; do
+    n=$((n + 1))
+    case " $main_topics " in
+      *" $t "*) want_p=$main_p; want_rf=$main_rf ;;
+      *)        want_p=$aux_p;  want_rf=$aux_rf ;;
+    esac
+    line=$(echo "$all_desc" | grep -F "Topic: $t	" | grep -F "PartitionCount" | head -n 1 || true)
+    if [ -z "$line" ]; then fail "kafka.topic.$t: missing"; continue; fi
+    p=$(echo "$line" | tr '\t' '\n' | awk -F: '$1=="PartitionCount"{gsub(/ /,"",$2);print $2}')
+    rf=$(echo "$line" | tr '\t' '\n' | awk -F: '$1=="ReplicationFactor"{gsub(/ /,"",$2);print $2}')
+    if [ "$p" = "$want_p" ] && [ "$rf" = "$want_rf" ]; then
+      ok=$((ok + 1))
+    else
+      fail "kafka.topic.$t: partitions/RF expected $want_p/$want_rf got ${p:-?}/${rf:-?}"
+    fi
   done
-  if [ -z "$missing" ]; then pass "kafka.topics: 11/11 present (incl. 3 retry + 3 dlq)"; else fail "kafka.topics: missing$missing"; fi
-
-  local want_p want_rf desc
-  if [ "$CLUSTER" = "prod" ]; then want_p=12; want_rf=3; else want_p=3; want_rf=1; fi
-  desc=$(kafka_exec "$KBIN/kafka-topics.sh" --bootstrap-server "$BOOT" --describe --topic order.paid)
-  desc=$(echo "$desc" | head -n 1)
-  check_eq kafka.order.paid.partitions "$want_p" "$(echo "$desc" | tr '\t' '\n' | awk -F: '$1=="PartitionCount"{gsub(/ /,"",$2);print $2}')"
-  check_eq kafka.order.paid.replication-factor "$want_rf" "$(echo "$desc" | tr '\t' '\n' | awk -F: '$1=="ReplicationFactor"{gsub(/ /,"",$2);print $2}')"
+  if [ "$ok" -eq 13 ] && [ "$n" -eq 13 ]; then
+    pass "kafka.topics: 13/13 present with expected partitions/RF (main ${main_p}/${main_rf}, retry+dlq ${aux_p}/${aux_rf})"
+  else
+    fail "kafka.topics: $ok/13 correct"
+  fi
 
   local notready
   notready=$(kc -n data get kafkatopic -o 'jsonpath={range .items[*]}{.metadata.name}{"="}{.status.conditions[?(@.type=="Ready")].status}{"\n"}{end}' | grep -v '=True$' || true)

@@ -1,4 +1,4 @@
-# 버킷 cnpg-backups + 최소권한 사용자(cnpg-backup) 생성. 멱등(mb --ignore-existing, user add 는 덮어쓰기).
+# 버킷 cnpg-backups 생성 + 최소권한 사용자(cnpg-backup; 계정 자체는 스토어 기동 시 identities.json 으로 정의) 동작 확인. 멱등.
 # Job 은 템플릿 불변이므로 deploy.sh 가 재적용 전에 삭제한다.
 apiVersion: batch/v1
 kind: Job
@@ -6,6 +6,7 @@ metadata:
   name: minio-init
   labels:
     app.kubernetes.io/name: minio-init
+    app.kubernetes.io/part-of: ticketing
 spec:
   backoffLimit: 20
   ttlSecondsAfterFinished: 86400
@@ -13,6 +14,7 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: minio-init
+        app.kubernetes.io/part-of: ticketing
     spec:
       restartPolicy: OnFailure
       automountServiceAccountToken: false
@@ -24,29 +26,22 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mc
-          image: quay.io/minio/mc:RELEASE.2025-08-13T08-35-41Z
+          image: docker.io/curlimages/curl:8.23.0
           imagePullPolicy: IfNotPresent
           command: ["/bin/sh", "-ec"]
           args:
             - |
-              export MC_CONFIG_DIR=/tmp/mc
-              until mc alias set local http://minio.backup.svc:9000 "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD"; do
-                echo "waiting for minio"; sleep 3
-              done
-              mc mb --ignore-existing local/cnpg-backups
-              cat > /tmp/policy.json <<'EOF'
-              {
-                "Version": "2012-10-17",
-                "Statement": [
-                  {"Effect": "Allow", "Action": ["s3:ListBucket", "s3:GetBucketLocation"], "Resource": ["arn:aws:s3:::cnpg-backups"]},
-                  {"Effect": "Allow", "Action": ["s3:GetObject", "s3:PutObject", "s3:DeleteObject"], "Resource": ["arn:aws:s3:::cnpg-backups/*"]}
-                ]
-              }
-              EOF
-              mc admin policy create local cnpg-backups-rw /tmp/policy.json
-              mc admin user add local "$BACKUP_ACCESS_KEY" "$BACKUP_SECRET_KEY"
-              mc admin policy attach local cnpg-backups-rw --user "$BACKUP_ACCESS_KEY" || echo "policy already attached"
-              mc ls local
+              # SigV4 서명 PUT 으로 버킷 생성 (200 = 생성, 409 BucketAlreadyOwnedByYou 도 성공 취급). 계정은 admin.
+              until curl -s -o /dev/null --max-time 3 http://minio.backup.svc:9000/; do echo "waiting for s3"; sleep 3; done
+              code=$(printf 'user = "%s:%s"\n' "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" | \
+                curl -s -o /tmp/out -w '%{http_code}' -K - --aws-sigv4 "aws:amz:us-east-1:s3" -X PUT http://minio.backup.svc:9000/cnpg-backups)
+              echo "create bucket cnpg-backups -> HTTP $code"
+              case "$code" in 200|409) ;; *) cat /tmp/out; exit 1 ;; esac
+              # 최소권한 백업 계정으로 목록 조회가 되는지 확인
+              code=$(printf 'user = "%s:%s"\n' "$BACKUP_ACCESS_KEY" "$BACKUP_SECRET_KEY" | \
+                curl -s -o /dev/null -w '%{http_code}' -K - --aws-sigv4 "aws:amz:us-east-1:s3" "http://minio.backup.svc:9000/cnpg-backups?list-type=2")
+              echo "backup account list cnpg-backups -> HTTP $code"
+              [ "$code" = "200" ]
           env:
             - name: MINIO_ROOT_USER
               valueFrom:

@@ -16,19 +16,26 @@ replicas:
 - {name: notification-audit-worker, count: 1}
 images:
 - name: registry.local:5000/ticketing/edge-gateway
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/edge-gateway
+  newTag: 0.1.3
 - name: registry.local:5000/ticketing/queue-service
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/queue-service
+  newTag: 0.1.3
 - name: registry.local:5000/ticketing/catalog-search-service
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/catalog-search-service
+  newTag: 0.1.3
 - name: registry.local:5000/ticketing/inventory-lock-service
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/inventory-lock-service
+  newTag: 0.1.3
 - name: registry.local:5000/ticketing/order-payment-service
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/order-payment-service
+  newTag: 0.1.3
 - name: registry.local:5000/ticketing/settlement-ledger-service
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/settlement-ledger-service
+  newTag: 0.1.3
 - name: registry.local:5000/ticketing/notification-audit-worker
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/notification-audit-worker
+  newTag: 0.1.3
 configMapGenerator:
 - name: app-jvm
   behavior: merge

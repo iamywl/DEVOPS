@@ -1,6 +1,8 @@
 # prod: 워커 3대(6vCPU/12GB). PG 3(sync) / Redis 3 + 3 Sentinel / Kafka 3 dual-role. 전부 hostname 기준 required anti-affinity.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
+# base 의 namespace 는 base 리소스에만 적용된다. overlay 가 추가하는 ObjectStore/ScheduledBackup 도 data 로 보내야 한다 (TS-014).
+namespace: data
 resources:
   - ../../base
   - backup-objectstore.yaml

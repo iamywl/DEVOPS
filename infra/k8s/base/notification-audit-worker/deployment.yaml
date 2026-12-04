@@ -35,7 +35,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: notification-audit-worker
-        image: registry.local:5000/ticketing/notification-audit-worker:0.1.0
+        image: registry.local:5000/ticketing/notification-audit-worker:0.1.3
         imagePullPolicy: IfNotPresent
         ports:
         - {name: http, containerPort: 8080}

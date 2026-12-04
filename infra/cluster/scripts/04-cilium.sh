@@ -29,6 +29,14 @@ for c in $(resolve_clusters "${1:-all}"); do
     --wait --timeout 10m
 
   for crd in ciliumloadbalancerippools.cilium.io ciliuml2announcementpolicies.cilium.io; do
+    # The operator registers its CRDs shortly AFTER helm --wait returns; `kubectl wait` on a CRD that does
+    # not exist yet fails immediately with NotFound (hit on dev, 2026-12-04). Poll for existence first.
+    tries=0
+    until kubectl --kubeconfig "${kc}" --context "${c}" get "crd/${crd}" >/dev/null 2>&1; do
+      tries=$(( tries + 1 ))
+      [ "${tries}" -lt 60 ] || die "${c}: CRD ${crd} was not registered within 300s"
+      sleep 5
+    done
     kubectl --kubeconfig "${kc}" --context "${c}" wait --for=condition=Established "crd/${crd}" --timeout=180s
   done
 

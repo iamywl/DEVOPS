@@ -1,0 +1,4 @@
+# GitHub 소스 (사용자가 커밋/푸시를 승인한 뒤): kubectl apply -k infra/cicd/argocd/apps/overlays/github
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources: [../../base]

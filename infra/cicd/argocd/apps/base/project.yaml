@@ -1,0 +1,27 @@
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: ticketing
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: ticketing-project
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: delivery
+spec:
+  description: ticketing 앱(7 MSA) — dev/prod 의 ticketing NS 로만 배포, 클러스터 범위 리소스 불가
+  sourceRepos:
+  - https://github.com/iamywl/DEVOPS.git
+  - http://gitsnap.argocd.svc.cluster.local:8080/git/repo.git      # 임시 스냅샷 소스 (GitHub 전환 후 제거)
+  destinations:
+  - {name: dev, namespace: ticketing}
+  - {name: prod, namespace: ticketing}
+  clusterResourceWhitelist: []
+  namespaceResourceWhitelist:
+  - {group: "", kind: Service}
+  - {group: "", kind: ServiceAccount}
+  - {group: "", kind: ConfigMap}
+  - {group: apps, kind: Deployment}
+  - {group: autoscaling, kind: HorizontalPodAutoscaler}
+  - {group: policy, kind: PodDisruptionBudget}
+  - {group: argoproj.io, kind: Rollout}
+  - {group: argoproj.io, kind: AnalysisTemplate}

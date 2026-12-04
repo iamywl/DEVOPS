@@ -1,0 +1,107 @@
+# dev/prod 클러스터에 적용: ArgoCD(platform) 가 사용할 최소 권한 ServiceAccount.
+#  - 쓰기: `ticketing` NS 의 앱 리소스 종류만 (Secret·NetworkPolicy·Gatekeeper 등 보안 리소스는 제외 -> secops 소유)
+#  - 읽기: 내장 ClusterRole `view` (Secret 제외) 를 `ticketing` NS 에만 바인딩
+#  - 클러스터 범위 리소스 권한 없음 (cluster Secret 에 clusterResources=false, namespaces=ticketing)
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: argocd-manager
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/name: argocd-manager
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: delivery
+---
+# 장기 토큰 Secret (값은 쿠버네티스가 채운다 — git 에는 비어 있는 정의만 있다)
+apiVersion: v1
+kind: Secret
+metadata:
+  name: argocd-manager-token
+  namespace: kube-system
+  labels:
+    app.kubernetes.io/name: argocd-manager
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: delivery
+  annotations:
+    kubernetes.io/service-account.name: argocd-manager
+type: kubernetes.io/service-account-token
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: argocd-manager-write
+  namespace: ticketing
+  labels:
+    app.kubernetes.io/name: argocd-manager
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: delivery
+rules:
+- apiGroups: [""]
+  resources: [services, serviceaccounts, configmaps]
+  verbs: ["*"]
+- apiGroups: [apps]
+  resources: [deployments]
+  verbs: ["*"]
+- apiGroups: [autoscaling]
+  resources: [horizontalpodautoscalers]
+  verbs: ["*"]
+- apiGroups: [policy]
+  resources: [poddisruptionbudgets]
+  verbs: ["*"]
+- apiGroups: [argoproj.io]
+  resources: [rollouts, analysistemplates]
+  verbs: ["*"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: argocd-manager-write
+  namespace: ticketing
+  labels:
+    app.kubernetes.io/name: argocd-manager
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: delivery
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: argocd-manager-write}
+subjects: [{kind: ServiceAccount, name: argocd-manager, namespace: kube-system}]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: argocd-manager-view
+  namespace: ticketing
+  labels:
+    app.kubernetes.io/name: argocd-manager
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: delivery
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: ClusterRole, name: view}
+subjects: [{kind: ServiceAccount, name: argocd-manager, namespace: kube-system}]
+---
+# Rollout/AnalysisRun 상태를 읽기 위한 보충 (Rollouts 차트의 aggregate view 롤이 없는 dev 에서도 무해)
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: argocd-manager-read-rollouts
+  namespace: ticketing
+  labels:
+    app.kubernetes.io/name: argocd-manager
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: delivery
+rules:
+- apiGroups: [argoproj.io]
+  resources: [rollouts, analysisruns, analysistemplates, experiments]
+  verbs: [get, list, watch]
+- apiGroups: [apps]
+  resources: [replicasets]
+  verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: argocd-manager-read-rollouts
+  namespace: ticketing
+  labels:
+    app.kubernetes.io/name: argocd-manager
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: delivery
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: argocd-manager-read-rollouts}
+subjects: [{kind: ServiceAccount, name: argocd-manager, namespace: kube-system}]

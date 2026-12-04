@@ -1,5 +1,5 @@
 # Barman Cloud Plugin (v0.16.0, cnpg-system 에 설치) 용 ObjectStore.
-# 대상: platform 클러스터 MinIO (Cilium LB IPAM 고정 IP). 자격증명 Secret minio-backup-creds 는 scripts/create-secrets.sh prod 가 생성.
+# 대상: platform 클러스터 MinIO (platform-w1 고정 NodePort 192.168.67.28:30900, TS-011). 자격증명 Secret minio-backup-creds 는 scripts/create-secrets.sh prod 가 생성.
 apiVersion: barmancloud.cnpg.io/v1
 kind: ObjectStore
 metadata:
@@ -8,9 +8,19 @@ metadata:
     app.kubernetes.io/name: pg-main
 spec:
   retentionPolicy: 14d
+  # plugin-barman-cloud 사이드카(재시작 가능한 init container)는 기본 resources 가 비어 있어 QoS BestEffort 였다 (Gate 1 H1).
+  # 스키마: ObjectStore.spec.instanceSidecarConfiguration.resources (plugin v0.16.0 CRD, kubectl explain 으로 확인).
+  instanceSidecarConfiguration:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 512Mi
   configuration:
     destinationPath: s3://cnpg-backups/
-    endpointURL: http://192.168.64.200:9000
+    endpointURL: http://192.168.67.28:30900
     s3Credentials:
       accessKeyId:
         name: minio-backup-creds

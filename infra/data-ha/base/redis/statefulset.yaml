@@ -5,7 +5,7 @@ metadata:
   labels:
     app.kubernetes.io/name: redis
     app.kubernetes.io/component: cache-queue
-    app.kubernetes.io/part-of: ticketing-platform
+    app.kubernetes.io/part-of: ticketing
 spec:
   serviceName: redis-headless
   replicas: 3
@@ -20,7 +20,7 @@ spec:
       labels:
         app.kubernetes.io/name: redis
         app.kubernetes.io/component: cache-queue
-        app.kubernetes.io/part-of: ticketing-platform
+        app.kubernetes.io/part-of: ticketing
     spec:
       terminationGracePeriodSeconds: 40
       automountServiceAccountToken: false
