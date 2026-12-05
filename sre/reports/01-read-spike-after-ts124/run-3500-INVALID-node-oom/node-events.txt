@@ -1,0 +1,15 @@
+default              37m         Warning   SystemOOM                      node/prod-w1                                                         System OOM encountered, victim process: k6, pid: 158853
+default              37m         Warning   SystemOOM                      node/prod-w2                                                         System OOM encountered, victim process: k6, pid: 211519
+default              37m         Warning   SystemOOM                      node/prod-w1                                                         System OOM encountered, victim process: k6, pid: 158889
+default              37m         Warning   SystemOOM                      node/prod-w3                                                         System OOM encountered, victim process: k6, pid: 162616
+default              37m         Warning   SystemOOM                      node/prod-w3                                                         System OOM encountered, victim process: k6, pid: 162474
+default              37m         Warning   SystemOOM                      node/prod-w2                                                         System OOM encountered, victim process: k6, pid: 211420
+default              37m         Warning   SystemOOM                      node/prod-w1                                                         System OOM encountered, victim process: k6, pid: 158902
+default              37m         Warning   SystemOOM                      node/prod-w1                                                         System OOM encountered, victim process: k6, pid: 158838
+default              37m         Warning   SystemOOM                      node/prod-w2                                                         System OOM encountered, victim process: k6, pid: 211491
+default              37m         Warning   SystemOOM                      node/prod-w3                                                         System OOM encountered, victim process: k6, pid: 162627
+default              37m         Warning   SystemOOM                      node/prod-w3                                                         System OOM encountered, victim process: k6, pid: 162567
+default              37m         Warning   SystemOOM                      node/prod-w1                                                         System OOM encountered, victim process: k6, pid: 158877
+default              37m         Normal    NodeNotReady                   node/prod-w3                                                         Node prod-w3 status is now: NodeNotReady
+default              37m         Warning   SystemOOM                      node/prod-w2                                                         System OOM encountered, victim process: k6, pid: 211529
+default              36m         Normal    NodeReady                      node/prod-w3                                                         Node prod-w3 status is now: NodeReady

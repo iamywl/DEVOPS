@@ -1,0 +1,3 @@
+hit_delta=299089 miss_delta=7
+cache_hit_ratio=1.0000
+WARN: 파드 구성이 시험 전/후 다르다(카운터 비교 신뢰도 낮음): catalog-search-service-664c5d97fd-2gswb,catalog-search-service-664c5d97fd-5qr8w,catalog-search-service-664c5d97fd-7lx99 -> catalog-search-service-664c5d97fd-2gswb,catalog-search-service-664c5d97fd-5qr8w,catalog-search-service-664c5d97fd-6hpw9,catalog-search-service-664c5d97fd-7lx99,catalog-search-service-664c5d97fd-g9rfw,catalog-search-service-664c5d97fd-tznmx

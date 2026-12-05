@@ -1510,6 +1510,24 @@ flowchart LR
 
 검증: `kubectl kustomize` prod·dev 렌더 OK, prod `--dry-run=server` 에서 Gatekeeper 거부 없음. prod 는 ArgoCD `ticketing-prod` 가 Git 에서 동기화하므로, 반영하려면 커밋·푸시(또는 수동 apply)가 필요하다. **효과는 아직 측정하지 않았다.**
 
+**후속 (2026-12-06 01:1x~01:35, 적용·재측정)** — 커밋 `422727e`·`TS-126` 수정 커밋을 푸시하고 gitsnap 스냅샷을 거쳐 ArgoCD `ticketing-prod` 에서 edge-gateway 만 수동 Sync 했다. 같은 조건(분산 25파드, PEAK 2,000, START 100, WARM 30/RAMP 60/HOLD 120, 시작 레플리카 catalog 3·gateway 3)으로 측정했다.
+
+| 2,000 RPS | 503 | dropped | 파드 p95 중앙값 | 파드 p99 중앙값 | 게이트웨이 OOMKilled | 게이트웨이 파드 메모리 최대 |
+|---|---|---|---|---|---|---|
+| 이전 (limit 768Mi, 힙 75%) | 113,338 / 303,996 (37.28%) | 17,772 | 2,630.6 ms | 3,357.9 ms | 1 | 705Mi |
+| v1: limit 1Gi, **힙 75% 그대로** (TS-126) | 76,445 / 316,155 (24.18%) | 5,599 | 5,863.3 ms | 13,810.4 ms | **2** (dmesg, java anon-rss 약 1,037MB) | 1,090Mi |
+| **v2: limit 1Gi, 힙 55% 실제 적용** | **22,648 / 321,753 (7.04%)** | **0** | **1,097.1 ms** | **1,759.0 ms** | **0** | 701Mi |
+
+```mermaid
+flowchart LR
+  A["이전<br/>503 37.3% · OOM 1"] --> B["v1 limit 1Gi<br/>힙 768Mi(75%)가 그대로<br/>503 24.2% · OOM 2 · p95 5.9s"]
+  B -->|"TS-126: JDK_JAVA_OPTIONS 덮어쓰기"| C["v2 힙 564Mi<br/>503 7.0% · OOM 0 · p95 1.1s"]
+  C --> D["다음 병목: catalog<br/>HPA max 8 도달 · CPU 166%/70%<br/>catalog bulkhead 가용 최소 0"]
+```
+
+- v2 에서 남은 503 은 게이트웨이의 catalog bulkhead 소진(`gateway-cb.tsv` 가용 최소 0) 때문이다. 시험 종료 시 catalog HPA 가 8/8(max), CPU 166%/70% 였다. 게이트웨이 CPU 는 파드 최대 1,663m(limit 2)다. 병목이 catalog 계층으로 옮겨 갔다.
+- 원본: `sre/reports/01-read-spike-after-ts124/run-2000rps-25pods-heap75-effective/`(v1, `oom-dmesg.txt` 포함), `run-2000rps-25pods-v2/`, 콘솔 `run-2000*.console`. 각 조건 1회 실행.
+
 ## TS-125 — 02 쓰기: 풀 6→15 후에도 호스트 k6 는 49 TPS, 분산 생성기로는 87 TPS 이고 새 병목은 PG 커밋 대기
 
 **결론**: 같은 시나리오(호스트 k6 · 500 VU · 재고 1,000)의 TPS 는 풀 6 일 때 48.5, 풀 15 일 때 **49.3 로 변화 없음**(주문 429 523건 = 호스트 단일 IP 제한). 분산 20 파드·800 VU·재고 20,000 에서는 **87.2 TPS(20,000 전량 PAID)**, 정합성 PASS. 이때 order-payment Hikari pending 최대 133, PG `IPC/SyncRep` 대기 최대 46 · `LWLock/WALWrite` 대기 최대 71, PG CPU 는 최대 1,123m/2 core 로 여유.
@@ -1524,3 +1542,51 @@ flowchart LR
 ```
 
 세부는 `sre/README.md` 12.1. 한계: 단일 실행, 재시도·bulkhead 503 이 섞인 값이고 동기복제 해제 대조는 하지 않았다(승인된 구성 유지). I9 는 실행 직전 기준선으로 판정(verify.sh 를 측정 중 실행하지 않음 — TS-122). 원본: `sre/reports/02-after-pool15/`.
+
+
+## TS-126 — 이미지 `JDK_JAVA_OPTIONS` 가 매니페스트의 `JAVA_TOOL_OPTIONS` 힙 설정을 덮어씀 (7개 서비스 공통)
+
+**결론**: `services/*/Dockerfile`(템플릿 `services/Dockerfile.template:57`)은 `ENV JDK_JAVA_OPTIONS="... -XX:MaxRAMPercentage=75.0 ..."` 를 둔다. JVM 은 `JAVA_TOOL_OPTIONS` 를 먼저 읽고, `java` 런처가 `JDK_JAVA_OPTIONS` 를 명령행 인자로 붙인다. 그래서 같은 플래그는 **`JDK_JAVA_OPTIONS` 가 이긴다**. 매니페스트(`app-jvm` 의 `JVM_BASE_OPTS` → `JAVA_TOOL_OPTIONS`)에서 힙 비율을 바꿔도 적용되지 않는다. TS-124 1차 수정(limit 1Gi + 55%)에서 실제 힙이 768Mi 가 됐고 게이트웨이가 다시 OOMKilled 됐다.
+
+```mermaid
+sequenceDiagram
+  participant K as Pod env
+  participant L as java 런처
+  participant J as JVM
+  K->>J: JAVA_TOOL_OPTIONS (MaxRAMPercentage=55) — 먼저 파싱
+  K->>L: JDK_JAVA_OPTIONS (이미지 ENV, MaxRAMPercentage=75.0)
+  L->>J: 명령행 인자로 추가 — 나중에 파싱되어 우선
+  Note over J: MaxHeapSize = 805,306,368 (1Gi × 75%)
+```
+
+| 증거 | 값 |
+|---|---|
+| 같은 컨테이너에서 `java -XX:+PrintFlagsFinal -version` (수정 전) | `MaxHeapSize = 805306368 {ergonomic}`, `MaxDirectMemorySize = 134217728 {environment}` |
+| PID 1 | `java -jar /app/app.jar` (`JAVA_TOOL_OPTIONS` 에는 55 가 들어 있음) |
+| 노드 dmesg (prod-w1·w2, 16:18:39/51 UTC) | `Memory cgroup out of memory: Killed process (java) anon-rss:1037576kB` 외 1건 |
+| 수정 후 (`JDK_JAVA_OPTIONS` 를 매니페스트에서 같은 이름으로 덮어씀) | `MaxHeapSize = 591396864` (564Mi), `MaxDirectMemorySize = 134217728 {command line}`, `ReservedCodeCacheSize = 100663296 {command line}` |
+
+- 조치: prod 오버레이에서 **edge-gateway 만** `JDK_JAVA_OPTIONS` 를 덮어썼다(이미지의 egd·attach 플래그는 유지). 효과는 TS-124 후속 표의 v2 행에 있다.
+- **영향 범위 (미조치)**: 나머지 6개 서비스도 같은 구조라서 `app-jvm` 의 `MaxRAMPercentage=75` 는 원래부터 이미지 값과 같았다. 지금까지는 결과가 같았지만, 앞으로 `app-jvm` 의 힙 플래그를 바꾸면 효과가 없다. 근본 수정(Dockerfile 에서 힙 플래그 제거 또는 `JAVA_TOOL_OPTIONS` 로 일원화)은 이미지를 다시 빌드해야 해서 하지 않았다.
+
+## TS-127 — (작업자 실수) 3,500 RPS 재측정에서 생성기 메모리 limit 을 올려 prod 워커 3대에 노드 OOM, prod-w3 일시 NotReady
+
+**결론**: TS-124 수정 뒤 3,500 RPS 를 다시 재려고 했다. 1차 시도는 k6 파드 2개가 limit 256Mi 에서 OOMKilled 되어 Job 이 BackoffLimitExceeded 로 끝났다(무효). 2차 시도에서 메인 세션이 `--mem-limit 448` 로 44파드를 띄웠다. 워커 노드 메모리 limit 합이 이미 150% 이상 초과 할당된 상태였고, 그 위에 생성기를 더 얹어 **노드 단위 SystemOOM** 이 났다. prod-w3 는 잠시 NotReady 가 됐고, 게이트웨이·order-payment 파드 1개씩이 재시작됐다(exit 143). **3,500 RPS 결과는 없다.**
+
+```mermaid
+flowchart LR
+  A["k6 44파드 × limit 448Mi<br/>(합 19.25Gi, NS quota 20Gi 이내)"] --> B["워커 메모리 limit 합 이미 156~165%"]
+  B --> C["노드 SystemOOM 13건 (victim 전부 k6)"]
+  C --> D["prod-w3 NodeNotReady → TaintManagerEviction"]
+  D --> E["Job BackoffLimitExceeded · 집계 요청 0<br/>게이트웨이·주문 파드 1개씩 재시작"]
+```
+
+| 항목 | 관측 |
+|---|---|
+| 노드 이벤트 | SystemOOM 13건(w1 5·w2 4·w3 4, victim 13건 모두 `k6`), `prod-w3 NodeNotReady` → `NodeReady` (`node-events.txt`) |
+| 생성기 | Job `k6-20261206t015735` BackoffLimitExceeded. 스크립트는 `kubectl wait` 2400s 타임아웃까지 대기. 집계 요청 0 |
+| 부수 피해 | `edge-gateway-...-9f5vl`, `order-payment-service-...-kjjz9` (둘 다 prod-w3) graceful shutdown 후 재시작, exit 143. data NS 재시작 0 |
+| 사후 | `verify.sh prod` RESULT PASS, `smoke.sh prod` RESULT PASS |
+
+- 교훈: NS ResourceQuota 안에 들어간다고 노드에 여유가 있는 것은 아니다. 생성기 메모리를 늘리려면 파드 수를 줄이거나, 노드 할당 가능 메모리에서 기존 limit 합을 뺀 값으로 상한을 계산해야 한다. 3,500 RPS 는 이 환경(한 호스트에서 생성기와 서버가 메모리를 나눠 씀)에서 생성기 자원이 모자라 재지 않았다.
+- 원본: `sre/reports/01-read-spike-after-ts124/run-3500-INVALID-generator-oom.console`(1차), `run-3500.console`·`run-3500-INVALID-node-oom/`(2차).

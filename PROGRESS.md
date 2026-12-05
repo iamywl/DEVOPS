@@ -15,7 +15,7 @@
 | **Phase 2** | 7개 MSA 빌드·테스트·이미지·클러스터 배포 | `backend-tx` + `infra-mw` | `gate-verifier` | ✅ DONE | **GATE 2: PASS** (2026-12-05 재검증, ALL PASS, 앱 0.2.5). 직전 FAIL ③ 해소: Spring Boot 4.0.10 / Framework 7.0.11 마이그레이션으로 서비스 이미지 7개 Trivy **CRITICAL 0 · HIGH 0**, nginx-exporter 사이드카 1.5.1 → 1.5.3 (CRITICAL 1 → 0, TS-095). 테스트 150 (unit 52 + integration 98) 실패 0. 상세 §3-1-1. 문제 5건(TS-016~020) + 개발 단계 TS-061~068·100~112 |
 | **Phase 3** | DevSecOps & GitOps (Terraform · Gatekeeper · CiliumNetworkPolicy · Trivy Operator · Vault · Argo Rollouts · ArgoCD · CI) | `devsecops` + `infra-mw` | `gate-verifier` | ✅ DONE | **GATE 3: PASS** (2026-12-04). ArgoCD 는 클러스터 내부 임시 Git 소스 기준(미푸시라 GitHub Sync 미수행). 미수행: Istio mTLS · Keycloak · 서비스의 Vault 실사용 · `data` NS 네트워크 정책. 문제 16건(TS-021~027, 030~038; 028·029 는 결번) |
 | **Phase 4** | 5-Pillar Observability (Prometheus·Grafana·AlertManager·Loki·Tempo·OTel Collector·Scouter·Alloy·Hubble) | `observability` | `gate-verifier` | ✅ DONE | **GATE 4: PASS** (2026-12-05 재검증, ALL PASS). 직전 FAIL 사유 해소: ① Tempo OOM(TS-045) → limit 2Gi, restart 0·OOMKilled 0 ② Kafka 경계 trace 단절(TS-042/065/068/111) → 앱 0.2.3 에서 수정, prod 201 주문 표본 40/40 CONNECTED. 대시보드 쿼리 107 · 빈 결과 0 · 오류 0, 규칙 5그룹 58개 lastError 0. 알림 외부 발송 없음(수신자 `null`) |
-| **Phase 5** | 부하(k6) · Chaos Mesh · MTTR · 런북 | `sre-chaos` | `gate-verifier` | 🔴 **GATE 5: FAIL** (2026-12-05 독립 검증) | **정합성은 통과**: 앱 0.2.5 에서 초과판매·중복결제·원장 차이 0 (검증자 직접 재실행 포함), Redis 장애 초과판매 214 → 0. **목표 미달로 FAIL**: ① 쓰기 처리량 **48.5 TPS** vs 목표 500~1,000 ② HPA 연쇄 확장 미입증 ③ 읽기 스파이크 1,222 RPS vs 2,000~5,000 (nginx 속도 제한·단일 발생기). 충족: MTTR(PG 20~23 초, WAS 5.6~8.2 초), 카나리 자동 롤백 8.4~14.3 초(재측정, Ready 후 주입 한정). 상세 §3-7. **12시 기준 0.2.6 재측정 기록(재검증 전): §3-8** |
+| **Phase 5** | 부하(k6) · Chaos Mesh · MTTR · 런북 | `sre-chaos` | `gate-verifier` | 🔴 **GATE 5: FAIL** (2026-12-05 독립 검증, **2026-12-06 재검증도 FAIL** — §3-8-2) | **정합성은 통과**: 앱 0.2.5 에서 초과판매·중복결제·원장 차이 0 (검증자 직접 재실행 포함), Redis 장애 초과판매 214 → 0. **목표 미달로 FAIL**: ① 쓰기 처리량 **48.5 TPS** vs 목표 500~1,000 ② HPA 연쇄 확장 미입증 ③ 읽기 스파이크 1,222 RPS vs 2,000~5,000 (nginx 속도 제한·단일 발생기). 충족: MTTR(PG 20~23 초, WAS 5.6~8.2 초), 카나리 자동 롤백 8.4~14.3 초(재측정, Ready 후 주입 한정). 상세 §3-7. **12시 기준 0.2.6 재측정 기록: §3-8. 12-06 게이트웨이 수정 후 읽기 2,000 RPS 503 37.3%→7.0%, 쓰기는 49~87 TPS 그대로: §3-8-2** |
 | **Phase 6** | 포트폴리오 (README · 보고서 · 슬라이드) | `portfolio-architect` | `gate-verifier` | ⬜ TODO | — |
 
 ---
@@ -315,7 +315,7 @@ flowchart LR
 | 0.2.6 prod 배포 | — | 7개 서비스 0.2.6, `verify.sh prod`·`smoke.sh prod` RESULT PASS, Redis `min-replicas-to-write 1 / max-lag 10` 3대 적용 | — | TS-122·TS-123 |
 | Redis 장애 재실험 (E4d v6, 0.2.6 + min-replicas) | 초과판매 0 | master kill run1·run2: 초과판매 0, Redis 보존 오차(I3) 직후 +3 / +2 (v5 는 +12 / +7) → hold 만료 후 0. 네트워크 고립(partition1): 초과판매 0, I3 직후 **+12**, 만료 후 재검증은 **실험 중단으로 미실행**. 응답코드 분포 분석 미완 | 초과판매·중복결제·원장 0 (I3 직후 FAIL 판정 그대로) | [`e4-redis-kill-v6/`](./sre/reports/e4-redis-kill-v6/) |
 
-- 새로 발견한 결함: verify 프로브가 DLQ 오염(TS-122, 수정), Redis 쓰기 거부가 500 으로 나감(TS-123, 0.2.6 수정), 게이트웨이 메모리 한계·OOM(TS-124, **미수정**), 쓰기 병목은 PG 커밋 경로(TS-125, 동기복제 유지 결정으로 미변경).
+- 새로 발견한 결함: verify 프로브가 DLQ 오염(TS-122, 수정), Redis 쓰기 거부가 500 으로 나감(TS-123, 0.2.6 수정), 게이트웨이 메모리 한계·OOM(TS-124, 12-06 수정: 2,000 RPS 503 37.3%→7.0%, OOM 0 — TS-126 힙 플래그 덮어쓰기 결함 포함), 쓰기 병목은 PG 커밋 경로(TS-125, 동기복제 유지 결정으로 미변경).
 - 운영 사건: 2026-12-05 08:55 덮개 닫힘 절전으로 VM 정지 → 09:14 깨어남 후 약 15분 연결 불가 → 자동 복구. 장시간 측정은 전원 연결·덮개 열림 필요.
 - 작업 경위 전체: [`docs/reports/worklog-2026-12-04_05.md`](./docs/reports/worklog-2026-12-04_05.md)
 
@@ -335,6 +335,18 @@ flowchart TD
 - 사용자 결정 대기: Gate 5 목표 재설정 여부(쓰기 500~1,000 TPS·읽기 2,000~5,000 RPS 는 이 환경에서 미달로 실측됨), `ops.verify.probe` 토픽의 CONTRACTS.md 등재.
 
 ---
+
+#### 3-8-2. 재개 세션 (2026-12-05 23:50 ~ 12-06 02:40 KST)
+
+| 항목 | 결과 | 근거 |
+|---|---|---|
+| E4d v6 partition1 만료 후 재검증 | I3 +12 → **0**, RESULT PASS. +12 는 PG 확정·Redis 미확정 hold 12건(clamp `ignored=12`)이 만료 전까지 남아 있던 것. 클라이언트 503 0 | `sre/reports/e4-redis-kill-v6/partition1/analysis-post-expiry.md` |
+| TS-124 게이트웨이 수정 (prod, Argo Sync) | limit 1Gi·CPU 2·HPA max 8·힙 55%. 2,000 RPS: 503 **7.04%**, dropped 0, p95 중앙값 1,097 ms, OOM 0 | `sre/reports/01-read-spike-after-ts124/` |
+| TS-126 (신규) | 이미지 `JDK_JAVA_OPTIONS` 가 `JAVA_TOOL_OPTIONS` 힙 설정을 덮어씀 — 게이트웨이만 덮어써서 수정, 나머지 6개는 영향 범위로 기록 | TS-126 |
+| TS-127 (신규, 작업자 실수) | 3,500 RPS 재측정 중 생성기 메모리 증설 → 워커 노드 SystemOOM 13건, prod-w3 일시 NotReady. 3,500 결과 없음. 사후 verify·smoke PASS | TS-127 |
+| 다음 병목 | catalog-search (HPA max 8, CPU 166%/70%, 게이트웨이 catalog bulkhead 가용 0) | v2 `hpa-after.txt`, `gateway-cb.tsv` |
+| Gate 5 목표 | 사용자 결정: **원래 목표 유지**(미달은 FAIL 로 기록) | 2026-12-05 세션 |
+| **Gate 5 재검증 (`gate-verifier`, 12-06)** | **FAIL** — 쓰기 49~87 TPS(목표 500+), 읽기 2,000 RPS 503 7.04%·p95 1,097 ms(목표 p95 < 50 ms), 3,500·5,000 유효 측정 없음, HPA 연쇄 부분 입증. PASS: 초과판매 0·중복결제 0·ledger diff 0.00, E4d partition1 I3 만료 후 0, MTTR(PG 20~23 s, WAS 5.6~8.2 s), 카나리 롤백 8.4~14.3 s. 문서와 원본 불일치 0건. 라이브: 게이트웨이 MaxHeapSize 591,396,864, verify·smoke PASS, chaos·loadgen 잔여물 없음 | gate-verifier 보고 |
 
 ## 4. 실측 트러블슈팅 로그 인덱스
 

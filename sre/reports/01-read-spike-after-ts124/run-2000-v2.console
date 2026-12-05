@@ -1,0 +1,60 @@
+== loadgen plan
+  cluster    prod      image 192.168.67.28:30500/loadgen/k6:1.5.0
+  script     01-read-spike.js       pods 25 (Indexed Job, 파드마다 소스 IP 1개)   RUN_BASE 20261206T013028
+  대상       http://edge-gateway.ticketing.svc.cluster.local:8080  (ClusterIP 직접 — NodePort SNAT 을 거치지 않아 소스 IP 가 파드 IP 로 보존된다; 검증은 'loadgen.sh ips')
+  파드당 환경변수:
+    PEAK_RPS: 전체 2000 -> 파드당 80 (파드 25 개 합계 최대 2000)
+    START_RPS: 전체 100 -> 파드당 4 (파드 25 개 합계 최대 100)
+    공통: 
+  파드당 상한 80 RPS  최대 파드당 RPS(계획) 80
+  파드 리소스 requests cpu 50m mem 64Mi / limits cpu 300m mem 256Mi   배치 edge-gateway/catalog-search 파드가 없는 노드 선호(강제 아님)
+  재고 적재  0 (03 만 의미)    시작 동기화 +45s
+  산출       /Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261206T013028-loadgen-01
+  단계       apply -k sre/k8s/loadgen -> ConfigMap -> [재고] -> collect-snapshot(+loadgen top) -> Job -> 로그 수거 -> aggregate
+namespace/loadgen unchanged
+resourcequota/loadgen unchanged
+ciliumnetworkpolicy.cilium.io/loadgen-default-deny unchanged
+ciliumnetworkpolicy.cilium.io/loadgen-k6 unchanged
+ciliumnetworkpolicy.cilium.io/edge-gateway-from-loadgen unchanged
+01:30:29 job k6-20261206t013028 apply (START_AT=1796488274, +45s)
+job.batch/k6-20261206t013028 condition met
+== loadgen aggregate  (/Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261206T013028-loadgen-01)
+파드 25 (summary 수거 25), 서로 다른 소스 IP 25, 시작 시각 편차 1s
+합계: 요청 321753  200(조회) 299079  429 0 (0.00%)  5xx/503 22648 (7.04%)  기타/neterr 0  dropped_iterations 0
+합산 RPS(시험 전체 평균, 램프·다운 포함) 1427.8  (가장 긴 파드 225.3s 기준)
+p95(ms) 파드별 min/median/max = 1002.6 / 1097.1 / 1126.0 ; 요청수 가중 평균(근사, 진짜 합산 분포 아님) 1095.1
+p95_list(ms) 파드별 min/median/max = 1003.5 / 1106.4 / 1126.9 ; 요청수 가중 평균(근사, 진짜 합산 분포 아님) 1096.8
+p99(ms) 파드별 min/median/max = 1705.3 / 1759.0 / 1815.5 ; 요청수 가중 평균(근사, 진짜 합산 분포 아님) 1756.2
+p99_list(ms) 파드별 min/median/max = 1718.2 / 1758.7 / 1813.9 ; 요청수 가중 평균(근사, 진짜 합산 분포 아님) 1759.7
+생성기 CPU: 표본 파드 25, 파드 평균의 평균 42m, 파드 평균 합 1053m, 어느 파드든 최대 83m, CPU limit 90% 이상 파드 0
+  노드 prod-w3: 생성기 파드 16, 생성기 평균 mCPU 합 671, 노드 전체 최대 3925 m (65%)
+  노드 prod-w1: 생성기 파드 8, 생성기 평균 mCPU 합 343, 노드 전체 최대 4722 m (78%)
+  노드 prod-w2: 생성기 파드 1, 생성기 평균 mCPU 합 40, 노드 전체 최대 4835 m (80%)
+
+idx	pod	ip	node	reqs	rps	429	429%	5xx	p95_ms	p95_list_ms	dropped	cpu_avg_m	cpu_max_m	k6_exit
+0	3028-0-vbzl8	10.40.3.79	prod-w3	12870	57.2	0	0.00	940	1096.4	1106.6	0	42	75	99
+1	3028-1-5dx68	10.40.1.161	prod-w1	12870	57.2	0	0.00	852	1119.5	1098.3	0	43	83	99
+2	3028-2-qd2mb	10.40.3.90	prod-w3	12870	57.1	0	0.00	936	1106.6	1126.9	0	43	79	99
+3	3028-3-pmk9r	10.40.3.60	prod-w3	12870	57.2	0	0.00	840	1097.0	1096.3	0	40	79	99
+4	3028-4-chv5x	10.40.3.184	prod-w3	12870	57.2	0	0.00	889	1096.0	1093.2	0	43	76	99
+5	3028-5-v9wct	10.40.1.201	prod-w1	12870	57.2	0	0.00	958	1087.5	1087.4	0	42	80	99
+6	3028-6-n8msv	10.40.1.18	prod-w1	12870	57.2	0	0.00	937	1100.6	1113.8	0	42	78	99
+7	3028-7-7lfpx	10.40.3.72	prod-w3	12871	57.2	0	0.00	985	1116.4	1107.7	0	43	78	99
+8	3028-8-7s6sr	10.40.1.88	prod-w1	12870	57.2	0	0.00	933	1078.5	1086.9	0	43	81	99
+9	3028-9-7nnrw	10.40.3.170	prod-w3	12870	57.2	0	0.00	901	1112.8	1114.2	0	42	73	99
+10	028-10-65nkp	10.40.1.81	prod-w1	12870	57.2	0	0.00	891	1126.0	1115.6	0	44	81	99
+11	028-11-hn4rr	10.40.3.97	prod-w3	12870	57.2	0	0.00	868	1092.4	1108.4	0	43	81	99
+12	028-12-2bwfh	10.40.3.103	prod-w3	12870	57.2	0	0.00	943	1115.2	1123.5	0	43	76	99
+13	028-13-rj8wm	10.40.3.125	prod-w3	12870	57.2	0	0.00	949	1109.8	1112.4	0	43	80	99
+14	028-14-xv8rv	10.40.3.155	prod-w3	12870	57.2	0	0.00	930	1104.1	1106.3	0	39	77	99
+15	028-15-s4tmd	10.40.3.111	prod-w3	12871	57.1	0	0.00	891	1002.6	1003.5	0	41	78	99
+16	028-16-8z6pj	10.40.3.215	prod-w3	12870	57.2	0	0.00	879	1035.9	1016.3	0	43	80	99
+17	028-17-ld845	10.40.0.172	prod-w2	12870	57.2	0	0.00	880	1087.8	1063.9	0	40	77	99
+18	028-18-4tmd5	10.40.1.21	prod-w1	12870	57.2	0	0.00	882	1115.3	1122.2	0	44	83	99
+19	028-19-hx2d9	10.40.1.156	prod-w1	12870	57.2	0	0.00	881	1098.5	1114.6	0	43	78	99
+20	028-20-rp6h4	10.40.3.216	prod-w3	12870	57.2	0	0.00	911	1097.1	1102.4	0	42	74	99
+21	028-21-vmhmf	10.40.1.253	prod-w1	12870	57.1	0	0.00	911	1096.7	1106.4	0	42	79	99
+22	028-22-r567f	10.40.3.219	prod-w3	12870	57.2	0	0.00	909	1075.9	1075.8	0	41	78	99
+23	028-23-tmxv7	10.40.3.208	prod-w3	12870	57.2	0	0.00	889	1112.5	1101.5	0	42	74	99
+24	028-24-jp29c	10.40.3.95	prod-w3	12871	57.2	0	0.00	863	1096.6	1116.9	0	41	78	99
+01:35:10 done: /Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261206T013028-loadgen-01 (Job 은 ttl 1h 후 자동 삭제; 즉시 정리: loadgen.sh clean --cluster prod)
