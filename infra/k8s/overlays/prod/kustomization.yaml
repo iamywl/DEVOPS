@@ -46,6 +46,26 @@ patches:
 - target: {kind: HorizontalPodAutoscaler, name: edge-gateway}
   patch: |-
     - {op: replace, path: /spec/minReplicas, value: 3}
+    - {op: replace, path: /spec/maxReplicas, value: 8}
+# TS-124: 768Mi 에서 MaxRAMPercentage=75(힙 576Mi) + javaagent 2개 + Netty direct → cgroup OOMKilled, CPU limit 1 포화.
+# 게이트웨이만 힙 비율을 낮추고 direct 상한을 두며 limit 을 올린다 (공유 app-jvm 은 그대로).
+- target: {kind: Deployment, name: edge-gateway}
+  patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata: {name: edge-gateway}
+    spec:
+      template:
+        spec:
+          containers:
+          - name: edge-gateway
+            env:
+            - name: JVM_BASE_OPTS
+              valueFrom: null
+              value: "-XX:MaxRAMPercentage=55 -XX:MaxDirectMemorySize=128m -XX:ReservedCodeCacheSize=96m -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp"
+            resources:
+              requests: {cpu: 300m, memory: 768Mi}
+              limits: {cpu: "2", memory: 1Gi}
 - target: {kind: PodDisruptionBudget, name: edge-gateway}
   patch: |-
     - {op: replace, path: /spec/minAvailable, value: 2}

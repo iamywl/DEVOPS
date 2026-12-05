@@ -1498,6 +1498,18 @@ flowchart LR
 
 미해결/미측정: 1,000~2,000 사이의 한계 RPS, 5,000 RPS(OOM 연속으로 중단), 게이트웨이 단일 파드 처리량.
 
+**후속 (2026-12-05 23:5x, 수정안 준비 — 클러스터 미적용)**: `infra/k8s/overlays/prod/kustomization.yaml` 에 게이트웨이 전용 패치를 추가했다. 공유 `app-jvm` 은 바꾸지 않았다.
+
+| 항목 | 이전 | 수정안 | 근거 |
+|---|---|---|---|
+| 메모리 request / limit | 512Mi / 768Mi | 768Mi / 1Gi | 표본 최대 705Mi 가 limit 에 근접 |
+| 힙 | MaxRAMPercentage=75 → 약 576Mi | 55 → 약 563Mi | 힙은 거의 유지하고 비힙 여유를 약 192Mi → 약 461Mi 로 늘림 (agent 2개 메타스페이스·Netty direct·스레드) |
+| direct / code cache | 상한 없음 | MaxDirectMemorySize=128m, ReservedCodeCacheSize=96m | 비힙이 cgroup 한도를 넘지 않도록 상한 |
+| CPU request / limit | 250m / 1 | 300m / 2 | 파드 CPU 858~1,266m 가 limit 1 에 붙음 |
+| HPA max | 6 | 8 | |
+
+검증: `kubectl kustomize` prod·dev 렌더 OK, prod `--dry-run=server` 에서 Gatekeeper 거부 없음. prod 는 ArgoCD `ticketing-prod` 가 Git 에서 동기화하므로, 반영하려면 커밋·푸시(또는 수동 apply)가 필요하다. **효과는 아직 측정하지 않았다.**
+
 ## TS-125 — 02 쓰기: 풀 6→15 후에도 호스트 k6 는 49 TPS, 분산 생성기로는 87 TPS 이고 새 병목은 PG 커밋 대기
 
 **결론**: 같은 시나리오(호스트 k6 · 500 VU · 재고 1,000)의 TPS 는 풀 6 일 때 48.5, 풀 15 일 때 **49.3 로 변화 없음**(주문 429 523건 = 호스트 단일 IP 제한). 분산 20 파드·800 VU·재고 20,000 에서는 **87.2 TPS(20,000 전량 PAID)**, 정합성 PASS. 이때 order-payment Hikari pending 최대 133, PG `IPC/SyncRep` 대기 최대 46 · `LWLock/WALWrite` 대기 최대 71, PG CPU 는 최대 1,123m/2 core 로 여유.
