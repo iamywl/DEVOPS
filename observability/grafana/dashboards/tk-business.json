@@ -795,7 +795,7 @@
     },
     {
      "refId": "B",
-     "expr": "sum by (routeId) (rate(spring_cloud_gateway_requests_seconds_count{cluster=\"$cluster\",httpStatusCode=\"503\"}[$__rate_interval]))",
+     "expr": "sum by (routeId) (rate(spring_cloud_gateway_requests_seconds_count{cluster=\"$cluster\",httpStatusCode=\"503\"}[$__rate_interval])) or vector(0)",
      "datasource": {
       "type": "prometheus",
       "uid": "prometheus"
@@ -831,7 +831,7 @@
   },
   {
    "type": "row",
-   "title": "nginx (edge 사이드카) / Redis / PostgreSQL",
+   "title": "정합성 · 거절 사유 (0.2.x)",
    "collapsed": false,
    "id": 20,
    "gridPos": {
@@ -844,6 +844,185 @@
   },
   {
    "id": 21,
+   "type": "timeseries",
+   "title": "재고 확정 거절 사유 (/s)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (reason) (rate(inventory_confirm_rejected_total{cluster=\"$cluster\"}[$__rate_interval])) or label_replace(vector(0), \"reason\", \"capacity\", \"\", \"\")",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "legendFormat": "rejected {{reason}}"
+    },
+    {
+     "refId": "B",
+     "expr": "sum by (reason) (rate(inventory_confirm_refused_total{cluster=\"$cluster\"}[$__rate_interval])) or label_replace(vector(0), \"reason\", \"none\", \"\", \"\")",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "legendFormat": "refused {{reason}}"
+    }
+   ],
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 0,
+    "y": 44
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "reqps"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "description": "rejected{reason=capacity}: 확정 시 용량 초과(정보성). refused{reason=not_found|not_active|expired}: 예약이 없거나 활성이 아니어서 거부. 카운터는 첫 이벤트 전에는 시리즈가 없어 0 선(or vector(0))을 대신 그린다."
+  },
+  {
+   "id": 22,
+   "type": "timeseries",
+   "title": "재구축 / 만료 후 확정 / 확정 불확실 (구간 증가량)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (mode) (increase(inventory_stock_rebuilt_total{cluster=\"$cluster\"}[$__rate_interval])) or label_replace(vector(0), \"mode\", \"none\", \"\", \"\")",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "legendFormat": "stock rebuilt {{mode}}"
+    },
+    {
+     "refId": "B",
+     "expr": "sum(increase(inventory_expired_settled_confirmed_total{cluster=\"$cluster\"}[$__rate_interval])) or vector(0)",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "legendFormat": "expired→settled confirmed"
+    },
+    {
+     "refId": "C",
+     "expr": "sum(increase(orders_confirm_uncertain_total{cluster=\"$cluster\"}[$__rate_interval])) or vector(0)",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "legendFormat": "confirm uncertain"
+    }
+   ],
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 8,
+    "y": 44
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "description": "expired_settled_confirmed 증가 = 만료 처리된 예약이 뒤늦게 확정된 흔적(페일오버·지연 흔적). 0 이 정상이며 ExpiredReservationSettledConfirmed 경보가 걸려 있다."
+  },
+  {
+   "id": 23,
+   "type": "timeseries",
+   "title": "주문 hold 상실 사유 (구간 증가량)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (reason) (increase(orders_hold_lost_total{cluster=\"$cluster\"}[$__rate_interval])) or label_replace(vector(0), \"reason\", \"none\", \"\", \"\")",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "legendFormat": "{{reason}}"
+    }
+   ],
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 16,
+    "y": 44
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "description": "orders_hold_lost_total{reason}: 주문이 재고 hold 를 잃은 경우(RESERVATION_NOT_FOUND/NOT_ACTIVE/EXPIRED, INVENTORY_CAPACITY_EXCEEDED 에 대응). 이벤트 발생 전에는 시리즈 없음."
+  },
+  {
+   "type": "row",
+   "title": "nginx (edge 사이드카) / Redis / PostgreSQL",
+   "collapsed": false,
+   "id": 24,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 52
+   },
+   "panels": []
+  },
+  {
+   "id": 25,
    "type": "timeseries",
    "title": "nginx 연결 (active / reading / writing / waiting)",
    "datasource": {
@@ -892,7 +1071,7 @@
     "h": 8,
     "w": 8,
     "x": 0,
-    "y": 44
+    "y": 53
    },
    "fieldConfig": {
     "defaults": {
@@ -915,7 +1094,7 @@
    }
   },
   {
-   "id": 22,
+   "id": 26,
    "type": "timeseries",
    "title": "nginx 요청률 / 수락-처리 차이",
    "datasource": {
@@ -946,7 +1125,7 @@
     "h": 8,
     "w": 8,
     "x": 8,
-    "y": 44
+    "y": 53
    },
    "fieldConfig": {
     "defaults": {
@@ -970,7 +1149,7 @@
    }
   },
   {
-   "id": 23,
+   "id": 27,
    "type": "timeseries",
    "title": "Redis ops/s · 클라이언트 · 메모리",
    "datasource": {
@@ -1010,7 +1189,7 @@
     "h": 8,
     "w": 8,
     "x": 16,
-    "y": 44
+    "y": 53
    },
    "fieldConfig": {
     "defaults": {
@@ -1033,7 +1212,7 @@
    }
   },
   {
-   "id": 24,
+   "id": 28,
    "type": "timeseries",
    "title": "PostgreSQL 복제 지연 (s)",
    "datasource": {
@@ -1055,7 +1234,7 @@
     "h": 8,
     "w": 8,
     "x": 0,
-    "y": 52
+    "y": 61
    },
    "fieldConfig": {
     "defaults": {
@@ -1079,7 +1258,7 @@
    }
   },
   {
-   "id": 25,
+   "id": 29,
    "type": "timeseries",
    "title": "PostgreSQL 백엔드 (state별)",
    "datasource": {
@@ -1101,7 +1280,7 @@
     "h": 8,
     "w": 8,
     "x": 8,
-    "y": 52
+    "y": 61
    },
    "fieldConfig": {
     "defaults": {
@@ -1124,7 +1303,7 @@
    }
   },
   {
-   "id": 26,
+   "id": 30,
    "type": "timeseries",
    "title": "PostgreSQL 커밋 / 롤백 (/s)",
    "datasource": {
@@ -1155,7 +1334,7 @@
     "h": 8,
     "w": 8,
     "x": 16,
-    "y": 52
+    "y": 61
    },
    "fieldConfig": {
     "defaults": {

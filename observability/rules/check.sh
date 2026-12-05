@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
-for f in slo.yaml alerts.yaml; do
+for f in slo.yaml alerts.yaml platform-stack-alerts.yaml incident-gap-alerts.yaml; do
   python3 -c "import yaml,sys; print(yaml.safe_dump(yaml.safe_load(open('$f'))['spec']))" > "$T/$f"
   promtool check rules "$T/$f"
 done

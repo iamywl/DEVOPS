@@ -87,7 +87,7 @@ grafana:
     passwordKey: admin-password
   resources:
     requests: {cpu: 50m, memory: 128Mi}
-    limits: {cpu: 500m, memory: 384Mi}
+    limits: {cpu: 1000m, memory: 384Mi}   # 500m→1000m: 11h 관측 grafana 컨테이너 CPU 최대 500m(한도 고착), throttled 기간 비율 28~40%
   persistence: {enabled: false}
   sidecar:
     # grafana-sc-dashboard / grafana-sc-datasources 사이드카 (TS-045 검증자 지적)

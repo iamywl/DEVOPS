@@ -92,8 +92,8 @@ d.row("Rate")
 d.panel("timeseries", "요청률 (서비스별, req/s)", [(f'sum by (service) (rate({HTTP}[{RI}]))', "{{service}}"), (f'sum by (service) (rate(spring_cloud_gateway_requests_seconds_count{{{C}}}[{RI}]))', "{{service}} (SCG)")], 0, 12, unit="reqps")
 d.panel("timeseries", "상태코드별 요청률 (stack)", [(f'sum by (status) (rate({HTTP}[{RI}]))', "{{status}}")], 12, 12, unit="reqps", stack=True)
 d.line(); d.row("Errors")
-d.panel("timeseries", "5xx 오류율", [(f'sum by (service) (rate(http_server_requests_seconds_count{{{C},{SV},uri!~"/actuator.*",status=~"5.."}}[{RI}])) / sum by (service) (rate({HTTP}[{RI}]))', "{{service}}"),
-                                  (f'sum by (service) (rate(spring_cloud_gateway_requests_seconds_count{{{C},httpStatusCode=~"5.."}}[{RI}])) / sum by (service) (rate(spring_cloud_gateway_requests_seconds_count{{{C}}}[{RI}]))', "{{service}} (SCG)")], 0, 12, unit="percentunit", min_=0)
+d.panel("timeseries", "5xx 오류율", [(f'(sum by (service) (rate(http_server_requests_seconds_count{{{C},{SV},uri!~"/actuator.*",status=~"5.."}}[{RI}])) / sum by (service) (rate({HTTP}[{RI}]))) or vector(0)', "{{service}}"),
+                                  (f'(sum by (service) (rate(spring_cloud_gateway_requests_seconds_count{{{C},httpStatusCode=~"5.."}}[{RI}])) / sum by (service) (rate(spring_cloud_gateway_requests_seconds_count{{{C}}}[{RI}]))) or vector(0)', "{{service}} (SCG)")], 0, 12, unit="percentunit", min_=0)
 d.panel("timeseries", "게이트웨이 route·상태별 요청률", [(f'sum by (routeId, httpStatusCode) (rate(spring_cloud_gateway_requests_seconds_count{{{C}}}[{RI}]))', "{{routeId}} {{httpStatusCode}}")], 12, 12, unit="reqps", desc="orders route 의 503 = 서킷브레이커 OPEN (known-limitations G1)")
 d.line(); d.row("Duration")
 d.panel("timeseries", "지연 p50 / p95 / p99", [
@@ -108,7 +108,7 @@ d.panel("table", "Top URI (최근 5분 요청률)", [f'topk(15, sum by (service,
         extra={"transformations": [{"id": "organize", "options": {"excludeByName": {"Time": True}}}]})
 d.panel("timeseries", "서비스 그래프 호출률 (Tempo)", [(f'sum by (client, server) (rate(traces_service_graph_request_total[{RI}]))', "{{client}} → {{server}}")], 12, 12, unit="reqps")
 d.line(); d.row("SLO (목표값, 미검증)")
-d.panel("timeseries", "에러율 1h (SLO 99.9% → 0.1% 초과 시 소모)", [('sli:error_ratio:rate1h{%s}' % C, "{{service}}")], 0, 12, unit="percentunit", min_=0)
+d.panel("timeseries", "에러율 1h (SLO 99.9% → 0.1% 초과 시 소모)", [('sli:error_ratio:rate1h{%s} or vector(0)' % C, "{{service}}")], 0, 12, unit="percentunit", min_=0)
 d.panel("timeseries", "catalog 느린 요청 비율 1h (p95<50ms 목표 → 5% 초과 시 소모)", [('sli:catalog_slow_ratio:rate1h{%s}' % C, "catalog")], 12, 12, unit="percentunit", min_=0)
 d.line()
 d.panel("logs", "WARN/ERROR 로그 (Loki)", [(f'{{cluster="$cluster", service=~"$service", level=~"ERROR|WARN"}}', "")], 0, 24, h=9, ds=LOKI)
@@ -133,6 +133,9 @@ d.line(); d.row("HikariCP")
 d.panel("timeseries", "풀 active / idle / max", [(f'sum by (service, pool) (hikaricp_connections_active{{{S}}})', "active {{service}}/{{pool}}"), (f'sum by (service, pool) (hikaricp_connections_idle{{{S}}})', "idle {{service}}/{{pool}}"), (f'max by (service, pool) (hikaricp_connections_max{{{S}}})', "max {{service}}/{{pool}}")], 0, 8)
 d.panel("timeseries", "대기(pending) / 타임아웃", [(f'sum by (service, pool) (hikaricp_connections_pending{{{S}}})', "pending {{service}}/{{pool}}"), (f'sum by (service, pool) (increase(hikaricp_connections_timeout_total{{{S}}}[{RI}]))', "timeout {{service}}/{{pool}}")], 8, 8, desc="pending>0 이 2분 지속되면 HikariPoolPending 알림")
 d.panel("timeseries", "커넥션 획득 평균 지연", [(f'sum by (service, pool) (rate(hikaricp_connections_acquire_seconds_sum{{{S}}}[{RI}])) / sum by (service, pool) (rate(hikaricp_connections_acquire_seconds_count{{{S}}}[{RI}]))', "{{service}}/{{pool}}")], 16, 8, unit="s")
+d.line(); d.row("워밍업 (platform-common)")
+d.panel("timeseries", "워밍업 소요 시간 (pod별, s)", [(f'max by (pod) (platform_warmup_duration_seconds{{{S}}})', "{{pod}}")], 0, 8, unit="s", desc="기동 직후 자기 호출로 JIT/커넥션 풀을 데우는 시간. 값이 NaN 이면 해당 파드는 워밍업을 아직 끝내지 않았다(또는 비활성).")
+d.panel("timeseries", "워밍업 요청 성공 / 실패", [(f'sum by (service) (platform_warmup_requests_ok{{{S}}})', "ok {{service}}"), (f'sum by (service) (platform_warmup_requests_failed{{{S}}}) or label_replace(vector(0), "service", "-", "", "")', "failed {{service}}")], 8, 8, desc="게이지(파드당 마지막 워밍업 결과의 합). failed > 0 이면 워밍업 중 일부 요청이 실패한 것.")
 d.save()
 
 # ====================================================================== 3. 비즈니스 / 미들웨어
@@ -157,7 +160,14 @@ d.panel("timeseries", "DLQ 적재량 (current-oldest offset)", [(f'sum by (topic
 d.line(); d.row("게이트웨이 서킷브레이커 (G1 관찰)")
 d.panel("timeseries", "서킷브레이커 OPEN 여부 (1=open)", [(f'max by (service, name) (resilience4j_circuitbreaker_state{{{C},state="open"}})', "{{service}}/{{name}}")], 0, 8, min_=0, max_=1)
 d.panel("timeseries", "not_permitted 호출 (/s)", [(f'sum by (service, name) (rate(resilience4j_circuitbreaker_not_permitted_calls_total{{{C}}}[{RI}]))', "{{service}}/{{name}}")], 8, 8, unit="reqps", desc="OPEN 중 거부된 호출 (버스트에서 orders 서킷이 열리는 G1 의 직접 지표)")
-d.panel("timeseries", "실패율 (%) / 게이트웨이 503 (/s)", [(f'max by (service, name) (resilience4j_circuitbreaker_failure_rate{{{C}}})', "failure% {{service}}/{{name}}"), (f'sum by (routeId) (rate(spring_cloud_gateway_requests_seconds_count{{{C},httpStatusCode="503"}}[{RI}]))', "503/s {{routeId}}")], 16, 8)
+d.panel("timeseries", "실패율 (%) / 게이트웨이 503 (/s)", [(f'max by (service, name) (resilience4j_circuitbreaker_failure_rate{{{C}}})', "failure% {{service}}/{{name}}"), (f'sum by (routeId) (rate(spring_cloud_gateway_requests_seconds_count{{{C},httpStatusCode="503"}}[{RI}])) or vector(0)', "503/s {{routeId}}")], 16, 8)
+d.line(); d.row("정합성 · 거절 사유 (0.2.x)")
+d.panel("timeseries", "재고 확정 거절 사유 (/s)", [(f'sum by (reason) (rate(inventory_confirm_rejected_total{{{C}}}[{RI}])) or label_replace(vector(0), "reason", "capacity", "", "")', "rejected {{reason}}"), (f'sum by (reason) (rate(inventory_confirm_refused_total{{{C}}}[{RI}])) or label_replace(vector(0), "reason", "none", "", "")', "refused {{reason}}")], 0, 8, unit="reqps",
+        desc="rejected{reason=capacity}: 확정 시 용량 초과(정보성). refused{reason=not_found|not_active|expired}: 예약이 없거나 활성이 아니어서 거부. 카운터는 첫 이벤트 전에는 시리즈가 없어 0 선(or vector(0))을 대신 그린다.")
+d.panel("timeseries", "재구축 / 만료 후 확정 / 확정 불확실 (구간 증가량)", [(f'sum by (mode) (increase(inventory_stock_rebuilt_total{{{C}}}[{RI}])) or label_replace(vector(0), "mode", "none", "", "")', "stock rebuilt {{mode}}"), (f'sum(increase(inventory_expired_settled_confirmed_total{{{C}}}[{RI}])) or vector(0)', "expired→settled confirmed"), (f'sum(increase(orders_confirm_uncertain_total{{{C}}}[{RI}])) or vector(0)', "confirm uncertain")], 8, 8,
+        desc="expired_settled_confirmed 증가 = 만료 처리된 예약이 뒤늦게 확정된 흔적(페일오버·지연 흔적). 0 이 정상이며 ExpiredReservationSettledConfirmed 경보가 걸려 있다.")
+d.panel("timeseries", "주문 hold 상실 사유 (구간 증가량)", [(f'sum by (reason) (increase(orders_hold_lost_total{{{C}}}[{RI}])) or label_replace(vector(0), "reason", "none", "", "")', "{{reason}}")], 16, 8,
+        desc="orders_hold_lost_total{reason}: 주문이 재고 hold 를 잃은 경우(RESERVATION_NOT_FOUND/NOT_ACTIVE/EXPIRED, INVENTORY_CAPACITY_EXCEEDED 에 대응). 이벤트 발생 전에는 시리즈 없음.")
 d.line(); d.row("nginx (edge 사이드카) / Redis / PostgreSQL")
 d.panel("timeseries", "nginx 연결 (active / reading / writing / waiting)", [(f'sum(nginx_connections_active{{{C}}})', "active"), (f'sum(nginx_connections_reading{{{C}}})', "reading"), (f'sum(nginx_connections_writing{{{C}}})', "writing"), (f'sum(nginx_connections_waiting{{{C}}})', "waiting")], 0, 8)
 d.panel("timeseries", "nginx 요청률 / 수락-처리 차이", [(f'sum by (pod) (rate(nginx_http_requests_total{{{C}}}[{RI}]))', "req/s {{pod}}"), (f'sum(rate(nginx_connections_accepted{{{C}}}[{RI}])) - sum(rate(nginx_connections_handled{{{C}}}[{RI}]))', "accepted-handled (드롭)")], 8, 8, unit="reqps")
@@ -192,7 +202,7 @@ d.panel("table", "HPA min / max", [(f'max by (horizontalpodautoscaler) (kube_hor
 d.save()
 
 # ====================================================================== 5. 네트워크 (Hubble)
-d = D("tk-network", "Ticketing / 네트워크 (Hubble eBPF)", ["ticketing", "network", "hubble"], "Cilium Hubble 메트릭: flows·drops·TCP·ICMP·(L7)HTTP/DNS. DNS/HTTP 는 L7 가시성(정책)이 있는 구간에서만 값이 생긴다. 라벨은 cilium-common.yaml 의 labelsContext.")
+d = D("tk-network", "Ticketing / 네트워크 (Hubble eBPF)", ["ticketing", "network", "hubble"], "Cilium Hubble 메트릭: flows·drops·TCP·ICMP·(L7)HTTP/DNS. DNS 는 policies/32 로 활성화, HTTP 는 L7 가시성 정책이 있는 구간에서만 값이 생긴다. 라벨은 cilium-common.yaml 의 labelsContext.")
 d.row("Flows")
 d.panel("timeseries", "Flow 처리율 (verdict별)", [(f'sum by (verdict) (rate(hubble_flows_processed_total{{{C}}}[{RI}]))', "{{verdict}}")], 0, 8, unit="ops")
 d.panel("timeseries", "ticketing 발신 Flow (workload → 대상 NS, egress, FORWARDED)", [(f'sum by (source_workload, destination_namespace) (rate(hubble_flows_processed_total{{{C},source_namespace="ticketing",traffic_direction="egress",verdict="FORWARDED"}}[{RI}]))', "{{source_workload}} → {{destination_namespace}}")], 8, 16, unit="ops")
@@ -207,7 +217,7 @@ d.panel("timeseries", "TCP RST (source workload)", [(f'sum by (source_namespace,
 d.panel("timeseries", "ICMP / 유실 이벤트", [(f'sum by (type) (rate(hubble_icmp_total{{{C}}}[{RI}]))', "icmp {{type}}"), (f'sum by (source) (rate(hubble_lost_events_total{{{C}}}[{RI}]))', "lost {{source}}")], 16, 8, unit="ops")
 d.line()
 d.panel("timeseries", "DNS 쿼리 (L7 DNS 가시성 필요)", [(f'sum by (source_namespace, source_workload) (rate(hubble_dns_queries_total{{{C}}}[{RI}]))', "{{source_namespace}}/{{source_workload}}")], 0, 8, unit="ops",
-        desc="현재 hubble_dns_* 시계열이 없다: ticketing 에 DNS L7 규칙(toPorts.rules.dns)이 없어 Hubble 이 DNS 를 파싱하지 않는다. 한계로 기록.")
+        desc="observability/policies/32-ticketing-dns-visibility.yaml(kube-dns :53 L7 DNS 규칙)이 적용된 클러스터에서만 값이 있다.")
 d.panel("timeseries", "HTTP 요청 (L7 가시성 구간)", [(f'sum by (source_namespace, source_workload, destination_namespace, method) (rate(hubble_http_requests_total{{{C}}}[{RI}]))', "{{source_namespace}}/{{source_workload}} → {{destination_namespace}} {{method}}")], 8, 8, unit="reqps")
 d.panel("timeseries", "HTTP p95 지연 (L7 구간)", [(f'histogram_quantile(0.95, sum by (le, source_workload, destination_namespace) (rate(hubble_http_request_duration_seconds_bucket{{{C}}}[{RI}])))', "{{source_workload}} → {{destination_namespace}}")], 16, 8, unit="s")
 d.save()

@@ -208,7 +208,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "sum by (service) (rate(http_server_requests_seconds_count{cluster=\"$cluster\",service=~\"$service\",uri!~\"/actuator.*\",status=~\"5..\"}[$__rate_interval])) / sum by (service) (rate(http_server_requests_seconds_count{cluster=\"$cluster\",service=~\"$service\",uri!~\"/actuator.*\"}[$__rate_interval]))",
+     "expr": "(sum by (service) (rate(http_server_requests_seconds_count{cluster=\"$cluster\",service=~\"$service\",uri!~\"/actuator.*\",status=~\"5..\"}[$__rate_interval])) / sum by (service) (rate(http_server_requests_seconds_count{cluster=\"$cluster\",service=~\"$service\",uri!~\"/actuator.*\"}[$__rate_interval]))) or vector(0)",
      "datasource": {
       "type": "prometheus",
       "uid": "prometheus"
@@ -217,7 +217,7 @@
     },
     {
      "refId": "B",
-     "expr": "sum by (service) (rate(spring_cloud_gateway_requests_seconds_count{cluster=\"$cluster\",httpStatusCode=~\"5..\"}[$__rate_interval])) / sum by (service) (rate(spring_cloud_gateway_requests_seconds_count{cluster=\"$cluster\"}[$__rate_interval]))",
+     "expr": "(sum by (service) (rate(spring_cloud_gateway_requests_seconds_count{cluster=\"$cluster\",httpStatusCode=~\"5..\"}[$__rate_interval])) / sum by (service) (rate(spring_cloud_gateway_requests_seconds_count{cluster=\"$cluster\"}[$__rate_interval]))) or vector(0)",
      "datasource": {
       "type": "prometheus",
       "uid": "prometheus"
@@ -541,7 +541,7 @@
    "targets": [
     {
      "refId": "A",
-     "expr": "sli:error_ratio:rate1h{cluster=\"$cluster\"}",
+     "expr": "sli:error_ratio:rate1h{cluster=\"$cluster\"} or vector(0)",
      "datasource": {
       "type": "prometheus",
       "uid": "prometheus"

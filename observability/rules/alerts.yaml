@@ -136,3 +136,21 @@ spec:
           annotations:
             summary: "Cilium 정책 거부 드롭이 지속 (새 통신 경로 누락 의심 — TS-021/036 유형)"
             description: "{{ $labels.cluster }} {{ $labels.source_namespace }}/{{ $labels.source_workload }} {{ $value }}/s"
+        - alert: ExpiredReservationSettledConfirmed
+          expr: |-
+            sum by (cluster) (increase(inventory_expired_settled_confirmed_total[10m])) > 0
+          for: 0m
+          labels:
+            severity: "warning"
+          annotations:
+            summary: "만료 처리된 예약이 뒤늦게 확정됨 — 페일오버/지연 흔적 (정상 상태에서는 0)"
+            description: "{{ $labels.cluster }} 10분 내 {{ $value }}건. 같은 시각의 Redis 페일오버(RedisMasterChanged)·CNPG 전환·inventory 파드 재시작을 대조할 것. 새로 생긴 시리즈의 첫 증가분은 increase() 가 놓칠 수 있다."
+        - alert: InventoryConfirmCapacityRejectSurge
+          expr: |-
+            sum by (cluster) (increase(inventory_confirm_rejected_total{reason="capacity"}[5m])) > 20
+          for: 2m
+          labels:
+            severity: "info"
+          annotations:
+            summary: "재고 확정이 용량 초과로 거절되는 건이 급증 (정보성 — 오버셀 방어가 동작 중이라는 뜻, 임계 20/5분은 가정)"
+            description: "{{ $labels.cluster }} 5분 내 {{ $value }}건. 환불(REFUNDED)·정합성 대사 결과와 함께 볼 것."

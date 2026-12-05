@@ -692,6 +692,121 @@
      "mode": "multi"
     }
    }
+  },
+  {
+   "type": "row",
+   "title": "워밍업 (platform-common)",
+   "collapsed": false,
+   "id": 16,
+   "gridPos": {
+    "h": 1,
+    "w": 24,
+    "x": 0,
+    "y": 35
+   },
+   "panels": []
+  },
+  {
+   "id": 17,
+   "type": "timeseries",
+   "title": "워밍업 소요 시간 (pod별, s)",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max by (pod) (platform_warmup_duration_seconds{cluster=\"$cluster\",service=~\"$service\"})",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "legendFormat": "{{pod}}"
+    }
+   ],
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 0,
+    "y": 36
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {},
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "description": "기동 직후 자기 호출로 JIT/커넥션 풀을 데우는 시간. 값이 NaN 이면 해당 파드는 워밍업을 아직 끝내지 않았다(또는 비활성)."
+  },
+  {
+   "id": 18,
+   "type": "timeseries",
+   "title": "워밍업 요청 성공 / 실패",
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum by (service) (platform_warmup_requests_ok{cluster=\"$cluster\",service=~\"$service\"})",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "legendFormat": "ok {{service}}"
+    },
+    {
+     "refId": "B",
+     "expr": "sum by (service) (platform_warmup_requests_failed{cluster=\"$cluster\",service=~\"$service\"}) or label_replace(vector(0), \"service\", \"-\", \"\", \"\")",
+     "datasource": {
+      "type": "prometheus",
+      "uid": "prometheus"
+     },
+     "legendFormat": "failed {{service}}"
+    }
+   ],
+   "gridPos": {
+    "h": 8,
+    "w": 8,
+    "x": 8,
+    "y": 36
+   },
+   "fieldConfig": {
+    "defaults": {
+     "custom": {}
+    },
+    "overrides": []
+   },
+   "options": {
+    "legend": {
+     "displayMode": "table",
+     "placement": "bottom",
+     "calcs": [
+      "lastNotNull",
+      "max"
+     ]
+    },
+    "tooltip": {
+     "mode": "multi"
+    }
+   },
+   "description": "게이지(파드당 마지막 워밍업 결과의 합). failed > 0 이면 워밍업 중 일부 요청이 실패한 것."
   }
  ],
  "links": []
