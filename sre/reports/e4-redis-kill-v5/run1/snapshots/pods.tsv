@@ -1,0 +1,138 @@
+1796412661302	ticketing	3e9a8412-e0d2-464c-98b6-e91e87a35703.canary-http-probe.1-46hh8	Failed	0/1	0	
+1796412661302	ticketing	6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.1-zhfrc	Succeeded	0/1	0	
+1796412661302	ticketing	6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.2-kzz84	Succeeded	0/1	0	
+1796412661302	ticketing	6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.3-hgx2j	Succeeded	0/1	0	
+1796412661302	ticketing	6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.4-j45dm	Succeeded	0/1	0	
+1796412661302	ticketing	6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.5-8pwpm	Succeeded	0/1	0	
+1796412661302	ticketing	6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.6-8cjtq	Succeeded	0/1	0	
+1796412661302	ticketing	c729fda0-c7dc-453b-aa6a-ec30db3035fd.canary-http-probe.1-9bzkt	Succeeded	0/1	0	
+1796412661302	ticketing	c729fda0-c7dc-453b-aa6a-ec30db3035fd.canary-http-probe.2-nkvd5	Succeeded	0/1	0	
+1796412661302	ticketing	c729fda0-c7dc-453b-aa6a-ec30db3035fd.canary-http-probe.3-bd9gp	Succeeded	0/1	0	
+1796412661302	ticketing	c729fda0-c7dc-453b-aa6a-ec30db3035fd.canary-http-probe.4-x8dvh	Succeeded	0/1	0	
+1796412661302	ticketing	c729fda0-c7dc-453b-aa6a-ec30db3035fd.canary-http-probe.5-wxjzs	Succeeded	0/1	0	
+1796412661302	ticketing	c7abde69-5cb6-4ae8-a783-ada641037190.canary-http-probe.1-jhdkw	Succeeded	0/1	0	
+1796412661302	ticketing	c7abde69-5cb6-4ae8-a783-ada641037190.canary-http-probe.2-s8xcp	Succeeded	0/1	0	
+1796412661302	ticketing	c7abde69-5cb6-4ae8-a783-ada641037190.canary-http-probe.3-ztsmk	Succeeded	0/1	0	
+1796412661302	ticketing	c7abde69-5cb6-4ae8-a783-ada641037190.canary-http-probe.4-xjtdr	Succeeded	0/1	0	
+1796412661302	ticketing	c7abde69-5cb6-4ae8-a783-ada641037190.canary-http-probe.5-bpzqr	Succeeded	0/1	0	
+1796412661302	ticketing	catalog-search-service-97999559c-9bn59	Running	1/1	0	
+1796412661302	ticketing	catalog-search-service-97999559c-dxdd2	Running	1/1	0	
+1796412661302	ticketing	catalog-search-service-97999559c-pmp4g	Running	1/1	0	
+1796412661302	ticketing	edge-gateway-68d64c865d-8thfs	Running	3/3	0	
+1796412661302	ticketing	edge-gateway-68d64c865d-96dhf	Running	3/3	0	
+1796412661302	ticketing	edge-gateway-68d64c865d-bvf6j	Running	3/3	0	
+1796412661302	ticketing	inventory-lock-service-6dbf48755-6849x	Running	1/1	0	
+1796412661302	ticketing	inventory-lock-service-6dbf48755-fdbjv	Running	1/1	0	
+1796412661302	ticketing	inventory-lock-service-6dbf48755-kz5hf	Running	1/1	0	
+1796412661302	ticketing	notification-audit-worker-5876867f5d-ksszk	Running	1/1	0	
+1796412661302	ticketing	notification-audit-worker-5876867f5d-vmq25	Running	1/1	0	
+1796412661302	ticketing	order-payment-service-5f6f9d566d-hg5dt	Running	1/1	0	
+1796412661302	ticketing	order-payment-service-5f6f9d566d-nr64k	Running	1/1	0	
+1796412661302	ticketing	order-payment-service-5f6f9d566d-ww489	Running	1/1	0	
+1796412661302	ticketing	queue-service-5f4dc54db-cmjbb	Running	1/1	0	
+1796412661302	ticketing	queue-service-5f4dc54db-tc8mx	Running	1/1	0	
+1796412661302	ticketing	queue-service-5f4dc54db-tfrcx	Running	1/1	0	
+1796412661302	ticketing	settlement-ledger-service-55df9789cc-26g9w	Running	1/1	0	
+1796412661302	ticketing	settlement-ledger-service-55df9789cc-6qsqj	Running	1/1	0	
+1796412661302	data	kafka-main-dual-0	Running	1/1	0	
+1796412661302	data	kafka-main-dual-1	Running	1/1	9	Error
+1796412661302	data	kafka-main-dual-2	Running	1/1	1	Unknown
+1796412661302	data	kafka-main-entity-operator-78f5d59cb6-55z4p	Running	1/1	6	Unknown
+1796412661302	data	pg-main-1	Running	1/1	1	Unknown
+1796412661302	data	pg-main-2	Running	1/1	0	
+1796412661302	data	pg-main-3	Running	1/1	1	Unknown
+1796412661302	data	redis-0	Running	2/2	20	StartError,StartError
+1796412661302	data	redis-1	Running	2/2	8	StartError,StartError
+1796412661302	data	redis-2	Running	2/2	38	StartError,StartError
+1796412680505	ticketing	3e9a8412-e0d2-464c-98b6-e91e87a35703.canary-http-probe.1-46hh8	Failed	0/1	0	
+1796412680505	ticketing	6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.1-zhfrc	Succeeded	0/1	0	
+1796412680505	ticketing	6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.2-kzz84	Succeeded	0/1	0	
+1796412680505	ticketing	6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.3-hgx2j	Succeeded	0/1	0	
+1796412680505	ticketing	6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.4-j45dm	Succeeded	0/1	0	
+1796412680505	ticketing	6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.5-8pwpm	Succeeded	0/1	0	
+1796412680505	ticketing	6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.6-8cjtq	Succeeded	0/1	0	
+1796412680505	ticketing	c729fda0-c7dc-453b-aa6a-ec30db3035fd.canary-http-probe.1-9bzkt	Succeeded	0/1	0	
+1796412680505	ticketing	c729fda0-c7dc-453b-aa6a-ec30db3035fd.canary-http-probe.2-nkvd5	Succeeded	0/1	0	
+1796412680505	ticketing	c729fda0-c7dc-453b-aa6a-ec30db3035fd.canary-http-probe.3-bd9gp	Succeeded	0/1	0	
+1796412680505	ticketing	c729fda0-c7dc-453b-aa6a-ec30db3035fd.canary-http-probe.4-x8dvh	Succeeded	0/1	0	
+1796412680505	ticketing	c729fda0-c7dc-453b-aa6a-ec30db3035fd.canary-http-probe.5-wxjzs	Succeeded	0/1	0	
+1796412680505	ticketing	c7abde69-5cb6-4ae8-a783-ada641037190.canary-http-probe.1-jhdkw	Succeeded	0/1	0	
+1796412680505	ticketing	c7abde69-5cb6-4ae8-a783-ada641037190.canary-http-probe.2-s8xcp	Succeeded	0/1	0	
+1796412680505	ticketing	c7abde69-5cb6-4ae8-a783-ada641037190.canary-http-probe.3-ztsmk	Succeeded	0/1	0	
+1796412680505	ticketing	c7abde69-5cb6-4ae8-a783-ada641037190.canary-http-probe.4-xjtdr	Succeeded	0/1	0	
+1796412680505	ticketing	c7abde69-5cb6-4ae8-a783-ada641037190.canary-http-probe.5-bpzqr	Succeeded	0/1	0	
+1796412680505	ticketing	catalog-search-service-97999559c-9bn59	Running	1/1	0	
+1796412680505	ticketing	catalog-search-service-97999559c-dxdd2	Running	1/1	0	
+1796412680505	ticketing	catalog-search-service-97999559c-pmp4g	Running	1/1	0	
+1796412680505	ticketing	edge-gateway-68d64c865d-8thfs	Running	3/3	0	
+1796412680505	ticketing	edge-gateway-68d64c865d-96dhf	Running	3/3	0	
+1796412680505	ticketing	edge-gateway-68d64c865d-bvf6j	Running	3/3	0	
+1796412680505	ticketing	inventory-lock-service-6dbf48755-6849x	Running	1/1	0	
+1796412680505	ticketing	inventory-lock-service-6dbf48755-fdbjv	Running	1/1	0	
+1796412680505	ticketing	inventory-lock-service-6dbf48755-kz5hf	Running	1/1	0	
+1796412680505	ticketing	notification-audit-worker-5876867f5d-ksszk	Running	1/1	0	
+1796412680505	ticketing	notification-audit-worker-5876867f5d-vmq25	Running	1/1	0	
+1796412680505	ticketing	order-payment-service-5f6f9d566d-hg5dt	Running	1/1	0	
+1796412680505	ticketing	order-payment-service-5f6f9d566d-nr64k	Running	1/1	0	
+1796412680505	ticketing	order-payment-service-5f6f9d566d-ww489	Running	1/1	0	
+1796412680505	ticketing	queue-service-5f4dc54db-cmjbb	Running	1/1	0	
+1796412680505	ticketing	queue-service-5f4dc54db-tc8mx	Running	1/1	0	
+1796412680505	ticketing	queue-service-5f4dc54db-tfrcx	Running	1/1	0	
+1796412680505	ticketing	settlement-ledger-service-55df9789cc-26g9w	Running	1/1	0	
+1796412680505	ticketing	settlement-ledger-service-55df9789cc-6qsqj	Running	1/1	0	
+1796412680505	data	kafka-main-dual-0	Running	1/1	0	
+1796412680505	data	kafka-main-dual-1	Running	1/1	9	Error
+1796412680505	data	kafka-main-dual-2	Running	1/1	1	Unknown
+1796412680505	data	kafka-main-entity-operator-78f5d59cb6-55z4p	Running	1/1	6	Unknown
+1796412680505	data	pg-main-1	Running	1/1	1	Unknown
+1796412680505	data	pg-main-2	Running	1/1	0	
+1796412680505	data	pg-main-3	Running	1/1	1	Unknown
+1796412680505	data	redis-0	Running	2/2	20	StartError,StartError
+1796412680505	data	redis-1	Running	2/2	8	StartError,StartError
+1796412680505	data	redis-2	Running	0/2	40	StartError,StartError
+1796412683041	ticketing	3e9a8412-e0d2-464c-98b6-e91e87a35703.canary-http-probe.1-46hh8	Failed	0/1	0	
+1796412683041	ticketing	6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.1-zhfrc	Succeeded	0/1	0	
+1796412683041	ticketing	6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.2-kzz84	Succeeded	0/1	0	
+1796412683041	ticketing	6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.3-hgx2j	Succeeded	0/1	0	
+1796412683041	ticketing	6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.4-j45dm	Succeeded	0/1	0	
+1796412683041	ticketing	6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.5-8pwpm	Succeeded	0/1	0	
+1796412683041	ticketing	6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.6-8cjtq	Succeeded	0/1	0	
+1796412683041	ticketing	c729fda0-c7dc-453b-aa6a-ec30db3035fd.canary-http-probe.1-9bzkt	Succeeded	0/1	0	
+1796412683041	ticketing	c729fda0-c7dc-453b-aa6a-ec30db3035fd.canary-http-probe.2-nkvd5	Succeeded	0/1	0	
+1796412683041	ticketing	c729fda0-c7dc-453b-aa6a-ec30db3035fd.canary-http-probe.3-bd9gp	Succeeded	0/1	0	
+1796412683041	ticketing	c729fda0-c7dc-453b-aa6a-ec30db3035fd.canary-http-probe.4-x8dvh	Succeeded	0/1	0	
+1796412683041	ticketing	c729fda0-c7dc-453b-aa6a-ec30db3035fd.canary-http-probe.5-wxjzs	Succeeded	0/1	0	
+1796412683041	ticketing	c7abde69-5cb6-4ae8-a783-ada641037190.canary-http-probe.1-jhdkw	Succeeded	0/1	0	
+1796412683041	ticketing	c7abde69-5cb6-4ae8-a783-ada641037190.canary-http-probe.2-s8xcp	Succeeded	0/1	0	
+1796412683041	ticketing	c7abde69-5cb6-4ae8-a783-ada641037190.canary-http-probe.3-ztsmk	Succeeded	0/1	0	
+1796412683041	ticketing	c7abde69-5cb6-4ae8-a783-ada641037190.canary-http-probe.4-xjtdr	Succeeded	0/1	0	
+1796412683041	ticketing	c7abde69-5cb6-4ae8-a783-ada641037190.canary-http-probe.5-bpzqr	Succeeded	0/1	0	
+1796412683041	ticketing	catalog-search-service-97999559c-9bn59	Running	1/1	0	
+1796412683041	ticketing	catalog-search-service-97999559c-dxdd2	Running	1/1	0	
+1796412683041	ticketing	catalog-search-service-97999559c-pmp4g	Running	1/1	0	
+1796412683041	ticketing	edge-gateway-68d64c865d-8thfs	Running	3/3	0	
+1796412683041	ticketing	edge-gateway-68d64c865d-96dhf	Running	3/3	0	
+1796412683041	ticketing	edge-gateway-68d64c865d-bvf6j	Running	3/3	0	
+1796412683041	ticketing	inventory-lock-service-6dbf48755-6849x	Running	1/1	0	
+1796412683041	ticketing	inventory-lock-service-6dbf48755-fdbjv	Running	1/1	0	
+1796412683041	ticketing	inventory-lock-service-6dbf48755-kz5hf	Running	1/1	0	
+1796412683041	ticketing	notification-audit-worker-5876867f5d-ksszk	Running	1/1	0	
+1796412683041	ticketing	notification-audit-worker-5876867f5d-vmq25	Running	1/1	0	
+1796412683041	ticketing	order-payment-service-5f6f9d566d-hg5dt	Running	1/1	0	
+1796412683041	ticketing	order-payment-service-5f6f9d566d-nr64k	Running	1/1	0	
+1796412683041	ticketing	order-payment-service-5f6f9d566d-ww489	Running	1/1	0	
+1796412683041	ticketing	queue-service-5f4dc54db-cmjbb	Running	1/1	0	
+1796412683041	ticketing	queue-service-5f4dc54db-tc8mx	Running	1/1	0	
+1796412683041	ticketing	queue-service-5f4dc54db-tfrcx	Running	1/1	0	
+1796412683041	ticketing	settlement-ledger-service-55df9789cc-26g9w	Running	1/1	0	
+1796412683041	ticketing	settlement-ledger-service-55df9789cc-6qsqj	Running	1/1	0	
+1796412683041	data	kafka-main-dual-0	Running	1/1	0	
+1796412683041	data	kafka-main-dual-1	Running	1/1	9	Error
+1796412683041	data	kafka-main-dual-2	Running	1/1	1	Unknown
+1796412683041	data	kafka-main-entity-operator-78f5d59cb6-55z4p	Running	1/1	6	Unknown
+1796412683041	data	pg-main-1	Running	1/1	1	Unknown
+1796412683041	data	pg-main-2	Running	1/1	0	
+1796412683041	data	pg-main-3	Running	1/1	1	Unknown
+1796412683041	data	redis-0	Running	2/2	20	StartError,StartError
+1796412683041	data	redis-1	Running	2/2	8	StartError,StartError
+1796412683041	data	redis-2	Running	0/2	40	StartError,StartError

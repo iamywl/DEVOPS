@@ -87,3 +87,17 @@ load_stock() { # <eventId> <sku> <quantity>
   echo "stock-load status=$code available=$avail"
   [ "$code" = "200" ] && [ "$avail" = "$3" ]
 }
+
+# ---- 상태 기반 주입 트리거 (TS-107): 시간(초) 대신 "재고 확정 건수 증가분" 이 N 에 닿으면 반환한다(읽기 전용 메트릭 조회).
+# 확정 건수 = inventory_confirm_total 파드 합. 반환 0=도달, 1=timeout(부하가 진행되지 않음 → 호출 측이 INVALID 처리).
+confirm_count() { metric_sum inventory-lock-service '^inventory_confirm_total'; }
+wait_confirmed_orders() { # <N> <timeout_s> [baseline]
+  local n="$1" to="$2" base="${3:-}" t0 cur; t0=$(date +%s)
+  [ -n "$base" ] || base=$(confirm_count)
+  while [ $(( $(date +%s) - t0 )) -lt "$to" ]; do
+    cur=$(confirm_count)
+    if [ $((cur - base)) -ge "$n" ]; then log "상태 트리거: 확정 주문 +$((cur - base)) 건 관측(기준 $base -> $cur)"; return 0; fi
+    sleep 1
+  done
+  log "상태 트리거 timeout: ${to}s 안에 확정 주문 +$n 건에 닿지 못함"; return 1
+}

@@ -6,6 +6,8 @@
 #
 # 실험:  was-kill | canary-delay | canary-delay-300 | cnpg-kill | redis-kill | kafka-kill | redis-partition
 # 옵션:  --cluster prod   --out DIR   --base-url URL   --baseline-s 20 (주입 전 정상 구간)   --timeout-s 180 (복구 대기 상한)
+#        --inject-when canary-ready|canary-running  (canary-delay 계열; 기본 canary-ready = 카나리 파드 Ready 확인 후 주입, TS-105)
+#        --post-ready-wait-s N  (canary-delay 계열; 카나리 Ready 확인 뒤 N 초 더 기다렸다 주입 — 분석 측정 주기의 다른 위상에서 주입해 검출 시간 분포를 본다. 기본 0)
 #        --settle-s 30 (복구 후 추가 관측)   --consecutive 5 (연속 성공 판정 횟수)   --skip-preflight
 # 측정 원칙: 모든 시각은 이 호스트의 epoch ms. 프로브 해상도 = 폴링 간격(게이트웨이 1s, 상태 0.5~3s) — 보고 시 함께 적는다.
 # 사용자 체감 프로브(전 실험 공통, 1Hz): GET /api/catalog/events(200) · POST /api/orders(201) · POST /api/queue/{e}/enter(200)  — 전부 게이트웨이 경유
@@ -16,7 +18,7 @@
 
 EXP="${1:-}"; shift || true
 case "$EXP" in was-kill|canary-delay|canary-delay-300|cnpg-kill|redis-kill|kafka-kill|redis-partition) ;; *) sed -n 2,16p "$0"; exit 2 ;; esac
-OUT=""; BASE_ARG=""; BASELINE_S=20; TIMEOUT_S=180; SETTLE_S=30; CONSEC=5; PLAN=0; SKIP_PF=0
+OUT=""; BASE_ARG=""; BASELINE_S=20; TIMEOUT_S=180; SETTLE_S=30; CONSEC=5; PLAN=0; SKIP_PF=0; INJECT_WHEN=canary-ready; POST_READY_S=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --cluster) CLUSTER="$2"; KUBECONFIG_FILE="$REPO_ROOT/infra/cluster/kubeconfig/$CLUSTER.yaml"; shift 2 ;;
@@ -26,11 +28,14 @@ while [ $# -gt 0 ]; do
     --timeout-s) TIMEOUT_S="$2"; shift 2 ;;
     --settle-s) SETTLE_S="$2"; shift 2 ;;
     --consecutive) CONSEC="$2"; shift 2 ;;
+    --inject-when) INJECT_WHEN="$2"; shift 2 ;;
+    --post-ready-wait-s) POST_READY_S="$2"; shift 2 ;;
     --plan) PLAN=1; shift ;;
     --skip-preflight) SKIP_PF=1; shift ;;
     *) die "unknown option $1" ;;
   esac
 done
+case "$INJECT_WHEN" in canary-ready|canary-running) ;; *) die "--inject-when 은 canary-ready|canary-running" ;; esac
 need kubectl jq curl python3
 BASE="${BASE_ARG:-$(default_base_url)}"
 TS="$(iso_now)"
@@ -53,6 +58,7 @@ cat <<PLANTXT
   cluster    $CLUSTER   gateway $BASE   out $OUT
   순서       preflight -> 프로브 이벤트 재고 적재/티켓 입장 -> 프로브 시작(게이트웨이 3종 + 상태) -> ${BASELINE_S}s 정상 구간
              -> T0 기록 -> kubectl apply(주입) -> 복구 조건 대기(최대 ${TIMEOUT_S}s) -> ${SETTLE_S}s 추가 관측 -> CR 삭제(원상복구) -> mttr_analyze.py
+  주입시점   ${INJECT_WHEN} (canary-delay 계열만 의미: canary-ready=카나리 파드 Ready 확인 뒤 주입 / canary-running=Running 즉시)
   판정       사용자 체감 중단 = T0 이후 첫 실패 ~ 연속 ${CONSEC}회 성공 시작 (outage_s). 구간별 시각은 mttr.json 참조.
 PLANTXT
 if [ "$PLAN" = 1 ] || ! confirm_chaos; then echo "(계획만 출력 — 클러스터 변경 없음. 실행: CONFIRM_CHAOS=yes $0 $EXP)"; exit 0; fi
@@ -139,7 +145,8 @@ case "$EXP" in
   canary-delay|canary-delay-300)
     TRIGGER_TAG="mttr-$TS"
     log "카나리 트리거: Deployment 템플릿에 무해한 어노테이션 추가 (drill.py normal 과 동일 패치)"
-    cp "$CHAOS_DIR/$MANIFEST" "$RENDER" ;;   # 카나리 파드 이름은 트리거 후에 치환
+    cp "$CHAOS_DIR/$MANIFEST" "$RENDER"   # 카나리 파드 이름은 트리거 후에 치환
+    [ -n "${DELAY_MS:-}" ] && { sed -i '' "s/latency: .*/latency: \"${DELAY_MS}ms\"/" "$RENDER"; log "지연 크기 덮어쓰기: ${DELAY_MS}ms (DELAY_MS)"; } ;;
   cnpg-kill) OLD_PRIMARY=$(pg_primary); [ -n "$OLD_PRIMARY" ] || die "primary 조회 실패"; sed "s/__PRIMARY_POD__/$OLD_PRIMARY/" "$CHAOS_DIR/$MANIFEST" > "$RENDER"; KILLED_NOTE="primary=$OLD_PRIMARY" ;;
   redis-kill) OLD_MASTER=$(redis_master_pod); [ -n "$OLD_MASTER" ] || die "redis master 조회 실패"; sed "s/__REDIS_MASTER_POD__/$OLD_MASTER/" "$CHAOS_DIR/$MANIFEST" > "$RENDER"; KILLED_NOTE="master=$OLD_MASTER" ;;
   kafka-kill)
@@ -171,14 +178,17 @@ BASE_FAILS=$(awk -F'\t' '$2 !~ /^(200|201)$/' "$OUT"/probe-gw-*.tsv 2>/dev/null 
 if [ -n "$TRIGGER_TAG" ]; then
   kc -n ticketing patch deployment catalog-search-service --type=json -p "[{\"op\":\"add\",\"path\":\"/spec/template/metadata/annotations/drill.ticketing~1revision\",\"value\":\"$TRIGGER_TAG\"}]" >/dev/null || die "카나리 트리거 실패"
   T_TRIGGER=$(now_ms); echo "canary_trigger_ms=$T_TRIGGER" >> "$OUT/target.txt"
-  # 카나리 파드(안정 RS 와 다른 pod-template-hash)가 Running(아직 Ready 아니어도 됨)이 되면 즉시 지연 주입 — 첫 분석 프로브 전에 걸리도록
+  # 카나리 파드(안정 RS 와 다른 pod-template-hash)가 Ready 가 되면(기본) 지연 주입 — readiness 프로브가 지연 때문에 카나리를 먼저 막는 문제(TS-105) 회피. canary-running 은 옛 방식
   STABLE=$(kc -n ticketing get rollout catalog-search-service -o 'jsonpath={.status.stableRS}')
+  READY_GATE=yes; [ "$INJECT_WHEN" = canary-running ] && READY_GATE=no
+  log "주입 시점 정책: $INJECT_WHEN (Ready 요구=$READY_GATE)"; echo "inject_when=$INJECT_WHEN" >> "$OUT/target.txt"
   CANARY=""; i=0
-  while [ "$i" -lt 120 ] && [ -z "$CANARY" ]; do
-    CANARY=$(kc -n ticketing get pods -l app.kubernetes.io/name=catalog-search-service -o json | jq -r --arg s "$STABLE" '[.items[] | select(.metadata.labels["rollouts-pod-template-hash"] != $s and .status.phase == "Running" and .metadata.deletionTimestamp == null)] | .[0].metadata.name // empty')
+  while [ "$i" -lt 240 ] && [ -z "$CANARY" ]; do
+    CANARY=$(kc -n ticketing get pods -l app.kubernetes.io/name=catalog-search-service -o json | jq -r --arg s "$STABLE" --arg ready "$READY_GATE" '[.items[] | select(.metadata.labels["rollouts-pod-template-hash"] != $s and .status.phase == "Running" and .metadata.deletionTimestamp == null and ($ready == "no" or ((.status.conditions // []) | any(.type == "Ready" and .status == "True"))))] | .[0].metadata.name // empty')
     [ -z "$CANARY" ] && { sleep 0.5; i=$((i + 1)); }
   done
-  [ -n "$CANARY" ] || die "카나리 파드가 Running 이 되지 않음(60s)"
+  [ -n "$CANARY" ] || die "카나리 파드가 조건($INJECT_WHEN)을 만족하지 못함(120s)"
+  [ "$POST_READY_S" != 0 ] && { log "Ready 확인 후 ${POST_READY_S}s 대기 뒤 주입"; echo "post_ready_wait_s=$POST_READY_S" >> "$OUT/target.txt"; sleep "$POST_READY_S"; }
   sed -i '' "s/__CANARY_POD__/$CANARY/" "$RENDER"; echo "canary_pod=$CANARY" >> "$OUT/target.txt"
 fi
 T0=$(now_ms); echo "T0_ms=$T0" >> "$OUT/target.txt"
@@ -218,11 +228,11 @@ kc -n data get pods -o wide > "$OUT/pods-data-after.txt" 2>&1
 kc get events -A --sort-by=.lastTimestamp > "$OUT/events-after.txt" 2>&1
 case "$EXP" in
   canary-delay|canary-delay-300)
-    kc argo rollouts get rollout catalog-search-service -n ticketing --no-color > "$OUT/rollout-get-final.txt" 2>&1
+    kubectl argo rollouts get rollout catalog-search-service -n ticketing --kubeconfig "$KUBECONFIG_FILE" --no-color > "$OUT/rollout-get-final.txt" 2>&1
     kc -n ticketing get analysisrun -o yaml > "$OUT/analysisruns.yaml" 2>&1
     kc -n ticketing logs -l app.kubernetes.io/name=catalog-canary-probe --tail=5 --prefix --ignore-errors > "$OUT/probe-job-logs.txt" 2>&1
-    log "restore: Git(overlay) 상태로 복귀 (drill.py restore)"
-    python3 "$REPO_ROOT/infra/cicd/argo-rollouts/drill.py" restore "$TRIGGER_TAG-restore" "$OUT/drill-restore" > "$OUT/drill-restore.txt" 2>&1 ;;
+    log "restore: 드릴 이전 상태로 복귀 (rollout-restore.sh — Healthy/abort·Degraded 모두 처리, TS-106)"
+    "$SRE_ROOT/scripts/rollout-restore.sh" --cluster "$CLUSTER" --out "$OUT/drill-restore" > "$OUT/drill-restore.txt" 2>&1; echo "restore_rc=$?" >> "$OUT/drill-restore.txt" ;;
 esac
 touch "$STOP"; sleep 2
 python3 -I "$SRE_ROOT/scripts/mttr_analyze.py" --exp "$(echo "$EXP" | sed 's/canary-delay-300/canary-delay/')" --dir "$OUT" --t0 "$T0" --consecutive "$CONSEC" --old-primary "$OLD_PRIMARY" --old-master "$OLD_MASTER" | tee "$OUT/mttr-report.txt"

@@ -1,0 +1,31 @@
+# Experiment 6 (known-limitations 3 재현) — Redis master 를 다른 두 Redis 파드(= 센티널 2개 + 복제본)로부터만 네트워크 분리한다.
+# 클라이언트(ticketing 서비스)는 분리하지 않으므로, 옛 master 는 강등 사실을 모른 채 쓰기를 계속 받을 수 있다
+# (min-replicas-to-write 가 없음 — `redis-cli config get min-replicas-to-write` 로 사전 확인).
+# 가설: 분리 동안 센티널이 새 master 를 승격하고(down-after 5s + 선출), 옛 master 에 붙은 클라이언트의 차감이 분리 해제 후 새 master 에 재동기화되면서 사라진다.
+#       Redisson 이 새 master 로 전환하기 전의 쓰기 창(수 초)이 손실 범위다. 측정: 04 와 같은 보존식(I3) + 분리 중 옛 master 의 dbsize/stock 키 값 비교.
+# 위험/미확인: Chaos Mesh 의 partition 은 파드 netns 안의 iptables + ipset 을 쓴다. Ubuntu 24.04(커널 7.0)에서 chaos-daemon 이미지의 iptables 백엔드(legacy/nft)와
+#   커널 모듈(ip_set, xt_set)이 맞는지는 "미확인 — 실행 시 검증"(PodNetworkChaos 상태/이벤트 확인). Cilium(eBPF) 환경에서의 동작도 공식 문서에 명시가 없다.
+# duration 으로 자동 해제(분리는 반드시 풀려야 한다). 해제 후 옛 master 는 새 master 의 replica 로 재동기화된다.
+# 실행: measure-mttr.sh redis-partition 이 master 와 나머지 파드를 조회해 redis-1, redis-0, redis-2 를 치환한다.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: redis-master-partition
+  namespace: chaos-mesh
+  labels:
+    app.kubernetes.io/name: sre-chaos
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: chaos-experiment
+spec:
+  action: partition
+  mode: all
+  selector:
+    pods:
+      data: ["redis-1"]
+  direction: both
+  target:
+    mode: all
+    selector:
+      pods:
+        data: [redis-0, redis-2]
+  duration: "60s"

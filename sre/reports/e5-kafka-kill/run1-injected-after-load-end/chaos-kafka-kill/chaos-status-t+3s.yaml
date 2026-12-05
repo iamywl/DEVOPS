@@ -1,0 +1,49 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"chaos-mesh.org/v1alpha1","kind":"PodChaos","metadata":{"annotations":{},"labels":{"app.kubernetes.io/component":"chaos-experiment","app.kubernetes.io/name":"sre-chaos","app.kubernetes.io/part-of":"ticketing"},"name":"kafka-broker-kill","namespace":"chaos-mesh"},"spec":{"action":"pod-kill","gracePeriod":0,"mode":"all","selector":{"pods":{"data":["kafka-main-dual-0"]}}}}
+  creationTimestamp: "2026-12-04T16:47:47Z"
+  finalizers:
+  - chaos-mesh/records
+  generation: 6
+  labels:
+    app.kubernetes.io/component: chaos-experiment
+    app.kubernetes.io/name: sre-chaos
+    app.kubernetes.io/part-of: ticketing
+  name: kafka-broker-kill
+  namespace: chaos-mesh
+  resourceVersion: "197747"
+  uid: d3550ad4-7d02-402e-a4c7-f1cea5d77fcc
+spec:
+  action: pod-kill
+  mode: all
+  selector:
+    namespaces:
+    - chaos-mesh
+    pods:
+      data:
+      - kafka-main-dual-0
+status:
+  conditions:
+  - status: "True"
+    type: AllInjected
+  - status: "False"
+    type: AllRecovered
+  - status: "False"
+    type: Paused
+  - status: "True"
+    type: Selected
+  experiment:
+    containerRecords:
+    - events:
+      - operation: Apply
+        timestamp: "2026-12-04T16:47:47Z"
+        type: Succeeded
+      id: data/kafka-main-dual-0
+      injectedCount: 1
+      phase: Injected
+      recoveredCount: 0
+      selectorKey: .
+    desiredPhase: Run

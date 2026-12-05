@@ -1,0 +1,164 @@
+LAST SEEN   TYPE      REASON                 OBJECT                                            MESSAGE
+7h18m       Normal    Killing                pod/redis-1                                       Container redis definition changed, will be restarted
+7h18m       Normal    Killing                pod/redis-1                                       Container sentinel definition changed, will be restarted
+7h18m       Normal    Pulling                pod/redis-1                                       Pulling image "gcr.io/google-containers/pause:latest"
+7h18m       Warning   Unhealthy              pod/redis-1                                       Readiness probe errored and resulted in unknown state: rpc error: code = Unknown desc = failed to exec in container: container is in CONTAINER_EXITED state
+7h18m       Warning   Unhealthy              pod/redis-1                                       Readiness probe errored and resulted in unknown state: rpc error: code = Unknown desc = failed to exec in container: container is in CONTAINER_EXITED state
+7h18m       Normal    Pulled                 pod/redis-1                                       Successfully pulled image "gcr.io/google-containers/pause:latest" in 5.927s (5.927s including waiting). Image size: 72335 bytes.
+7h18m       Warning   Unhealthy              pod/redis-1                                       Liveness probe errored and resulted in unknown state: rpc error: code = Unknown desc = failed to exec in container: container is in CONTAINER_EXITED state
+7h18m       Warning   Unhealthy              pod/redis-1                                       Liveness probe errored and resulted in unknown state: rpc error: code = Unknown desc = failed to exec in container: container is in CONTAINER_EXITED state
+7h18m       Warning   BackOff                pod/redis-1                                       Back-off restarting failed container sentinel in pod redis-1_data(f9d168ec-a56b-4061-be3d-07564819c0c4)
+7h18m       Warning   BackOff                pod/redis-1                                       Back-off restarting failed container redis in pod redis-1_data(f9d168ec-a56b-4061-be3d-07564819c0c4)
+7h18m       Warning   Failed                 pod/redis-1                                       Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+7h18m       Normal    Pulled                 pod/redis-1                                       Container image "gcr.io/google-containers/pause:latest" already present on machine and can be accessed by the pod
+7h18m       Warning   Failed                 pod/redis-1                                       Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+7h18m       Normal    Pulled                 pod/redis-1                                       Container image "gcr.io/google-containers/pause:latest" already present on machine and can be accessed by the pod
+7h18m       Normal    Pulled                 pod/redis-1                                       Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+7h18m       Normal    Pulled                 pod/redis-1                                       Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+7h18m       Normal    Created                pod/redis-1                                       Container created
+7h18m       Normal    Started                pod/redis-1                                       Container started
+7h18m       Normal    Created                pod/redis-1                                       Container created
+7h18m       Normal    Started                pod/redis-1                                       Container started
+7h16m       Normal    Killing                pod/redis-2                                       Container redis definition changed, will be restarted
+7h16m       Warning   Failed                 pod/redis-2                                       Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+60m         Normal    SandboxChanged         pod/pg-main-1                                     Pod sandbox changed, it will be killed and re-created.
+60m         Normal    SandboxChanged         pod/redis-0                                       Pod sandbox changed, it will be killed and re-created.
+60m         Normal    SandboxChanged         pod/kafka-main-dual-2                             Pod sandbox changed, it will be killed and re-created.
+60m         Normal    SandboxChanged         pod/kafka-main-entity-operator-78f5d59cb6-55z4p   Pod sandbox changed, it will be killed and re-created.
+60m         Normal    SandboxChanged         pod/pg-main-3                                     Pod sandbox changed, it will be killed and re-created.
+60m         Normal    SandboxChanged         pod/kafka-main-dual-0                             Pod sandbox changed, it will be killed and re-created.
+60m         Normal    SandboxChanged         pod/redis-2                                       Pod sandbox changed, it will be killed and re-created.
+59m         Normal    SandboxChanged         pod/kafka-main-dual-1                             Pod sandbox changed, it will be killed and re-created.
+59m         Normal    SandboxChanged         pod/redis-1                                       Pod sandbox changed, it will be killed and re-created.
+59m         Normal    SandboxChanged         pod/pg-main-2                                     Pod sandbox changed, it will be killed and re-created.
+59m         Normal    Pulled                 pod/kafka-main-dual-1                             Container image "quay.io/strimzi/kafka:1.3.1-kafka-4.3.2" already present on machine and can be accessed by the pod
+59m         Normal    Pulled                 pod/kafka-main-dual-2                             Container image "quay.io/strimzi/kafka:1.3.1-kafka-4.3.2" already present on machine and can be accessed by the pod
+59m         Normal    Created                pod/kafka-main-dual-2                             Container created
+59m         Normal    Started                pod/kafka-main-dual-1                             Container started
+59m         Normal    Started                pod/kafka-main-dual-2                             Container started
+59m         Normal    Created                pod/kafka-main-dual-1                             Container created
+59m         Normal    Pulled                 pod/kafka-main-dual-0                             Container image "quay.io/strimzi/kafka:1.3.1-kafka-4.3.2" already present on machine and can be accessed by the pod
+59m         Normal    Created                pod/kafka-main-dual-0                             Container created
+59m         Normal    Pulled                 pod/kafka-main-entity-operator-78f5d59cb6-55z4p   Container image "quay.io/strimzi/operator:1.3.1" already present on machine and can be accessed by the pod
+59m         Normal    Created                pod/kafka-main-entity-operator-78f5d59cb6-55z4p   Container created
+59m         Normal    Started                pod/kafka-main-dual-0                             Container started
+59m         Normal    Created                pod/redis-0                                       Container created
+59m         Normal    Started                pod/kafka-main-entity-operator-78f5d59cb6-55z4p   Container started
+59m         Normal    Pulled                 pod/redis-0                                       Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+59m         Normal    Pulled                 pod/pg-main-1                                     Container image "ghcr.io/cloudnative-pg/cloudnative-pg:1.30.2" already present on machine and can be accessed by the pod
+59m         Normal    Created                pod/pg-main-1                                     Container created
+59m         Normal    Started                pod/pg-main-1                                     Container started
+59m         Normal    Started                pod/redis-0                                       Container started
+59m         Normal    Pulled                 pod/redis-2                                       Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+59m         Normal    Pulled                 pod/pg-main-1                                     Container image "ghcr.io/cloudnative-pg/plugin-barman-cloud-sidecar:v0.16.0" already present on machine and can be accessed by the pod
+59m         Normal    Created                pod/redis-2                                       Container created
+59m         Normal    Created                pod/pg-main-1                                     Container created
+59m         Normal    Pulled                 pod/pg-main-3                                     Container image "ghcr.io/cloudnative-pg/cloudnative-pg:1.30.2" already present on machine and can be accessed by the pod
+59m         Normal    Started                pod/pg-main-1                                     Container started
+59m         Normal    Started                pod/redis-2                                       Container started
+59m         Normal    Created                pod/pg-main-3                                     Container created
+59m         Normal    Pulled                 pod/redis-0                                       Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+59m         Normal    Started                pod/pg-main-3                                     Container started
+59m         Normal    Pulled                 pod/redis-0                                       Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+59m         Normal    Started                pod/redis-0                                       Container started
+59m         Normal    Created                pod/pg-main-3                                     Container created
+59m         Normal    Pulled                 pod/pg-main-3                                     Container image "ghcr.io/cloudnative-pg/plugin-barman-cloud-sidecar:v0.16.0" already present on machine and can be accessed by the pod
+59m         Normal    Created                pod/pg-main-1                                     Container created
+59m         Normal    Pulled                 pod/redis-2                                       Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+59m         Normal    Pulled                 pod/pg-main-1                                     Container image "ghcr.io/cloudnative-pg/postgresql:17.11" already present on machine and can be accessed by the pod
+59m         Normal    Started                pod/pg-main-3                                     Container started
+59m         Normal    Started                pod/redis-0                                       Container started
+59m         Normal    Started                pod/pg-main-1                                     Container started
+59m         Normal    Created                pod/redis-2                                       Container created
+59m         Normal    Pulled                 pod/pg-main-3                                     Container image "ghcr.io/cloudnative-pg/postgresql:17.11" already present on machine and can be accessed by the pod
+59m         Normal    Created                pod/redis-2                                       Container created
+59m         Normal    Started                pod/redis-2                                       Container started
+59m         Normal    Pulled                 pod/redis-2                                       Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+59m         Normal    Started                pod/redis-2                                       Container started
+59m         Normal    Created                pod/pg-main-3                                     Container created
+59m         Normal    Pulled                 pod/pg-main-2                                     Container image "ghcr.io/cloudnative-pg/cloudnative-pg:1.30.2" already present on machine and can be accessed by the pod
+59m         Normal    Started                pod/pg-main-3                                     Container started
+59m         Normal    Pulled                 pod/redis-1                                       Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+59m         Normal    Created                pod/pg-main-2                                     Container created
+59m         Warning   Unhealthy              pod/pg-main-1                                     Readiness probe failed: HTTP probe failed with statuscode: 500
+59m         Normal    Created                pod/redis-1                                       Container created
+59m         Normal    Started                pod/pg-main-2                                     Container started
+59m         Normal    Started                pod/redis-1                                       Container started
+59m         Normal    Created                pod/pg-main-2                                     Container created
+59m         Warning   Unhealthy              pod/kafka-main-dual-2                             Readiness probe failed:   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current...
+59m         Normal    Pulled                 pod/pg-main-2                                     Container image "ghcr.io/cloudnative-pg/plugin-barman-cloud-sidecar:v0.16.0" already present on machine and can be accessed by the pod
+59m         Normal    Created                pod/redis-1                                       Container created
+59m         Normal    Pulled                 pod/redis-1                                       Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+59m         Warning   Unhealthy              pod/pg-main-3                                     Readiness probe failed: HTTP probe failed with statuscode: 500
+59m         Normal    Started                pod/pg-main-2                                     Container started
+59m         Warning   Unhealthy              pod/kafka-main-dual-1                             Readiness probe failed:   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current...
+59m         Normal    Started                pod/redis-1                                       Container started
+59m         Normal    Pulled                 pod/redis-1                                       Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+59m         Normal    Created                pod/redis-1                                       Container created
+59m         Normal    Pulled                 pod/pg-main-2                                     Container image "ghcr.io/cloudnative-pg/postgresql:17.11" already present on machine and can be accessed by the pod
+59m         Normal    Started                pod/pg-main-2                                     Container started
+59m         Normal    Created                pod/pg-main-2                                     Container created
+59m         Normal    Started                pod/redis-1                                       Container started
+59m         Warning   Unhealthy              pod/pg-main-2                                     Startup probe failed: Get "https://10.40.3.151:8000/startupz": dial tcp 10.40.3.151:8000: connect: connection refused
+59m         Warning   Unhealthy              pod/kafka-main-dual-0                             Readiness probe failed:   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current...
+58m         Warning   Unhealthy              pod/kafka-main-dual-2                             Readiness probe failed:   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current...
+58m         Warning   Unhealthy              pod/kafka-main-dual-1                             Readiness probe failed:   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current...
+58m         Warning   Unhealthy              pod/kafka-main-dual-0                             Readiness probe failed:   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current...
+58m         Warning   Unhealthy              pod/kafka-main-entity-operator-78f5d59cb6-55z4p   Startup probe failed: Get "http://10.40.0.216:8080/healthy": dial tcp 10.40.0.216:8080: connect: connection refused
+14m         Normal    TaintManagerEviction   pod/kafka-main-dual-1                             Marking for deletion Pod data/kafka-main-dual-1
+14m         Normal    TaintManagerEviction   pod/redis-1                                       Marking for deletion Pod data/redis-1
+14m         Normal    TaintManagerEviction   pod/pg-main-2                                     Marking for deletion Pod data/pg-main-2
+14m         Normal    FailingOver            cluster/pg-main                                   Current primary isn't healthy, initiating a failover from pg-main-2
+14m         Normal    FailoverTarget         cluster/pg-main                                   Failing over from pg-main-2 to pg-main-1
+12m         Normal    Killing                pod/redis-1                                       Stopping container sentinel
+12m         Normal    Killing                pod/redis-1                                       Stopping container redis
+12m         Normal    Killing                pod/pg-main-2                                     Stopping container plugin-barman-cloud
+12m         Warning   FailedScheduling       pod/kafka-main-dual-1                             0/4 nodes are available: 2 node(s) didn't match PersistentVolume's node affinity, 2 node(s) had untolerated taint(s). no new claims to deallocate, preemption: 0/4 nodes are available: 4 Preemption is not helpful for scheduling.
+12m         Warning   FailedScheduling       pod/pg-main-2                                     0/4 nodes are available: 2 node(s) didn't match PersistentVolume's node affinity, 2 node(s) had untolerated taint(s). no new claims to deallocate, preemption: 0/4 nodes are available: 4 Preemption is not helpful for scheduling.
+12m         Warning   Unhealthy              pod/redis-1                                       Readiness probe errored and resulted in unknown state: rpc error: code = Unknown desc = failed to exec in container: container is in CONTAINER_EXITED state
+12m         Normal    SuccessfulCreate       statefulset/redis                                 Create Pod redis-1 in StatefulSet redis successful
+12m         Warning   FailedScheduling       pod/redis-1                                       0/4 nodes are available: 2 node(s) didn't match PersistentVolume's node affinity, 2 node(s) had untolerated taint(s). no new claims to deallocate, preemption: 0/4 nodes are available: 4 Preemption is not helpful for scheduling.
+12m         Normal    Scheduled              pod/kafka-main-dual-1                             Successfully assigned data/kafka-main-dual-1 to prod-w3
+12m         Normal    Scheduled              pod/redis-1                                       Successfully assigned data/redis-1 to prod-w3
+12m         Normal    Scheduled              pod/pg-main-2                                     Successfully assigned data/pg-main-2 to prod-w3
+12m         Normal    Pulled                 pod/pg-main-2                                     Container image "ghcr.io/cloudnative-pg/cloudnative-pg:1.30.2" already present on machine and can be accessed by the pod
+12m         Normal    Pulled                 pod/redis-1                                       Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+12m         Normal    Created                pod/redis-1                                       Container created
+12m         Normal    Started                pod/pg-main-2                                     Container started
+12m         Normal    Started                pod/redis-1                                       Container started
+12m         Normal    Created                pod/pg-main-2                                     Container created
+12m         Normal    Started                pod/redis-1                                       Container started
+12m         Normal    Started                pod/redis-1                                       Container started
+12m         Normal    Created                pod/redis-1                                       Container created
+12m         Normal    Pulled                 pod/redis-1                                       Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+12m         Normal    Pulled                 pod/redis-1                                       Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+12m         Normal    Created                pod/redis-1                                       Container created
+12m         Normal    Pulled                 pod/pg-main-2                                     Container image "ghcr.io/cloudnative-pg/plugin-barman-cloud-sidecar:v0.16.0" already present on machine and can be accessed by the pod
+12m         Normal    Created                pod/pg-main-2                                     Container created
+12m         Normal    Started                pod/pg-main-2                                     Container started
+12m         Normal    TaintManagerEviction   pod/redis-1                                       Cancelling deletion of Pod data/redis-1
+12m         Normal    TaintManagerEviction   pod/pg-main-2                                     Cancelling deletion of Pod data/pg-main-2
+12m         Normal    TaintManagerEviction   pod/kafka-main-dual-1                             Cancelling deletion of Pod data/kafka-main-dual-1
+12m         Normal    Created                pod/pg-main-2                                     Container created
+12m         Normal    Started                pod/pg-main-2                                     Container started
+12m         Normal    Pulled                 pod/pg-main-2                                     Container image "ghcr.io/cloudnative-pg/postgresql:17.11" already present on machine and can be accessed by the pod
+7m51s       Warning   BackOff                pod/kafka-main-dual-1                             Back-off restarting failed container kafka in pod kafka-main-dual-1_data(495fd2ae-a872-492c-9a94-225fe1d0754a)
+2m2s        Normal    Pulled                 pod/kafka-main-dual-1                             Container image "quay.io/strimzi/kafka:1.3.1-kafka-4.3.2" already present on machine and can be accessed by the pod
+2m2s        Normal    Created                pod/kafka-main-dual-1                             Container created
+2m1s        Normal    Started                pod/kafka-main-dual-1                             Container started
+100s        Warning   Unhealthy              pod/kafka-main-dual-1                             Readiness probe failed:   % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current...
+33s         Normal    Killing                pod/redis-0                                       Container redis definition changed, will be restarted
+20s         Normal    Killing                pod/redis-0                                       Container sentinel definition changed, will be restarted
+19s         Normal    Pulling                pod/redis-0                                       Pulling image "gcr.io/google-containers/pause:latest"
+19s         Warning   Unhealthy              pod/redis-0                                       Liveness probe errored and resulted in unknown state: rpc error: code = Unknown desc = failed to exec in container: container is in CONTAINER_EXITED state
+18s         Warning   Unhealthy              pod/redis-0                                       Readiness probe errored and resulted in unknown state: rpc error: code = Unknown desc = failed to exec in container: container is in CONTAINER_EXITED state
+15s         Warning   Unhealthy              pod/redis-0                                       Readiness probe errored and resulted in unknown state: rpc error: code = Unknown desc = failed to exec in container: container is in CONTAINER_EXITED state
+15s         Normal    Pulled                 pod/redis-0                                       Successfully pulled image "gcr.io/google-containers/pause:latest" in 4.664s (4.664s including waiting). Image size: 72335 bytes.
+4s          Normal    Pulled                 pod/redis-0                                       Container image "gcr.io/google-containers/pause:latest" already present on machine and can be accessed by the pod
+4s          Normal    Created                pod/redis-0                                       Container created
+4s          Normal    Pulled                 pod/redis-0                                       Container image "gcr.io/google-containers/pause:latest" already present on machine and can be accessed by the pod
+4s          Warning   Failed                 pod/redis-0                                       Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+4s          Warning   Failed                 pod/redis-0                                       Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+4s          Normal    Created                pod/redis-0                                       Container created
+3s          Warning   BackOff                pod/redis-0                                       Back-off restarting failed container sentinel in pod redis-0_data(ebb7e526-48b1-424a-88ca-36e079193d5e)
+2s          Warning   BackOff                pod/redis-0                                       Back-off restarting failed container redis in pod redis-0_data(ebb7e526-48b1-424a-88ca-36e079193d5e)

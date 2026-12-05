@@ -1,0 +1,2 @@
+k6_exit=99  (0=임계값 모두 통과, 99=임계값 위반)
+verify_exit=NA  (0=PASS, 1=FAIL, NA=미실행)

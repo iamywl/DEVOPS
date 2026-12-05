@@ -1,0 +1,1 @@
+Rollout 이 Healthy 가 아님: Degraded RolloutAborted: Rollout aborted update to revision 32: Background analysis phase error/failed: Metric "canary-http-probe" assessed Failed due to failed (1) > failureLimit (0)

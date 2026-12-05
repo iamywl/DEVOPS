@@ -1,0 +1,7 @@
+## inventory-lock-service-6dbf48755-6849x
+inventory_redis_master_switch_total{application="inventory-lock-service"} 2.0
+## inventory-lock-service-6dbf48755-kz5hf
+inventory_redis_master_switch_total{application="inventory-lock-service"} 2.0
+inventory_stock_rebuilt_total{application="inventory-lock-service",mode="clamp"} 1.0
+## inventory-lock-service-6dbf48755-lz5j9
+inventory_redis_master_switch_total{application="inventory-lock-service"} 1.0

@@ -1,0 +1,48 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"chaos-mesh.org/v1alpha1","kind":"PodChaos","metadata":{"annotations":{},"labels":{"app.kubernetes.io/component":"chaos-experiment","app.kubernetes.io/name":"sre-chaos","app.kubernetes.io/part-of":"ticketing"},"name":"was-kill-order-payment","namespace":"chaos-mesh"},"spec":{"action":"pod-kill","gracePeriod":0,"mode":"one","selector":{"labelSelectors":{"app.kubernetes.io/name":"order-payment-service"},"namespaces":["ticketing"]}}}
+  creationTimestamp: "2026-12-04T15:35:36Z"
+  finalizers:
+  - chaos-mesh/records
+  generation: 6
+  labels:
+    app.kubernetes.io/component: chaos-experiment
+    app.kubernetes.io/name: sre-chaos
+    app.kubernetes.io/part-of: ticketing
+  name: was-kill-order-payment
+  namespace: chaos-mesh
+  resourceVersion: "169426"
+  uid: 90a9b595-fbef-4408-b970-f6cee8888e0e
+spec:
+  action: pod-kill
+  mode: one
+  selector:
+    labelSelectors:
+      app.kubernetes.io/name: order-payment-service
+    namespaces:
+    - ticketing
+status:
+  conditions:
+  - status: "False"
+    type: Paused
+  - status: "True"
+    type: Selected
+  - status: "True"
+    type: AllInjected
+  - status: "False"
+    type: AllRecovered
+  experiment:
+    containerRecords:
+    - events:
+      - operation: Apply
+        timestamp: "2026-12-04T15:35:36Z"
+        type: Succeeded
+      id: ticketing/order-payment-service-66446455d7-46n5r
+      injectedCount: 1
+      phase: Injected
+      recoveredCount: 0
+      selectorKey: .
+    desiredPhase: Run

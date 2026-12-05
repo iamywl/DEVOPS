@@ -1,0 +1,23 @@
+PASS data.pods.ready: 10/10 Ready
+PASS cnpg.ready-instances: 3
+PASS cnpg.phase: Cluster in healthy state
+PASS cnpg.primary: pg-main-1
+PASS cnpg.replication.streaming: 2
+PASS cnpg.replication.synchronous: 2
+PASS cnpg.databases: 5
+PASS cnpg.roles: 5
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+PASS cnpg.ro-endpoints: 2
+PASS cnpg.continuous-archiving: True
+PASS redis.sentinel.master: redis-1.redis-headless.data.svc.cluster.local
+PASS redis.sentinel.flags: master
+PASS redis.sentinel.known-replicas: 2
+PASS redis.sentinel.other-sentinels: 2
+PASS redis.master.connected-replicas: 2
+PASS redis.maxmemory-policy: noeviction
+PASS redis.write-read: ok
+PASS kafka.topics: 13/13 present with expected partitions/RF (main 12/3, retry+dlq 3/3)
+PASS kafka.kafkatopic-cr.ready: all Ready
+PASS kafka.roundtrip.order.paid: produced and consumed verify-gate1-1796413990-73154 (partition 10 from offset 3698)
+PASS kafka.under-replicated-partitions: 0
+RESULT PASS (prod)

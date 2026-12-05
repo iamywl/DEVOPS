@@ -1,0 +1,4 @@
+since=2026-12-04T15:29:31Z
+threaddump_pod=inventory-lock-service-7787c5c68c-gd27h at=1796398222638
+run_load_rc=1
+raw_dir=raw/20261205T002931-02

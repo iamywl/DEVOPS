@@ -1,0 +1,5 @@
+master_before=redis-0
+T0_ms=1796413298526
+applied_ms=1796413298731
+run_load_rc=1
+raw_dir=raw/20261205T044118-02

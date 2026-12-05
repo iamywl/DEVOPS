@@ -1,0 +1,11 @@
+INFO orders by status: PAID=108
+PASS I1 oversell: PAID 수량 합(108) <= 초기 재고: 108 <= 100000
+PASS I2 redis 잔여 재고 >= 0: 99951
+FAIL I3 보존 깨짐: redis(99951) + PAID(108) + hold(0) = 100059 != 초기(100000); 차이 59 (양수=되살아난 재고/사라진 차감, 음수=사라진 재고(미판매))
+PASS I4a 재고 DB sold_quantity = PAID 수량 합: 108
+PASS I4b 재고 DB sold(108) <= total(100000)
+PASS I4c 확정 예약(CONFIRMED) 수량 합 = PAID 수량 합: 108
+PASS I4d 확정됐지만 PAID 가 아닌 예약(환불됐는데 좌석은 팔림 — known-limitations 5): 0
+PASS I4e PAID 인데 확정 기록이 없는 예약: 0
+SUMMARY oversell=0 duplicate_charge_rows=0 ledger_diff=0.00 redis_conservation_delta=59
+RESULT FAIL

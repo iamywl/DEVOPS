@@ -134,6 +134,13 @@ N_CONF_NOT_PAID=$(comm -13 "$TMP/paid_resv.txt" "$TMP/conf_resv.txt" | wc -l | t
 N_PAID_NOT_CONF=$(comm -23 "$TMP/paid_resv.txt" "$TMP/conf_resv.txt" | wc -l | tr -d ' ')
 eq "I4d 확정됐지만 PAID 가 아닌 예약(환불됐는데 좌석은 팔림 — known-limitations 5)" 0 "$N_CONF_NOT_PAID"
 eq "I4e PAID 인데 확정 기록이 없는 예약" 0 "$N_PAID_NOT_CONF"
+# 0.2.1 버킷화: inventory_item 은 집계 뷰. 버킷 테이블 직접 확인(Σcapacity=total, Σsold=PAID 수량, sold<=capacity 위반 버킷 0)
+IFS='|' read -r BK_N BK_CAP BK_SOLD BK_OVER <<EOF2
+$(psql_db inventory "select count(*), coalesce(sum(capacity),0), coalesce(sum(sold),0), count(*) filter (where sold>capacity) from inventory_bucket where event_id='$EVENT' and sku='$SKU'")
+EOF2
+eq "I4f 버킷 Σcapacity = total_quantity (버킷 ${BK_N}개)" "${INV_TOTAL:-0}" "${BK_CAP:-0}"
+eq "I4g 버킷 Σsold = PAID 수량 합" "$PAID_QTY" "${BK_SOLD:-0}"
+eq "I4h sold > capacity 인 버킷" 0 "${BK_OVER:-0}"
 
 # ---------------------------------------------------------------- 결제
 IFS='|' read -r PAY_OK_PAID PAY_OK_NOTPAID PAY_INIT <<EOF2

@@ -1,0 +1,34 @@
+# Experiment 2 — catalog 카나리 파드에 네트워크 지연 주입 -> Argo Rollouts 분석(p95 > 1s) 실패 -> 자동 롤백.
+# 프로브 로직(infra/k8s/components/rollouts-canary/analysis-template.yaml): 카나리 Service 로 GET /api/catalog/events 8회(0.5s 간격, curl -m 3),
+#   비-200 비율 <= 10% 그리고 p95(8개 중 최댓값) <= 1.0s 여야 통과. failureLimit 0 -> 한 번이라도 실패하면 Rollout abort.
+# 지연 크기 결정(읽기 + 추론, 실측으로 확인 필요):
+#   netem 은 카나리 파드의 "송신" 패킷에 지연을 건다. curl 이 보는 시간은 SYN-ACK(+D) + 응답 패킷(+D) = 약 2D, 거기에 카나리가
+#   Redis 를 조회할 때 요청 패킷이 +D 씩(왕복 k 회면 +kD) 더해진다. 즉 time_total ~ (2 + k) x D.
+#   * 300ms: 0.6s(k=0) ~ 0.9s(k=1) -> 임계 1.0s 를 못 넘을 가능성이 높다 (옛 에이전트 정의의 300ms 는 롤백을 못 일으킬 수 있음 = "대조군" 02b)
+#   * 700ms: 1.4s(k=0) 이상 -> 임계 초과. 3초 curl 타임아웃 이전이라 "p95 초과" 로 실패한다. kubelet readiness/liveness 프로브(timeoutSeconds 3)는 응답이 약 2D(+kD) = 1.4~2.1s 라 통과해 파드는 Ready 를 유지할 것으로 추정(미검증).
+# 카나리 파드는 롤아웃 때마다 이름이 바뀐다 -> measure-mttr.sh canary-delay 가 catalog-search-service-57f8c8449d-jxgjz 를 실제 이름으로 치환해 적용한다.
+# duration: 지연이 자동 해제되도록 안전장치(롤백으로 파드가 사라져도 CR 이 남지 않게).
+# MTTR 정의:
+#   T0 = 지연 주입 시각. 롤백 감지 = Rollout status.abort==true 또는 AnalysisRun Failed 시각. 롤백 완료 = 카나리 파드 0개 + stable readyReplicas == replicas.
+#   "자동 롤백 < 60s"(DEVELOPMENT_PLAN §2 목표, 미검증) 는 T0(주입) -> 롤백 완료 로 판정하고, 카나리 배포 시작 -> 롤백 완료 도 함께 기록한다.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: net-delay-canary-700ms
+  namespace: chaos-mesh
+  labels:
+    app.kubernetes.io/name: sre-chaos
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: chaos-experiment
+spec:
+  action: delay
+  mode: all
+  selector:
+    pods:
+      ticketing: ["catalog-search-service-57f8c8449d-jxgjz"]
+  direction: to
+  delay:
+    latency: "450ms"
+    jitter: "0ms"
+    correlation: "0"
+  duration: "180s"

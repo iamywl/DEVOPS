@@ -1,0 +1,1 @@
+pods before run (verified 03:38 by kubectl get pods: all 3/3/3/2/3/3/2 = HPA min); the pre-run snapshot command failed (shell quoting), post snapshots taken after run

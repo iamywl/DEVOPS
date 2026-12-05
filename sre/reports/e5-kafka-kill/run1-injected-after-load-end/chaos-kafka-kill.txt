@@ -1,0 +1,44 @@
+== measure-mttr plan: kafka-kill
+  manifest   sre/chaos/05-kafka-broker-kill.yaml  (CR podchaos/kafka-broker-kill in ns chaos-mesh)
+  cluster    prod   gateway http://192.168.67.33:30880   out /Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261205T014700-02/chaos-kafka-kill
+  순서       preflight -> 프로브 이벤트 재고 적재/티켓 입장 -> 프로브 시작(게이트웨이 3종 + 상태) -> 20s 정상 구간
+             -> T0 기록 -> kubectl apply(주입) -> 복구 조건 대기(최대 180s) -> 30s 추가 관측 -> CR 삭제(원상복구) -> mttr_analyze.py
+  판정       사용자 체감 중단 = T0 이후 첫 실패 ~ 연속 5회 성공 시작 (outage_s). 구간별 시각은 mttr.json 참조.
+target: broker=kafka-main-dual-0 (관측 exec 는 kafka-main-dual-1)
+01:47:27 baseline 20s (정상 구간 프로브)
+01:47:47 INJECT kafka-kill (podchaos/kafka-broker-kill) T0=1796402867251
+01:47:50 복구 조건 대기 (최대 180s)
+01:48:04 recovery_condition_met=yes (waited 14s)
+{
+ "experiment": "kafka-kill",
+ "t0_epoch_ms": 1796402867251,
+ "consecutive_ok_required": 5,
+ "gw_catalog_read": {
+  "probes_after_t0": 46,
+  "codes_after_t0": {
+   "200": 46
+  },
+  "user_visible_failure": false
+ },
+ "gw_order_write": {
+  "probes_after_t0": 40,
+  "codes_after_t0": {
+   "201": 40
+  },
+  "user_visible_failure": false
+ },
+ "gw_queue_enter": {
+  "probes_after_t0": 46,
+  "codes_after_t0": {
+   "200": 46
+  },
+  "user_visible_failure": false
+ },
+ "kafka": {
+  "under_replicated_first_seen_after_t0_s": 7.63,
+  "isr_restored_after_t0_s": 16.49,
+  "outbox_unsent_peak": 2,
+  "outbox_drained_after_t0_s": null
+ }
+}
+결과 디렉토리: /Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261205T014700-02/chaos-kafka-kill  (사후 정합성은 verify-invariants.sh 로 별도 확인)

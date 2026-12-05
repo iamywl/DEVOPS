@@ -1,0 +1,25 @@
+# Experiment 5 — 주문 부하 중 Kafka 브로커 1개 강제 종료 (KRaft dual-role 3 브로커, min.insync.replicas 2, RF 3, producer acks=all).
+# 가설: 브로커 1개 손실은 ISR 2 로 쓰기가 계속되고(리더 재선출 동안 일시 지연), Outbox 릴레이가 재시도해 이벤트 유실이 없다.
+#       릴레이는 묶음을 먼저 send 한 뒤 확인을 기다리므로(known-limitations 6) 실패 시 순서가 바뀔 수 있다 — 원장/감사는 독립 처리라 오류 없음을 확인.
+#       검증은 verify-invariants: I7(outbox 미발송 0), I8(컨슈머 lag 0), I6a~f(원장·감사 건수), I9(DLQ 증분; --allow-dlq).
+# 실행: measure-mttr.sh kafka-kill 이 죽일 브로커(기본 kafka-main-dual-0)를 kafka-main-dual-0 로 치환. 관측용 exec 는 다른 브로커(dual-1)로 한다.
+# MTTR 정의:
+#   T0 = apply 직전.  T_isr = under-replicated + offline 파티션이 0 으로 돌아온 첫 시각(3s 폴링)  -> 복제 복구
+#   T_outbox = orders DB outbox 미발송(sent_at is null) 수가 0 으로 돌아온 시각 -> 이벤트 경로 복구   (Kafka 장애 중에는 쌓이고, 복구 후 비워진다)
+#   T_lag = 세 컨슈머 그룹 lag 합이 0 으로 돌아온 시각
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  name: kafka-broker-kill
+  namespace: chaos-mesh
+  labels:
+    app.kubernetes.io/name: sre-chaos
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: chaos-experiment
+spec:
+  action: pod-kill
+  mode: all
+  gracePeriod: 0
+  selector:
+    pods:
+      data: ["kafka-main-dual-0"]

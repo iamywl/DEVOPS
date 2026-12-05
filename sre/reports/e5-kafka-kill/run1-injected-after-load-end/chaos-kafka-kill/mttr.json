@@ -1,0 +1,32 @@
+{
+ "experiment": "kafka-kill",
+ "t0_epoch_ms": 1796402867251,
+ "consecutive_ok_required": 5,
+ "gw_catalog_read": {
+  "probes_after_t0": 46,
+  "codes_after_t0": {
+   "200": 46
+  },
+  "user_visible_failure": false
+ },
+ "gw_order_write": {
+  "probes_after_t0": 40,
+  "codes_after_t0": {
+   "201": 40
+  },
+  "user_visible_failure": false
+ },
+ "gw_queue_enter": {
+  "probes_after_t0": 46,
+  "codes_after_t0": {
+   "200": 46
+  },
+  "user_visible_failure": false
+ },
+ "kafka": {
+  "under_replicated_first_seen_after_t0_s": 7.63,
+  "isr_restored_after_t0_s": 16.49,
+  "outbox_unsent_peak": 2,
+  "outbox_drained_after_t0_s": null
+ }
+}

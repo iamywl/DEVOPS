@@ -1,0 +1,24 @@
+# Experiment 2b (대조군) — 02 와 같지만 지연 300ms. 계획서/에이전트 정의의 "300ms 지연" 을 그대로 재현해
+# "300ms 로는 p95 임계(1s)를 넘지 못해 롤백이 일어나지 않는다" 는 가설(02 머리말의 추론)을 실험으로 확인/반증한다.
+# 롤백이 안 일어나면 카나리는 정상 승격되므로 시험 후 `drill.py restore` 로 Git 상태(overlay)에 맞춘다.
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  name: net-delay-canary-300ms
+  namespace: chaos-mesh
+  labels:
+    app.kubernetes.io/name: sre-chaos
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: chaos-experiment
+spec:
+  action: delay
+  mode: all
+  selector:
+    pods:
+      ticketing: ["catalog-search-service-7575969696-g29pd"]
+  direction: to
+  delay:
+    latency: "300ms"
+    jitter: "0ms"
+    correlation: "0"
+  duration: "180s"

@@ -1,0 +1,1 @@
+2026-12-05 02:05 수동 복구: 중단(Degraded/abort)된 Rollout 이라 drill.py restore 가 거부됨 -> Deployment 템플릿에서 drill.ticketing/revision 어노테이션 제거(kubectl patch) -> Rollout Healthy 확인

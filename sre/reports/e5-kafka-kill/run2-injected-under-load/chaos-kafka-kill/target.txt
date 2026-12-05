@@ -1,0 +1,4 @@
+target: broker=kafka-main-dual-0 (관측 exec 는 kafka-main-dual-1)
+T0_ms=1796402989729
+applied_ms=1796402989920 apply_rc=0
+recovery_condition_met=yes waited_s=68

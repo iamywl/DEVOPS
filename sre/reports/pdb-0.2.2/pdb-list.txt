@@ -1,0 +1,8 @@
+NAME                        MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+catalog-search-service      2               N/A               1                     14h
+edge-gateway                2               N/A               1                     14h
+inventory-lock-service      2               N/A               1                     14h
+notification-audit-worker   1               N/A               1                     14h
+order-payment-service       2               N/A               0                     14h
+queue-service               2               N/A               1                     14h
+settlement-ledger-service   1               N/A               1                     14h

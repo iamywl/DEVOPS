@@ -1,0 +1,4 @@
+target: isolated master=redis-1 from redis-0, redis-2
+T0_ms=1796398778099
+applied_ms=1796398778293 apply_rc=0
+recovery_condition_met=yes waited_s=72

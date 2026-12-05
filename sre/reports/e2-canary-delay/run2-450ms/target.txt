@@ -1,0 +1,6 @@
+target: n/a
+canary_trigger_ms=1796403663780
+canary_pod=catalog-search-service-57f8c8449d-jxgjz
+T0_ms=1796403665536
+applied_ms=1796403665708 apply_rc=0
+recovery_condition_met=yes waited_s=106

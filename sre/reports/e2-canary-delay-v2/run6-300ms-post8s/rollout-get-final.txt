@@ -1,0 +1,60 @@
+Name:            catalog-search-service
+Namespace:       ticketing
+Status:          ✖ Degraded
+Message:         RolloutAborted: Rollout aborted update to revision 48: Background analysis phase error/failed: Metric "canary-http-probe" assessed Failed due to failed (1) > failureLimit (0)
+Strategy:        Canary
+  Step:          0/4
+  SetWeight:     0
+  ActualWeight:  0
+Images:          192.168.67.28:30500/ticketing/catalog-search-service:0.2.5 (stable)
+Replicas:
+  Desired:       3
+  Current:       3
+  Updated:       0
+  Ready:         3
+  Available:     3
+
+NAME                                                                 KIND         STATUS        AGE    INFO
+⟳ catalog-search-service                                             Rollout      ✖ Degraded    16h    
+├──# revision:48                                                                                       
+│  ├──⧉ catalog-search-service-7575969696                            ReplicaSet   • ScaledDown  64s    canary
+│  └──α catalog-search-service-7575969696-48                         AnalysisRun  ✖ Failed      48s    ✔ 1,✖ 1
+│     ├──⊞ 5a77754f-d786-4ba1-998f-36da4fe2f1dd.canary-http-probe.1  Job          ✔ Successful  48s    
+│     └──⊞ 5a77754f-d786-4ba1-998f-36da4fe2f1dd.canary-http-probe.2  Job          ✖ Failed      37s    
+├──# revision:47                                                                                       
+│  └──⧉ catalog-search-service-97999559c                             ReplicaSet   ✔ Healthy     59m    stable
+│     ├──□ catalog-search-service-97999559c-ffkzz                    Pod          ✔ Running     8m54s  ready:1/1
+│     ├──□ catalog-search-service-97999559c-gnd78                    Pod          ✔ Running     8m9s   ready:1/1
+│     └──□ catalog-search-service-97999559c-ld7rb                    Pod          ✔ Running     7m24s  ready:1/1
+├──# revision:46                                                                                       
+│  ├──⧉ catalog-search-service-6ccc55d969                            ReplicaSet   • ScaledDown  2m41s  
+│  └──α catalog-search-service-6ccc55d969-46                         AnalysisRun  ✖ Failed      2m25s  ✔ 1,✖ 1
+│     ├──⊞ 42564105-7d85-482a-b970-1ca51f776af8.canary-http-probe.1  Job          ✔ Successful  2m25s  
+│     └──⊞ 42564105-7d85-482a-b970-1ca51f776af8.canary-http-probe.2  Job          ✖ Failed      2m14s  
+├──# revision:44                                                                                       
+│  ├──⧉ catalog-search-service-687b874bd9                            ReplicaSet   • ScaledDown  5m9s   
+│  └──α catalog-search-service-687b874bd9-44                         AnalysisRun  ✖ Failed      4m53s  ✖ 1
+│     └──⊞ 41697ebf-31e0-4692-a082-1ae7eed48edf.canary-http-probe.1  Job          ✖ Failed      4m53s  
+├──# revision:42                                                                                       
+│  ├──⧉ catalog-search-service-784dff9574                            ReplicaSet   • ScaledDown  6m40s  
+│  └──α catalog-search-service-784dff9574-42                         AnalysisRun  ✖ Failed      6m24s  ✖ 1
+│     └──⊞ 74890ce4-c8a6-44b1-b0b4-d0e9a642048e.canary-http-probe.1  Job          ✖ Failed      6m24s  
+├──# revision:41                                                                                       
+│  └──α catalog-search-service-97999559c-41                          AnalysisRun  ✔ Successful  8m39s  ✔ 9
+│     ├──⊞ 31e5ac55-cf7f-4230-80b2-71e2fa5043c9.canary-http-probe.1  Job          ✔ Successful  8m39s  
+│     ├──⊞ 31e5ac55-cf7f-4230-80b2-71e2fa5043c9.canary-http-probe.2  Job          ✔ Successful  8m28s  
+│     ├──⊞ 31e5ac55-cf7f-4230-80b2-71e2fa5043c9.canary-http-probe.3  Job          ✔ Successful  8m17s  
+│     ├──⊞ 31e5ac55-cf7f-4230-80b2-71e2fa5043c9.canary-http-probe.4  Job          ✔ Successful  8m6s   
+│     ├──⊞ 31e5ac55-cf7f-4230-80b2-71e2fa5043c9.canary-http-probe.5  Job          ✔ Successful  7m57s  
+│     ├──⊞ 31e5ac55-cf7f-4230-80b2-71e2fa5043c9.canary-http-probe.6  Job          ✔ Successful  7m48s  
+│     ├──⊞ 31e5ac55-cf7f-4230-80b2-71e2fa5043c9.canary-http-probe.7  Job          ✔ Successful  7m37s  
+│     ├──⊞ 31e5ac55-cf7f-4230-80b2-71e2fa5043c9.canary-http-probe.8  Job          ✔ Successful  7m26s  
+│     └──⊞ 31e5ac55-cf7f-4230-80b2-71e2fa5043c9.canary-http-probe.9  Job          ✔ Successful  7m15s  
+└──# revision:36                                                                                       
+   └──α catalog-search-service-97999559c-36                          AnalysisRun  ✔ Successful  58m    ✔ 6
+      ├──⊞ 6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.1  Job          ✔ Successful  58m    
+      ├──⊞ 6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.2  Job          ✔ Successful  58m    
+      ├──⊞ 6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.3  Job          ✔ Successful  58m    
+      ├──⊞ 6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.4  Job          ✔ Successful  57m    
+      ├──⊞ 6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.5  Job          ✔ Successful  57m    
+      └──⊞ 6164ca37-733f-4726-aad4-572ad7a03b30.canary-http-probe.6  Job          ✔ Successful  57m    
