@@ -68,6 +68,16 @@ spec:
                 configMapKeyRef:
                   name: redis-tuning
                   key: maxmemory
+            - name: REDIS_MIN_REPLICAS_TO_WRITE
+              valueFrom:
+                configMapKeyRef:
+                  name: redis-tuning
+                  key: min-replicas-to-write
+            - name: REDIS_MIN_REPLICAS_MAX_LAG
+              valueFrom:
+                configMapKeyRef:
+                  name: redis-tuning
+                  key: min-replicas-max-lag
           securityContext: &containerSecurity
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

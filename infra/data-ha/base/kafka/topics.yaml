@@ -195,3 +195,20 @@ spec:
     retention.ms: 2592000000
     cleanup.policy: delete
     compression.type: producer
+---
+# 운영 프로브 전용 토픽 (verify.sh 라운드트립). 어떤 서비스 컨슈머도 구독하지 않는다 -> 비-envelope 마커가 DLQ 로 새지 않는다 (TS-122).
+# 계약 §5 의 13개 토픽에 포함되지 않는다. 보존 1시간.
+apiVersion: kafka.strimzi.io/v1
+kind: KafkaTopic
+metadata:
+  name: ops.verify.probe
+  labels:
+    strimzi.io/cluster: kafka-main
+    data-ha.ticketing/tier: probe
+spec:
+  partitions: 1
+  replicas: 1
+  config:
+    retention.ms: 3600000
+    cleanup.policy: delete
+    compression.type: producer

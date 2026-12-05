@@ -17,25 +17,25 @@ replicas:
 images:
 - name: registry.local:5000/ticketing/edge-gateway
   newName: 192.168.67.28:30500/ticketing/edge-gateway
-  newTag: 0.2.5
+  newTag: 0.2.6
 - name: registry.local:5000/ticketing/queue-service
   newName: 192.168.67.28:30500/ticketing/queue-service
-  newTag: 0.2.5
+  newTag: 0.2.6
 - name: registry.local:5000/ticketing/catalog-search-service
   newName: 192.168.67.28:30500/ticketing/catalog-search-service
-  newTag: 0.2.5
+  newTag: 0.2.6
 - name: registry.local:5000/ticketing/inventory-lock-service
   newName: 192.168.67.28:30500/ticketing/inventory-lock-service
-  newTag: 0.2.5
+  newTag: 0.2.6
 - name: registry.local:5000/ticketing/order-payment-service
   newName: 192.168.67.28:30500/ticketing/order-payment-service
-  newTag: 0.2.5
+  newTag: 0.2.6
 - name: registry.local:5000/ticketing/settlement-ledger-service
   newName: 192.168.67.28:30500/ticketing/settlement-ledger-service
-  newTag: 0.2.5
+  newTag: 0.2.6
 - name: registry.local:5000/ticketing/notification-audit-worker
   newName: 192.168.67.28:30500/ticketing/notification-audit-worker
-  newTag: 0.2.5
+  newTag: 0.2.6
 configMapGenerator:
 - name: app-jvm
   behavior: merge
@@ -147,6 +147,10 @@ patches:
     - {op: replace, path: /spec/minAvailable, value: 2}
 - target: {kind: Deployment, name: order-payment-service}
   patch: |-
+    # TS-121: prod 만 풀 6→15 (max_connections 300, 롤 connectionLimit 135 = 9×15). base(6) 는 dev(max_connections 100) 와 공유.
+    - op: replace
+      path: /spec/template/spec/containers/0/env/7/value
+      value: "15"
     - op: add
       path: /spec/template/spec/topologySpreadConstraints
       value:

@@ -41,3 +41,30 @@ flowchart LR
 1. `inventory-lock-service` · `queue-service` · `catalog-search-service` 가 `NOREPLICAS` 응답을 재시도/서킷 처리하는지(현재 미확인).
 2. 복제본 1 대 kill 시 쓰기 지속, 복제본 2 대 격리 시 쓰기 거절이 실제로 나오는지(`sre/chaos` 의 redis 실험 + 마지막에 PG 대비 초과판매 0 검사).
 3. 기존 대시보드·알림에 `redis_connected_slaves` 와 거절 카운트(`errorstats` 의 `NOREPLICAS`) 를 추가.
+
+
+---
+
+## 적용 상태와 prod 적용 절차 (2026-12-05 준비 완료, prod 미적용)
+
+- 매니페스트: `base/redis` 가 `redis-tuning` 의 `min-replicas-to-write=1`, `min-replicas-max-lag=10` 을 init.sh 로 `redis.conf` 에 쓴다. 값은 요청에 따라 max-lag **10**(위 권장 5 보다 오탐에 안전, 대신 유실 창 ≈10s). 기록: `docs/troubleshooting/README.md` TS-123.
+- dev 실측 완료: CONFIG GET 1/10, 복제본 2개 중단 시 `NOREPLICAS`, 복구 후 verify PASS.
+- **앱 위험(코드 미수정)**: inventory-lock-service 는 NOREPLICAS(`RedisSystemException`)를 503 이 아니라 **500 INTERNAL_ERROR** 로 낸다 → 복제본 전부 이탈/마스터 승격 직후 수 초 동안 500. 서킷·재시도가 5xx 를 어떻게 취급하는지는 미측정. 권장: `GlobalExceptionHandler` 에서 `RedisSystemException`(메시지 `NOREPLICAS`) 을 503 `DEPENDENCY_UNAVAILABLE` 로 매핑.
+
+```bash
+export KUBECONFIG=/Users/ywlee/sideproejct/DEVOPS/infra/cluster/kubeconfig/prod.yaml
+cd /Users/ywlee/sideproejct/DEVOPS/infra/data-ha
+# 0) 사전: 부하 시험 종료 확인, 상태 기록
+kubectl -n data get pods -l app.kubernetes.io/name=redis -o wide
+# 1) diff: 새 ConfigMap 2개 + StatefulSet env/체크섬 변경(+ ops.verify.probe KafkaTopic, TS-122)만 보여야 한다
+kubectl diff -k overlays/prod | grep -E '^[+-]' | grep -vE '^(\+\+\+|---)'
+# 2) 적용 (StatefulSet RollingUpdate: redis-2 -> 1 -> 0 순서로 한 파드씩; 마스터 파드가 내려갈 때 prestop 이 sentinel failover 를 먼저 요청)
+kubectl apply -k overlays/prod
+kubectl -n data rollout status sts/redis --timeout=600s
+# 3) 확인 (3개 파드 모두 1 / 10, 복제본 2 연결)
+for p in redis-0 redis-1 redis-2; do kubectl -n data exec $p -c redis -- sh -c 'REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli config get min-replicas-to-write; REDISCLI_AUTH="$REDIS_PASSWORD" redis-cli config get min-replicas-max-lag'; done
+./scripts/verify.sh prod
+```
+- 롤링 여부: 롤링(파드 순차). 한 번에 한 노드만 내려가므로 복제본 ≥1 이 유지되어 쓰기가 계속된다. 다만 마스터 교체 순간 수 초의 쓰기 실패/재접속은 기존 페일오버와 같다 → 트래픽이 낮을 때 적용.
+- 적용 후 점검: 앱 5xx/`INTERNAL_ERROR` 로그와 `redis_connected_slaves` 를 5분 관찰, `sre/chaos` 의 redis 실험 재실행 + PG 대비 초과판매 0 검사.
+- 롤백: `base/redis/kustomization.yaml` 의 두 literal 을 `min-replicas-to-write=0` 으로(또는 줄 제거: init.sh 기본값 0) 되돌리고 같은 `kubectl apply -k overlays/prod` 로 다시 롤링. 즉시 해제는 런타임 `redis-cli config set min-replicas-to-write 0` 을 **마스터에** 한 번 실행(재기동 시 사라지므로 임시 조치, 이후 매니페스트도 되돌릴 것).

@@ -28,7 +28,7 @@ patches:
     patch: |-
       - {op: replace, path: /spec/managed/roles/0/connectionLimit, value: 54}
       - {op: replace, path: /spec/managed/roles/1/connectionLimit, value: 63}
-      - {op: replace, path: /spec/managed/roles/2/connectionLimit, value: 54}
+      - {op: replace, path: /spec/managed/roles/2/connectionLimit, value: 135}
       - {op: replace, path: /spec/managed/roles/3/connectionLimit, value: 20}
       - {op: replace, path: /spec/managed/roles/4/connectionLimit, value: 20}
   # Redis: required pod anti-affinity (워커당 1 파드)
@@ -81,6 +81,14 @@ patches:
       - op: replace
         path: /spec/partitions
         value: 3
+      - op: replace
+        path: /spec/replicas
+        value: 3
+  # 프로브 토픽: 파티션 1 유지, 브로커 1대 장애에도 프로브가 통과하도록 RF 3
+  - target:
+      kind: KafkaTopic
+      labelSelector: data-ha.ticketing/tier=probe
+    patch: |-
       - op: replace
         path: /spec/replicas
         value: 3

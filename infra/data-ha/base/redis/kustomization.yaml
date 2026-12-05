@@ -17,3 +17,6 @@ configMapGenerator:
   - name: redis-tuning
     literals:
       - maxmemory=96mb
+      # 옛 주 고립 시 쓰기 유실 창을 max-lag 초로 제한 (infra/data-ha/redis-min-replicas.md). 복제본 2 중 1 ACK 면 쓰기 허용.
+      - min-replicas-to-write=1
+      - min-replicas-max-lag=10

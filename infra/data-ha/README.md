@@ -203,22 +203,23 @@ Redis sentinel master·replica 2·sentinel 2·`noeviction`·쓰기/읽기 / Kafk
 flowchart LR
   P["파드 × (HPA max + surge 1)"] --> H["Hikari maximum-pool-size\n(overlay 가 아니라 base Deployment env)"]
   H --> R["롤 connectionLimit (CNPG managed roles)"]
-  R --> M["max_connections 200\n- 예약 3 - 운영 여유 ≈8"]
+  R --> M["max_connections 300\n- 예약 3 - 운영 여유 ≈8"]
 ```
 
-prod 정합표 (`max_connections=200`, 한 서버 기준; 읽기 풀은 `pg-main-ro` 의 standby 2대로 가므로 primary 합에 넣지 않음):
+prod 정합표 (`max_connections=300`, TS-121 로 200→300, 한 서버 기준; 읽기 풀은 `pg-main-ro` 의 standby 2대로 가므로 primary 합에 넣지 않음):
 
 | 롤 | 서비스 | HPA max | 풀(쓰기) env | (max+1)×쓰기 풀 = primary 점유 | 읽기 풀 env → standby 점유 | `connectionLimit` (이전→이후) |
 |---|---|---|---|---|---|---|
 | inventory_app | inventory-lock | 8 | `DB_POOL_MAX=7`, min-idle 2 (이전 20/5) | 9×7 = 63 | — | 40 → **63** |
-| order_app | order-payment | 8 | `DB_POOL_MAX=6`, min-idle 1 (이전 30/5) | 9×6 = 54 | — | 40 → **54** |
+| order_app | order-payment | 8 | `DB_POOL_MAX=15` (prod overlay 패치; base/dev 는 6), min-idle 1 | 9×15 = 135 | — | 40 → **135** |
 | catalog_app | catalog-search | 8 | `DB_WRITE_POOL_MAX=2` (이전 3) | 9×2 = 18 | `DB_READ_POOL_MAX=6` (이전 20) → 9×6 = 54 | 40 → **54** |
 | ledger_app | settlement-ledger | 3 | `DB_POOL_MAX=5` (이전 15) | 4×5 = 20 | `DB_READ_POOL_MAX=3` (이전 8) → 4×3 = 12 | 40 → **20** |
 | audit_app | notification-audit | 4 | `DB_POOL_MAX=4` (이전 10) | 5×4 = 20 | — | 40 → **20** |
-| **primary 합** | | | | **175** | | 한도 가용 = 200−3−≈8 ≈ **189** (여유 ≈14) |
+| **primary 합** | | | | **256** | | 한도 가용 = 300−3−≈8 ≈ **289** (여유 ≈33) |
 
 - 롤 한도는 서버별로 센다. 읽기 풀(catalog 54·ledger 12)은 standby 에서 따로 센다 — 한 롤이 primary 에서 쓰는 수와 standby 에서 읽는 수 중 **큰 쪽**이 `connectionLimit` 이 된다(catalog 54, ledger 20).
 - 알려진 한계: 페일오버 직후 읽기 풀이 새 primary 와 같은 서버에 모이는 경우(standby 1 대만 남음)는 catalog 가 최대 72 까지 갈 수 있어 합이 한도에 근접한다. 이 경우 `max_connections` 상향(재시작 필요) 또는 PgBouncer 가 정공법이다.
 - dev(`max_connections 100`, HPA max 2 → 3 파드): 같은 env 로 쓰기 합 = 21+18+6+15+12 = 72, 롤 한도는 base 의 40 유지(각 롤 ≤ 24).
 - 파드가 늘면 이 표를 다시 계산해야 한다: HPA `maxReplicas` 를 올리는 변경은 반드시 위 곱셈과 `connectionLimit` 을 함께 바꾼다.
 - 풀이 작아져 처리량이 줄 수 있다 — **재측정 전**. TS-064(확정 경로의 커넥션 점유 단축)가 배포돼야 이 크기가 성립한다는 것이 가정이다.
+- TS-121: prod `max_connections` 200→300, PG 파드 memory limit 2Gi→3Gi, order 풀 6→15(`infra/k8s/overlays/prod/kustomization.yaml` 패치). 근거·실측은 `docs/troubleshooting/README.md` TS-121. `synchronous_commit`/ANY 1 불변.

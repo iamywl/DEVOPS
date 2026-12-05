@@ -161,15 +161,17 @@ verify_kafka() {
   notready=$(kc -n data get kafkatopic -o 'jsonpath={range .items[*]}{.metadata.name}{"="}{.status.conditions[?(@.type=="Ready")].status}{"\n"}{end}' | grep -v '=True$' || true)
   if [ -z "$notready" ]; then pass "kafka.kafkatopic-cr.ready: all Ready"; else fail "kafka.kafkatopic-cr.ready: $(echo "$notready" | tr '\n' ' ')"; fi
 
-  # 라운드트립: order.paid 에 마커 1건 produce -> "produce 직전 끝 오프셋"부터만 읽어 확인한다 (TS-056).
+  # 라운드트립: 전용 프로브 토픽 ops.verify.probe 에 마커 1건 produce -> "produce 직전 끝 오프셋"부터만 읽어 확인한다 (TS-056).
   # 옛 방식(--from-beginning --timeout-ms 20000)은 토픽에 수천 건이 쌓이면(부하 시험 뒤 5,479건) 20s 안에 마커에 못 닿아 오탐 FAIL 이었다.
   # 이제 읽는 양은 토픽 크기와 무관하다: 파티션별 끝 오프셋 스냅샷 -> produce -> 끝 오프셋이 늘어난 파티션만 그 오프셋부터 소비.
+  # (옛 구현은 order.paid 에 비-envelope 마커를 넣어 서비스 컨슈머가 order.paid.dlq 로 보냈다 -> TS-122)
+  local PROBE_TOPIC=ops.verify.probe
   local marker out before after p1 o0 o1 found="" cands="" tried=""
   marker="verify-gate1-$(date +%s)-$$"
-  before=$(kafka_exec "$KBIN/kafka-get-offsets.sh" --bootstrap-server "$BOOT" --topic order.paid --time -1)
+  before=$(kafka_exec "$KBIN/kafka-get-offsets.sh" --bootstrap-server "$BOOT" --topic "$PROBE_TOPIC" --time -1)
   echo "$marker" | kc -n data exec -i kafka-main-dual-0 -c kafka -- \
-    "$KBIN/kafka-console-producer.sh" --bootstrap-server "$BOOT" --topic order.paid
-  after=$(kafka_exec "$KBIN/kafka-get-offsets.sh" --bootstrap-server "$BOOT" --topic order.paid --time -1)
+    "$KBIN/kafka-console-producer.sh" --bootstrap-server "$BOOT" --topic "$PROBE_TOPIC"
+  after=$(kafka_exec "$KBIN/kafka-get-offsets.sh" --bootstrap-server "$BOOT" --topic "$PROBE_TOPIC" --time -1)
   # 끝 오프셋이 늘어난 모든 파티션이 후보 (다른 프로듀서의 동시 기록 대비). 마커가 나올 때까지 후보를 돈다.
   while IFS=: read -r _ p1 o1; do
     o0=$(echo "$before" | awk -F: -v p="$p1" '$2==p{print $3}')
@@ -177,14 +179,14 @@ verify_kafka() {
   done <<< "$after"
   for c in $cands; do
     tried="$tried $c"
-    out=$(kafka_exec "$KBIN/kafka-console-consumer.sh" --bootstrap-server "$BOOT" --topic order.paid \
+    out=$(kafka_exec "$KBIN/kafka-console-consumer.sh" --bootstrap-server "$BOOT" --topic "$PROBE_TOPIC" \
       --partition "${c%%:*}" --offset "${c##*:}" --timeout-ms 5000 2>/dev/null || true)
     if echo "$out" | grep -qx "$marker"; then found="$c"; break; fi
   done
   if [ -n "$found" ]; then
-    pass "kafka.roundtrip.order.paid: produced and consumed $marker (partition ${found%%:*} from offset ${found##*:})"
+    pass "kafka.roundtrip.probe: produced and consumed $marker (partition ${found%%:*} from offset ${found##*:})"
   else
-    fail "kafka.roundtrip.order.paid: marker not consumed (candidates:${cands:- none}, tried:${tried:- none})"
+    fail "kafka.roundtrip.probe: marker not consumed (candidates:${cands:- none}, tried:${tried:- none})"
   fi
 
   local isr
