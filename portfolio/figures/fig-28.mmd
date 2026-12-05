@@ -1,0 +1,9 @@
+flowchart LR
+    A["가설: limit 768Mi 에 힙 75% 가 근접<br/>→ limit 1Gi · 힙 55% 로 비힙 여유 확대"] --> B["배포 후 재측정 (v1)<br/>503 24.18% · OOM 2<br/>실제로는 힙 768Mi 그대로"]
+    B --> C["의문: 힙을 줄였는데 왜 또 OOM?<br/>java -XX:+PrintFlagsFinal 로 실효 값 확인"]
+    C --> D["원인: 이미지 JDK_JAVA_OPTIONS(75%)가<br/>JAVA_TOOL_OPTIONS(55%)보다 우선"]
+    D --> E["조치: 게이트웨이만 JDK_JAVA_OPTIONS 덮어쓰기<br/>MaxHeapSize 591,396,864 → v2: 503 7.04% · OOM 0"]
+    D --> F["미조치: 나머지 6개 서비스도 같은 구조<br/>(지금은 값이 같아 영향 없음)"]
+    style B fill:#fdebd0,stroke:#b9770e
+    style E fill:#d5f5e3,stroke:#1e8449
+    style F fill:#fdebd0,stroke:#b9770e

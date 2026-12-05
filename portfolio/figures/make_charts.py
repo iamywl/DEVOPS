@@ -149,3 +149,23 @@ ax.set_title("재고 대비 PAID: 정상 시 985 <= 1,000, Redis 페일오버 �
 ax.spines[["top", "right"]].set_visible(False)
 save(fig, "chart-oversell.png")
 print("ok")
+
+
+# ---- 8. TS-124 / TS-126: 읽기 2,000 RPS 게이트웨이 수정 전후 -------------------
+# 출처: sre/reports/01-read-spike-after-ts124/README.md 표 (기준 = 01-read-spike-distributed/run-2000rps-25pods, v1, v2)
+#       docs/troubleshooting/README.md TS-124 후속 표. 조건마다 1회 실행.
+labels = ["이전\n768Mi\n힙 75%", "v1\n1Gi\n힙 75%\n(55% 미적용)", "v2\n1Gi\n힙 55%\n(적용)"]
+pct503 = [37.28, 24.18, 7.04]
+p95 = [2630.6, 5863.3, 1097.1]
+oom = [1, 2, 0]
+cols = [R, O, G]
+fig, ax = plt.subplots(1, 3, figsize=(11, 3.4))
+for a, vals, title, fmt in ((ax[0], pct503, "503 비율 (%)", "{:.2f}"),
+                            (ax[1], p95, "파드 p95 중앙값 (ms)", "{:,.1f}"),
+                            (ax[2], oom, "게이트웨이 OOMKilled (건)", "{:d}")):
+    a.bar(range(3), vals, color=cols, alpha=0.85, width=0.55)
+    for i, v in enumerate(vals):
+        a.text(i, v + max(vals) * 0.02, fmt.format(v), ha="center", fontsize=9)
+    a.set_xticks(range(3)); a.set_xticklabels(labels, fontsize=7.5)
+    a.set_title(title, fontsize=10); a.set_ylim(0, max(vals) * 1.18)
+save(fig, "chart-ts124-before-after.png")

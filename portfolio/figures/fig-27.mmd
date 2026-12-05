@@ -1,0 +1,8 @@
+flowchart LR
+    A["이전 (limit 768Mi · 힙 75% · CPU 1)<br/>503 37.28% · dropped 17,772<br/>p95 중앙 2,630.6 ms · OOM 1"] -->|"1차 수정 배포<br/>limit 1Gi · 힙 55% 설정"| B["v1 — 힙 55% 가 적용되지 않음<br/>이미지 JDK_JAVA_OPTIONS(75%)가 우선 (TS-126)<br/>503 24.18% · dropped 5,599<br/>p95 중앙 5,863.3 ms · OOM 2"]
+    B -->|"TS-126: 게이트웨이만<br/>JDK_JAVA_OPTIONS 덮어쓰기"| C["v2 — 힙 564Mi 실제 적용<br/>503 7.04% · dropped 0<br/>p95 중앙 1,097.1 ms · OOM 0"]
+    C --> D["다음 병목: catalog-search<br/>HPA 8/8 · CPU 166% / 70%<br/>게이트웨이의 catalog bulkhead 가용 최소 0"]
+    style A fill:#fadbd8,stroke:#c0392b
+    style B fill:#fdebd0,stroke:#b9770e
+    style C fill:#d5f5e3,stroke:#1e8449
+    style D fill:#fdebd0,stroke:#b9770e

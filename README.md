@@ -2,7 +2,7 @@
 
 **한 줄 소개**: 맥북 한 대(Apple M4 Max · 128GB)에 Tart VM 9대·쿠버네티스 3개 클러스터를 직접 만들고, 선착순 티켓팅·주문·결제·정산 서비스 7개를 올려 네 직무의 역량을 **실측과 도해**로 보이는 프로젝트다.
 
-> 현재는 Phase 0~4 를 실행·검증했고 **Gate 2·Gate 4 는 FAIL** 이다. Phase 5(부하·카오스)는 **축소 실행**했고 Gate 5 독립 검증은 수행하지 않았다. 아래 표의 모든 수치는 [`PROGRESS.md`](./PROGRESS.md) 와 증빙 원문에서 읽은 값이다.
+> 현재(2026-12-06, 앱 0.2.6)는 Gate 0·1·2·3·4 가 **PASS**, **Gate 5 는 독립 검증 2회(12-05, 12-06) 모두 FAIL** 이다(원래 목표 유지). 정합성은 통과했고 처리량 목표가 미달이다. 아래 표의 모든 수치는 [`PROGRESS.md`](./PROGRESS.md) 와 증빙 원문에서 읽은 값이다.
 
 ## 현재 상태
 
@@ -10,12 +10,12 @@
 |---|---|---|
 | 0 | 클러스터 구축 (VM 9대 · kubeadm · Cilium) | Gate 0 **PASS** |
 | 1 | 데이터·메시징 HA (PostgreSQL · Redis Sentinel · Kafka) | Gate 1 **PASS** |
-| 2 | 서비스 7개 빌드·테스트·배포 | Gate 2 **FAIL** — Trivy CRITICAL 이미지당 2건(Spring Framework 6.2, 개발 단계로 이월). 테스트 단위 35/35 · 통합 23/23 |
-| 3 | DevSecOps · GitOps | Gate 3 **PASS** — 카나리 자동 롤백 20.2~21.9 s(불량 유형 1종 한정) |
-| 4 | 5-Pillar 관측 | Gate 4 **FAIL** — Tempo OOM(조치 후 재검증 전) · 트레이스가 Kafka 경계에서 끊김 |
-| 5 | 부하 · 카오스 · MTTR | **축소 실행 완료, Gate 5 독립 검증 미수행** — PG primary 종료 3회 쓰기 중단 20.31 / 23.18 / 20.27 s(유실 0) · **Redis 페일오버 중 초과판매 214건 재현**(재고 600 → PAID 814) · 선착순 성공 TPS 12.15(목표 미달, 503 이 72%). 읽기 RPS·HPA·soak·E1/E2/E5/E6 은 미실행. [`sre/reports/`](./sre/reports/README.md) |
-| 6 | 포트폴리오 | 보고서 [`portfolio/README.md`](./portfolio/README.md) — Phase 5 결과 반영 완료 |
-| 계획 밖 | 호스트 슬립으로 VM 9대 약 15분 정지 (TS-046) | 해결 — wake 후 노드 9분 · prod 15분 · dev 20분 · 완전 정상화 34분, 데이터 유실 없음, 수동 조치 4건 |
+| 2 | 서비스 7개 빌드·테스트·배포 | Gate 2 **PASS**(2026-12-05 재검증) — Spring Boot 4 마이그레이션 후 서비스 이미지 Trivy CRITICAL 0 · HIGH 0. 테스트 단위 52 · 통합 98(합 150), 실패 0 |
+| 3 | DevSecOps · GitOps | Gate 3 **PASS** — 카나리 자동 롤백 0.1.x 20.2~21.9 s → 0.2.5 재측정 8.4~14.3 s(카나리 Ready 이후 주입 한정) |
+| 4 | 5-Pillar 관측 | Gate 4 **PASS**(2026-12-05 재검증) — Tempo limit 2Gi 재시작 0, Kafka 경계 trace 40/40 연결, 대시보드 쿼리 107 · 빈 결과 0 · 규칙 58. 알림 외부 발송 없음 |
+| 5 | 부하 · 카오스 · MTTR | Gate 5 **FAIL**(12-05, 12-06 재검증도 FAIL) — 쓰기 **49~87 TPS**(목표 500~1,000) · 읽기 2,000 RPS **503 7.04% · p95 중앙 1,097 ms**(목표 p95 < 50 ms) · 3,500·5,000 RPS 유효 측정 없음 · HPA 연쇄 부분 입증. **통과**: 초과판매 0 · 중복결제 0 · 원장 0.00, PG 종료 쓰기 중단 20.31 / 23.18 / 20.27 s(유실 0), WAS kill 5.6~8.2 s. 게이트웨이 수정(TS-124·126)으로 2,000 RPS 503 37.28% → 7.04%. [`sre/reports/`](./sre/reports/README.md) |
+| 6 | 포트폴리오 | 보고서 [`portfolio/README.md`](./portfolio/README.md) — 2026-12-06 상태 반영(슬라이드 `slides.md`·PPTX 생성기는 아직 없음) |
+| 계획 밖 | 호스트 슬립으로 VM 9대 약 15분 정지 (TS-046, 12-05 08:55 에 1회 더 — 자동 복구) · 작업자 실수로 3,500 RPS 측정 중 노드 OOM(TS-127, 해당 측정 무효) | 해결 — wake 후 노드 9분 · prod 15분 · dev 20분 · 완전 정상화 34분, 데이터 유실 없음, 수동 조치 4건 |
 
 ## 아키텍처
 
