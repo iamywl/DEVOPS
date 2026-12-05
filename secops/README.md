@@ -151,7 +151,60 @@ sequenceDiagram
 | init 키 3/임계 2, 저장은 `.state/vault-init.json`(0600, gitignore) | 요구사항(git 밖). **랩 타협**: 조각을 한 파일에 둠 → Shamir 의 이점 없음 | 운영은 조각 분산 보관 또는 KMS auto-unseal |
 | root 토큰 유지 | 설정 스크립트가 사용 | 운영은 설정 후 폐기하고 `generate-root` 로 필요 시 재발급 |
 
-**CiliumNetworkPolicy 와의 관계**: Vault→PG 는 **클러스터 밖(다른 클러스터) 경로**라 `ticketing` 의 CNP 와 무관하다(앱 파드가 아님). `data` NS 에는 아직 Cilium 정책이 없다(Strimzi 가 만든 K8s NetworkPolicy 2개만 있음). **잔여 위험**: 그래서 Tart 서브넷(`192.168.67.0/24`) 호스트 누구나 `dev-w1:30532` 로 PG 에 TCP 접속할 수 있다. 방어선은 scram 인증·TLS·`vault_admin` 비슈퍼유저뿐이다. 다음 단계: `data` NS 에 CNP 를 만들 때 이 포트를 `fromCIDR`(platform 노드 IP)로 한정 — 접속 소스 IP 는 Vault 파드가 있는 platform 노드의 IP 일 것으로 **추정**하며 이번에는 확인하지 않았다.
+**CiliumNetworkPolicy 와의 관계**: Vault→PG 는 클러스터 밖(다른 클러스터) 경로지만 **dev `data` NS 에 CNP 가 생기면서 이 포트도 정책 대상이 되었다**([§4-1](#4-1-data-ns-ciliumnetworkpolicy-ts-090)). 접속 소스는 Vault 파드가 도는 platform 노드의 SNAT IP(192.168.67.27~29)로 `fromCIDR` 한정했고, 정책 적용 후에도 `database/creds/ticketing-ro` 발급이 성공함을 확인했다(Vault→PG 경로 유지). 같은 서브넷의 임의 호스트(Mac, 192.168.67.1)에서 `dev-w1:30532` 는 이제 `Policy denied DROPPED`(Hubble)로 타임아웃한다 — 기존 "서브넷 누구나 접속" 잔여 위험은 해소.
+
+## 4-1. `data` NS CiliumNetworkPolicy (TS-090)
+
+**결론**: `data` NS(PG·Redis·Kafka)에 default-deny + 컴포넌트별 Ingress/Egress 대칭 허용을 dev·prod 에 적용했다. 적용 후 `verify.sh prod` PASS(21 PASS), `smoke.sh prod` 38 PASS, `smoke.sh dev` 38 PASS, **Hubble `data` NS DROPPED 0건**(prod 5분 관찰 + 15분 조회). 정책은 추측이 아니라 **적용 전 Hubble 관찰**에서 뽑았다([TS-092](../docs/troubleshooting/README.md#ts-092--hubble-링-버퍼가-45초라-1차-관찰이-불완전했다)).
+
+```mermaid
+flowchart LR
+    subgraph T["ticketing"]
+      EG[edge-gateway]; QS[queue]; CS[catalog]; IL[inventory]; OP[order-payment]; SL[settlement]; NA[notification]
+    end
+    subgraph D["data (default-deny + allow)"]
+      R[(Redis+Sentinel<br/>6379/26379)]; P[(CNPG pg-main<br/>5432/8000/9187)]; K[(Kafka<br/>9090/9091/9092)]; EO[entity-operator]
+    end
+    EG & QS & CS & IL --> R
+    CS & IL & OP & SL & NA --> P
+    IL & OP & SL & NA --> K
+    R <-->|복제·센티널| R
+    P <-->|스트리밍 복제 5432, instance mgr 8000| P
+    K <-->|KRaft 9090·복제 9091·9092| K
+    CNPG[cnpg-system operator] -->|8000| P
+    STR[strimzi operator] -->|9090/9091/8443| K
+    EO -->|9091| K
+    AL[monitoring alloy] -->|6379| R
+    AL -->|9187| P
+    AL -->|9092| K
+    P -->|prod: 192.168.67.28:30900 /32| MINIO[(platform MinIO 백업)]
+    VAULT[platform Vault 노드 .27-.29] -.->|dev: 30532 -> 5432| P
+```
+
+| 파일 (`secops/policies/cilium-data/`) | 대상 | Ingress | Egress |
+|---|---|---|---|
+| `00-default-deny-data.yaml` | data 전체 | 전면 차단 | 전면 차단 |
+| `10-redis.yaml` | Redis/Sentinel | ticketing 4개 서비스, redis 피어(6379/26379), alloy(6379) | kube-dns:53 + redis 피어 |
+| `20-postgres.yaml` | `cnpg.io/cluster=pg-main` | ticketing 5개 서비스(5432), pg 피어(5432/8000), cnpg-system(8000), host/remote-node(8000 프로브), alloy(9187) | kube-dns:53, pg 피어, kube-apiserver:6443 |
+| `30-kafka.yaml` | Kafka 브로커 | ticketing 4개 서비스·alloy(9092), 브로커·entity-op·strimzi(9090/9091/9092), strimzi(8443) | kube-dns:53 + 브로커 피어 |
+| `31-kafka-entity-operator.yaml` | Entity Operator | host(8080 프로브) | kube-dns:53, kafka:9091, kube-apiserver:6443 |
+| `prod/40-postgres-backup-egress.yaml` | pg (prod) | — | `192.168.67.28/32:30900` (MinIO 백업) |
+| `dev/40-postgres-vault-nodeport.yaml` | pg (dev) | `192.168.67.27-29/32 -> 5432` (Vault) | — |
+
+- **페일오버 경로(정책 상 근거, 실제 시험은 하지 않음)**: Redis — 파드 간 6379/26379 양방향 + kube-dns(센티널 호스트명 해석, 30분 1110건) + 클라이언트 4종이 6379/26379 모두 허용(새 마스터로 재접속). CNPG — 파드 간 5432(스트리밍 복제)·8000(instance manager)·오퍼레이터→8000(승격/상태)·pg→apiserver:6443·`cnpg.io/cluster` 라벨이 같은 init/join Job 포함, WAL 아카이브 egress 는 모든 pg 파드. Kafka — 브로커 간 9090/9091/9092 양방향.
+- **적용 순서와 롤백**: allow 정책 → 클러스터별 extra → 마지막에 default-deny. `apply-data.sh <dev|prod>` 가 적용 후 `verify.sh`·`smoke.sh` 를 돌려 실패 시 자동 삭제한다(`--rollback` 수동). dev 먼저 적용해 통과 후 prod.
+- **음성 검증**: prod 에서 `default` NS 의 임의 파드 → `redis-headless:6379` 는 BLOCKED, Hubble `data/redis-0:6379 ... INGRESS DENIED ... Policy denied DROPPED`. dev 에서 Mac(192.168.67.1) → `192.168.67.31:30532` 타임아웃 + `data/pg-main-1:5432 ... DROPPED`.
+- **한계**: (1) Strimzi 가 만든 K8s NetworkPolicy 가 9092/9093 을 전 소스에 허용한다 — Cilium 은 둘을 합집합으로 적용하므로 Kafka 9092 는 이 CNP 로 좁혀지지 않는다. (2) 오퍼레이터→pg 는 관찰된 8000 만 허용(5432 미허용) — 카오스 실험에서 막히면 정책 보강 대상. (3) Chaos Mesh 는 `data` NS 에서 네트워크 주입 대상 파드의 netns 를 호스트에서 조작하므로 이 정책과 별개로 동작한다고 **판단**하나 실험으로 확인하지 않았다.
+- 증빙: [`docs/evidence/phase3/secops-data-netpol/`](../docs/evidence/phase3/secops-data-netpol/)
+
+### 4-2. 실습 타협 재검토 (TS-093)
+
+| 항목 | 판단 | 근거 |
+|---|---|---|
+| dev PG NodePort 30532 | **유지(필요) + 소스 한정** | Vault 가 platform 클러스터에 있어 dev PG 에 닿는 경로는 크로스 클러스터 NodePort 뿐(TS-011). 대신 위 CNP 로 platform 노드 3개의 /32 만 허용 |
+| Gatekeeper `failurePolicy: Ignore` | **변경하지 않음(요청)** — 근거: 실측 웹훅 `validation.gatekeeper.sh` fp=Ignore, timeout=3s, `gatekeeper-system` NS 제외 | `Fail` 이면 Gatekeeper 파드(controller 2개)가 내려간 순간(클러스터 재기동·노드 장애) 모든 NS 의 파드 생성이 막혀 복구 자체가 막히는 순환이 생긴다. 이 환경은 맥북 슬립/재기동이 잦아(TS-046) 위험이 크다. 대가: Gatekeeper 장애 중에는 정책이 우회된다 — audit(주기 감사)가 사후 탐지. 별도 웹훅 `check-ignore-label` 은 이미 `Fail` |
+| Vault unseal 키·root 토큰 단일 파일 | 유지 | 실습 타협(§4 표). 변경은 KMS/분산 보관 필요 |
+| ArgoCD HTTP 30080 | 유지 | 이번 범위 밖 |
 
 ## 5. 실증 결과 (실측)
 
@@ -236,6 +289,7 @@ Dec  4 04:17:42.973: ticketing/np-catalog:41129 (ID:147098) <> 1.1.1.1:443 (worl
 | `nginxinc/nginx-unprivileged:1.28.0-alpine` (edge 사이드카) | **3** | **33** | ✔ | ✔ | **Phase 2 로컬 스캔이 보지 않은 이미지** — [TS-027](../docs/troubleshooting/README.md#ts-027--trivy-operator-가-phase-2-가-보지-않은-이미지의-critical-을-찾음) |
 | `curlimages/curl:8.11.1` (Argo 분석 Job) | **5** | **16** | — | ✔ | 〃 |
 
+- **TS-027 후속 ([TS-091](../docs/troubleshooting/README.md#ts-091--ts-027-nginx-사이드카curl-분석-이미지-교체))**: nginx 사이드카 `1.28.0-alpine`(C3/H33) → 자체 빌드 `nginx-edge:1.31.7-alpine3.24-b1`(Trivy Operator 실측 **C0/H10**, dev 적용). curl `8.11.1`(C5/H16) → `8.23.0`(호스트 Trivy C0/H39, 매니페스트 수정만 — prod 미적용).
 - 서비스 이미지 7종의 **이미지당 CRITICAL 2 / HIGH 0** 은 로컬 `trivy image`(Phase 2) 결과와 일치한다.
 - 설치: 차트 `aqua/trivy-operator 0.38.1`(앱 0.36.1, 스캐너 `aquasec/trivy 0.76.1`), 스캔 대상 NS `ticketing` 한정, 스캔 Job 직렬(`scanJobsConcurrentLimit: 1`). `trivy.nonSslRegistries`/`insecureRegistries` 에 `192.168.67.28:30500` 을 지정해 HTTP 레지스트리를 읽는다(실제 `TRIVY_INSECURE`/`TRIVY_NON_SSL=true` 가 Job 환경에 주입된 것을 확인).
 - 끈 기능(자원 절약, **미수행**): SBOM, ConfigAudit, RBAC/Infra 평가, ClusterCompliance. 켜 둔 것: 취약점 + 노출된 시크릿.
@@ -315,7 +369,7 @@ secops/
 | Keycloak OIDC / Realm | **미수행** | 기반 스택 없음 + 서비스에 OIDC 검증 코드가 없다(edge 는 HMAC 입장 토큰만 검증) → 앱 변경이 필요한 개발 단계 항목. IdP 메모리(≈1GB 급, 추정)도 부담 |
 | 서비스 파드의 Vault 동적 시크릿 사용(Agent Sidecar Injector) | **미수행 — 다음 단계** | 앱이 `/vault/secrets/*` 파일에서 DB 자격증명을 읽도록 바꿔야 하고(현재는 K8s Secret `pg-*-app`), Vault 의 Kubernetes auth(platform 의 Vault 가 dev/prod API 서버의 TokenReview 를 호출해야 하므로 크로스 클러스터 설계 필요) 가 선행이다. `injector.enabled=false` 로 설치 |
 | inventory/orders/ledger/audit DB 의 동적 자격증명 | 미수행 | 현재 `catalog` DB 한 개만 연결(§4) |
-| `data` NS CiliumNetworkPolicy | 미수행 | 오퍼레이터(CNPG/Strimzi)·복제·백업 경로를 전부 열거해야 해서 별도 작업. 현재 PG 는 NodePort 30532 로 서브넷에 열려 있음(§4 잔여 위험) |
+| `data` NS CiliumNetworkPolicy | **수행(dev·prod)** | §4-1. 남은 한계: Strimzi 가 만든 K8s NetworkPolicy 와 합집합(9092/9093 은 전 소스 허용 — Strimzi 기본), 페일오버 실험은 아직 안 함 |
 | OpenSSL 자체 CA 의 인증서 자동 갱신 | 부분 | Vault 리스너용 발급만(`gen-tls.sh`, 만료 30일 이내면 재발급 — 주기 실행은 미구성) |
 | Gatekeeper `dev`, staging | 미수행 | 계약상 prod 전용 |
 

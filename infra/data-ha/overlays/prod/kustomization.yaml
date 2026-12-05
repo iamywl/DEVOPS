@@ -20,6 +20,17 @@ patches:
   - path: patch-cnpg.yaml
   - path: patch-redis.yaml
   - path: patch-kafka.yaml
+  # TS-060/070: 롤 connectionLimit = (HPA max + maxSurge 1) × 파드당 풀 (인덱스: 0 catalog, 1 inventory, 2 order, 3 ledger, 4 audit).
+  # 정합표·산식은 infra/data-ha/README.md "DB 연결 예산". 롤 배열은 병합되지 않으므로 JSON6902 로 값만 교체한다.
+  - target:
+      kind: Cluster
+      name: pg-main
+    patch: |-
+      - {op: replace, path: /spec/managed/roles/0/connectionLimit, value: 54}
+      - {op: replace, path: /spec/managed/roles/1/connectionLimit, value: 63}
+      - {op: replace, path: /spec/managed/roles/2/connectionLimit, value: 54}
+      - {op: replace, path: /spec/managed/roles/3/connectionLimit, value: 20}
+      - {op: replace, path: /spec/managed/roles/4/connectionLimit, value: 20}
   # Redis: required pod anti-affinity (워커당 1 파드)
   - target:
       kind: StatefulSet

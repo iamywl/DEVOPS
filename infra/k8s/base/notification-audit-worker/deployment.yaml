@@ -65,6 +65,9 @@ spec:
                 key: JVM_AGENT_OPTS
           - name: JAVA_TOOL_OPTIONS
             value: "$(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)"
+          # TS-060/070: Σ(풀×(HPA max+surge 1)) ≤ CNPG 롤 connectionLimit (infra/data-ha/README.md 정합표)
+          - name: DB_POOL_MAX
+            value: "4"
           - name: DB_URL
             value: "jdbc:postgresql://pg-main-rw.data.svc:5432/audit"
           - name: DB_USERNAME

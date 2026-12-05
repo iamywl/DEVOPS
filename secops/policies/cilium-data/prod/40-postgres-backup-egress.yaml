@@ -1,0 +1,21 @@
+# prod 전용: CNPG WAL 아카이브/베이스 백업 -> platform 클러스터 MinIO (고정 NodePort 192.168.67.28:30900, TS-011).
+# Hubble 관찰: data/postgresql -> world 192.168.67.28:30900 (TCP, FORWARDED 5건). 대상 IP/포트를 /32 + 단일 포트로 한정.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: postgres-backup-egress
+  namespace: data
+  labels:
+    app.kubernetes.io/name: postgres-backup-egress-netpol
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: network-policy
+spec:
+  endpointSelector:
+    matchLabels:
+      cnpg.io/cluster: pg-main
+  egress:
+    - toCIDR:
+        - 192.168.67.28/32
+      toPorts:
+        - ports:
+            - {port: "30900", protocol: TCP}

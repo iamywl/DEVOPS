@@ -9,7 +9,7 @@ metadata:
 spec:
   replicas: 3                     # HPA(min 3) 가 이후 조절한다 -> ArgoCD ignoreDifferences 대상
   revisionHistoryLimit: 3
-  progressDeadlineSeconds: 300    # 파드가 이 시간 안에 Ready 되지 않으면
+  progressDeadlineSeconds: 180    # 파드가 이 시간 안에 Ready 되지 않으면 (TS-073: 300 -> 180 = startupProbe 예산 5s x 36)
   progressDeadlineAbort: true     # 자동 abort (기동 실패형 불량 배포의 안전망; 분석이 못 잡는 경우)
   workloadRef:
     apiVersion: apps/v1
@@ -24,7 +24,7 @@ spec:
       maxSurge: 1
       maxUnavailable: 0
       analysis:                   # 백그라운드 분석: startingStep 도달(= 첫 카나리 파드가 Ready) 후 끝까지 반복
-        startingStep: 1
+        startingStep: 1           # 0 으로 내리지 않는다: 카나리 Service 는 Ready 파드가 생겨야 엔드포인트가 생기므로 그 전 측정은 항상 실패한다
         templates:
         - templateName: catalog-canary-health
         args:

@@ -116,7 +116,7 @@ spec:
         volumeMounts:
         - {name: tmp, mountPath: /tmp}
       - name: nginx
-        image: nginxinc/nginx-unprivileged:1.28.0-alpine
+        image: 192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1   # TS-027: 공식 1.28.0-alpine(CRITICAL 3) -> 1.31.7-alpine3.24 + brotli-libs 1.2.1-r0 (secops/images/nginx-edge)
         imagePullPolicy: IfNotPresent
         args: ["nginx", "-g", "daemon off;"]
         ports:

@@ -194,3 +194,31 @@ Redis sentinel master·replica 2·sentinel 2·`noeviction`·쓰기/읽기 / Kafk
   기동 후 `kubectl -n data get events | grep -i violate` 가 0건이면 `pod-security.kubernetes.io/enforce: restricted` 로 올린다.
 - Redis/Kafka 설정 변경은 ConfigMap 해시 접미사(Redis) / Strimzi 롤링으로 자동 반영된다. Strimzi 롤링 시 prod 는 `min.insync.replicas=2` 로 한 번에 1 브로커만 내려간다.
 - 모니터링(PodMonitor/JMX exporter)은 Phase 4 에서 추가한다.
+
+## 11. DB 연결 예산 (TS-060 / TS-070)
+
+**결론**: 롤별 `connectionLimit` = (HPA `maxReplicas` + `maxSurge` 1) × 파드당 Hikari 풀. 한 서버(primary)의 쓰기 합이 `max_connections − superuser_reserved(3) − 운영 여유(streaming_replica·postgres·exporter ≈ 8)` 이하가 되도록 풀을 줄였다. 이전에는 풀 20~30 × 최대 8 파드가 한도 40 의 4~6 배였다(최대 파드에서 `too many connections for role`).
+
+```mermaid
+flowchart LR
+  P["파드 × (HPA max + surge 1)"] --> H["Hikari maximum-pool-size\n(overlay 가 아니라 base Deployment env)"]
+  H --> R["롤 connectionLimit (CNPG managed roles)"]
+  R --> M["max_connections 200\n- 예약 3 - 운영 여유 ≈8"]
+```
+
+prod 정합표 (`max_connections=200`, 한 서버 기준; 읽기 풀은 `pg-main-ro` 의 standby 2대로 가므로 primary 합에 넣지 않음):
+
+| 롤 | 서비스 | HPA max | 풀(쓰기) env | (max+1)×쓰기 풀 = primary 점유 | 읽기 풀 env → standby 점유 | `connectionLimit` (이전→이후) |
+|---|---|---|---|---|---|---|
+| inventory_app | inventory-lock | 8 | `DB_POOL_MAX=7`, min-idle 2 (이전 20/5) | 9×7 = 63 | — | 40 → **63** |
+| order_app | order-payment | 8 | `DB_POOL_MAX=6`, min-idle 1 (이전 30/5) | 9×6 = 54 | — | 40 → **54** |
+| catalog_app | catalog-search | 8 | `DB_WRITE_POOL_MAX=2` (이전 3) | 9×2 = 18 | `DB_READ_POOL_MAX=6` (이전 20) → 9×6 = 54 | 40 → **54** |
+| ledger_app | settlement-ledger | 3 | `DB_POOL_MAX=5` (이전 15) | 4×5 = 20 | `DB_READ_POOL_MAX=3` (이전 8) → 4×3 = 12 | 40 → **20** |
+| audit_app | notification-audit | 4 | `DB_POOL_MAX=4` (이전 10) | 5×4 = 20 | — | 40 → **20** |
+| **primary 합** | | | | **175** | | 한도 가용 = 200−3−≈8 ≈ **189** (여유 ≈14) |
+
+- 롤 한도는 서버별로 센다. 읽기 풀(catalog 54·ledger 12)은 standby 에서 따로 센다 — 한 롤이 primary 에서 쓰는 수와 standby 에서 읽는 수 중 **큰 쪽**이 `connectionLimit` 이 된다(catalog 54, ledger 20).
+- 알려진 한계: 페일오버 직후 읽기 풀이 새 primary 와 같은 서버에 모이는 경우(standby 1 대만 남음)는 catalog 가 최대 72 까지 갈 수 있어 합이 한도에 근접한다. 이 경우 `max_connections` 상향(재시작 필요) 또는 PgBouncer 가 정공법이다.
+- dev(`max_connections 100`, HPA max 2 → 3 파드): 같은 env 로 쓰기 합 = 21+18+6+15+12 = 72, 롤 한도는 base 의 40 유지(각 롤 ≤ 24).
+- 파드가 늘면 이 표를 다시 계산해야 한다: HPA `maxReplicas` 를 올리는 변경은 반드시 위 곱셈과 `connectionLimit` 을 함께 바꾼다.
+- 풀이 작아져 처리량이 줄 수 있다 — **재측정 전**. TS-064(확정 경로의 커넥션 점유 단축)가 배포돼야 이 크기가 성립한다는 것이 가정이다.

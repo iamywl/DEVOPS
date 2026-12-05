@@ -1,0 +1,53 @@
+# Redis(6379) + Sentinel(26379) 파드. Ingress/Egress 대칭.
+# 관찰된 흐름: ticketing{edge-gateway,queue,catalog,inventory}->6379/26379, alloy->6379, redis<->redis(6379 복제, 26379 센티널 gossip),
+#             redis->kube-dns:53 (센티널 호스트명 해석, 30분에 1110건).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: redis
+  namespace: data
+  labels:
+    app.kubernetes.io/name: redis-netpol
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: network-policy
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: redis
+  ingress:
+    - fromEndpoints:
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": ticketing, "app.kubernetes.io/name": edge-gateway}
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": ticketing, "app.kubernetes.io/name": queue-service}
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": ticketing, "app.kubernetes.io/name": catalog-search-service}
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": ticketing, "app.kubernetes.io/name": inventory-lock-service}
+      toPorts:
+        - ports:
+            - {port: "6379", protocol: TCP}
+            - {port: "26379", protocol: TCP}
+    # 복제(6379) + 센티널 gossip/페일오버 투표(26379): 페일오버 경로. 파드 간 양방향이라 Ingress/Egress 둘 다 필요.
+    - fromEndpoints:
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": data, "app.kubernetes.io/name": redis}
+      toPorts:
+        - ports:
+            - {port: "6379", protocol: TCP}
+            - {port: "26379", protocol: TCP}
+    - fromEndpoints:
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": monitoring, "app.kubernetes.io/name": alloy}
+      toPorts:
+        - ports:
+            - {port: "6379", protocol: TCP}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": kube-system
+            "k8s-app": kube-dns
+      toPorts:
+        - ports:
+            - {port: "53", protocol: UDP}
+            - {port: "53", protocol: TCP}
+    - toEndpoints:
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": data, "app.kubernetes.io/name": redis}
+      toPorts:
+        - ports:
+            - {port: "6379", protocol: TCP}
+            - {port: "26379", protocol: TCP}
