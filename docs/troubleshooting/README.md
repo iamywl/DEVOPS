@@ -75,6 +75,9 @@
 | TS-065 | dev | Outbox 릴레이가 원 요청의 trace 를 복원하지 않아 Kafka 경계에서 trace 가 끊김(TS-042) | 높음 | 코드 수정+실 Kafka 통합 테스트, 클러스터 Tempo 재확인 전 |
 | TS-066 | dev | Spring Framework 6.2.19 CRITICAL 2건 → Spring Boot 4.0.10 / Framework 7.0.11 마이그레이션 | 높음 | 빌드·테스트 green, 이미지 Trivy 재스캔 전 |
 | TS-070 | infra | DB 롤 연결 한도(40) < Σ(풀×최대 파드)(재고 160·주문 240) — 풀 env·롤 한도 정합 (TS-060 의 인프라 몫) | 높음 | 해결(적용·실측; 부하 재측정 전) |
+| TS-121 | infra | prod 쓰기 병목(order Hikari 풀 6): `max_connections` 200→300 · 풀 6→15 로 연결 예산 재정합 | 높음 | 적용·실측(부하 재측정 전) |
+| TS-122 | infra | verify.sh Kafka 왕복 프로브가 `order.paid` 에 비-envelope 마커를 넣어 `order.paid.dlq` 를 오염 | 중간 | dev 적용·실측 (prod 미적용) |
+| TS-123 | infra | Redis `min-replicas-to-write 1` 매니페스트화 · dev 실측: 복제본 0 이면 NOREPLICAS, 앱은 500 으로 노출 | 높음 | dev 적용·실측 (prod 미적용, 앱 위험 보고) |
 | TS-071 | infra | dev-w1 CPU requests 84% → 72% (dev overlay 서비스 requests 250m→150m) | 낮음 | 해결 |
 | TS-072 | infra | `verify.sh` Kafka 라운드트립을 오프셋 기반으로 교체(TS-056 해소) · prod 환경변수 변경이 catalog 카나리 p95 관문에서 1회 자동 중단(재시도로 통과) | 낮음 | 해결 |
 | TS-073 | infra | E2 카나리 자동 롤백 96.6~110.0s(목표 60s): 분석 측정 1회가 길고(실패 시 30~37s) 간격 10s — 임계값 불변·측정 병렬화·interval 5s·progressDeadline 180s | 높음 | 수정(렌더·로컬 스크립트 시험; **클러스터 재측정 전**) |
@@ -1352,3 +1355,160 @@ flowchart LR
 
 - **재빌드(`secops/images/` 파생)를 안 한 이유**: 공식 태그가 CRITICAL 0 이라 파생 이미지는 유지 비용만 늘린다(TS-091 의 nginx-edge 는 공식에 수정판이 없어서 만들었다).
 - **한계**: HIGH 8 은 남는다. dev 클러스터 임시 사이드카 검증은 생략(로컬 검증만). prod 반영은 edge-gateway 롤링이 필요하므로 SRE 실측 종료 후 메인 세션이 적용해야 한다. `observability/README.md` 56행은 아직 `1.5.1` 로 적혀 있다(타 에이전트 소유, 미수정).
+
+## TS-121 — prod 쓰기 병목(Hikari 풀 6)을 풀면서 연결 예산을 다시 맞추다: `max_connections` 200 → 300, order 풀 6 → 15
+
+**결론**: 풀만 키우면 TS-060/070 의 `too many connections` 가 재발한다. 그래서 풀 · 롤 한도 · 서버 한도 · 메모리를 한 번에 재계산했다. prod 만 바꿨고 base(dev 공유)는 풀 6 유지. **처리량 효과는 아직 측정하지 않았다**(부하 재측정은 별도).
+
+```mermaid
+flowchart LR
+  A["병목: order 풀 6 x 파드 + 동기 복제 커밋 대기\n48.5 TPS / p95 2.4s"] --> B["풀 6 -> 15 (prod overlay 패치)"]
+  B --> C["order_app connectionLimit 54 -> 135 = 9 x 15"]
+  C --> D["primary 합 175 -> 256\n= 63+135+18+20+20"]
+  D --> E["max_connections 200 -> 300\n256 + 예약 3 + 운영 ~8 = 267"]
+  E --> F["메모리: PG limit 2Gi -> 3Gi (재시작 1회로 합침)"]
+  G["synchronous_commit / ANY 1 동기 복제"] -.->|"변경 없음"| E
+```
+
+| 항목 | 이전 | 이후 | 근거 |
+|---|---|---|---|
+| `max_connections` | 200 | **300** | 필요 합 267 이라 300 으로 충분. 400 은 2~3Gi 한도에서 불필요한 위험 |
+| order `DB_POOL_MAX` | 6 | **15** (prod 만) | 20 이면 9x20=180 → 합 301+11 > 300. 15 로 합 267, 여유 33 |
+| order_app `connectionLimit` | 54 | **135** | (HPA max 8 + surge 1) x 15 |
+| PG 파드 memory limit | 2Gi | **3Gi** (requests 1Gi 유지) | 아래 메모리 계산 |
+| `synchronous_commit` / `synchronous` | on / ANY 1 | 변경 없음 | 데이터 안전성 유지 결정 |
+
+메모리 계산: 적용 전 실측 pg-main-1..3 사용량 145/124/106Mi(연결 33개), 노드 prod-w1/w2/w3 메모리 52/33/56%(allocatable 약 11.5Gi). 최악 267 연결 x 약 4~6MB(유휴 백엔드 **추정치, 실측 아님**) = 1.1~1.6Gi + shared_buffers 512MB ≈ 1.6~2.1Gi → 2Gi 한도에 근접하므로 한도를 3Gi 로 올렸다. 노드 여유(워커당 약 4.5Gi 이상)로 수용 가능.
+
+적용 실측:
+- `kubectl diff -k infra/data-ha/overlays/prod` 는 위 3개 값만 변경으로 표시. 적용 후 CNPG 롤링: pg-main-3 → pg-main-2 → 스위치오버(pg-main-2 가 primary) → pg-main-1, 약 8분 후 `Cluster in healthy state`.
+- `SHOW max_connections` = 300, `rolconnlimit` audit 20 / catalog 54 / inventory 63 / ledger 20 / **order 135**, `pg_stat_replication` 2대 `quorum`(ANY 1 의 정상 표기), `synchronous_commit` on, 파드 limits memory 3Gi.
+- 앱: ArgoCD gitsnap 동기화 후 order-payment 3 파드 전부 `DB_POOL_MAX=15`, 7개 Deployment rollout 성공. 현재 order_app 연결 6(유휴).
+- `infra/data-ha/scripts/verify.sh prod` RESULT PASS, `infra/k8s/scripts/smoke.sh prod` RESULT PASS.
+
+남은 위험: 풀 15 x 최대 9 파드 = 135 가 찰 정도의 부하에서는 PG CPU(requests 500m)·동기 복제 지연이 새 병목이 될 수 있다(미측정). HPA max 를 바꾸면 정합표를 다시 계산해야 한다.
+
+## TS-122 — verify.sh 의 Kafka 왕복 프로브가 DLQ 를 오염시켰다: 전용 토픽 `ops.verify.probe` 로 분리
+
+**결론**: 프로브가 서비스 컨슈머가 구독하는 `order.paid` 에 평문 마커(`verify-gate1-<ts>-<pid>`)를 넣어, 컨슈머가 `malformed event envelope: Unrecognized token 'verify'` 로 `order.paid.dlq` 에 보냈다(sre 정합성 검사에서 DLQ +8 = 주문이 아니라 verify.sh 실행 횟수). 이제 프로브는 어떤 서비스도 구독하지 않는 `ops.verify.probe` 만 쓴다.
+
+```mermaid
+flowchart LR
+  subgraph 이전
+    V1["verify.sh"] -->|"평문 마커"| T1["order.paid"] --> C1["order/ledger 컨슈머"] -->|"envelope 파싱 실패"| D1["order.paid.dlq 증가"]
+  end
+  subgraph 이후
+    V2["verify.sh"] -->|"평문 마커"| T2["ops.verify.probe\n(구독자 없음, 보존 1h)"]
+  end
+```
+
+변경:
+- `infra/data-ha/base/kafka/topics.yaml`: KafkaTopic `ops.verify.probe` (1 파티션, 보존 `retention.ms=3600000`, 라벨 `tier=probe`). 계약 §5 의 13개 토픽에는 포함되지 않는다(운영 프로브용 14번째, `verify.sh` 의 13/13 검사는 그대로).
+- `infra/data-ha/overlays/prod/kustomization.yaml`: `tier=probe` 는 replicas 3 만 패치(브로커 1대 장애에도 프로브 통과, 파티션은 1 유지).
+- `infra/data-ha/scripts/verify.sh`: 라운드트립 토픽을 `ops.verify.probe` 로, 체크 id 를 `kafka.roundtrip.probe` 로 변경.
+- CiliumNetworkPolicy·ACL 영향: 없음. `kafka.yaml` 에 authorization/KafkaUser 가 없고(userOperator 미사용), 프로브는 브로커 파드 안에서 `localhost:9092` 로 실행되므로 네트워크 경로를 타지 않는다. `auto.create.topics.enable=false` 라 KafkaTopic CR 이 반드시 필요했다.
+
+dev 실측 (`kubectl apply -k infra/data-ha/overlays/dev`, 변경은 신규 토픽뿐 — `kubectl diff` 로 사전 확인):
+```
+BEFORE  order.paid.dlq:0:24  payment.failed.dlq:0:0  ledger.posted.dlq:0:0  order.created.dlq:0:0  inventory.released.dlq:0:0
+PASS kafka.topics: 13/13 present ...
+PASS kafka.roundtrip.probe: produced and consumed verify-gate1-1796432951-6959 (partition 0 from offset 0)
+PASS kafka.under-replicated-partitions: 0
+RESULT PASS (dev)
+AFTER   (5개 DLQ 끝 오프셋 동일 -> diff 0, DLQ 증분 0)
+```
+남은 일: prod 는 부하 측정이 끝난 뒤 `kubectl apply -k infra/data-ha/overlays/prod`(신규 KafkaTopic 1개만 추가) 후에만 새 verify.sh 가 동작한다. 그 전의 옛 verify.sh 는 DLQ 를 계속 오염시킨다. 이미 쌓인 prod DLQ 의 프로브 메시지는 그대로 남아 있다(보존 30일, 주문 유래 메시지와 `Unrecognized token 'verify'` 로 구분 가능).
+
+## TS-123 — Redis `min-replicas-to-write 1` 매니페스트화와 dev 실측: 거절은 동작하고, 앱은 그것을 500 으로 노출한다
+
+**결론**: `min-replicas-to-write 1` / `min-replicas-max-lag 10` 을 `redis-tuning` ConfigMap → init.sh → `redis.conf` 로 넣었다(롤링으로 적용, 런타임 `CONFIG SET` 아님). dev 에서 복제본 2개를 동시에 죽이면 마스터가 `NOREPLICAS` 로 쓰기를 거절함을 실측했다. 다만 inventory-lock-service 는 이를 **503 이 아니라 500 INTERNAL_ERROR** 로 낸다(코드 수정은 하지 않고 보고만). prod 적용은 하지 않았다.
+
+```mermaid
+flowchart LR
+  A["복제본 0 접속"] --> B["master: SET / 쓰기 Lua -> -NOREPLICAS"]
+  B --> C["Lettuce RedisCommandExecutionException"]
+  C --> D["Spring RedisSystemException (비-Transient)"]
+  D --> E["GlobalExceptionHandler.unexpected -> 500 INTERNAL_ERROR + log.error"]
+  E --> F["order-payment InventoryClient: 5xx 재시도·서킷 대상(미실측)"]
+```
+
+변경: `infra/data-ha/base/redis/{kustomization.yaml,statefulset.yaml,scripts/init.sh}` (base 에 둬서 dev/staging/prod 모두 복제본 3 구성이라 동일 적용; init.sh 기본값은 0 = 옛 동작), 값은 `redis-tuning` 의 `min-replicas-to-write=1`, `min-replicas-max-lag=10`(제안 문서의 5 가 아니라 요청대로 10). prod 절차는 `infra/data-ha/redis-min-replicas.md` 하단.
+
+dev 실측:
+```
+rollout: redis 2 -> 1 -> 0 순서 롤링 완료, 마스터 redis-1
+CONFIG GET (redis-0/1/2 모두): min-replicas-to-write 1 / min-replicas-max-lag 10
+복제본 2개 force delete 중 마스터 쓰기 폴링 (1초 간격 SET):
+  10:12:10 OK connected_slaves:2
+  10:12:11 OK connected_slaves:1
+  10:12:11~15 NOREPLICAS Not enough good replicas to write.  (connected_slaves 0, 이후 1)
+복구 후: connected_slaves:2, verify.sh dev RESULT PASS
+```
+앱 경로(inventory `POST /internal/inventory/reservations`, 재고 로드 후 같은 방식으로 복제본 kill): 14건 전부 `HTTP 500 {"code":"INTERNAL_ERROR"}`, 로그 `RedisSystemException: Error in execution`(`unhandled error`).
+관찰: 재고가 없는 키(`STOCK_NOT_LOADED`)는 Lua 가 쓰기 전에 반환해 정상 404 로 돌아간다 — Redis 는 스크립트가 쓰기 명령을 실제 호출할 때 거절한다.
+주의: 복제본을 `--force` 로 동시에 지우면 연결이 즉시 0 이 되어 거절이 바로 시작된다(ACK 지연 10초 대기 없음). 실제 고립(네트워크 분리)에서는 최대 max-lag 10초 동안 쓰기가 받아들여진 뒤 거절이 시작된다(미측정).
+
+### 후속 (0.2.6): NOREPLICAS/READONLY 를 503 DEPENDENCY_UNAVAILABLE 로 매핑
+
+**결론**: 공통 `GlobalExceptionHandler.unexpected` 가 예외 cause 체인 메시지에서 `NOREPLICAS`/`READONLY`/`MASTERDOWN`/`LOADING` 을 찾으면 **503 `DEPENDENCY_UNAVAILABLE` + WARN 한 줄**(스택 없음)로 답한다. Lua 경로(reserve)와 Redisson 락 경로(confirm/release)가 모두 같은 핸들러를 지난다. 코드: `services/common/.../web/GlobalExceptionHandler.java`. 주문 서비스는 코드 수정이 필요 없었다(아래).
+
+```mermaid
+flowchart LR
+  A["Redis -NOREPLICAS / -READONLY"] --> B["Lettuce/Redisson 예외 (RedisSystemException 등으로 감싸짐)"]
+  B --> C["unexpected(): cause 체인에 마커 있음?"]
+  C -->|yes| D["503 DEPENDENCY_UNAVAILABLE + log.warn 1줄"]
+  C -->|no| E["500 INTERNAL_ERROR + log.error(스택)"]
+  D --> F["order-payment InventoryClient: UnavailableException -> 재시도 3회 · 서킷 · 멱등키 해제 후 503"]
+```
+
+- 테스트(먼저 작성해 수정 전 실패 확인): `RedisNoReplicasIT`(inventory, 실제 Redis 7.4 + PostgreSQL, 데이터를 쓴 뒤 `CONFIG SET min-replicas-to-write 1` 로 복제본 0 상태를 만들어 실제 `-NOREPLICAS` 응답 사용) — 수정 전 `reserve` 가 `500 INTERNAL_ERROR`, 수정 후 reserve/confirm/release(DELETE) 모두 503, 해제 후 같은 호출 성공. `RedisWriteRefusalTest`(오탐 방지 포함). `OrderIdempotencyIT` 2건 추가(reserve 503 -> 결제·주문 행 없음·키 재사용 가능 / confirm 503 -> 환불 1회·`payment.failed` 1건·PAID 아님·같은 키 재요청은 replay). 기존 IT 가 서킷 브레이커 상태를 공유해 연쇄 실패하는 것을 발견해 `@BeforeEach` 에서 `inventoryBreaker.reset()` 추가(단언 변경 없음).
+- 주문 서비스 분석: inventory 의 503 은 `InventoryClient` 에서 `UnavailableException`(2xx/404/409 외 전부) -> reserve 는 재시도 3회(100ms) 후 `503 INVENTORY_UNAVAILABLE` + `Retry-After: 2` 이고 멱등 키를 해제해 같은 키로 재시도 가능. 결제는 reserve 성공 뒤에만 일어나므로 reserve 503 에서는 청구가 없다. confirm 503 은 NOREPLICAS 가 Lua 실행 전에 거절하므로 미적용이 보장되고, `statusOrNull`(읽기는 허용됨)이 RESERVED 를 주어 환불 + `payment.failed` 로 처리된다. 서킷은 10호출 이상·실패율 50% 에서 열려 10초간 즉시 503.
+- 빌드: `./gradlew build integrationTest --rerun-tasks --no-build-cache` BUILD SUCCESSFUL, 실패 0(단위 54 · 통합 101 — `build/test-results` XML 합계).
+- 이미지 0.2.6(7개) Trivy CRITICAL 0. dev overlay 만 0.2.6(prod 는 0.2.5 그대로).
+- dev 실측(0.2.6): 복제본 2개 force delete 직후 reserve 3건 `503 DEPENDENCY_UNAVAILABLE`, confirm `503`(읽기 `GET` 은 200 RESERVED), 로그 `redis refused` 13 줄 · `unhandled error` 0. 복제본이 금방 복귀하므로 지속 구간은 마스터에 `CONFIG SET min-replicas-to-write 5`(복제본 2 < 5)로 만들었다: release/confirm(락 경로)/reserve 모두 503, 주문 API 는 같은 Idempotency-Key 로 2회 모두 `503 INVENTORY_UNAVAILABLE`+`Retry-After: 2`. 값을 1 로 되돌린 뒤 같은 키 주문 201, 보류 confirm 200. 깨끗한 이벤트(재고 10): 정상 3 + 장애 중 3(503) + 복구 후 같은 키 재시도 3 = PAID 6, `verify-invariants.sh --cluster dev` **PASS**(oversell 0, 중복결제 0, ledger diff 0.00, 보존 delta 0). 3개 복제본 `min-replicas-to-write` 1 로 복원 확인.
+- 실수 기록: 첫 시도에서 `delete pod -l app=redis` 로 마스터까지 3개를 모두 지웠다(복제본만 지우려던 의도와 다름, dev). StatefulSet 이 복구했고 재시험했다. 또 스크립트로 직접 확정한 보류 예약(주문 없음) 때문에 그 이벤트의 verify 가 FAIL(I3/I4a/c/d/g)했다 — 시험 설계 산물이며 주문 경로만 쓴 이벤트는 PASS.
+- 남은 위험: (1) 실제 네트워크 고립에서는 max-lag 10초 동안 쓰기가 수락된 뒤 거절이 시작된다(미측정). (2) 승격 직후 새 마스터의 수 초 `NOREPLICAS` 동안 503 이 나온다 — 클라이언트가 `Retry-After` 를 따라야 한다. (3) queue-service·catalog-search-service 도 같은 공통 핸들러를 쓰지만 이 경로의 IT 는 inventory 만 있다. (4) 대사/ Kafka 소비자(PaymentFailedConsumer)가 NOREPLICAS 중 release 에서 실패하면 재시도·DLQ 경로를 탄다(미측정).
+
+## TS-124 — 읽기 한계는 백엔드가 아니라 edge-gateway: 2,000 RPS 에서 503 37%, 3,500 RPS 에서 OOMKilled
+
+**결론**: 분산 생성기(파드 IP 분산, 429 0)로 조회 부하를 올리자 **1,000 RPS 는 통과(503 0.24%)하고 2,000 RPS 부터 실패**했다. 백엔드 catalog 의 서버측 p95 는 88~132ms 로 멀쩡했고, 게이트웨이 파드가 CPU limit(1 core)에 붙고 메모리 limit(768Mi)에서 OOMKilled 되며 서비스별 bulkhead 가 소진되어 `/fallback` 503 이 났다. **수정은 하지 않았다**(측정 단계; 제안만 기록).
+
+```mermaid
+flowchart LR
+  G["부하 증가 (파드 IP 분산)"] --> H["edge-gateway CPU ~1.0 core/파드 (limit 1)"]
+  H --> I["catalog bulkhead 가용 0"]
+  I --> J["/fallback 503  (2,000 RPS: 113,338건)"]
+  H --> K["메모리 705Mi 표본 · limit 768Mi"]
+  K --> L["OOMKilled exit 137 (2,000: 1파드, 3,500: 3파드, 03: 2파드)"]
+  M["HPA 3→6, desired 상승이 램프 후 60~90초"] --> H
+```
+
+증상(실측, `sre/reports/01-read-spike-distributed/`, `sre/reports/03-hpa-distributed/`):
+
+| 목표 | 503 | dropped | 클라 p95 | 게이트웨이 OOMKilled |
+|---|---|---|---|---|
+| 1,000 | 390 / 164,065 (0.24%) | 619 | 474~510ms | 0 |
+| 2,000 | 113,338 / 303,996 (37.3%) | 17,772 | 2.6s | 1 |
+| 3,500 | 45,278 / 346,792 (13.1%), dropped 216,540(VU 고갈) | 216,540 | 9.5~10.1s | 3 |
+| 03 최대 3,200 | 233,827 / 1,123,995 (20.8%) | 2,170 | 0.72~0.80s | 2 |
+
+원인(근거): `top-pods.tsv` 게이트웨이 CPU 최대 858~1,266m(limit 1000m)·메모리 최대 705Mi(limit 768Mi), `gateway-cb.tsv` catalog bulkhead 가용 최소 0, `pods.tsv`/`kubectl describe` `lastState.terminated.reason=OOMKilled`. 백엔드: catalog CPU 최대 ~955m 이어도 서버 p95 88~132ms. HPA 는 목표 CPU 70%(requests 250m 기준)를 넘은 뒤 확장하고 확장된 파드가 Ready 가 되기까지 시간이 걸려, 램프 구간에 이미 bulkhead 가 찼다.
+
+제안(미적용, 별도 승인·재측정 필요): 게이트웨이 메모리 limit·HPA max 상향, bulkhead 한도와 JVM 힙 설정 점검, 게이트웨이 scaleUp 정책 조정. 적용 후 같은 조건으로 재측정해야 효과를 말할 수 있다.
+
+미해결/미측정: 1,000~2,000 사이의 한계 RPS, 5,000 RPS(OOM 연속으로 중단), 게이트웨이 단일 파드 처리량.
+
+## TS-125 — 02 쓰기: 풀 6→15 후에도 호스트 k6 는 49 TPS, 분산 생성기로는 87 TPS 이고 새 병목은 PG 커밋 대기
+
+**결론**: 같은 시나리오(호스트 k6 · 500 VU · 재고 1,000)의 TPS 는 풀 6 일 때 48.5, 풀 15 일 때 **49.3 로 변화 없음**(주문 429 523건 = 호스트 단일 IP 제한). 분산 20 파드·800 VU·재고 20,000 에서는 **87.2 TPS(20,000 전량 PAID)**, 정합성 PASS. 이때 order-payment Hikari pending 최대 133, PG `IPC/SyncRep` 대기 최대 46 · `LWLock/WALWrite` 대기 최대 71, PG CPU 는 최대 1,123m/2 core 로 여유.
+
+```mermaid
+flowchart LR
+  A["order-payment (Hikari 15/파드, 활성 최대 70)"] -->|"INSERT/UPDATE + COMMIT"| B["pg-main-2"]
+  B --> C["WAL 쓰기 대기 LWLock/WALWrite"]
+  B --> D["동기복제 ACK 대기 IPC/SyncRep (ANY 1)"]
+  C & D --> E["커밋 직렬화 → 87 TPS 부근"]
+  E --> F["Hikari pending 133 → 게이트웨이 orders bulkhead 소진 → 503 16,977"]
+```
+
+세부는 `sre/README.md` 12.1. 한계: 단일 실행, 재시도·bulkhead 503 이 섞인 값이고 동기복제 해제 대조는 하지 않았다(승인된 구성 유지). I9 는 실행 직전 기준선으로 판정(verify.sh 를 측정 중 실행하지 않음 — TS-122). 원본: `sre/reports/02-after-pool15/`.
