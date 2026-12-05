@@ -18,11 +18,7 @@ subprojects {
     apply(plugin = "io.spring.dependency-management")
 
     extra["testcontainers.version"] = testcontainersVersion
-    // Security overrides on top of the Boot 3.5.16 BOM (Trivy CRITICAL findings, 2026-12-04; see docs/troubleshooting).
-    extra["tomcat.version"] = "10.1.62"
-    extra["netty.version"] = "4.1.141.Final"
-    extra["jackson-bom.version"] = "2.21.7"
-    extra["postgresql.version"] = "42.7.12"
+    // Boot 4.0.10 manages Framework 7.0.11, Tomcat 11.0.27, Netty 4.2.20, PostgreSQL 42.7.14: the Boot 3.5 pins (tomcat/netty/jackson/postgresql) are gone.
 
     configure<io.spring.gradle.dependencymanagement.dsl.DependencyManagementExtension> {
         imports {

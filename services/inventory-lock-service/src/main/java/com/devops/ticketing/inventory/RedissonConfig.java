@@ -4,7 +4,7 @@ import java.util.List;
 import org.redisson.Redisson;
 import org.redisson.api.RedissonClient;
 import org.redisson.config.Config;
-import org.springframework.boot.autoconfigure.data.redis.RedisProperties;
+import org.springframework.boot.data.redis.autoconfigure.DataRedisProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.util.StringUtils;
@@ -14,7 +14,7 @@ import org.springframework.util.StringUtils;
 class RedissonConfig {
 
     @Bean(destroyMethod = "shutdown")
-    RedissonClient redisson(RedisProperties p) {
+    RedissonClient redisson(DataRedisProperties p) {
         Config config = new Config();
         // Redisson 3.52 follows every lock acquire/unlock on a replicated (Sentinel) deployment with `WAITAOF 1 <replicas> <slavesSyncTimeout>`
         // (default 1000 ms). Against our Redis (appendfsync everysec, 2 replicas) that blocks ~1 s per lock operation, i.e. 2-5 s per
@@ -25,7 +25,7 @@ class RedissonConfig {
         config.setCheckLockSyncedSlaves(false);
         config.setSlavesSyncTimeout(10);
         String password = StringUtils.hasText(p.getPassword()) ? p.getPassword() : null;
-        RedisProperties.Sentinel s = p.getSentinel();
+        DataRedisProperties.Sentinel s = p.getSentinel();
         if (s != null && s.getNodes() != null && !s.getNodes().isEmpty()) {
             List<String> nodes = s.getNodes().stream().map(n -> n.contains("://") ? n : "redis://" + n).toList();
             var sc = config.useSentinelServers()

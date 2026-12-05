@@ -52,3 +52,7 @@ inventory:
   lock-wait: 2s
   sweep-interval-ms: ${INVENTORY_SWEEP_INTERVAL_MS:1000}
   sweep-batch: 200
+  buckets: ${INVENTORY_BUCKETS:16}   # TS-110: stock buckets per event/sku (hot-row removal)
+  watchdog:                  # TS-054: lowers Redis counters that exceed total - sold - live holds (raises only after two identical sightings)
+    enabled: ${INVENTORY_WATCHDOG_ENABLED:false}
+    interval-ms: ${INVENTORY_WATCHDOG_INTERVAL_MS:30000}

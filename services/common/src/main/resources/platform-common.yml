@@ -73,8 +73,11 @@ logging:
     format:
       console: logstash
     json:
+      # TS-061: one trace_id/span_id per line whichever stack set them (Micrometer: traceId/spanId, OTel agent: trace_id/span_id).
+      exclude: traceId,spanId,trace_id,span_id
+      customizer: com.devops.ticketing.common.logging.TraceIdMembersCustomizer
       rename:
-        traceId: trace_id
-        spanId: span_id
+        tid: trace_id      # the customizer's members (names differ so the exclude above does not drop them)
+        sid: span_id
       add:
         service: ${spring.application.name}

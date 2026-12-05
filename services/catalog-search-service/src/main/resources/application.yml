@@ -56,3 +56,11 @@ catalog:
     wait-timeout: 1s
     wait-poll: 20ms
     fallback-concurrency: 10
+
+platform:
+  warmup:                             # self warm-up before readiness UP (TS-067); platform.warmup.enabled=false turns it off
+    enabled: ${WARMUP_ENABLED:true}
+    requests: ${WARMUP_REQUESTS:30}
+    max-duration: ${WARMUP_MAX_DURATION:20s}
+    paths:
+      - /api/catalog/events

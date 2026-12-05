@@ -10,4 +10,9 @@ public record InventoryProperties(
         Duration confirmedRetention,
         Duration lockWait,
         long sweepIntervalMs,
-        int sweepBatch) {}
+        int sweepBatch,
+        int buckets) {
+    public InventoryProperties {
+        if (buckets <= 0) buckets = 16; // TS-110: stock buckets per item
+    }
+}

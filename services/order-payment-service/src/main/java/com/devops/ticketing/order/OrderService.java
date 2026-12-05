@@ -103,7 +103,7 @@ public class OrderService {
                 reservation = inventory.reserve(req.eventId(), req.sku(), req.quantity(), orderId.toString());
             } catch (InventoryClient.SoldOutException e) {
                 return finish(key, req, orderId, null, "SOLD_OUT", null, null, 409,
-                        error("SOLD_OUT", "no stock available for " + req.eventId() + "/" + req.sku(), orderId));
+                        error("SOLD_OUT", "no stock available for " + req.eventId() + "/" + req.sku(), orderId), false);
             }
 
             // payment intent row (unique order_id): a crash/retry can never create a second payment record
@@ -112,16 +112,27 @@ public class OrderService {
             PaymentGateway.Result pay = gateway.charge(orderId.toString(), req.amount());
 
             String failure = null;
+            boolean refunded = false;
             if (pay.success()) {
                 try {
                     inventory.confirm(reservation.reservationId());
                 } catch (InventoryClient.HoldLostException e) {
-                    failure = "RESERVATION_EXPIRED";
+                    failure = e.reason().failureReason();
+                    meters.counter("orders.hold_lost", "reason", e.reason().metricTag()).increment();
                 } catch (InventoryClient.UnavailableException e) {
-                    failure = "INVENTORY_CONFIRM_FAILED";
+                    // UNCERTAIN: the confirm may have been applied and only the response lost (TS-053). Ask before refunding.
+                    String st = inventory.statusOrNull(reservation.reservationId());
+                    if ("CONFIRMED".equals(st)) {
+                        meters.counter("orders.confirm.uncertain", "resolved", "confirmed").increment();
+                        log.warn("order {} confirm response lost but reservation is CONFIRMED: keeping the order", orderId);
+                    } else {
+                        meters.counter("orders.confirm.uncertain", "resolved", "refund").increment();
+                        failure = "INVENTORY_CONFIRM_FAILED";
+                    }
                 }
                 if (failure != null) {
                     gateway.refund(pay.gatewayRef()); // never keep money for a ticket we cannot guarantee
+                    refunded = true;
                     log.warn("order {} refunded: {}", orderId, failure);
                 }
             } else {
@@ -130,10 +141,10 @@ public class OrderService {
 
             if (failure == null) {
                 return finish(key, req, orderId, reservation.reservationId(), "PAID", pay.gatewayRef(), null, 201,
-                        okBody(orderId, "PAID", req, reservation.reservationId()));
+                        okBody(orderId, "PAID", req, reservation.reservationId()), false);
             }
             return finish(key, req, orderId, reservation.reservationId(), "PAYMENT_FAILED", pay.gatewayRef(), failure, 402,
-                    failedBody(orderId, failure));
+                    failedBody(orderId, failure), refunded);
         } catch (InventoryClient.UnavailableException e) {
             idempotency.release(key); // transient: let the client retry with the same key
             meters.counter("orders.placed", "result", "inventory_unavailable").increment();
@@ -147,7 +158,7 @@ public class OrderService {
 
     /** The single local transaction: order + payment + outbox + idempotency completion. */
     private Outcome finish(String key, OrderRequest req, UUID orderId, String reservationId, String status, String gatewayRef,
-                           String failureReason, int httpStatus, String responseBody) {
+                           String failureReason, int httpStatus, String responseBody, boolean refunded) {
         String traceparent = Traceparents.current(tracer);
         try {
             tx.executeWithoutResult(t -> {
@@ -157,7 +168,7 @@ public class OrderService {
                         status, reservationId, failureReason, key);
                 if (!"SOLD_OUT".equals(status)) {
                     jdbc.update("UPDATE payments SET status = ?, gateway_ref = ?, failure_reason = ?, updated_at = now() WHERE order_id = ?",
-                            "PAID".equals(status) ? "SUCCEEDED" : "FAILED", gatewayRef, failureReason, orderId);
+                            "PAID".equals(status) ? "SUCCEEDED" : refunded ? "REFUNDED" : "FAILED", gatewayRef, failureReason, orderId);
                     Map<String, Object> base = new LinkedHashMap<>();
                     base.put("orderId", orderId.toString());
                     base.put("eventId", req.eventId());

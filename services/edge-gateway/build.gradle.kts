@@ -11,6 +11,8 @@ dependencies {
     implementation("org.springframework.boot:spring-boot-starter-actuator")
     implementation("io.micrometer:micrometer-registry-prometheus")
     implementation("io.micrometer:micrometer-tracing-bridge-otel")
+    implementation("org.springframework.boot:spring-boot-micrometer-tracing-opentelemetry")
+    implementation("org.springframework.boot:spring-boot-jackson2")   // our code injects a Jackson 2 ObjectMapper
 
     testImplementation("io.projectreactor:reactor-test")
     testImplementation(libs.testcontainers.junit)

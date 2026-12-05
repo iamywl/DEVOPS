@@ -4,8 +4,11 @@ import com.devops.ticketing.common.idempotency.Hashes;
 import com.devops.ticketing.common.web.ApiException;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Instant;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.redisson.api.RLock;
 import org.redisson.api.RedissonClient;
 import org.springframework.http.HttpStatus;
@@ -30,9 +33,11 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class ReservationService {
 
+    private static final Logger log = LoggerFactory.getLogger(ReservationService.class);
+
     public record Reservation(String reservationId, Instant expiresAt, boolean replay) {}
 
-    public enum ReleaseOutcome { RESTORED, NOOP, UNKNOWN }
+    public enum ReleaseOutcome { RESTORED, CONFIRMATION_CANCELLED, NOOP, UNKNOWN }
 
     private final InventoryRedis redis;
     private final RedissonClient redisson;
@@ -40,9 +45,11 @@ public class ReservationService {
     private final TransactionTemplate tx;
     private final InventoryProperties props;
     private final MeterRegistry meters;
+    private final StockBuckets buckets;
 
     public ReservationService(InventoryRedis redis, RedissonClient redisson, JdbcTemplate jdbc,
-                              TransactionTemplate tx, InventoryProperties props, MeterRegistry meters) {
+                              TransactionTemplate tx, InventoryProperties props, MeterRegistry meters, StockBuckets buckets) {
+        this.buckets = buckets;
         this.redis = redis;
         this.redisson = redisson;
         this.jdbc = jdbc;
@@ -69,36 +76,105 @@ public class ReservationService {
         throw new ApiException(HttpStatus.CONFLICT, "RESERVATION_NOT_ACTIVE", "reservation for order " + orderId + " was already released or expired");
     }
 
-    /** Idempotent. Throws 409 if the hold was released/expired, 404 if unknown. */
+    /**
+     * Idempotent. Throws 409 if the hold was released/expired, 404 if unknown, 409 CAPACITY_EXCEEDED if PostgreSQL
+     * (the authority on total seats) refuses the sale.
+     *
+     * <p>Order of operations matters for connection-pool health (TS-060): the Redis transition (atomic gate) runs
+     * first and holds NO database connection; the PostgreSQL transaction afterwards is two short statements and the
+     * hot {@code inventory_item} row lock is taken last and released at commit. Previously the transaction (and the
+     * hot-row lock) stayed open across the hash read and the Lua call, so every confirm of an event serialised on
+     * the row for several Redis round trips while holding a pooled connection.
+     */
     public void confirm(String reservationId) {
-        withLock(reservationId, () -> tx.executeWithoutResult(status -> {
+        withLock(reservationId, () -> {
             Map<Object, Object> h = redis.reservation(reservationId);
-            if (h.isEmpty()) throw new ApiException(HttpStatus.NOT_FOUND, "RESERVATION_NOT_FOUND", "reservation " + reservationId + " not found or expired");
+            if (h.isEmpty()) {
+                meters.counter("inventory.confirm.refused", "reason", "not_found").increment();
+                throw new ApiException(HttpStatus.NOT_FOUND, "RESERVATION_NOT_FOUND", "reservation " + reservationId + " not found (hash gone: lost in a Redis failover or evicted)");
+            }
             String eventId = (String) h.get("eventId");
             String sku = (String) h.get("sku");
             int qty = Integer.parseInt((String) h.get("qty"));
-            // 1) PG first (inside the TX) ...
-            int inserted = jdbc.update(
-                    "INSERT INTO reservation(id, event_id, sku, quantity, order_id, status, confirmed_at) "
-                            + "VALUES (?::uuid,?,?,?,?,'CONFIRMED',now()) ON CONFLICT (id) DO NOTHING",
-                    reservationId, eventId, sku, qty, h.get("orderId"));
-            if (inserted == 1) {
-                jdbc.update("INSERT INTO inventory_item(event_id, sku, total_quantity, sold_quantity) VALUES (?,?,0,?) "
-                        + "ON CONFLICT (event_id, sku) DO UPDATE SET sold_quantity = inventory_item.sold_quantity + EXCLUDED.sold_quantity, updated_at = now()",
-                        eventId, sku, qty);
-            }
-            // 2) ... then the atomic Redis transition; a refusal rolls the PG TX back.
+            // 1) atomic Redis gate: exactly one transition wins (confirm vs release vs sweep). No DB connection held.
             InventoryRedis.Result r = redis.confirm(reservationId, props.confirmedRetention().toSeconds());
             if (!(r.is(1) || r.is(2))) {
-                throw new ApiException(HttpStatus.CONFLICT, "RESERVATION_NOT_ACTIVE",
+                // -1: the hash vanished between the read above and the Lua call; 0 + detail: the state it is in.
+                // EXPIRED = the hold's TTL really elapsed before this confirm reached Redis (TS-110).
+                if (r.is(-1)) {
+                    meters.counter("inventory.confirm.refused", "reason", "not_found").increment();
+                    throw new ApiException(HttpStatus.NOT_FOUND, "RESERVATION_NOT_FOUND", "reservation " + reservationId + " not found");
+                }
+                boolean expired = "EXPIRED".equals(r.detail());
+                meters.counter("inventory.confirm.refused", "reason", expired ? "expired" : "not_active").increment();
+                throw new ApiException(HttpStatus.CONFLICT, expired ? "RESERVATION_EXPIRED" : "RESERVATION_NOT_ACTIVE",
                         "reservation " + reservationId + " cannot be confirmed (" + r.detail() + ")");
             }
+            // 2) durable record + capacity guard. A failure that is not a capacity refusal propagates (HTTP 500);
+            //    the retry sees Redis status CONFIRMED (code 2) and just completes this step - idempotent.
+            Boolean ok = retryOnDeadlock(() -> tx.execute(status -> {
+                int inserted = jdbc.update(
+                        "INSERT INTO reservation(id, event_id, sku, quantity, order_id, status, confirmed_at) "
+                                + "VALUES (?::uuid,?,?,?,?,'CONFIRMED',now()) ON CONFLICT (id) DO NOTHING",
+                        reservationId, eventId, sku, qty, h.get("orderId"));
+                if (inserted == 0) return true; // replay: already recorded
+                // TS-110: seats come from a stock bucket (no single hot row); sum(capacity) == total keeps the hard cap
+                List<int[]> taken = buckets.allocate(eventId, sku, qty);
+                if (!taken.isEmpty()) {
+                    buckets.recordAllocation(reservationId, taken);
+                    return true;
+                }
+                status.setRollbackOnly(); // no buckets (stock never loaded into PG) or every bucket is full
+                return false;
+            }));
+            if (!Boolean.TRUE.equals(ok)) {
+                // The Redis counter said "available" but PostgreSQL says every seat is sold: the counter is inflated
+                // (Redis failover lost decrements). Reject, do NOT give the seat back, and pull the counter down.
+                redis.cancelConfirmed(reservationId, false, "REJECTED");
+                meters.counter("inventory.confirm.rejected", "reason", "capacity").increment();
+                try {
+                    rebuildStock(eventId, sku, false);
+                } catch (RuntimeException e) {
+                    log.warn("stock clamp after capacity rejection failed for {}/{}: {}", eventId, sku, e.toString());
+                }
+                throw new ApiException(HttpStatus.CONFLICT, "CAPACITY_EXCEEDED",
+                        "all seats of " + eventId + "/" + sku + " are already sold (authoritative total in PostgreSQL)");
+            }
             meters.counter("inventory.confirm").increment();
-        }));
+        });
     }
 
-    /** Idempotent stock restore; used by explicit release, the payment.failed saga step. */
+    /**
+     * Defence in depth for TS-112: a deadlock victim (40P01) rolled back its whole transaction, so running it again is
+     * safe (the INSERT/allocate are idempotent per reservation). Bounded; the last failure propagates.
+     */
+    private <T> T retryOnDeadlock(java.util.function.Supplier<T> work) {
+        for (int attempt = 1; ; attempt++) {
+            try {
+                return work.get();
+            } catch (org.springframework.dao.PessimisticLockingFailureException e) {
+                if (attempt >= 3) throw e;
+                meters.counter("inventory.confirm.deadlock_retry").increment();
+                log.warn("confirm transaction lost a lock conflict, retry {}/3: {}", attempt, e.getMostSpecificCause().getMessage());
+            }
+        }
+    }
+
+    /**
+     * Saga compensation (payment.failed). Idempotent. Handles BOTH states of a
+     * hold: RESERVED (give the seat back) and CONFIRMED (the order was refunded, so the sale is cancelled: PG sold
+     * decreases, the reservation becomes CANCELLED, the Redis counter grows back) - TS-053.
+     */
+    public ReleaseOutcome compensate(String reservationId) {
+        return release(reservationId, true);
+    }
+
+    /** Explicit release: gives back a RESERVED hold only. A CONFIRMED sale is never undone by this call. */
     public ReleaseOutcome release(String reservationId) {
+        return release(reservationId, false);
+    }
+
+    private ReleaseOutcome release(String reservationId, boolean cancelConfirmedSale) {
         return withLock(reservationId, () -> {
             Map<Object, Object> h = redis.reservation(reservationId);
             InventoryRedis.Result r = redis.release(reservationId, "RELEASED");
@@ -109,9 +185,136 @@ public class ReservationService {
                 meters.counter("inventory.release", "result", "restored").increment();
                 return ReleaseOutcome.RESTORED;
             }
+            if (cancelConfirmedSale && cancelConfirmed(reservationId, h, r.is(-1) ? null : r.detail())) {
+                meters.counter("inventory.release", "result", "confirmation_cancelled").increment();
+                return ReleaseOutcome.CONFIRMATION_CANCELLED;
+            }
             meters.counter("inventory.release", "result", r.is(-1) ? "unknown" : "noop").increment();
             return r.is(-1) ? ReleaseOutcome.UNKNOWN : ReleaseOutcome.NOOP;
         });
+    }
+
+    /** @return true when a confirmed sale was (now) cancelled. Both stores are handled so a retry converges. */
+    private boolean cancelConfirmed(String reservationId, Map<Object, Object> h, String redisStatus) {
+        boolean pgCancelled = false;
+        final String hashEvent = h.isEmpty() ? null : (String) h.get("eventId");
+        final String hashSku = h.isEmpty() ? null : (String) h.get("sku");
+        if (!h.isEmpty() && "CONFIRMED".equals(redisStatus)) {
+            // Redis says CONFIRMED but the PG step may not have run (crash between the two): make PG consistent first.
+            int qty = Integer.parseInt((String) h.get("qty"));
+            tx.executeWithoutResult(st -> jdbc.update(
+                    "INSERT INTO reservation(id, event_id, sku, quantity, order_id, status, confirmed_at, released_at) "
+                            + "VALUES (?::uuid,?,?,?,?,'CANCELLED',now(),now()) ON CONFLICT (id) DO NOTHING",
+                    reservationId, hashEvent, hashSku, qty, h.get("orderId")));
+        }
+        // PG side: CONFIRMED -> CANCELLED and give the sold seats back (row locked per reservation, hot row last)
+        Map<String, Object> pg = tx.execute(st -> {
+            var rows = jdbc.queryForList("SELECT event_id, sku, quantity FROM reservation WHERE id = ?::uuid AND status = 'CONFIRMED' FOR UPDATE", reservationId);
+            if (rows.isEmpty()) return null;
+            var row = rows.get(0);
+            int q = ((Number) row.get("quantity")).intValue();
+            jdbc.update("UPDATE reservation SET status = 'CANCELLED', released_at = now() WHERE id = ?::uuid", reservationId);
+            buckets.giveBack(reservationId, (String) row.get("event_id"), (String) row.get("sku"), q);
+            return row;
+        });
+        if (pg != null) pgCancelled = true;
+        // Redis side: only a CONFIRMED hash gives stock back (Lua is idempotent: a second call sees CANCELLED)
+        boolean redisCancelled = false;
+        if (!h.isEmpty()) {
+            redisCancelled = redis.cancelConfirmed(reservationId, true, "CANCELLED").is(1);
+        } else if (pgCancelled) {
+            // hash gone (expired / lost in a failover) but PG proves the sale existed
+            redis.restoreIfPresent((String) pg.get("event_id"), (String) pg.get("sku"), ((Number) pg.get("quantity")).longValue());
+        }
+        return pgCancelled || redisCancelled;
+    }
+
+    public record StockView(String eventId, String sku, long total, long sold, long live, Long previous, long target, boolean raised) {}
+
+    /** Writes the authoritative total to PostgreSQL and primes the Redis counter (load-test preparation / event setup). */
+    public void loadStock(String eventId, String sku, long quantity) {
+        tx.executeWithoutResult(st -> buckets.load(eventId, sku, quantity));
+        redis.loadStock(eventId, sku, quantity);
+    }
+
+    /**
+     * Recomputes the Redis counter as {@code total - sold - live holds} from PostgreSQL (TS-054). {@code force=false}
+     * only lowers an inflated counter (safe to run any time); {@code force=true} sets it exactly and should run
+     * while traffic is quiet (a confirm between the PG read and the Lua call is counted twice -> counter too low,
+     * never too high).
+     */
+    public StockView rebuildStock(String eventId, String sku, boolean force) {
+        return rebuild(eventId, sku, force ? "force" : "clamp", -1);
+    }
+
+    private final java.util.concurrent.ConcurrentHashMap<String, Long> raiseCandidates = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Repairs a counter that ended BELOW the seats PostgreSQL still has (E4d run1: counter 0, 11 seats unsold, "sold out"
+     * answers). Raising is the one direction that can over-admit, so it is gated twice: (1) the target
+     * {@code total - sold - live} must be identical on two consecutive passes (the watchdog interval apart), which rules
+     * out a confirm sitting between its Redis step and its PostgreSQL commit; (2) the Lua script re-checks the target
+     * against the first sighting and never sets more than the target. PostgreSQL's bucket cap stays the last defence.
+     */
+    public StockView raiseStockIfStable(String eventId, String sku) {
+        String key = InventoryRedis.stockKey(eventId, sku);
+        Long expected = raiseCandidates.get(key);
+        StockView v = rebuild(eventId, sku, "raise", expected == null ? -1 : expected);
+        if (v.raised()) {
+            raiseCandidates.remove(key);
+            meters.counter("inventory.stock.rebuilt", "mode", "raise").increment();
+            log.warn("stock counter {}/{} raised: {} -> {} (total={}, sold={}, live holds={}): PostgreSQL has unsold seats Redis had lost",
+                    eventId, sku, v.previous(), v.target(), v.total(), v.sold(), v.live());
+        } else if (v.previous() != null && v.previous() >= 0 && v.previous() < v.target()) {
+            raiseCandidates.put(key, v.target());   // first sighting (or the target moved): confirm on the next pass
+        } else {
+            raiseCandidates.remove(key);
+        }
+        return v;
+    }
+
+    private StockView rebuild(String eventId, String sku, String mode, long expectedTarget) {
+        // Order matters: the holds PostgreSQL has as CONFIRMED are read BEFORE the totals. A confirm committing in between
+        // leaves its hold counted live while already inside 'sold' (double count -> counter too low, the safe side);
+        // the opposite order could leave it counted nowhere (counter too high).
+        java.util.Map<String, String> holds = redis.holdMembers(eventId, sku);
+        java.util.Set<String> soldInPg = holds.isEmpty() ? java.util.Set.of() : confirmedAmong(holds.keySet());
+        long[] ts = buckets.totals(eventId, sku);
+        if (ts == null) throw new ApiException(HttpStatus.NOT_FOUND, "STOCK_NOT_FOUND", "no authoritative stock row for " + eventId + "/" + sku);
+        long total = ts[0];
+        long sold = ts[1];
+        InventoryRedis.Rebuilt rb = redis.rebuild(eventId, sku, total, sold, mode, expectedTarget, soldInPg);
+        if (!"raise".equals(mode) && rb.previous() != rb.target() && (rb.previous() > rb.target() || rb.previous() < 0 || "force".equals(mode))) {
+            log.warn("stock counter {}/{} rebuilt: {} -> {} (total={}, sold={}, live holds={}, lost-confirm holds ignored={}, mode={})",
+                    eventId, sku, rb.previous(), rb.target(), total, sold, rb.live(), soldInPg.size(), mode);
+            meters.counter("inventory.stock.rebuilt", "mode", mode).increment();
+        }
+        return new StockView(eventId, sku, total, sold, rb.live(), rb.previous() < 0 ? null : rb.previous(), rb.target(), rb.raised());
+    }
+
+    /** Which of these reservation ids PostgreSQL has as CONFIRMED (the sale is durable there). */
+    private java.util.Set<String> confirmedAmong(java.util.Collection<String> ids) {
+        List<String> found = jdbc.query("SELECT id::text FROM reservation WHERE id = ANY (?::uuid[]) AND status = 'CONFIRMED'",
+                ps -> ps.setArray(1, ps.getConnection().createArrayOf("text", ids.toArray())),
+                (rs, i) -> rs.getString(1));
+        return new java.util.HashSet<>(found);
+    }
+
+    /** Status of a hold for callers that lost a confirm response: Redis first, PG as the durable fallback. */
+    public String status(String reservationId) {
+        Map<Object, Object> h = redis.reservation(reservationId);
+        if (!h.isEmpty()) {
+            String st = (String) h.get("status");
+            if ("CONFIRMED".equals(st)) {
+                // Redis flips to CONFIRMED BEFORE the PostgreSQL step. Report CONFIRMED only once the sale is durable;
+                // otherwise a caller that lost the response would keep an order whose seat PG never recorded.
+                Integer n = jdbc.queryForObject("SELECT count(*) FROM reservation WHERE id = ?::uuid AND status = 'CONFIRMED'", Integer.class, reservationId);
+                if (n == null || n == 0) return "CONFIRMING";
+            }
+            return st;
+        }
+        var rows = jdbc.queryForList("SELECT status FROM reservation WHERE id = ?::uuid", String.class, reservationId);
+        return rows.isEmpty() ? null : rows.get(0);
     }
 
     private <T> T withLock(String reservationId, java.util.function.Supplier<T> action) {

@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Internal API (never routed by edge-gateway). */
@@ -70,11 +71,31 @@ public class InventoryController {
     public StockResponse loadStock(@Valid @RequestBody StockRequest req) {
         Ids.safe(req.eventId(), "eventId");
         Ids.safe(req.sku(), "sku");
-        jdbc.update("INSERT INTO inventory_item(event_id, sku, total_quantity, sold_quantity) VALUES (?,?,?,0) "
-                + "ON CONFLICT (event_id, sku) DO UPDATE SET total_quantity = EXCLUDED.total_quantity, sold_quantity = 0, updated_at = now()",
-                req.eventId(), req.sku(), req.quantity());
-        redis.loadStock(req.eventId(), req.sku(), req.quantity());
+        service.loadStock(req.eventId(), req.sku(), req.quantity());
         return new StockResponse(req.eventId(), req.sku(), req.quantity());
+    }
+
+    /**
+     * Recomputes the Redis counter from PostgreSQL: total - sold - live holds (TS-054 recovery after a Redis failover).
+     * {@code force=false} (default) only lowers an inflated counter; {@code force=true} sets it exactly.
+     */
+    @PostMapping("/stock/{eventId}/{sku}/rebuild")
+    public ReservationService.StockView rebuild(@PathVariable String eventId, @PathVariable String sku,
+                                                @RequestParam(defaultValue = "false") boolean force) {
+        Ids.safe(eventId, "eventId");
+        Ids.safe(sku, "sku");
+        return service.rebuildStock(eventId, sku, force);
+    }
+
+    public record StatusResponse(String reservationId, String status) {}
+
+    /** Lets the order service resolve an uncertain confirm (lost response) before it refunds (TS-053). */
+    @GetMapping("/reservations/{id}")
+    public StatusResponse status(@PathVariable String id) {
+        Ids.uuid(id, "id");
+        String st = service.status(id);
+        if (st == null) throw new com.devops.ticketing.common.web.ApiException(HttpStatus.NOT_FOUND, "RESERVATION_NOT_FOUND", "reservation " + id + " not found");
+        return new StatusResponse(id, st);
     }
 
     @GetMapping("/stock/{eventId}/{sku}")

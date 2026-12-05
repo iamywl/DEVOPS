@@ -1,5 +1,6 @@
 package com.devops.ticketing.common.outbox;
 
+import com.devops.ticketing.common.trace.TraceRestore;
 import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.nio.charset.StandardCharsets;
@@ -37,9 +38,17 @@ public class OutboxRelay {
     private final long sendTimeoutMs;
     private final Counter published;
     private final Counter failed;
+    private final io.micrometer.tracing.Tracer tracer;
 
     public OutboxRelay(JdbcTemplate jdbc, TransactionTemplate tx, KafkaTemplate<Object, Object> kafka,
                        MeterRegistry meters, int batchSize, long sendTimeoutMs) {
+        this(jdbc, tx, kafka, meters, batchSize, sendTimeoutMs, null);
+    }
+
+    /** @param tracer Micrometer tracer or null (javaagent-only tracing); used to restore each row's original trace (TS-042) */
+    public OutboxRelay(JdbcTemplate jdbc, TransactionTemplate tx, KafkaTemplate<Object, Object> kafka,
+                       MeterRegistry meters, int batchSize, long sendTimeoutMs, io.micrometer.tracing.Tracer tracer) {
+        this.tracer = tracer;
         this.jdbc = jdbc;
         this.tx = tx;
         this.kafka = kafka;
@@ -91,8 +100,15 @@ public class OutboxRelay {
             rec.headers().add("eventId", r.eventId().toString().getBytes(StandardCharsets.UTF_8));
             if (r.traceparent() != null) {
                 rec.headers().add("x-origin-traceparent", r.traceparent().getBytes(StandardCharsets.UTF_8));
+                // Fallback for a producer with no tracing stack at all; a tracing stack overwrites it with the same trace id.
+                if (tracer == null && TraceRestore.Parent.parse(r.traceparent()) != null) {
+                    rec.headers().add("traceparent", r.traceparent().getBytes(StandardCharsets.UTF_8));
+                }
             }
-            futures.add(kafka.send(rec));
+            // Producer span = child of the ORIGINAL request span, so the Kafka header carries the request's trace id.
+            try (TraceRestore.Scope ignored = TraceRestore.open(tracer, r.traceparent(), "outbox publish " + r.topic())) {
+                futures.add(kafka.send(rec));
+            }
         }
         List<Long> acked = new ArrayList<>(rows.size());
         for (int i = 0; i < rows.size(); i++) {

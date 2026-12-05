@@ -62,7 +62,7 @@ public class PaymentFailedConsumer {
                 log.info("duplicate payment.failed {} ignored", event.eventId());
                 return false;
             }
-            ReservationService.ReleaseOutcome outcome = reservations.release(reservationId);
+            ReservationService.ReleaseOutcome outcome = reservations.compensate(reservationId);
             outbox.save(Topics.INVENTORY_RELEASED, EventEnvelope.of("InventoryReleased", orderId, Traceparents.current(tracer),
                     Map.of("orderId", orderId, "reservationId", reservationId, "outcome", outcome.name(),
                             "reason", event.payload().path("reason").asText("PAYMENT_FAILED"))));
