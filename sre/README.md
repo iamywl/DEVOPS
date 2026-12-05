@@ -402,3 +402,101 @@ sre/scripts/verify-invariants.sh --event evt-k6-<RUN_ID> --sku VIP --initial 100
 ## 11. 런북 규칙
 
 `runbooks/` 에는 틀(`TEMPLATE.md`)과 2026-12-04 축소 실행에서 실제 발생한 3건(`gateway-bulkhead-503.md`, `redis-failover-oversell.md`, `cnpg-primary-failover.md`)이 있다. **실험에서 실제로 발생한 장애·병목만** `증상 → 원인 → 해결 → 재발방지` + Mermaid 로 쓰고, 모든 수치는 `reports/` 원본 경로와 함께 인용한다. 목표 미달은 기준을 낮추지 않고 원인 분석 또는 정직한 실측 보고로 처리한다.
+
+## 12. prod 분산 생성기 실측 (2026-12-05) — 쓰기 풀 확대 후 02, 읽기 01, HPA 연쇄 03
+
+**결론 먼저.** (1) 쓰기: DB 풀을 6→15 로 늘린 뒤에도 **같은 시나리오(호스트 k6, 500 VU, 재고 1,000)는 TPS 49.3 으로 변화 없음**(이전 48.5). 병목이 DB 풀이 아니라 호스트 단일 IP 100 r/s 제한(주문 429 523건)이었기 때문이다. 분산 생성기로 제한을 피하자 **87.2 TPS**(20,000건 전량 PAID)까지 올랐고, 이때 병목은 order-payment Hikari 대기(pending 최대 133)와 PG 커밋 경로(`IPC/SyncRep`·`LWLock/WALWrite` 대기)였다. 정합성은 전 구간 PASS. (2) 읽기: **게이트웨이가 병목** — 1,000 RPS 는 통과(5xx 0.24%), 2,000 RPS 부터 게이트웨이 bulkhead 소진 503 이 37%, 3,500 에서는 게이트웨이 파드 3개 OOMKilled. 백엔드(catalog)의 서버측 p95 는 88~132ms 로 안정. (3) HPA: 연쇄 확장은 **게이트웨이·대기열이 먼저(t=31s), 카탈로그가 150초 뒤(t=181s)**, 재고·주문 서비스는 끝내 확장되지 않았다(CPU 최대 51%).
+
+```mermaid
+flowchart LR
+  L["분산 생성기\n파드 IP 별 소스"] --> GW["edge-gateway\nCPU limit 1 core · 메모리 768Mi\nHPA 3..6"]
+  GW -->|"조회 97%"| CAT["catalog-search\n서버 p95 88~132ms"]
+  GW -->|"주문"| OP["order-payment\nHikari 15/파드"]
+  OP --> PG[("pg-main-2\n동기복제 ANY 1\nSyncRep·WALWrite 대기")]
+  GW -. "2,000 RPS+: bulkhead 소진 → 503 fallback\n3,500 RPS: OOMKilled" .-> X(("읽기 한계"))
+  PG -. "87 TPS 부근: 커밋 대기" .-> Y(("쓰기 한계"))
+```
+
+**Figure 12-1** — 이번 실측에서 식별한 두 병목 위치.
+
+### 12.1 02 쓰기 (원본: `sre/reports/02-after-pool15/`)
+
+| 실행 | 조건 | TPS(주문 구간 201/s) | 주문 p95 / p99 (클라이언트, 재시도 포함 1회 호출) | 201 | 주문 429 | 주문 503(gw) / 503(재고) | 정합성 |
+|---|---|---|---|---|---|---|---|
+| 이전 `02-after-0.2.5` (풀 6) | 호스트 k6, 500 VU, 재고 1,000 | 48.5 | 2,411 / 2,853 ms | 1,000 | 518 | 73 / 0 | PASS |
+| run1 (풀 15) | 동일 | **49.3** | 2,687 / 3,408 ms | 1,000 | 523 | 53 / 0 | PASS |
+| run2 (풀 15) | 분산 20 파드 x 40 VU = 800 VU, 재고 20,000, VU 당 30건 | **87.2** (20,000 / 229 s) | 파드별 p95 4,457~4,901 ms (중앙 4,586), p99 중앙 6,772 ms | 20,000 | **0** | **16,977** / 2,645 (기타 503 128, 402 454, 409 매진 537, 409 진행중 54) | PASS |
+
+- run1 은 이전과 사실상 같다(49.3 vs 48.5, p95 는 오히려 +276ms). Hikari timeout 0, `too many connections` 0. 즉 **풀 6→15 는 이 시나리오의 처리량을 바꾸지 못했다** — 이 시나리오의 시도율이 초당 90 건(attempts_per_s_window 90.3)으로 호스트 IP 당 100 r/s 제한과 겹치고 주문 429 가 523건 나왔다. 풀 크기가 아니라 이 제한이 걸림돌이었다고 **추정**하며, 대조는 제한을 피한 run2 로만 했다(같은 조건에서 풀 6 대 15 를 직접 비교한 분산 실행은 없다).
+- run2 서버측 관측(15초 간격 표본, `snapshots/jvm.tsv`, `pgactivity.txt` 3초 표본):
+
+| 지표 | 값 |
+|---|---|
+| order-payment Hikari | active 최대 70, **pending 최대 133**, 합산 풀 최대 90(파드 6개 x 15) |
+| inventory-lock Hikari | active 최대 32, pending 최대 82 |
+| `pg_stat_activity` order_app | 연결 최대 90, active 중앙 18 / 최대 82, `IPC/SyncRep` 대기 최대 46, `LWLock/WALWrite` 대기 최대 71, idle in transaction 최대 29 |
+| PG(pg-main-2) | CPU 최대 1,123m (limit 2 core), 메모리 최대 897Mi (limit 3Gi) → **CPU·메모리는 포화 아님** |
+| 게이트웨이 | orders 서킷 open 2/41 표본, bulkhead 가용 0 까지 하락 → 503 fallback 16,977 (클라이언트는 같은 멱등키로 재시도) |
+| HPA | order-payment 3→8, inventory 3→8, edge-gateway 3→6 (시작 75s 에 desired 상승) |
+| 재시작 | 신규 없음 |
+
+- **새 병목 판정(근거: 대기 이벤트·Hikari)**: PG 가 CPU 가 아니라 **커밋(WAL fsync + 동기복제 ACK) 대기**로 직렬화되고, 앱 쪽은 Hikari pending 이 쌓인다. 게이트웨이 orders bulkhead 가 소진되면서 클라이언트에 503 이 16,977건 나갔다 — 즉 "처리량 한계"는 DB 풀 크기 하나가 아니라 **게이트웨이 bulkhead - 앱 풀 - PG 커밋** 체인 전체다. 동기복제를 끄면 어떻게 되는지는 **측정하지 않았다**(승인된 구성 유지).
+- 정합성(`verify.txt`, 이벤트 `evt-lg-20261205T102341`): PAID=20,000 · PAYMENT_FAILED=454 · SOLD_OUT=537, `oversell=0 duplicate_charge_rows=0 ledger_diff=0.00 redis_conservation_delta=0`, I9(DLQ 증분)는 실행 직전 기준선으로 판정해 PASS. 클라이언트 201 합(20,000) = DB PAID(20,000). 정산 대사 API 도 `difference 0`.
+- 주의 — 합산 오류 정정: 파드별 `order_latency_p95_ms`·`queue_wait_*` 를 단순 합하면 의미 없는 값(예: 92,217)이 나온다. 위 표는 파드별 값의 min/중앙/max 를 쓴다. 대기열 입장 대기는 파드 중앙값 p50 5.4s / p95 9.8s.
+- TPS 87.2 는 "이 구성에서 이 시나리오로 관측한 값"이지 한계의 상한이 아니다(재시도·bulkhead 503 이 섞여 있고, 800 VU 로 고정). 수준을 나눈 재측정은 하지 않았다(표본 1회).
+
+### 12.2 01 읽기 (원본: `sre/reports/01-read-spike-distributed/`)
+
+계획(README `sre/k8s/loadgen`): 파드당 ≤80 rps, 램프 60s + 유지 120s. 목표 RPS 는 **유지 구간 목표**이고 표의 "전체 평균 RPS"는 워밍업·램프 포함이라 목표보다 낮다.
+
+| 목표 RPS | 파드 | 요청 합 | 200 | 429 | 503 | dropped_iterations | 전체 평균 RPS | 클라 p95 (파드별 min~max) | 서버 catalog p95 | 게이트웨이 | 생성기 CPU (파드 평균 합 / 최대) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1,000 | 13 | 164,065 | 163,662 | 0 | 390 (0.24%) | 619 | 712 | 474~510 ms | 88.2 ms | 3→6 (HPA desired 상승 t=119s), OOM 0 | 566m / 94m |
+| 2,000 | 25 | 303,996 | 186,774 | 0 | **113,338 (37.3%)** | 17,772 | 1,350 | 2,588~2,671 ms | 132.1 ms | 3→6, bulkhead(catalog) 0, **OOMKilled 1** | 1,190m / 119m |
+| 3,500 | 44 | 346,792 | 141,983 | 0 | 45,278 (13.1%) + 기타 31 | **216,540** | 1,501 | 9,464~10,128 ms | 88.8 ms | 3→6, **OOMKilled 3** | 1,419m / 85m |
+| 5,000 | - | **미실행** | | | | | | | | | |
+
+- **429 는 0**: 소스 IP 분산으로 nginx(IP 당 100 r/s)·SCG(catalog 500 rps/IP) 제한에 걸리지 않았다(이전 호스트 단일 IP 실측은 429 가 121,880건/201,750).
+- **병목 = edge-gateway**: 게이트웨이 파드 CPU 최대 ~1,000~1,266m (limit 1 core, 스로틀 구간), 메모리 표본 최대 705Mi(limit 768Mi)에서 OOMKilled(2,000: 1파드, 3,500: 3파드, 03: 2파드 — `lastState.reason=OOMKilled`, exit 137). 게이트웨이 서버측 구간 분포: 2,000 RPS 에서 `/fallback/{service}` 503 76,836건. 백엔드 catalog 는 CPU 최대 ~955m 에서도 서버 p95 88~132ms 로 정상 → **병목은 백엔드가 아니라 게이트웨이**(CPU 1 core x HPA 최대 6, 메모리 768Mi, 서비스별 bulkhead).
+- 3,500 의 dropped_iterations 216,540 은 생성기 한계가 아니라 **응답 지연으로 VU(파드당 최대 150)가 고갈**된 결과다(생성기 CPU 파드 최대 85m, 300m limit 의 29%). 따라서 실제로 가해진 부하는 목표 3,500 이 아니라 전체 평균 1,501 RPS 수준이다.
+- 캐시 적중률(서비스 메트릭 diff): 1,000 → 0.9999, 2,000 → 1.0000, 3,500 → 0.9999 (파드 구성이 시험 중 바뀌어 신뢰도 한계 — HPA 확장 파드 포함).
+- **5,000 RPS 는 실행하지 않았다**: 3,500 에서 게이트웨이 OOMKilled 가 3파드로 번졌고(`4.7` 중단 기준: 재시작/OOM 연속), 2,000 이미 백엔드가 아닌 게이트웨이 한계가 확인되어 더 올려도 같은 지점의 반복이라 판단. 목표 2,000~5,000 RPS 는 **이 구성에서 미달**이며 달성 가능 RPS 는 이번 시험에서 "1,000 은 통과, 2,000 은 실패" 구간으로만 좁혀졌다(그 사이 값은 측정하지 않음).
+- 생성기 간섭: 노드 3대에 균등 배치(2,000: w1 8 / w2 9 / w3 8 파드). 파드당 CPU 평균 44~48m(limit 300m) 이고 생성기 합은 노드 CPU 의 약 10% 이내(노드 전체 최대 4,2xx m 중 생성기 평균 372~437m/노드)였다. 다만 게이트웨이 CPU 합(최대 ~6,000m) 대비 생성기 합 1,190m 는 약 20% 라 `loadgen/README` 4.6 의 10% 기준을 넘는다 → **간섭 주석**: 앱과 같은 노드를 쓰므로(전용 노드 없음) 실제 한계는 이보다 약간 높을 수 있다. `kubectl top` 은 15초 표본이라 짧은 피크는 놓친다.
+
+### 12.3 03 HPA 연쇄 (원본: `sre/reports/03-hpa-distributed/run-40pods-400-3200`)
+
+설정: 40 파드, STEPS=400,800,1600,2400,3200(합계 RPS, 단계 120s), 주문 1%·대기열 2%·조회 97%, 냉각 300s, 재고 100,000 적재. 총 927.5s.
+
+| 서비스 (min/max) | 처음 desired>min (k6 본 시험 시작 기준) | 단계 | 최대 replicas | 비고 |
+|---|---|---|---|---|
+| edge-gateway (3/6) | **31 s** | 1 (400 RPS) | 6 | 이후 내내 6 |
+| queue-service (3/10) | **31 s** | 1 (400 RPS) | 6 | 단계 3 에서 5, 4 에서 4, 5 에서 3 으로 복귀 (CPU 127%→18%) |
+| catalog-search-service (3/8) | **181 s** | 2 (800 RPS) | 8 | 단계 5 시점 8 |
+| inventory-lock (3/8) | 확장 없음 | - | 3 | CPU 최대 51% |
+| order-payment (3/8) | 확장 없음 | - | 3 | CPU 최대 46% |
+| settlement-ledger / notification-audit | 확장 없음 | - | 2 / 2 | |
+
+(시각은 파드 `LOADGEN_END` 에서 역산한 k6 시작 + 15초 스냅샷 해상도라 ±15초 오차.)
+
+```mermaid
+flowchart LR
+  A["t=31s 단계1 400 RPS\nedge-gateway · queue-service desired 상승"] --> B["t=181s 단계2 800 RPS\ncatalog-search desired 상승"]
+  B --> C["단계3~5\ncatalog 8(max), gateway 6(max)"]
+  C -. "확장 안 됨" .-> D["inventory-lock · order-payment\n(CPU 51% / 46%)"]
+```
+
+**Figure 12-3** — 연쇄는 있었으나 "gateway·queue → catalog" 의 2단계였고 쓰기 쪽(재고·주문)은 주문 비율을 1% 로 낮췄기 때문에 트리거되지 않았다(이 시험으로는 쓰기 서비스의 HPA 확장을 입증하지 못했다 — 02 run2 에서는 order-payment·inventory 가 3→8 로 확장).
+
+- 합산: 요청 1,123,995, 200 848,695, **503 233,827 (20.8%)**, 429 0, dropped_iterations 2,170, 주문 201 6,108(전량 PAID), 대기열 입장 200 23,044. 서버측 게이트웨이 구간: `/fallback/{service}` 503 232,798, 201(주문) p95 1,259ms, catalog 서비스 p95 86.2ms, 대기열 enter p95 68ms, order-payment `/api/orders` p95 942ms.
+- 단계별 처리 RPS(게이트웨이 서버 카운터 15초 표본 차분, 근사): 410 / 911 / 1,615 / 2,236 / 3,028 — 즉 생성기는 계획 RPS 를 게이트웨이까지 전달했다. 같은 시점 catalog 서비스가 처리한 RPS 는 394 / 885 / 1,272 / 2,371 / 1,625 로 단계 3, 5 에서 목표보다 낮다 → 게이트웨이 단에서 걸러짐(503 fallback).
+- 게이트웨이 OOMKilled 2파드(restart 1 씩), 메모리 최대 705Mi. 생성기 CPU 파드 평균 26m, 최대 71m.
+- 정합성: `oversell=0 duplicate_charge_rows=0 ledger_diff=0.00` RESULT PASS(PAID 6,108).
+- PDB: `pdb.tsv` 전 PDB 7개의 `disruptionsAllowed` 최저값 1 (0 으로 떨어진 적 없음). 게이트웨이 OOM 재시작은 PDB 대상 자발적 중단이 아니라 컨테이너 재시작이다.
+
+### 12.4 무효 처리·한계
+
+- 무효 처리한 실행: 없음. 절전: 측정 구간(10:08~11:39 KST) `pmset -g log` Sleep 항목 0건.
+- 호스트 run1 은 사전 점검에서 dev 클러스터 가동(vCPU 경쟁)이 WARN 이었다(이전 실측과 같은 조건이라 비교는 유지, 정지는 사용자 승인 사항이라 하지 않았다).
+- 표본: 수준당 1회. 01 의 "전체 평균 RPS"는 램프 포함이라 유지 구간 RPS 가 아니다. 01 서버측 p95 는 히스토그램 버킷 선형 보간 근사다(`scripts/hist-p95.py`).
+- 03 edge-gateway 서버 히스토그램은 파드 OOM 재시작으로 카운터가 리셋되어 3,500·03 의 일부 구간이 과소 집계일 수 있다(2,000 도 같은 경고).
+- 시험 후: `loadgen.sh clean --cluster prod --all` 로 NS `loadgen`·ticketing 의 추가 CNP `edge-gateway-from-loadgen` 삭제 확인. Chaos Mesh 등 기존 상태는 건드리지 않았다.

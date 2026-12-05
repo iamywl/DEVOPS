@@ -1,0 +1,12 @@
+T0-20.3s master=redis-2 stock=NA
+T0-12.3s master=redis-2 stock=600
+T0-1.2s master=redis-2 stock=570
+T0+0.6s master=redis-2 stock=499
+T0+2.8s master=redis-1 stock=489
+T0+9.5s master=redis-1 stock=487
+T0+12.8s master=redis-1 stock=474
+T0+14.8s master=redis-1 stock=382
+T0+16.8s master=redis-1 stock=273
+T0+18.6s master=redis-1 stock=175
+T0+20.7s master=redis-1 stock=58
+T0+23.2s master=redis-1 stock=0

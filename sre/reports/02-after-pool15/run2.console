@@ -1,0 +1,59 @@
+== loadgen plan
+  cluster    prod      image 192.168.67.28:30500/loadgen/k6:1.5.0
+  script     02-flash-sale-contention.js       pods 20 (Indexed Job, 파드마다 소스 IP 1개)   RUN_BASE 20261205T102341
+  대상       http://edge-gateway.ticketing.svc.cluster.local:8080  (ClusterIP 직접 — NodePort SNAT 을 거치지 않아 소스 IP 가 파드 IP 로 보존된다; 검증은 'loadgen.sh ips')
+  파드당 환경변수:
+    공통:  VUS=40 BUYS_PER_VU=30 MAX_ATTEMPTS=300 MAX_DURATION=15m
+  파드당 상한 80 RPS  최대 파드당 RPS(계획) 0
+  파드 리소스 requests cpu 50m mem 64Mi / limits cpu 300m mem 256Mi   배치 edge-gateway/catalog-search 파드가 없는 노드 선호(강제 아님)
+  재고 적재  20000 (03 만 의미)    시작 동기화 +45s
+  산출       /Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261205T102341-loadgen-custom
+  단계       apply -k sre/k8s/loadgen -> ConfigMap -> [재고] -> collect-snapshot(+loadgen top) -> Job -> 로그 수거 -> aggregate
+namespace/loadgen created
+resourcequota/loadgen created
+ciliumnetworkpolicy.cilium.io/loadgen-default-deny created
+ciliumnetworkpolicy.cilium.io/loadgen-k6 created
+ciliumnetworkpolicy.cilium.io/edge-gateway-from-loadgen created
+10:23:41 load stock evt-lg-20261205T102341/VIP = 20000
+stock-load status=200 available=20000
+10:23:53 job k6-20261205t102341 apply (START_AT=1796433878, +45s)
+job.batch/k6-20261205t102341 condition met
+== loadgen aggregate  (/Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261205T102341-loadgen-custom)
+파드 20 (summary 수거 20), 서로 다른 소스 IP 20, 시작 시각 편차 0s
+합계: 요청 44705  200(조회) 0  429 0 (0.00%)  5xx/503 19750 (44.18%)  기타/neterr 0  dropped_iterations 0
+주문 201 20000  주문 409(매진) 537  대기열 입장 200 800
+합산 RPS(시험 전체 평균, 램프·다운 포함) 189.6  (가장 긴 파드 235.8s 기준)
+p95(ms) 파드별 min/median/max = 4407.4 / 4548.4 / 4840.0 ; 요청수 가중 평균(근사, 진짜 합산 분포 아님) 4570.0
+p99(ms) 파드별 min/median/max = 6248.4 / 6623.6 / 7083.7 ; 요청수 가중 평균(근사, 진짜 합산 분포 아님) 6637.2
+생성기 CPU: 표본 파드 20, 파드 평균의 평균 18m, 파드 평균 합 359m, 어느 파드든 최대 37m, CPU limit 90% 이상 파드 0
+  노드 prod-w2: 생성기 파드 7, 생성기 평균 mCPU 합 128, 노드 전체 최대 3589 m (59%)
+  노드 prod-w3: 생성기 파드 6, 생성기 평균 mCPU 합 106, 노드 전체 최대 3935 m (65%)
+  노드 prod-w1: 생성기 파드 7, 생성기 평균 mCPU 합 125, 노드 전체 최대 3816 m (63%)
+
+idx	pod	ip	node	reqs	rps	429	429%	5xx	p95_ms	p95_list_ms	dropped	cpu_avg_m	cpu_max_m	k6_exit
+0	2341-0-zc49h	10.40.0.73	prod-w2	2237	9.5	0	0.00	1023	4589.8	-	0	18	32	99
+1	2341-1-zz4k8	10.40.3.106	prod-w3	2225	9.4	0	0.00	1032	4456.9	-	0	18	35	99
+2	2341-2-m66d7	10.40.1.7	prod-w1	2226	9.6	0	0.00	956	4534.1	-	0	17	25	99
+3	2341-3-brw8s	10.40.0.210	prod-w2	2235	9.7	0	0.00	964	4558.2	-	0	18	28	99
+4	2341-4-8j6bw	10.40.0.179	prod-w2	2252	9.7	0	0.00	947	4539.3	-	0	18	32	99
+5	2341-5-4p5j6	10.40.1.31	prod-w1	2251	9.6	0	0.00	974	4530.5	-	0	17	26	99
+6	2341-6-g64tq	10.40.3.25	prod-w3	2252	9.6	0	0.00	964	4557.5	-	0	16	30	99
+7	2341-7-sqdt7	10.40.3.116	prod-w3	2258	9.6	0	0.00	941	4703.0	-	0	17	26	99
+8	2341-8-4jq57	10.40.1.237	prod-w1	2251	9.6	0	0.00	1000	4563.3	-	0	18	24	99
+9	2341-9-nhvp7	10.40.3.177	prod-w3	2225	9.6	0	0.00	986	4495.3	-	0	18	27	99
+10	341-10-cdt2m	10.40.1.14	prod-w1	2238	9.6	0	0.00	1016	4510.4	-	0	18	31	99
+11	341-11-7zr64	10.40.3.13	prod-w3	2206	9.4	0	0.00	984	4698.7	-	0	19	35	99
+12	341-12-g549j	10.40.0.148	prod-w2	2233	9.6	0	0.00	1028	4407.4	-	0	19	37	99
+13	341-13-x2rgn	10.40.1.24	prod-w1	2215	9.4	0	0.00	996	4506.7	-	0	19	29	99
+14	341-14-htp7l	10.40.0.180	prod-w2	2257	9.7	0	0.00	1000	4634.3	-	0	18	32	99
+15	341-15-t2j7t	10.40.1.8	prod-w1	2234	9.6	0	0.00	985	4527.7	-	0	19	35	99
+16	341-16-4q4k4	10.40.1.240	prod-w1	2241	9.6	0	0.00	1002	4662.1	-	0	18	35	99
+17	341-17-65v8q	10.40.0.18	prod-w2	2271	9.8	0	0.00	1001	4840.0	-	0	19	26	99
+18	341-18-lfg7b	10.40.3.112	prod-w3	2230	9.5	0	0.00	1019	4443.5	-	0	18	27	99
+19	341-19-cdssb	10.40.0.242	prod-w2	2168	9.2	0	0.00	932	4637.8	-	0	17	27	99
+PASS I8 컨슈머 lag 합(settlement-ledger, notification-audit, inventory-compensation): 0
+PASS I9 DLQ 증분 0
+
+SUMMARY oversell=0 duplicate_charge_rows=0 ledger_diff=0.00 redis_conservation_delta=0
+RESULT PASS
+10:33:26 done: /Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261205T102341-loadgen-custom (Job 은 ttl 1h 후 자동 삭제; 즉시 정리: loadgen.sh clean --cluster prod)

@@ -4,7 +4,7 @@
 #   --stop-file: 이 파일이 생기면 종료(run-load.sh 가 사용).  --duration: S 초 후 종료.  둘 다 없으면 1회만 수집.
 # 산출(모두 TSV, 첫 열 = 호스트 epoch ms):
 #   top-nodes.tsv   epoch node cpu(m) cpu% mem(Mi) mem%
-#   top-pods.tsv    epoch ns pod cpu(m) mem(Mi)                     (ticketing, data)
+#   top-pods.tsv    epoch ns pod cpu(m) mem(Mi)                     (ticketing, data, loadgen — loadgen 은 분산 부하 발생기 파드의 CPU/메모리)
 #   hpa.tsv         epoch name current desired min max cpuNow%      (HPA 연쇄 확장 판정)
 #   pdb.tsv         epoch name currentHealthy desiredHealthy disruptionsAllowed expectedPods
 #   pods.tsv        epoch ns pod phase ready restarts lastTerminatedReason   (OOMKilled/재시작 감시)
@@ -34,7 +34,7 @@ mkdir -p "$OUT"
 tick() {
   local t; t=$(now_ms)
   kc top nodes --no-headers 2>/dev/null | awk -v t="$t" '{gsub(/m|%|Mi/,"",$2); gsub(/%/,"",$3); printf "%s\t%s\t%s\t%s\t%s\t%s\n", t,$1,$2,$3,$4,$5}' >> "$OUT/top-nodes.tsv"
-  for ns in ticketing data; do
+  for ns in ticketing data loadgen; do
     kc -n "$ns" top pods --no-headers 2>/dev/null | awk -v t="$t" -v ns="$ns" '{gsub(/m/,"",$2); gsub(/Mi/,"",$3); printf "%s\t%s\t%s\t%s\t%s\n", t,ns,$1,$2,$3}' >> "$OUT/top-pods.tsv"
   done
   kc -n ticketing get hpa -o json 2>/dev/null | jq -r --arg t "$t" '.items[] | [$t, .metadata.name, (.status.currentReplicas//0), (.status.desiredReplicas//0), .spec.minReplicas, .spec.maxReplicas, (.status.currentMetrics[0].resource.current.averageUtilization // "")] | @tsv' >> "$OUT/hpa.tsv"

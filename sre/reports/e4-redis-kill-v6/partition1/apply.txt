@@ -1,0 +1,2 @@
+networkchaos.chaos-mesh.org/redis-master-partition created
+networkchaos.chaos-mesh.org "redis-master-partition" deleted

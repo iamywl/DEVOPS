@@ -33,6 +33,11 @@ export function makeSummary(test, data, extraMeta, derive) {
         tls_verify: C.tlsVerify,
         xff_spread: C.xffSpread,
         test_run_duration_ms: data.state ? data.state.testRunDurationMs : null,
+        // 클러스터 내부 분산 실행(sre/k8s/loadgen)에서만 채워진다. 호스트 실행에서는 null.
+        pod_name: __ENV.POD_NAME || null,
+        pod_ip: __ENV.POD_IP || null,
+        node_name: __ENV.NODE_NAME || null,
+        job_index: __ENV.JOB_COMPLETION_INDEX || null,
       },
       extraMeta || {}
     ),
@@ -58,6 +63,8 @@ export function makeSummary(test, data, extraMeta, derive) {
   });
   txt += 'derived: ' + JSON.stringify(out.derived) + '\n';
   txt += 'summary json: ' + path + '\n';
+  // SUMMARY_STDOUT=1: 파드에는 파일을 꺼낼 길이 없으므로(읽기 전용 rootfs) 요약 JSON 을 한 줄로 stdout 에 낸다(kubectl logs 로 수거).
+  if (__ENV.SUMMARY_STDOUT) txt += 'K6SUMMARY_JSON ' + JSON.stringify(out) + '\n';
   const res = { stdout: txt };
   res[path] = JSON.stringify(out, null, 2);
   return res;

@@ -1,0 +1,531 @@
+LAST SEEN   TYPE     REASON             OBJECT                            MESSAGE
+60m         Normal   SuccessfulCreate   job/k6-20261205t103836            Created pod: k6-20261205t103836-0-9g9wn
+60m         Normal   Scheduled          pod/k6-20261205t103836-0-9g9wn    Successfully assigned loadgen/k6-20261205t103836-0-9g9wn to prod-w2
+60m         Normal   Scheduled          pod/k6-20261205t103836-8-qbgpj    Successfully assigned loadgen/k6-20261205t103836-8-qbgpj to prod-w1
+60m         Normal   Scheduled          pod/k6-20261205t103836-24-v59js   Successfully assigned loadgen/k6-20261205t103836-24-v59js to prod-w2
+60m         Normal   Scheduled          pod/k6-20261205t103836-18-t9lbv   Successfully assigned loadgen/k6-20261205t103836-18-t9lbv to prod-w1
+60m         Normal   Scheduled          pod/k6-20261205t103836-7-9mb66    Successfully assigned loadgen/k6-20261205t103836-7-9mb66 to prod-w2
+60m         Normal   SuccessfulCreate   job/k6-20261205t103836            Created pod: k6-20261205t103836-14-xg4s7
+60m         Normal   SuccessfulCreate   job/k6-20261205t103836            Created pod: k6-20261205t103836-5-7dc77
+60m         Normal   Scheduled          pod/k6-20261205t103836-10-g8xhn   Successfully assigned loadgen/k6-20261205t103836-10-g8xhn to prod-w3
+60m         Normal   SuccessfulCreate   job/k6-20261205t103836            Created pod: k6-20261205t103836-4-mnj4c
+60m         Normal   SuccessfulCreate   job/k6-20261205t103836            Created pod: k6-20261205t103836-3-mk722
+60m         Normal   SuccessfulCreate   job/k6-20261205t103836            Created pod: k6-20261205t103836-6-tdzdd
+60m         Normal   Scheduled          pod/k6-20261205t103836-11-c2nnl   Successfully assigned loadgen/k6-20261205t103836-11-c2nnl to prod-w3
+60m         Normal   SuccessfulCreate   job/k6-20261205t103836            Created pod: k6-20261205t103836-2-kcsbh
+60m         Normal   SuccessfulCreate   job/k6-20261205t103836            Created pod: k6-20261205t103836-1-7mwmq
+60m         Normal   Scheduled          pod/k6-20261205t103836-19-52j2h   Successfully assigned loadgen/k6-20261205t103836-19-52j2h to prod-w3
+60m         Normal   Scheduled          pod/k6-20261205t103836-12-mwzjh   Successfully assigned loadgen/k6-20261205t103836-12-mwzjh to prod-w2
+60m         Normal   Scheduled          pod/k6-20261205t103836-9-89gt2    Successfully assigned loadgen/k6-20261205t103836-9-89gt2 to prod-w3
+60m         Normal   Scheduled          pod/k6-20261205t103836-1-7mwmq    Successfully assigned loadgen/k6-20261205t103836-1-7mwmq to prod-w1
+60m         Normal   Scheduled          pod/k6-20261205t103836-17-8hmw4   Successfully assigned loadgen/k6-20261205t103836-17-8hmw4 to prod-w3
+60m         Normal   SuccessfulCreate   job/k6-20261205t103836            Created pod: k6-20261205t103836-9-89gt2
+60m         Normal   Scheduled          pod/k6-20261205t103836-6-tdzdd    Successfully assigned loadgen/k6-20261205t103836-6-tdzdd to prod-w2
+60m         Normal   Scheduled          pod/k6-20261205t103836-2-kcsbh    Successfully assigned loadgen/k6-20261205t103836-2-kcsbh to prod-w3
+60m         Normal   Scheduled          pod/k6-20261205t103836-5-7dc77    Successfully assigned loadgen/k6-20261205t103836-5-7dc77 to prod-w1
+60m         Normal   Scheduled          pod/k6-20261205t103836-14-xg4s7   Successfully assigned loadgen/k6-20261205t103836-14-xg4s7 to prod-w1
+60m         Normal   Scheduled          pod/k6-20261205t103836-4-mnj4c    Successfully assigned loadgen/k6-20261205t103836-4-mnj4c to prod-w3
+60m         Normal   Scheduled          pod/k6-20261205t103836-3-mk722    Successfully assigned loadgen/k6-20261205t103836-3-mk722 to prod-w2
+60m         Normal   Scheduled          pod/k6-20261205t103836-13-svkrf   Successfully assigned loadgen/k6-20261205t103836-13-svkrf to prod-w1
+60m         Normal   Scheduled          pod/k6-20261205t103836-15-4k87h   Successfully assigned loadgen/k6-20261205t103836-15-4k87h to prod-w2
+60m         Normal   Scheduled          pod/k6-20261205t103836-23-sfqqc   Successfully assigned loadgen/k6-20261205t103836-23-sfqqc to prod-w1
+60m         Normal   Scheduled          pod/k6-20261205t103836-22-rwchd   Successfully assigned loadgen/k6-20261205t103836-22-rwchd to prod-w3
+60m         Normal   Scheduled          pod/k6-20261205t103836-21-9tz9m   Successfully assigned loadgen/k6-20261205t103836-21-9tz9m to prod-w1
+60m         Normal   Scheduled          pod/k6-20261205t103836-16-ktdvd   Successfully assigned loadgen/k6-20261205t103836-16-ktdvd to prod-w2
+60m         Normal   Scheduled          pod/k6-20261205t103836-20-lccpl   Successfully assigned loadgen/k6-20261205t103836-20-lccpl to prod-w2
+60m         Normal   SuccessfulCreate   job/k6-20261205t103836            (combined from similar events): Created pod: k6-20261205t103836-21-9tz9m
+60m         Normal   Pulled             pod/k6-20261205t103836-2-kcsbh    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Pulled             pod/k6-20261205t103836-5-7dc77    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Pulled             pod/k6-20261205t103836-1-7mwmq    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Pulled             pod/k6-20261205t103836-18-t9lbv   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Created            pod/k6-20261205t103836-2-kcsbh    Container created
+60m         Normal   Pulled             pod/k6-20261205t103836-0-9g9wn    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Pulled             pod/k6-20261205t103836-14-xg4s7   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Pulled             pod/k6-20261205t103836-3-mk722    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Pulled             pod/k6-20261205t103836-13-svkrf   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Pulled             pod/k6-20261205t103836-6-tdzdd    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Pulled             pod/k6-20261205t103836-22-rwchd   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Pulled             pod/k6-20261205t103836-21-9tz9m   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Pulled             pod/k6-20261205t103836-8-qbgpj    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Pulled             pod/k6-20261205t103836-4-mnj4c    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Pulled             pod/k6-20261205t103836-9-89gt2    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Pulled             pod/k6-20261205t103836-11-c2nnl   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Created            pod/k6-20261205t103836-1-7mwmq    Container created
+60m         Normal   Pulled             pod/k6-20261205t103836-16-ktdvd   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Pulled             pod/k6-20261205t103836-20-lccpl   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Created            pod/k6-20261205t103836-9-89gt2    Container created
+60m         Normal   Pulled             pod/k6-20261205t103836-12-mwzjh   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Pulled             pod/k6-20261205t103836-10-g8xhn   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Started            pod/k6-20261205t103836-1-7mwmq    Container started
+60m         Normal   Pulled             pod/k6-20261205t103836-7-9mb66    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Started            pod/k6-20261205t103836-6-tdzdd    Container started
+60m         Normal   Created            pod/k6-20261205t103836-6-tdzdd    Container created
+60m         Normal   Pulled             pod/k6-20261205t103836-19-52j2h   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Pulled             pod/k6-20261205t103836-17-8hmw4   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Started            pod/k6-20261205t103836-2-kcsbh    Container started
+60m         Normal   Pulled             pod/k6-20261205t103836-15-4k87h   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Pulled             pod/k6-20261205t103836-23-sfqqc   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Started            pod/k6-20261205t103836-5-7dc77    Container started
+60m         Normal   Created            pod/k6-20261205t103836-5-7dc77    Container created
+60m         Normal   Started            pod/k6-20261205t103836-14-xg4s7   Container started
+60m         Normal   Pulled             pod/k6-20261205t103836-24-v59js   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+60m         Normal   Created            pod/k6-20261205t103836-13-svkrf   Container created
+60m         Normal   Started            pod/k6-20261205t103836-4-mnj4c    Container started
+60m         Normal   Created            pod/k6-20261205t103836-14-xg4s7   Container created
+60m         Normal   Started            pod/k6-20261205t103836-0-9g9wn    Container started
+60m         Normal   Created            pod/k6-20261205t103836-3-mk722    Container created
+60m         Normal   Created            pod/k6-20261205t103836-4-mnj4c    Container created
+60m         Normal   Created            pod/k6-20261205t103836-0-9g9wn    Container created
+60m         Normal   Started            pod/k6-20261205t103836-9-89gt2    Container started
+60m         Normal   Created            pod/k6-20261205t103836-17-8hmw4   Container created
+60m         Normal   Started            pod/k6-20261205t103836-24-v59js   Container started
+60m         Normal   Started            pod/k6-20261205t103836-13-svkrf   Container started
+60m         Normal   Created            pod/k6-20261205t103836-24-v59js   Container created
+60m         Normal   Started            pod/k6-20261205t103836-23-sfqqc   Container started
+60m         Normal   Created            pod/k6-20261205t103836-23-sfqqc   Container created
+60m         Normal   Started            pod/k6-20261205t103836-22-rwchd   Container started
+60m         Normal   Created            pod/k6-20261205t103836-22-rwchd   Container created
+60m         Normal   Created            pod/k6-20261205t103836-15-4k87h   Container created
+60m         Normal   Started            pod/k6-20261205t103836-21-9tz9m   Container started
+60m         Normal   Started            pod/k6-20261205t103836-12-mwzjh   Container started
+60m         Normal   Created            pod/k6-20261205t103836-21-9tz9m   Container created
+60m         Normal   Created            pod/k6-20261205t103836-7-9mb66    Container created
+60m         Normal   Started            pod/k6-20261205t103836-7-9mb66    Container started
+60m         Normal   Created            pod/k6-20261205t103836-12-mwzjh   Container created
+60m         Normal   Started            pod/k6-20261205t103836-15-4k87h   Container started
+60m         Normal   Created            pod/k6-20261205t103836-8-qbgpj    Container created
+60m         Normal   Started            pod/k6-20261205t103836-8-qbgpj    Container started
+60m         Normal   Started            pod/k6-20261205t103836-20-lccpl   Container started
+60m         Normal   Created            pod/k6-20261205t103836-20-lccpl   Container created
+60m         Normal   Created            pod/k6-20261205t103836-16-ktdvd   Container created
+60m         Normal   Started            pod/k6-20261205t103836-17-8hmw4   Container started
+60m         Normal   Started            pod/k6-20261205t103836-11-c2nnl   Container started
+60m         Normal   Created            pod/k6-20261205t103836-11-c2nnl   Container created
+60m         Normal   Started            pod/k6-20261205t103836-16-ktdvd   Container started
+60m         Normal   Started            pod/k6-20261205t103836-10-g8xhn   Container started
+60m         Normal   Created            pod/k6-20261205t103836-10-g8xhn   Container created
+60m         Normal   Started            pod/k6-20261205t103836-19-52j2h   Container started
+60m         Normal   Created            pod/k6-20261205t103836-19-52j2h   Container created
+60m         Normal   Started            pod/k6-20261205t103836-18-t9lbv   Container started
+60m         Normal   Created            pod/k6-20261205t103836-18-t9lbv   Container created
+60m         Normal   Started            pod/k6-20261205t103836-3-mk722    Container started
+45m         Normal   Scheduled          pod/k6-20261205t105313-4-wjrgk    Successfully assigned loadgen/k6-20261205t105313-4-wjrgk to prod-w3
+45m         Normal   SuccessfulCreate   job/k6-20261205t105313            Created pod: k6-20261205t105313-3-4rkdq
+45m         Normal   Scheduled          pod/k6-20261205t105313-9-82fzj    Successfully assigned loadgen/k6-20261205t105313-9-82fzj to prod-w3
+45m         Normal   SuccessfulCreate   job/k6-20261205t105313            Created pod: k6-20261205t105313-1-xqvps
+45m         Normal   Scheduled          pod/k6-20261205t105313-1-xqvps    Successfully assigned loadgen/k6-20261205t105313-1-xqvps to prod-w1
+45m         Normal   Scheduled          pod/k6-20261205t105313-8-kgg9s    Successfully assigned loadgen/k6-20261205t105313-8-kgg9s to prod-w1
+45m         Normal   Scheduled          pod/k6-20261205t105313-7-fjljw    Successfully assigned loadgen/k6-20261205t105313-7-fjljw to prod-w1
+45m         Normal   SuccessfulCreate   job/k6-20261205t105313            Created pod: k6-20261205t105313-2-kkrct
+45m         Normal   Scheduled          pod/k6-20261205t105313-10-crcsq   Successfully assigned loadgen/k6-20261205t105313-10-crcsq to prod-w3
+45m         Normal   Scheduled          pod/k6-20261205t105313-6-zdj2n    Successfully assigned loadgen/k6-20261205t105313-6-zdj2n to prod-w2
+45m         Normal   Scheduled          pod/k6-20261205t105313-0-556gs    Successfully assigned loadgen/k6-20261205t105313-0-556gs to prod-w2
+45m         Normal   SuccessfulCreate   job/k6-20261205t105313            (combined from similar events): Created pod: k6-20261205t105313-9-82fzj
+45m         Normal   Scheduled          pod/k6-20261205t105313-11-qs6ns   Successfully assigned loadgen/k6-20261205t105313-11-qs6ns to prod-w2
+45m         Normal   Scheduled          pod/k6-20261205t105313-5-9ntv7    Successfully assigned loadgen/k6-20261205t105313-5-9ntv7 to prod-w1
+45m         Normal   SuccessfulCreate   job/k6-20261205t105313            Created pod: k6-20261205t105313-12-zhw9s
+45m         Normal   SuccessfulCreate   job/k6-20261205t105313            Created pod: k6-20261205t105313-7-fjljw
+45m         Normal   Scheduled          pod/k6-20261205t105313-12-zhw9s   Successfully assigned loadgen/k6-20261205t105313-12-zhw9s to prod-w2
+45m         Normal   SuccessfulCreate   job/k6-20261205t105313            Created pod: k6-20261205t105313-0-556gs
+45m         Normal   SuccessfulCreate   job/k6-20261205t105313            Created pod: k6-20261205t105313-6-zdj2n
+45m         Normal   SuccessfulCreate   job/k6-20261205t105313            Created pod: k6-20261205t105313-4-wjrgk
+45m         Normal   Scheduled          pod/k6-20261205t105313-2-kkrct    Successfully assigned loadgen/k6-20261205t105313-2-kkrct to prod-w3
+45m         Normal   SuccessfulCreate   job/k6-20261205t105313            Created pod: k6-20261205t105313-5-9ntv7
+45m         Normal   Scheduled          pod/k6-20261205t105313-3-4rkdq    Successfully assigned loadgen/k6-20261205t105313-3-4rkdq to prod-w2
+45m         Normal   Pulled             pod/k6-20261205t105313-1-xqvps    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+45m         Normal   Created            pod/k6-20261205t105313-4-wjrgk    Container created
+45m         Normal   Created            pod/k6-20261205t105313-9-82fzj    Container created
+45m         Normal   Pulled             pod/k6-20261205t105313-10-crcsq   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+45m         Normal   Pulled             pod/k6-20261205t105313-2-kkrct    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+45m         Normal   Pulled             pod/k6-20261205t105313-12-zhw9s   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+45m         Normal   Pulled             pod/k6-20261205t105313-4-wjrgk    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+45m         Normal   Started            pod/k6-20261205t105313-2-kkrct    Container started
+45m         Normal   Started            pod/k6-20261205t105313-4-wjrgk    Container started
+45m         Normal   Pulled             pod/k6-20261205t105313-11-qs6ns   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+45m         Normal   Pulled             pod/k6-20261205t105313-5-9ntv7    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+45m         Normal   Created            pod/k6-20261205t105313-5-9ntv7    Container created
+45m         Normal   Started            pod/k6-20261205t105313-5-9ntv7    Container started
+45m         Normal   Created            pod/k6-20261205t105313-3-4rkdq    Container created
+45m         Normal   Pulled             pod/k6-20261205t105313-3-4rkdq    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+45m         Normal   Pulled             pod/k6-20261205t105313-8-kgg9s    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+45m         Normal   Started            pod/k6-20261205t105313-1-xqvps    Container started
+45m         Normal   Created            pod/k6-20261205t105313-1-xqvps    Container created
+45m         Normal   Pulled             pod/k6-20261205t105313-7-fjljw    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+45m         Normal   Created            pod/k6-20261205t105313-7-fjljw    Container created
+45m         Normal   Started            pod/k6-20261205t105313-7-fjljw    Container started
+45m         Normal   Created            pod/k6-20261205t105313-2-kkrct    Container created
+45m         Normal   Pulled             pod/k6-20261205t105313-0-556gs    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+45m         Normal   Created            pod/k6-20261205t105313-8-kgg9s    Container created
+45m         Normal   Started            pod/k6-20261205t105313-0-556gs    Container started
+45m         Normal   Created            pod/k6-20261205t105313-0-556gs    Container created
+45m         Normal   Pulled             pod/k6-20261205t105313-9-82fzj    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+45m         Normal   Pulled             pod/k6-20261205t105313-6-zdj2n    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+45m         Normal   Created            pod/k6-20261205t105313-6-zdj2n    Container created
+45m         Normal   Created            pod/k6-20261205t105313-10-crcsq   Container created
+45m         Normal   Started            pod/k6-20261205t105313-8-kgg9s    Container started
+45m         Normal   Started            pod/k6-20261205t105313-6-zdj2n    Container started
+45m         Normal   Started            pod/k6-20261205t105313-9-82fzj    Container started
+45m         Normal   Started            pod/k6-20261205t105313-3-4rkdq    Container started
+45m         Normal   Started            pod/k6-20261205t105313-12-zhw9s   Container started
+45m         Normal   Created            pod/k6-20261205t105313-12-zhw9s   Container created
+45m         Normal   Started            pod/k6-20261205t105313-11-qs6ns   Container started
+45m         Normal   Created            pod/k6-20261205t105313-11-qs6ns   Container created
+45m         Normal   Started            pod/k6-20261205t105313-10-crcsq   Container started
+40m         Normal   Completed          job/k6-20261205t105313            Job completed
+31m         Normal   Scheduled          pod/k6-20261205t110735-3-94h4n    Successfully assigned loadgen/k6-20261205t110735-3-94h4n to prod-w2
+31m         Normal   Scheduled          pod/k6-20261205t110735-9-hqtm8    Successfully assigned loadgen/k6-20261205t110735-9-hqtm8 to prod-w3
+31m         Normal   Scheduled          pod/k6-20261205t110735-29-74b7d   Successfully assigned loadgen/k6-20261205t110735-29-74b7d to prod-w2
+31m         Normal   Scheduled          pod/k6-20261205t110735-5-v9ghp    Successfully assigned loadgen/k6-20261205t110735-5-v9ghp to prod-w2
+31m         Normal   Scheduled          pod/k6-20261205t110735-1-l9gwv    Successfully assigned loadgen/k6-20261205t110735-1-l9gwv to prod-w3
+31m         Normal   Scheduled          pod/k6-20261205t110735-28-lmfjm   Successfully assigned loadgen/k6-20261205t110735-28-lmfjm to prod-w2
+31m         Normal   Scheduled          pod/k6-20261205t110735-23-z8l4q   Successfully assigned loadgen/k6-20261205t110735-23-z8l4q to prod-w3
+31m         Normal   Scheduled          pod/k6-20261205t110735-27-wg2f2   Successfully assigned loadgen/k6-20261205t110735-27-wg2f2 to prod-w3
+31m         Normal   Scheduled          pod/k6-20261205t110735-10-h6pmm   Successfully assigned loadgen/k6-20261205t110735-10-h6pmm to prod-w3
+31m         Normal   Scheduled          pod/k6-20261205t110735-6-257pc    Successfully assigned loadgen/k6-20261205t110735-6-257pc to prod-w1
+31m         Normal   Scheduled          pod/k6-20261205t110735-30-7flhf   Successfully assigned loadgen/k6-20261205t110735-30-7flhf to prod-w2
+31m         Normal   Scheduled          pod/k6-20261205t110735-26-zxxgm   Successfully assigned loadgen/k6-20261205t110735-26-zxxgm to prod-w2
+31m         Normal   Scheduled          pod/k6-20261205t110735-11-mcm7m   Successfully assigned loadgen/k6-20261205t110735-11-mcm7m to prod-w2
+31m         Normal   Scheduled          pod/k6-20261205t110735-25-mqtdf   Successfully assigned loadgen/k6-20261205t110735-25-mqtdf to prod-w3
+31m         Normal   Scheduled          pod/k6-20261205t110735-24-ljzn8   Successfully assigned loadgen/k6-20261205t110735-24-ljzn8 to prod-w1
+31m         Normal   SuccessfulCreate   job/k6-20261205t110735            Created pod: k6-20261205t110735-9-hqtm8
+31m         Normal   Scheduled          pod/k6-20261205t110735-12-x52jp   Successfully assigned loadgen/k6-20261205t110735-12-x52jp to prod-w3
+31m         Normal   Scheduled          pod/k6-20261205t110735-22-s4m4x   Successfully assigned loadgen/k6-20261205t110735-22-s4m4x to prod-w1
+31m         Normal   Scheduled          pod/k6-20261205t110735-7-bd6v8    Successfully assigned loadgen/k6-20261205t110735-7-bd6v8 to prod-w1
+31m         Normal   Scheduled          pod/k6-20261205t110735-21-lwcnv   Successfully assigned loadgen/k6-20261205t110735-21-lwcnv to prod-w3
+31m         Normal   Scheduled          pod/k6-20261205t110735-13-4222t   Successfully assigned loadgen/k6-20261205t110735-13-4222t to prod-w1
+31m         Normal   Scheduled          pod/k6-20261205t110735-8-xcb28    Successfully assigned loadgen/k6-20261205t110735-8-xcb28 to prod-w1
+31m         Normal   Scheduled          pod/k6-20261205t110735-20-7ffrk   Successfully assigned loadgen/k6-20261205t110735-20-7ffrk to prod-w1
+31m         Normal   SuccessfulCreate   job/k6-20261205t110735            Created pod: k6-20261205t110735-8-xcb28
+31m         Normal   Scheduled          pod/k6-20261205t110735-14-kr869   Successfully assigned loadgen/k6-20261205t110735-14-kr869 to prod-w2
+31m         Normal   Scheduled          pod/k6-20261205t110735-2-gf4nw    Successfully assigned loadgen/k6-20261205t110735-2-gf4nw to prod-w1
+31m         Normal   SuccessfulCreate   job/k6-20261205t110735            Created pod: k6-20261205t110735-5-v9ghp
+31m         Normal   SuccessfulCreate   job/k6-20261205t110735            Created pod: k6-20261205t110735-4-gz4mv
+31m         Normal   Scheduled          pod/k6-20261205t110735-15-qj9n2   Successfully assigned loadgen/k6-20261205t110735-15-qj9n2 to prod-w2
+31m         Normal   Scheduled          pod/k6-20261205t110735-0-27snb    Successfully assigned loadgen/k6-20261205t110735-0-27snb to prod-w2
+31m         Normal   SuccessfulCreate   job/k6-20261205t110735            Created pod: k6-20261205t110735-6-257pc
+31m         Normal   SuccessfulCreate   job/k6-20261205t110735            Created pod: k6-20261205t110735-3-94h4n
+31m         Normal   Scheduled          pod/k6-20261205t110735-16-vq64v   Successfully assigned loadgen/k6-20261205t110735-16-vq64v to prod-w1
+31m         Normal   Scheduled          pod/k6-20261205t110735-4-gz4mv    Successfully assigned loadgen/k6-20261205t110735-4-gz4mv to prod-w3
+31m         Normal   SuccessfulCreate   job/k6-20261205t110735            Created pod: k6-20261205t110735-1-l9gwv
+31m         Normal   SuccessfulCreate   job/k6-20261205t110735            Created pod: k6-20261205t110735-2-gf4nw
+31m         Normal   Scheduled          pod/k6-20261205t110735-17-twl9t   Successfully assigned loadgen/k6-20261205t110735-17-twl9t to prod-w1
+31m         Normal   Scheduled          pod/k6-20261205t110735-19-hvb4f   Successfully assigned loadgen/k6-20261205t110735-19-hvb4f to prod-w3
+31m         Normal   SuccessfulCreate   job/k6-20261205t110735            Created pod: k6-20261205t110735-0-27snb
+31m         Normal   Scheduled          pod/k6-20261205t110735-18-nm8bx   Successfully assigned loadgen/k6-20261205t110735-18-nm8bx to prod-w2
+31m         Normal   Scheduled          pod/k6-20261205t110735-38-dqfdd   Successfully assigned loadgen/k6-20261205t110735-38-dqfdd to prod-w3
+31m         Normal   Scheduled          pod/k6-20261205t110735-37-n5ggw   Successfully assigned loadgen/k6-20261205t110735-37-n5ggw to prod-w2
+31m         Normal   Scheduled          pod/k6-20261205t110735-34-gf8jk   Successfully assigned loadgen/k6-20261205t110735-34-gf8jk to prod-w2
+31m         Normal   Scheduled          pod/k6-20261205t110735-43-5k7fl   Successfully assigned loadgen/k6-20261205t110735-43-5k7fl to prod-w1
+31m         Normal   Scheduled          pod/k6-20261205t110735-42-gxpsv   Successfully assigned loadgen/k6-20261205t110735-42-gxpsv to prod-w1
+31m         Normal   Scheduled          pod/k6-20261205t110735-31-f72z4   Successfully assigned loadgen/k6-20261205t110735-31-f72z4 to prod-w3
+31m         Normal   Scheduled          pod/k6-20261205t110735-41-rrg9k   Successfully assigned loadgen/k6-20261205t110735-41-rrg9k to prod-w3
+31m         Normal   Scheduled          pod/k6-20261205t110735-35-ngkr7   Successfully assigned loadgen/k6-20261205t110735-35-ngkr7 to prod-w1
+31m         Normal   Scheduled          pod/k6-20261205t110735-40-6fg2p   Successfully assigned loadgen/k6-20261205t110735-40-6fg2p to prod-w2
+31m         Normal   Scheduled          pod/k6-20261205t110735-33-8v5f6   Successfully assigned loadgen/k6-20261205t110735-33-8v5f6 to prod-w1
+31m         Normal   Scheduled          pod/k6-20261205t110735-36-xrvt2   Successfully assigned loadgen/k6-20261205t110735-36-xrvt2 to prod-w3
+31m         Normal   Scheduled          pod/k6-20261205t110735-32-5r2zk   Successfully assigned loadgen/k6-20261205t110735-32-5r2zk to prod-w2
+31m         Normal   Scheduled          pod/k6-20261205t110735-39-xzz87   Successfully assigned loadgen/k6-20261205t110735-39-xzz87 to prod-w1
+31m         Normal   Pulled             pod/k6-20261205t110735-0-27snb    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   SuccessfulCreate   job/k6-20261205t110735            (combined from similar events): Created pod: k6-20261205t110735-19-hvb4f
+31m         Normal   Pulled             pod/k6-20261205t110735-2-gf4nw    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-6-257pc    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-1-l9gwv    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-4-gz4mv    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-10-h6pmm   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-9-hqtm8    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-5-v9ghp    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-8-xcb28    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-14-kr869   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-38-dqfdd   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Created            pod/k6-20261205t110735-4-gz4mv    Container created
+31m         Normal   Started            pod/k6-20261205t110735-2-gf4nw    Container started
+31m         Normal   Pulled             pod/k6-20261205t110735-23-z8l4q   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-36-xrvt2   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-41-rrg9k   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-7-bd6v8    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Started            pod/k6-20261205t110735-4-gz4mv    Container started
+31m         Normal   Pulled             pod/k6-20261205t110735-25-mqtdf   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-11-mcm7m   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-19-hvb4f   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-17-twl9t   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-12-x52jp   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-34-gf8jk   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-21-lwcnv   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-3-94h4n    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Started            pod/k6-20261205t110735-1-l9gwv    Container started
+31m         Normal   Pulled             pod/k6-20261205t110735-27-wg2f2   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Created            pod/k6-20261205t110735-1-l9gwv    Container created
+31m         Normal   Created            pod/k6-20261205t110735-2-gf4nw    Container created
+31m         Normal   Pulled             pod/k6-20261205t110735-31-f72z4   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-28-lmfjm   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Started            pod/k6-20261205t110735-0-27snb    Container started
+31m         Normal   Pulled             pod/k6-20261205t110735-13-4222t   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Created            pod/k6-20261205t110735-0-27snb    Container created
+31m         Normal   Pulled             pod/k6-20261205t110735-20-7ffrk   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-35-ngkr7   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-43-5k7fl   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-37-n5ggw   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Created            pod/k6-20261205t110735-10-h6pmm   Container created
+31m         Normal   Pulled             pod/k6-20261205t110735-39-xzz87   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-29-74b7d   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-26-zxxgm   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-30-7flhf   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-42-gxpsv   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-15-qj9n2   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-16-vq64v   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Created            pod/k6-20261205t110735-6-257pc    Container created
+31m         Normal   Pulled             pod/k6-20261205t110735-24-ljzn8   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-18-nm8bx   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Started            pod/k6-20261205t110735-6-257pc    Container started
+31m         Normal   Pulled             pod/k6-20261205t110735-32-5r2zk   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-33-8v5f6   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Pulled             pod/k6-20261205t110735-22-s4m4x   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Started            pod/k6-20261205t110735-21-lwcnv   Container started
+31m         Normal   Pulled             pod/k6-20261205t110735-40-6fg2p   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+31m         Normal   Created            pod/k6-20261205t110735-21-lwcnv   Container created
+31m         Normal   Created            pod/k6-20261205t110735-23-z8l4q   Container created
+31m         Normal   Created            pod/k6-20261205t110735-9-hqtm8    Container created
+31m         Normal   Started            pod/k6-20261205t110735-23-z8l4q   Container started
+31m         Normal   Started            pod/k6-20261205t110735-9-hqtm8    Container started
+31m         Normal   Created            pod/k6-20261205t110735-25-mqtdf   Container created
+31m         Normal   Started            pod/k6-20261205t110735-25-mqtdf   Container started
+31m         Normal   Started            pod/k6-20261205t110735-3-94h4n    Container started
+31m         Normal   Created            pod/k6-20261205t110735-3-94h4n    Container created
+31m         Normal   Created            pod/k6-20261205t110735-13-4222t   Container created
+31m         Normal   Started            pod/k6-20261205t110735-12-x52jp   Container started
+31m         Normal   Created            pod/k6-20261205t110735-12-x52jp   Container created
+31m         Normal   Created            pod/k6-20261205t110735-36-xrvt2   Container created
+31m         Normal   Started            pod/k6-20261205t110735-10-h6pmm   Container started
+31m         Normal   Started            pod/k6-20261205t110735-5-v9ghp    Container started
+31m         Normal   Created            pod/k6-20261205t110735-5-v9ghp    Container created
+31m         Normal   Created            pod/k6-20261205t110735-29-74b7d   Container created
+31m         Normal   Created            pod/k6-20261205t110735-11-mcm7m   Container created
+31m         Normal   Created            pod/k6-20261205t110735-37-n5ggw   Container created
+31m         Normal   Started            pod/k6-20261205t110735-36-xrvt2   Container started
+31m         Normal   Created            pod/k6-20261205t110735-38-dqfdd   Container created
+31m         Normal   Started            pod/k6-20261205t110735-38-dqfdd   Container started
+31m         Normal   Started            pod/k6-20261205t110735-37-n5ggw   Container started
+31m         Normal   Started            pod/k6-20261205t110735-11-mcm7m   Container started
+31m         Normal   Started            pod/k6-20261205t110735-13-4222t   Container started
+31m         Normal   Created            pod/k6-20261205t110735-14-kr869   Container created
+31m         Normal   Started            pod/k6-20261205t110735-34-gf8jk   Container started
+31m         Normal   Created            pod/k6-20261205t110735-34-gf8jk   Container created
+31m         Normal   Started            pod/k6-20261205t110735-14-kr869   Container started
+31m         Normal   Created            pod/k6-20261205t110735-15-qj9n2   Container created
+31m         Normal   Started            pod/k6-20261205t110735-32-5r2zk   Container started
+31m         Normal   Created            pod/k6-20261205t110735-32-5r2zk   Container created
+31m         Normal   Created            pod/k6-20261205t110735-40-6fg2p   Container created
+31m         Normal   Started            pod/k6-20261205t110735-15-qj9n2   Container started
+31m         Normal   Started            pod/k6-20261205t110735-31-f72z4   Container started
+31m         Normal   Created            pod/k6-20261205t110735-31-f72z4   Container created
+31m         Normal   Created            pod/k6-20261205t110735-41-rrg9k   Container created
+31m         Normal   Started            pod/k6-20261205t110735-41-rrg9k   Container started
+31m         Normal   Started            pod/k6-20261205t110735-30-7flhf   Container started
+31m         Normal   Created            pod/k6-20261205t110735-30-7flhf   Container created
+31m         Normal   Created            pod/k6-20261205t110735-18-nm8bx   Container created
+31m         Normal   Started            pod/k6-20261205t110735-18-nm8bx   Container started
+31m         Normal   Created            pod/k6-20261205t110735-19-hvb4f   Container created
+31m         Normal   Started            pod/k6-20261205t110735-28-lmfjm   Container started
+31m         Normal   Started            pod/k6-20261205t110735-8-xcb28    Container started
+31m         Normal   Created            pod/k6-20261205t110735-8-xcb28    Container created
+31m         Normal   Created            pod/k6-20261205t110735-28-lmfjm   Container created
+31m         Normal   Started            pod/k6-20261205t110735-27-wg2f2   Container started
+31m         Normal   Created            pod/k6-20261205t110735-27-wg2f2   Container created
+31m         Normal   Started            pod/k6-20261205t110735-26-zxxgm   Container started
+31m         Normal   Created            pod/k6-20261205t110735-26-zxxgm   Container created
+31m         Normal   Started            pod/k6-20261205t110735-19-hvb4f   Container started
+31m         Normal   Started            pod/k6-20261205t110735-7-bd6v8    Container started
+31m         Normal   Started            pod/k6-20261205t110735-22-s4m4x   Container started
+31m         Normal   Created            pod/k6-20261205t110735-22-s4m4x   Container created
+31m         Normal   Created            pod/k6-20261205t110735-7-bd6v8    Container created
+30m         Normal   Started            pod/k6-20261205t110735-20-7ffrk   Container started
+30m         Normal   Created            pod/k6-20261205t110735-24-ljzn8   Container created
+30m         Normal   Created            pod/k6-20261205t110735-20-7ffrk   Container created
+30m         Normal   Started            pod/k6-20261205t110735-24-ljzn8   Container started
+30m         Normal   Started            pod/k6-20261205t110735-43-5k7fl   Container started
+30m         Normal   Created            pod/k6-20261205t110735-43-5k7fl   Container created
+30m         Normal   Started            pod/k6-20261205t110735-29-74b7d   Container started
+30m         Normal   Started            pod/k6-20261205t110735-42-gxpsv   Container started
+30m         Normal   Created            pod/k6-20261205t110735-42-gxpsv   Container created
+30m         Normal   Started            pod/k6-20261205t110735-17-twl9t   Container started
+30m         Normal   Created            pod/k6-20261205t110735-17-twl9t   Container created
+30m         Normal   Started            pod/k6-20261205t110735-16-vq64v   Container started
+30m         Normal   Created            pod/k6-20261205t110735-16-vq64v   Container created
+30m         Normal   Started            pod/k6-20261205t110735-40-6fg2p   Container started
+30m         Normal   Created            pod/k6-20261205t110735-33-8v5f6   Container created
+30m         Normal   Started            pod/k6-20261205t110735-33-8v5f6   Container started
+30m         Normal   Started            pod/k6-20261205t110735-39-xzz87   Container started
+30m         Normal   Created            pod/k6-20261205t110735-39-xzz87   Container created
+30m         Normal   Created            pod/k6-20261205t110735-35-ngkr7   Container created
+30m         Normal   Started            pod/k6-20261205t110735-35-ngkr7   Container started
+16m         Normal   Scheduled          pod/k6-20261205t112213-8-57npw    Successfully assigned loadgen/k6-20261205t112213-8-57npw to prod-w3
+16m         Normal   Scheduled          pod/k6-20261205t112213-4-7t25v    Successfully assigned loadgen/k6-20261205t112213-4-7t25v to prod-w1
+16m         Normal   Scheduled          pod/k6-20261205t112213-23-srzdg   Successfully assigned loadgen/k6-20261205t112213-23-srzdg to prod-w1
+16m         Normal   SuccessfulCreate   job/k6-20261205t112213            Created pod: k6-20261205t112213-9-4xwng
+16m         Normal   Scheduled          pod/k6-20261205t112213-1-hhmt5    Successfully assigned loadgen/k6-20261205t112213-1-hhmt5 to prod-w3
+16m         Normal   Scheduled          pod/k6-20261205t112213-24-btttt   Successfully assigned loadgen/k6-20261205t112213-24-btttt to prod-w1
+16m         Normal   SuccessfulCreate   job/k6-20261205t112213            Created pod: k6-20261205t112213-14-ccbkb
+16m         Normal   SuccessfulCreate   job/k6-20261205t112213            Created pod: k6-20261205t112213-4-7t25v
+16m         Normal   Scheduled          pod/k6-20261205t112213-10-bnrnj   Successfully assigned loadgen/k6-20261205t112213-10-bnrnj to prod-w2
+16m         Normal   SuccessfulCreate   job/k6-20261205t112213            Created pod: k6-20261205t112213-3-pv44l
+16m         Normal   SuccessfulCreate   job/k6-20261205t112213            Created pod: k6-20261205t112213-5-4pfqf
+16m         Normal   SuccessfulCreate   job/k6-20261205t112213            Created pod: k6-20261205t112213-6-ljbn4
+16m         Normal   Scheduled          pod/k6-20261205t112213-11-4nxrl   Successfully assigned loadgen/k6-20261205t112213-11-4nxrl to prod-w3
+16m         Normal   SuccessfulCreate   job/k6-20261205t112213            Created pod: k6-20261205t112213-1-hhmt5
+16m         Normal   SuccessfulCreate   job/k6-20261205t112213            Created pod: k6-20261205t112213-2-l62t7
+16m         Normal   SuccessfulCreate   job/k6-20261205t112213            Created pod: k6-20261205t112213-0-5tk9k
+16m         Normal   Scheduled          pod/k6-20261205t112213-12-g5lmz   Successfully assigned loadgen/k6-20261205t112213-12-g5lmz to prod-w2
+16m         Normal   Scheduled          pod/k6-20261205t112213-21-cp7sw   Successfully assigned loadgen/k6-20261205t112213-21-cp7sw to prod-w2
+16m         Normal   Scheduled          pod/k6-20261205t112213-9-4xwng    Successfully assigned loadgen/k6-20261205t112213-9-4xwng to prod-w3
+16m         Normal   Scheduled          pod/k6-20261205t112213-0-5tk9k    Successfully assigned loadgen/k6-20261205t112213-0-5tk9k to prod-w2
+16m         Normal   Scheduled          pod/k6-20261205t112213-13-8xzjl   Successfully assigned loadgen/k6-20261205t112213-13-8xzjl to prod-w1
+16m         Normal   Scheduled          pod/k6-20261205t112213-7-c4ks5    Successfully assigned loadgen/k6-20261205t112213-7-c4ks5 to prod-w1
+16m         Normal   Scheduled          pod/k6-20261205t112213-25-r4whj   Successfully assigned loadgen/k6-20261205t112213-25-r4whj to prod-w3
+16m         Normal   Scheduled          pod/k6-20261205t112213-6-ljbn4    Successfully assigned loadgen/k6-20261205t112213-6-ljbn4 to prod-w2
+16m         Normal   Scheduled          pod/k6-20261205t112213-14-ccbkb   Successfully assigned loadgen/k6-20261205t112213-14-ccbkb to prod-w1
+16m         Normal   Scheduled          pod/k6-20261205t112213-26-m78b6   Successfully assigned loadgen/k6-20261205t112213-26-m78b6 to prod-w1
+16m         Normal   Scheduled          pod/k6-20261205t112213-27-gkk2w   Successfully assigned loadgen/k6-20261205t112213-27-gkk2w to prod-w2
+16m         Normal   Scheduled          pod/k6-20261205t112213-5-4pfqf    Successfully assigned loadgen/k6-20261205t112213-5-4pfqf to prod-w3
+16m         Normal   Scheduled          pod/k6-20261205t112213-15-29vrf   Successfully assigned loadgen/k6-20261205t112213-15-29vrf to prod-w2
+16m         Normal   Scheduled          pod/k6-20261205t112213-20-8bwg9   Successfully assigned loadgen/k6-20261205t112213-20-8bwg9 to prod-w3
+16m         Normal   Scheduled          pod/k6-20261205t112213-28-zdvh8   Successfully assigned loadgen/k6-20261205t112213-28-zdvh8 to prod-w1
+16m         Normal   Scheduled          pod/k6-20261205t112213-29-nlkqj   Successfully assigned loadgen/k6-20261205t112213-29-nlkqj to prod-w3
+16m         Normal   Scheduled          pod/k6-20261205t112213-16-n9595   Successfully assigned loadgen/k6-20261205t112213-16-n9595 to prod-w3
+16m         Normal   Scheduled          pod/k6-20261205t112213-2-l62t7    Successfully assigned loadgen/k6-20261205t112213-2-l62t7 to prod-w1
+16m         Normal   Scheduled          pod/k6-20261205t112213-3-pv44l    Successfully assigned loadgen/k6-20261205t112213-3-pv44l to prod-w2
+16m         Normal   Scheduled          pod/k6-20261205t112213-30-r6kpj   Successfully assigned loadgen/k6-20261205t112213-30-r6kpj to prod-w2
+16m         Normal   Scheduled          pod/k6-20261205t112213-17-wcqkt   Successfully assigned loadgen/k6-20261205t112213-17-wcqkt to prod-w3
+16m         Normal   Scheduled          pod/k6-20261205t112213-19-cwshl   Successfully assigned loadgen/k6-20261205t112213-19-cwshl to prod-w2
+16m         Normal   Scheduled          pod/k6-20261205t112213-22-ws8cq   Successfully assigned loadgen/k6-20261205t112213-22-ws8cq to prod-w2
+16m         Normal   Scheduled          pod/k6-20261205t112213-18-tbv8n   Successfully assigned loadgen/k6-20261205t112213-18-tbv8n to prod-w1
+16m         Normal   Scheduled          pod/k6-20261205t112213-38-khj8m   Successfully assigned loadgen/k6-20261205t112213-38-khj8m to prod-w3
+16m         Normal   Scheduled          pod/k6-20261205t112213-33-wwg27   Successfully assigned loadgen/k6-20261205t112213-33-wwg27 to prod-w1
+16m         Normal   Scheduled          pod/k6-20261205t112213-34-gcr82   Successfully assigned loadgen/k6-20261205t112213-34-gcr82 to prod-w2
+16m         Normal   Scheduled          pod/k6-20261205t112213-31-s85wm   Successfully assigned loadgen/k6-20261205t112213-31-s85wm to prod-w3
+16m         Normal   Scheduled          pod/k6-20261205t112213-35-wvprq   Successfully assigned loadgen/k6-20261205t112213-35-wvprq to prod-w1
+16m         Normal   Scheduled          pod/k6-20261205t112213-36-xkggw   Successfully assigned loadgen/k6-20261205t112213-36-xkggw to prod-w3
+16m         Normal   Scheduled          pod/k6-20261205t112213-39-npwkt   Successfully assigned loadgen/k6-20261205t112213-39-npwkt to prod-w1
+16m         Normal   Scheduled          pod/k6-20261205t112213-37-fwdwf   Successfully assigned loadgen/k6-20261205t112213-37-fwdwf to prod-w2
+16m         Normal   Scheduled          pod/k6-20261205t112213-32-vvpth   Successfully assigned loadgen/k6-20261205t112213-32-vvpth to prod-w2
+16m         Normal   SuccessfulCreate   job/k6-20261205t112213            (combined from similar events): Created pod: k6-20261205t112213-16-n9595
+16m         Normal   Pulled             pod/k6-20261205t112213-0-5tk9k    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-2-l62t7    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-4-7t25v    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-6-ljbn4    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-1-hhmt5    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-3-pv44l    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-5-4pfqf    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-14-ccbkb   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-9-4xwng    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-34-gcr82   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-10-bnrnj   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-22-ws8cq   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Created            pod/k6-20261205t112213-4-7t25v    Container created
+16m         Normal   Started            pod/k6-20261205t112213-4-7t25v    Container started
+16m         Normal   Created            pod/k6-20261205t112213-0-5tk9k    Container created
+16m         Normal   Pulled             pod/k6-20261205t112213-16-n9595   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Started            pod/k6-20261205t112213-0-5tk9k    Container started
+16m         Normal   Created            pod/k6-20261205t112213-1-hhmt5    Container created
+16m         Normal   Pulled             pod/k6-20261205t112213-21-cp7sw   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-24-btttt   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-17-wcqkt   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-13-8xzjl   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-7-c4ks5    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-25-r4whj   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-8-57npw    Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-31-s85wm   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-30-r6kpj   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-12-g5lmz   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-11-4nxrl   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-19-cwshl   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-20-8bwg9   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-27-gkk2w   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-39-npwkt   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Started            pod/k6-20261205t112213-14-ccbkb   Container started
+16m         Normal   Started            pod/k6-20261205t112213-2-l62t7    Container started
+16m         Normal   Pulled             pod/k6-20261205t112213-28-zdvh8   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Started            pod/k6-20261205t112213-1-hhmt5    Container started
+16m         Normal   Created            pod/k6-20261205t112213-14-ccbkb   Container created
+16m         Normal   Created            pod/k6-20261205t112213-2-l62t7    Container created
+16m         Normal   Pulled             pod/k6-20261205t112213-29-nlkqj   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-38-khj8m   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-23-srzdg   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Created            pod/k6-20261205t112213-9-4xwng    Container created
+16m         Normal   Pulled             pod/k6-20261205t112213-26-m78b6   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Created            pod/k6-20261205t112213-3-pv44l    Container created
+16m         Normal   Created            pod/k6-20261205t112213-5-4pfqf    Container created
+16m         Normal   Pulled             pod/k6-20261205t112213-15-29vrf   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Started            pod/k6-20261205t112213-5-4pfqf    Container started
+16m         Normal   Pulled             pod/k6-20261205t112213-37-fwdwf   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-36-xkggw   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-35-wvprq   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Created            pod/k6-20261205t112213-6-ljbn4    Container created
+16m         Normal   Started            pod/k6-20261205t112213-6-ljbn4    Container started
+16m         Normal   Pulled             pod/k6-20261205t112213-33-wwg27   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-18-tbv8n   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Pulled             pod/k6-20261205t112213-32-vvpth   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+16m         Normal   Started            pod/k6-20261205t112213-12-g5lmz   Container started
+16m         Normal   Started            pod/k6-20261205t112213-30-r6kpj   Container started
+16m         Normal   Created            pod/k6-20261205t112213-25-r4whj   Container created
+16m         Normal   Created            pod/k6-20261205t112213-8-57npw    Container created
+16m         Normal   Created            pod/k6-20261205t112213-7-c4ks5    Container created
+16m         Normal   Started            pod/k6-20261205t112213-20-8bwg9   Container started
+16m         Normal   Started            pod/k6-20261205t112213-24-btttt   Container started
+16m         Normal   Started            pod/k6-20261205t112213-8-57npw    Container started
+16m         Normal   Created            pod/k6-20261205t112213-34-gcr82   Container created
+16m         Normal   Started            pod/k6-20261205t112213-25-r4whj   Container started
+16m         Normal   Created            pod/k6-20261205t112213-24-btttt   Container created
+16m         Normal   Created            pod/k6-20261205t112213-12-g5lmz   Container created
+16m         Normal   Created            pod/k6-20261205t112213-35-wvprq   Container created
+16m         Normal   Started            pod/k6-20261205t112213-35-wvprq   Container started
+16m         Normal   Created            pod/k6-20261205t112213-13-8xzjl   Container created
+16m         Normal   Started            pod/k6-20261205t112213-7-c4ks5    Container started
+16m         Normal   Created            pod/k6-20261205t112213-36-xkggw   Container created
+16m         Normal   Started            pod/k6-20261205t112213-36-xkggw   Container started
+16m         Normal   Started            pod/k6-20261205t112213-13-8xzjl   Container started
+16m         Normal   Created            pod/k6-20261205t112213-30-r6kpj   Container created
+16m         Normal   Created            pod/k6-20261205t112213-20-8bwg9   Container created
+16m         Normal   Started            pod/k6-20261205t112213-3-pv44l    Container started
+16m         Normal   Started            pod/k6-20261205t112213-9-4xwng    Container started
+16m         Normal   Started            pod/k6-20261205t112213-11-4nxrl   Container started
+16m         Normal   Created            pod/k6-20261205t112213-11-4nxrl   Container created
+16m         Normal   Started            pod/k6-20261205t112213-10-bnrnj   Container started
+16m         Normal   Started            pod/k6-20261205t112213-22-ws8cq   Container started
+16m         Normal   Created            pod/k6-20261205t112213-10-bnrnj   Container created
+16m         Normal   Created            pod/k6-20261205t112213-22-ws8cq   Container created
+16m         Normal   Created            pod/k6-20261205t112213-28-zdvh8   Container created
+16m         Normal   Created            pod/k6-20261205t112213-15-29vrf   Container created
+16m         Normal   Started            pod/k6-20261205t112213-39-npwkt   Container started
+16m         Normal   Created            pod/k6-20261205t112213-39-npwkt   Container created
+16m         Normal   Started            pod/k6-20261205t112213-15-29vrf   Container started
+16m         Normal   Started            pod/k6-20261205t112213-38-khj8m   Container started
+16m         Normal   Created            pod/k6-20261205t112213-38-khj8m   Container created
+16m         Normal   Started            pod/k6-20261205t112213-37-fwdwf   Container started
+16m         Normal   Created            pod/k6-20261205t112213-37-fwdwf   Container created
+16m         Normal   Created            pod/k6-20261205t112213-16-n9595   Container created
+16m         Normal   Started            pod/k6-20261205t112213-16-n9595   Container started
+16m         Normal   Started            pod/k6-20261205t112213-34-gcr82   Container started
+16m         Normal   Created            pod/k6-20261205t112213-17-wcqkt   Container created
+16m         Normal   Started            pod/k6-20261205t112213-17-wcqkt   Container started
+16m         Normal   Started            pod/k6-20261205t112213-33-wwg27   Container started
+16m         Normal   Created            pod/k6-20261205t112213-33-wwg27   Container created
+16m         Normal   Started            pod/k6-20261205t112213-32-vvpth   Container started
+16m         Normal   Created            pod/k6-20261205t112213-32-vvpth   Container created
+16m         Normal   Created            pod/k6-20261205t112213-18-tbv8n   Container created
+16m         Normal   Started            pod/k6-20261205t112213-31-s85wm   Container started
+16m         Normal   Created            pod/k6-20261205t112213-31-s85wm   Container created
+16m         Normal   Started            pod/k6-20261205t112213-18-tbv8n   Container started
+16m         Normal   Created            pod/k6-20261205t112213-19-cwshl   Container created
+16m         Normal   Started            pod/k6-20261205t112213-19-cwshl   Container started
+16m         Normal   Started            pod/k6-20261205t112213-29-nlkqj   Container started
+16m         Normal   Created            pod/k6-20261205t112213-29-nlkqj   Container created
+16m         Normal   Started            pod/k6-20261205t112213-28-zdvh8   Container started
+16m         Normal   Started            pod/k6-20261205t112213-21-cp7sw   Container started
+16m         Normal   Started            pod/k6-20261205t112213-27-gkk2w   Container started
+16m         Normal   Created            pod/k6-20261205t112213-27-gkk2w   Container created
+16m         Normal   Started            pod/k6-20261205t112213-26-m78b6   Container started
+16m         Normal   Created            pod/k6-20261205t112213-26-m78b6   Container created
+16m         Normal   Started            pod/k6-20261205t112213-23-srzdg   Container started
+16m         Normal   Created            pod/k6-20261205t112213-23-srzdg   Container created
+16m         Normal   Created            pod/k6-20261205t112213-21-cp7sw   Container created
+7s          Normal   Completed          job/k6-20261205t112213            Job completed

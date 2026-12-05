@@ -1,0 +1,5 @@
+NAME      CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+prod-cp   159m         7%       2158Mi          77%         
+prod-w1   269m         4%       6248Mi          52%         
+prod-w2   254m         4%       5920Mi          50%         
+prod-w3   335m         5%       6931Mi          58%         

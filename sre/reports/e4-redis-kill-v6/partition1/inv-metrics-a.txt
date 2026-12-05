@@ -1,0 +1,10 @@
+## inventory-lock-service-6bfdd6b644-2b6ns
+inventory_redis_master_switch_total{application="inventory-lock-service"} 4.0
+inventory_stock_rebuilt_total{application="inventory-lock-service",mode="clamp"} 1.0
+## inventory-lock-service-6bfdd6b644-5cmjw
+inventory_redis_master_switch_total{application="inventory-lock-service"} 4.0
+inventory_stock_rebuilt_total{application="inventory-lock-service",mode="clamp"} 1.0
+inventory_stock_rebuilt_total{application="inventory-lock-service",mode="raise"} 1.0
+## inventory-lock-service-6bfdd6b644-wwsmc
+inventory_redis_master_switch_total{application="inventory-lock-service"} 2.0
+inventory_stock_rebuilt_total{application="inventory-lock-service",mode="clamp"} 1.0

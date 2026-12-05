@@ -1,0 +1,20 @@
+## inventory-lock-service-6dbf48755-9ndwt
+0
+## inventory-lock-service-6dbf48755-hfhr2
+0
+## inventory-lock-service-6dbf48755-l57hh
+0
+## inventory-lock-service-6dbf48755-rlhds
+0
+## order-payment-service-69f87967c4-4nlvp
+0
+## order-payment-service-69f87967c4-92vq7
+0
+## order-payment-service-69f87967c4-9kfg8
+0
+## order-payment-service-69f87967c4-thj99
+0
+## order-payment-service-69f87967c4-vzqrf
+0
+## order-payment-service-69f87967c4-zpx4b
+0

@@ -1,0 +1,5 @@
+LAST SEEN   TYPE     REASON           OBJECT                                MESSAGE
+20m         Normal   Starting         backup/pg-main-daily-20261205020000   Starting backup for cluster pg-main
+20m         Normal   Starting         backup/pg-main-daily-20261205020000   Backup started
+20m         Normal   BackupSchedule   scheduledbackup/pg-main-daily         Next backup scheduled by 2026-12-06 02:00:00 +0000 UTC
+18m         Normal   Completed        backup/pg-main-daily-20261205020000   Backup completed

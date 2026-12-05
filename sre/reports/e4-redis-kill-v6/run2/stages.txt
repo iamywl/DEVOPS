@@ -1,0 +1,5 @@
+11:59:18 e4d-run done
+11:59:19 verify (a) 종료 직후
+12:04:53 verify (b) hold 만료·sweeper 이후
+12:06:26 verify (c) raise 가능 시점
+12:06:47 all done

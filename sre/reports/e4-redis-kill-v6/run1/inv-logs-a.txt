@@ -1,0 +1,9 @@
+## inventory-lock-service-6bfdd6b644-2b6ns
+{"@timestamp":"2026-12-05T02:48:33.799770275Z","@version":"1","message":"Redis master switched redis-2.redis-headless.data.svc.cluster.local:6379 -> redis-1.redis-headless.data.svc.cluster.local:6379: cutting client connections to the old master so no write is acknowledged on it","logger_name":"com.devops.ticketing.inventory.SentinelSwitchGuard","thread_name":"sentinel-switch-guard","level":"WARN","level_value":30000,"service":"inventory-lock-service"}
+{"@timestamp":"2026-12-05T02:48:33.812357956Z","@version":"1","message":"stock counter evt-k6-20261205T114805/VIP rebuilt: 489 -> 483 (total=600, sold=117, live holds=0, lost-confirm holds ignored=3, mode=clamp)","logger_name":"com.devops.ticketing.inventory.ReservationService","thread_name":"sentinel-switch-guard","level":"WARN","level_value":30000,"service":"inventory-lock-service"}
+## inventory-lock-service-6bfdd6b644-5cmjw
+{"@timestamp":"2026-12-05T02:48:27.642888596Z","@version":"1","message":"Redis master switched redis-2.redis-headless.data.svc.cluster.local:6379 -> redis-1.redis-headless.data.svc.cluster.local:6379: cutting client connections to the old master so no write is acknowledged on it","logger_name":"com.devops.ticketing.inventory.SentinelSwitchGuard","thread_name":"sentinel-switch-guard","level":"WARN","level_value":30000,"service":"inventory-lock-service"}
+## inventory-lock-service-6bfdd6b644-tk5cn
+{"@timestamp":"2026-12-05T02:48:33.822167082Z","@version":"1","message":"Redis master switched redis-2.redis-headless.data.svc.cluster.local:6379 -> redis-1.redis-headless.data.svc.cluster.local:6379: cutting client connections to the old master so no write is acknowledged on it","logger_name":"com.devops.ticketing.inventory.SentinelSwitchGuard","thread_name":"sentinel-switch-guard","level":"WARN","level_value":30000,"service":"inventory-lock-service"}
+## inventory-lock-service-6bfdd6b644-vdglg
+## inventory-lock-service-6bfdd6b644-wwsmc

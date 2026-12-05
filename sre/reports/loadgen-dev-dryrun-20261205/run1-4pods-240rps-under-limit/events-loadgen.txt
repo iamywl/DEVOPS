@@ -1,0 +1,26 @@
+LAST SEEN   TYPE     REASON             OBJECT                           MESSAGE
+108s        Normal   Scheduled          pod/k6-20261205t095758-0-6vj55   Successfully assigned loadgen/k6-20261205t095758-0-6vj55 to dev-w1
+108s        Normal   SuccessfulCreate   job/k6-20261205t095758           Created pod: k6-20261205t095758-3-jvsxl
+108s        Normal   SuccessfulCreate   job/k6-20261205t095758           Created pod: k6-20261205t095758-1-cjxzd
+108s        Normal   SuccessfulCreate   job/k6-20261205t095758           Created pod: k6-20261205t095758-2-ppzmp
+108s        Normal   Scheduled          pod/k6-20261205t095758-1-cjxzd   Successfully assigned loadgen/k6-20261205t095758-1-cjxzd to dev-w1
+108s        Normal   SuccessfulCreate   job/k6-20261205t095758           Created pod: k6-20261205t095758-0-6vj55
+108s        Normal   Scheduled          pod/k6-20261205t095758-3-jvsxl   Successfully assigned loadgen/k6-20261205t095758-3-jvsxl to dev-w1
+108s        Normal   Scheduled          pod/k6-20261205t095758-2-ppzmp   Successfully assigned loadgen/k6-20261205t095758-2-ppzmp to dev-w1
+107s        Normal   Pulling            pod/k6-20261205t095758-0-6vj55   Pulling image "192.168.67.28:30500/loadgen/k6:1.5.0"
+107s        Normal   Pulling            pod/k6-20261205t095758-1-cjxzd   Pulling image "192.168.67.28:30500/loadgen/k6:1.5.0"
+107s        Normal   Pulling            pod/k6-20261205t095758-3-jvsxl   Pulling image "192.168.67.28:30500/loadgen/k6:1.5.0"
+107s        Normal   Pulling            pod/k6-20261205t095758-2-ppzmp   Pulling image "192.168.67.28:30500/loadgen/k6:1.5.0"
+106s        Normal   Pulled             pod/k6-20261205t095758-2-ppzmp   Successfully pulled image "192.168.67.28:30500/loadgen/k6:1.5.0" in 1.163s (1.163s including waiting). Image size: 33607847 bytes.
+105s        Normal   Created            pod/k6-20261205t095758-2-ppzmp   Container created
+105s        Normal   Started            pod/k6-20261205t095758-2-ppzmp   Container started
+105s        Normal   Started            pod/k6-20261205t095758-1-cjxzd   Container started
+105s        Normal   Created            pod/k6-20261205t095758-1-cjxzd   Container created
+105s        Normal   Pulled             pod/k6-20261205t095758-3-jvsxl   Successfully pulled image "192.168.67.28:30500/loadgen/k6:1.5.0" in 309ms (1.834s including waiting). Image size: 33607847 bytes.
+105s        Normal   Created            pod/k6-20261205t095758-3-jvsxl   Container created
+105s        Normal   Started            pod/k6-20261205t095758-3-jvsxl   Container started
+105s        Normal   Pulled             pod/k6-20261205t095758-1-cjxzd   Successfully pulled image "192.168.67.28:30500/loadgen/k6:1.5.0" in 244ms (1.564s including waiting). Image size: 33607847 bytes.
+105s        Normal   Started            pod/k6-20261205t095758-0-6vj55   Container started
+105s        Normal   Created            pod/k6-20261205t095758-0-6vj55   Container created
+105s        Normal   Pulled             pod/k6-20261205t095758-0-6vj55   Successfully pulled image "192.168.67.28:30500/loadgen/k6:1.5.0" in 296ms (1.426s including waiting). Image size: 33607847 bytes.
+6s          Normal   Completed          job/k6-20261205t095758           Job completed

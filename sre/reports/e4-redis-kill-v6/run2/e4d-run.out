@@ -1,0 +1,9 @@
+== e4d plan: vus=60 buys=25 stock=600 trigger=state: confirmed orders +50 (timeout 120s)
+11:57:59 상태 트리거: 확정 주문 +93 건 관측(기준 222 -> 315)
+master_before=redis-1
+T0_ms=1796439479587
+applied_ms=1796439479767
+run_load_rc=1
+raw_dir=raw/20261205T115739-02
+injection_validity=VALID  t0_into_load_s=3.1  load_remaining_s=22.1  (주입은 k6 시작 +3.1s, 종료 22.1s 전)
+e4d_rc=0

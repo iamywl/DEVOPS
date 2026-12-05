@@ -1,0 +1,15 @@
+{
+  "run_id": "20261205T102341",
+  "test": "custom",
+  "script": "02-flash-sale-contention.js",
+  "cluster": "prod",
+  "pods": 20,
+  "per_pod_env": " VUS=40 BUYS_PER_VU=30 MAX_ATTEMPTS=300 MAX_DURATION=15m EVENT_ID=evt-lg-20261205T102341 SKU=VIP STOCK=20000",
+  "image": "192.168.67.28:30500/loadgen/k6:1.5.0",
+  "apply_ms": 1796433833548,
+  "done_ms": 1796434115273,
+  "start_at_epoch": 1796433878,
+  "job_wait_rc": 0,
+  "stock": 20000,
+  "event": "evt-lg-20261205T102341"
+}

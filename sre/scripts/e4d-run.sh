@@ -24,7 +24,12 @@ msnap() { # <label>: 재고·주문 파드의 관련 메트릭 원문(파드별)
 }
 msnap before
 OLD_MASTER=$(redis_master_pod); echo "master_before=$OLD_MASTER" > "$OUT/target.txt"
-sed "s/__REDIS_MASTER_POD__/$OLD_MASTER/" "$SRE_ROOT/chaos/04b-redis-master-podfailure-45s.yaml" > "$OUT/applied.yaml"
+if [ "${E4D_MODE:-kill}" = partition ]; then   # 격리형: master 를 나머지 Redis 파드(센티널+복제본)로부터만 분리, 클라이언트는 그대로(옛 master 에 쓰기 가능). duration 45s
+  OTHERS=$(for p in redis-0 redis-1 redis-2; do [ "$p" != "$OLD_MASTER" ] && printf '%s, ' "$p"; done | sed 's/, $//')
+  sed -e "s/__REDIS_MASTER_POD__/$OLD_MASTER/" -e "s/__REDIS_OTHER_PODS__/$OTHERS/" -e 's/duration: "60s"/duration: "45s"/' "$SRE_ROOT/chaos/06-redis-master-partition.yaml" > "$OUT/applied.yaml"
+else
+  sed "s/__REDIS_MASTER_POD__/$OLD_MASTER/" "$SRE_ROOT/chaos/04b-redis-master-podfailure-45s.yaml" > "$OUT/applied.yaml"
+fi
 LOG="$OUT/run-load.log"
 CONF_BASE=$(confirm_count)   # k6 시작 전 기준(상태 트리거의 분모)
 "$SRE_ROOT/scripts/run-load.sh" 02 --vus "$VUS" --stock "$STOCK" --set BUYS_PER_VU="$BUYS" --set THINK_MS=800 --allow-preflight-fail > "$LOG" 2>&1 &

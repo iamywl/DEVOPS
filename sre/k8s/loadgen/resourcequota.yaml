@@ -1,0 +1,19 @@
+# 생성기가 프로덕션 워커 자원을 무한정 잡지 못하게 하는 상한(안전장치). 값은 "설정"이지 측정값이 아니다.
+# pods 80 >= 5,000 RPS / 80 RPS-per-pod(=63 파드). requests 는 파드 요청(50m/64Mi) x 80 = 4 CPU / 5 Gi 안에 들어간다.
+# 쿼터는 "선언한 값"의 상한이고 실제 사용량은 loadgen.sh 가 kubectl top 으로 샘플링한다.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: loadgen
+  namespace: loadgen
+  labels:
+    app.kubernetes.io/name: loadgen-quota
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: load-generator
+spec:
+  hard:
+    pods: "80"
+    requests.cpu: "5"
+    requests.memory: 6Gi
+    limits.cpu: "24"
+    limits.memory: 20Gi

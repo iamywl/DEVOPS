@@ -1,0 +1,2 @@
+hit_delta=0 miss_delta=0
+cache_hit_ratio=n/a

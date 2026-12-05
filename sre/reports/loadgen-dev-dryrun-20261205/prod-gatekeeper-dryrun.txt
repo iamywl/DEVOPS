@@ -1,0 +1,11 @@
+# prod 서버사이드 dry-run (아무것도 생성되지 않음). Gatekeeper(deny: latest 태그·필수 라벨·privileged)는 NS ticketing 만 대상이라, Job 을 namespace=ticketing 으로 바꿔 평가시켰다.
+## kustomize (NS/Quota/CNP x3)
+namespace/loadgen created (server dry run)
+ciliumnetworkpolicy.cilium.io/edge-gateway-from-loadgen created (server dry run)
+Error from server (NotFound): error when creating "sre/k8s/loadgen": namespaces "loadgen" not found
+Error from server (NotFound): error when creating "sre/k8s/loadgen": namespaces "loadgen" not found
+Error from server (NotFound): error when creating "sre/k8s/loadgen": namespaces "loadgen" not found
+## Job (namespace 를 ticketing 으로 치환하여 Gatekeeper 평가)
+job.batch/k6-20261205t100000 created (server dry run)
+## 대조: latest 태그 Job 은 거부되는가 (Gatekeeper 가 실제로 이 경로를 평가했다는 증거)
+Error from server (Forbidden): error when creating "STDIN": admission webhook "validation.gatekeeper.sh" denied the request: [ticketing-disallow-latest-tag] container <k6> image <192.168.67.28:30500/loadgen/k6:latest> uses the :latest tag, which is forbidden. Pin an explicit version tag or digest.
