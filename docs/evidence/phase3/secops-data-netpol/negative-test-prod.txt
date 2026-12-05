@@ -1,0 +1,5 @@
+redis-headless:6379 BLOCKED
+Dec  4 14:52:10.082: default/np-neg:43633 (ID:283086) <> data/redis-0:6379 (ID:262603) policy-verdict:none INGRESS DENIED (TCP Flags: SYN)
+Dec  4 14:52:10.082: default/np-neg:43633 (ID:283086) <> data/redis-0:6379 (ID:262603) Policy denied DROPPED (TCP Flags: SYN)
+Dec  4 14:52:11.084: default/np-neg:43633 (ID:283086) <> data/redis-0:6379 (ID:262603) policy-verdict:none INGRESS DENIED (TCP Flags: SYN)
+Dec  4 14:52:11.084: default/np-neg:43633 (ID:283086) <> data/redis-0:6379 (ID:262603) Policy denied DROPPED (TCP Flags: SYN)

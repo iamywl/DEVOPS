@@ -12,10 +12,10 @@
 | **Setup** | 계약·개발계획·에이전트 구성 | — | — | ✅ DONE | 2026-12-04 기준 설계를 원격 7서비스 구현으로 확정 |
 | **Phase 0** | 클러스터 구축 (Tart VM 9대 · kubeadm · Cilium · 애드온) | 메인 + `infra-mw` | `gate-verifier` | ✅ DONE | **GATE 0: PASS** (2026-12-04). 구축 중 문제 7건 수정(TS-003~006, 009~011). staging 은 `full` 프로필 전용이라 미기동 |
 | **Phase 1** | 데이터·메시징 HA (CNPG · Redis Sentinel · Kafka KRaft · 백업 스토어) | `infra-mw` | `gate-verifier` | ✅ DONE | **GATE 1: PASS** (2026-12-04). 문제 4건(TS-012~015). MinIO 이미지 수급 불가로 백업 스토어를 SeaweedFS 로 교체. 후속: 사이드카 requests/limits 누락(H1), `part-of` 라벨(M3) |
-| **Phase 2** | 7개 MSA 빌드·테스트·이미지·클러스터 배포 | `backend-tx` + `infra-mw` | `gate-verifier` | 🔴 **GATE 2: FAIL** (기준 ③만 미충족) | ① 빌드·테스트 PASS ② 동시성 불변식 PASS ③ **Trivy CRITICAL 0 → FAIL (이미지당 2건, Spring Framework 6.2.19, 수정은 7.0.9 뿐)** ④ dev·prod 배포·스모크 PASS. 사용자 방침(측정 완료 후 개발)에 따라 ③은 개발 단계(Spring Boot 4 마이그레이션)로 이월하고 Phase 3 이후를 진행. 문제 5건(TS-016~020) |
+| **Phase 2** | 7개 MSA 빌드·테스트·이미지·클러스터 배포 | `backend-tx` + `infra-mw` | `gate-verifier` | ✅ DONE | **GATE 2: PASS** (2026-12-05 재검증, ALL PASS, 앱 0.2.5). 직전 FAIL ③ 해소: Spring Boot 4.0.10 / Framework 7.0.11 마이그레이션으로 서비스 이미지 7개 Trivy **CRITICAL 0 · HIGH 0**, nginx-exporter 사이드카 1.5.1 → 1.5.3 (CRITICAL 1 → 0, TS-095). 테스트 150 (unit 52 + integration 98) 실패 0. 상세 §3-1-1. 문제 5건(TS-016~020) + 개발 단계 TS-061~068·100~112 |
 | **Phase 3** | DevSecOps & GitOps (Terraform · Gatekeeper · CiliumNetworkPolicy · Trivy Operator · Vault · Argo Rollouts · ArgoCD · CI) | `devsecops` + `infra-mw` | `gate-verifier` | ✅ DONE | **GATE 3: PASS** (2026-12-04). ArgoCD 는 클러스터 내부 임시 Git 소스 기준(미푸시라 GitHub Sync 미수행). 미수행: Istio mTLS · Keycloak · 서비스의 Vault 실사용 · `data` NS 네트워크 정책. 문제 16건(TS-021~027, 030~038; 028·029 는 결번) |
-| **Phase 4** | 5-Pillar Observability (Prometheus·Grafana·AlertManager·Loki·Tempo·OTel Collector·Scouter·Alloy·Hubble) | `observability` | `gate-verifier` | 🔴 **GATE 4: FAIL** | 스택 설치·수집·대시보드 5종·규칙 45개는 동작. FAIL 사유 ① 검증 시점에 Tempo 가 OOM 으로 CrashLoop(TS-045, 이후 limit 2Gi·소음 스팬 필터로 수정 — **재검증 전**) ② 주문 트레이스가 Kafka 경계에서 끊김(TS-042, `services/` 수정 필요 → 개발 단계 이월). `isDefault` 충돌 0 은 충족. 문제 7건(TS-039~045) |
-| **Phase 5** | 부하(k6) · Chaos Mesh · MTTR · 런북 | `sre-chaos` | `gate-verifier` | 🟡 **축소 실행 완료** · Gate 5 독립 검증 **미수행** | 실행: 부하 05·02, 카오스 E3(PG primary ×3)·E4(Redis master ×3 유효). 미실행: 부하 01·03·04, 카오스 E1·E2·E5·E6. **Redis 페일오버 중 초과판매 214건 실제 발생**. 문제 5건(TS-053~057) |
+| **Phase 4** | 5-Pillar Observability (Prometheus·Grafana·AlertManager·Loki·Tempo·OTel Collector·Scouter·Alloy·Hubble) | `observability` | `gate-verifier` | ✅ DONE | **GATE 4: PASS** (2026-12-05 재검증, ALL PASS). 직전 FAIL 사유 해소: ① Tempo OOM(TS-045) → limit 2Gi, restart 0·OOMKilled 0 ② Kafka 경계 trace 단절(TS-042/065/068/111) → 앱 0.2.3 에서 수정, prod 201 주문 표본 40/40 CONNECTED. 대시보드 쿼리 107 · 빈 결과 0 · 오류 0, 규칙 5그룹 58개 lastError 0. 알림 외부 발송 없음(수신자 `null`) |
+| **Phase 5** | 부하(k6) · Chaos Mesh · MTTR · 런북 | `sre-chaos` | `gate-verifier` | 🔴 **GATE 5: FAIL** (2026-12-05 독립 검증) | **정합성은 통과**: 앱 0.2.5 에서 초과판매·중복결제·원장 차이 0 (검증자 직접 재실행 포함), Redis 장애 초과판매 214 → 0. **목표 미달로 FAIL**: ① 쓰기 처리량 **48.5 TPS** vs 목표 500~1,000 ② HPA 연쇄 확장 미입증 ③ 읽기 스파이크 1,222 RPS vs 2,000~5,000 (nginx 속도 제한·단일 발생기). 충족: MTTR(PG 20~23 초, WAS 5.6~8.2 초), 카나리 자동 롤백 8.4~14.3 초(재측정, Ready 후 주입 한정). 상세 §3-7 |
 | **Phase 6** | 포트폴리오 (README · 보고서 · 슬라이드) | `portfolio-architect` | `gate-verifier` | ⬜ TODO | — |
 
 ---
@@ -103,6 +103,21 @@
 
 ---
 
+#### 3-1-1. Gate 2 재검증 (2026-12-05 05시 KST, `gate-verifier` ALL PASS, 앱 0.2.5)
+
+| 기준 | 검증자 실측 |
+|---|---|
+| ① 빌드·테스트 | `--rerun-tasks --no-build-cache` 로 unit **52** + integration **98** = 150, 실패 0 · 오류 0. 에이전트 jar 필요 테스트 4건은 `OTEL_AGENT_JAR` 지정 시 전부 PASS |
+| ② 동시성 불변식 | `hundredThreadsAgainstStock40_exactly40Succeed_oversellZero`, `hundredThreadsAgainstStock30_exactly30Paid_oversellZero`, `sameEventDeliveredConcurrentlyPostsExactlyOneJournal`, `hundredOrdersReconcileWithZeroDifference` 등 PASS. assertion 완화·`@Disabled` 0 |
+| ③ Trivy (실행 중 digest 9개) | 서비스 7개 **CRITICAL 0 / HIGH 0** · `nginx-edge:1.31.7-alpine3.24-b1` CRITICAL 0 / HIGH 26 · `nginx-prometheus-exporter:1.5.3` CRITICAL 0 / HIGH 8 (Go 의존성) |
+| ④ 배포·스모크 | dev 7/7 · prod 19/19 Running·Ready, 재시작 0, 태그 0.2.5, 전 컨테이너 `runAsUser 10001`·requests/limits 명시, `:latest` 0. smoke dev·prod **RESULT PASS** (prod 대사: 주문 37,900 건, 차변 = 대변 = 8,126,026,000, 차이 0) |
+
+```mermaid
+flowchart LR
+  A["0.1.x<br/>Spring Framework 6.2.19<br/>CRITICAL 2/이미지"] -->|"Boot 4.0.10 · FW 7.0.11"| B["0.2.x<br/>서비스 CRITICAL 0"]
+  C["exporter 1.5.1<br/>Go stdlib CVE-2025-68121"] -->|"1.5.3 (go1.26.6)"| D["CRITICAL 0"]
+```
+
 ### 3-2. Phase 3 보안·GitOps 실측 (Gate 3 검증값, 2026-12-04)
 
 | 항목 | 실측 |
@@ -140,7 +155,32 @@
 | 관측 스택 자체 알림 | Tempo 가 죽어 있는 상태에서 규칙을 먼저 넣어 `ObsStackContainerRestarting`·`OOMKilled`·`PodCrashLoop` firing → AlertManager 도달 확인 |
 | 실제로 울리고 있는 알림 | `KafkaDLQNotEmpty` (prod `order.paid.dlq` 12건 · dev 16건 — 검증 스크립트 마커 메시지 잔여) |
 
-- "100% Trace 연결" 목표는 **미달**. 증빙: [`docs/evidence/phase4/`](./docs/evidence/phase4/) · 문서: [`observability/README.md`](./observability/README.md)
+- (2026-12-04 기록) "100% Trace 연결" 목표는 당시 **미달**. 아래 3-3-1 에서 해소. 증빙: [`docs/evidence/phase4/`](./docs/evidence/phase4/) · 문서: [`observability/README.md`](./observability/README.md)
+
+#### 3-3-1. Gate 4 재검증 (2026-12-05, `gate-verifier` ALL PASS, prod 앱 0.2.4)
+
+```mermaid
+flowchart LR
+  GW["edge-gateway<br/>POST orders"] --> OP["order-payment<br/>outbox INSERT"]
+  OP --> INV["inventory-lock<br/>reserve/confirm"]
+  OP -->|"outbox publish (원 trace 복원)"| K[("Kafka<br/>order.created / order.paid")]
+  K --> ST["settlement-ledger<br/>process"]
+  K --> NA["notification-audit<br/>process"]
+```
+
+| 항목 | 검증자 실측 |
+|---|---|
+| 대시보드 쿼리 | `verify-dashboards.py prod` → `queries=107 empty=0 error=0` |
+| 규칙 | promtool 4파일 SUCCESS (25+16+6+11 = **58**), Prometheus 5그룹 health≠ok **0** |
+| datasource `isDefault` | Prometheus 1개만 (충돌 0) |
+| Kafka 경계 trace | 최근 1h prod `status=201` trace 40건 → **CONNECTED 40 / BROKEN 0**. 예: `d522c67a…` 5서비스 49스팬, Kafka 스팬 11 |
+| 부하 중 연결률 (SRE 측정, 검증자 표본 재확인) | 부하 02(0.2.4) 201 주문 **1,000 / 1,000 CONNECTED** — 검증자 무작위 40건 재실행 40/40 |
+| 판정 스크립트 기준 | `NO_PUBLISH` 는 outbox INSERT·inventory 스팬이 모두 없을 때만. 발행 대상인데 Kafka 스팬 0 이면 BROKEN 유지(완화 아님, 코드 검토) |
+| 관측 스택 안정성 | 클러스터 OOMKilled **0**, tempo-0 restart 0 (메모리 405Mi / limit 2Gi). Tempo delete-pod 재시험: Ready +73s, 이전 trace 조회 200 |
+| Grafana | CPU limit 500m → 1000m (직전 11h throttling 비율 0.28~0.40) |
+| 한계 | Tempo 부하 검증은 약한 부하(최대 57.7 req/s). Alertmanager 외부 발송 없음. 게이트웨이 403 거절 trace 는 스크립트가 BROKEN 으로 표기(비차단, 기존 동작) |
+
+- 증빙: [`docs/evidence/phase4/`](./docs/evidence/phase4/) · [`sre/reports/02-after-0.2.4/`](./sre/reports/02-after-0.2.4/) · TS-111 ([`docs/troubleshooting/README.md`](./docs/troubleshooting/README.md))
 
 ### 3-4. 계획에 없던 실제 장애 — 호스트 슬립 (2026-12-04, TS-046 ~ 052)
 
@@ -168,7 +208,7 @@
 
 ---
 
-### 3-5. Phase 5 부하·카오스 실측 (2026-12-04 16:36 ~ 17:06, 축소 실행 · Gate 5 독립 검증 미수행)
+### 3-5. Phase 5 부하·카오스 실측 (2026-12-04 16:36 ~ 17:06, 앱 0.1.x 축소 실행 — 이력. 현재 값은 §3-7)
 
 **결론**: 평시 부하에서는 초과판매·중복결제·원장 차이가 모두 0 이었지만, **Redis master 장애 중에는 재고 600 에 814 건이 팔렸다(초과판매 214)**. PostgreSQL primary 장애는 쓰기 약 20 초 중단으로 끝나고 커밋된 주문을 잃지 않았다. 처리량은 목표에 크게 못 미쳤고, 원인은 서버 용량이 아니라 **게이트웨이 bulkhead(파드당 동시 25)** 다.
 
@@ -211,6 +251,45 @@
 - 새로 드러난 운영 위험: HPA 가 주문 서비스를 7개까지 늘리자 4번째 이후 파드가 `too many connections for role` 로 기동 실패(DB 롤당 연결 한도, TS-060).
 - 단위 테스트 40 + 통합 23 통과(신규 `CircuitBreakerBulkheadTest` 5건). dev · prod 스모크 38 PASS, ArgoCD Synced & Healthy.
 - 상세: [`docs/performance/bottleneck-analysis.md`](./docs/performance/bottleneck-analysis.md) §4 · 원본: [`sre/reports/after-gateway-fix/`](./sre/reports/after-gateway-fix/)
+
+---
+
+### 3-7. Phase 5 재측정 (앱 0.2.0 → 0.2.5, 2026-12-05) — Gate 5 독립 검증 결과: **FAIL**
+
+**결론**: 데이터 정합성 목표는 현재 버전(0.2.5)에서 충족했다. Redis master 장애 중 초과판매는 **214 → 0** 이 됐고, 검증자가 prod 에서 직접 돌린 부하에서도 초과판매·중복결제·원장 차이가 0 이다. 카나리 자동 롤백은 분석 주기 변경 후 재측정에서 목표를 충족했다(8.4~14.3 초). 그러나 **쓰기 처리량·읽기 스파이크·HPA 연쇄 목표는 미달**이라 Gate 5 는 FAIL 이다. 부하 발생기가 클러스터와 같은 맥북이라 서버 한계와 발생기 한계를 분리하지 못했다.
+
+```mermaid
+flowchart LR
+  A["0.1.x<br/>게이트웨이 bulkhead 25<br/>12.15 TPS"] --> B["0.1.4<br/>재고 DB 풀 병목<br/>5.59 TPS"]
+  B --> C["0.2.0<br/>재고 행 잠금 직렬화<br/>4.9~7.7 TPS"]
+  C --> D["0.2.2 재고 16 버킷<br/>잠금 대기 0<br/>30~48 TPS"]
+  D --> E["0.2.5<br/>병목: 주문 DB 풀 6 + 동기 복제 커밋<br/>48.5 TPS (목표 500+)"]
+```
+
+| 실험 | 최신 버전 | 검증자 확인 실측 | 판정 |
+|---|---|---|---|
+| 02 선착순 (500 VU, 재고 1,000) | 0.2.5 | 201 = 1,000 = PAID 1,000 · **48.5 TPS** (20.6 초 창) · p95 2,411 / p99 2,853 ms · 초과판매 0 · 중복결제 0 · 원장 차이 0.00 · PG deadlock 0 | 정합성 PASS · **처리량 FAIL** |
+| 02 검증자 직접 재실행 (100 VU, 재고 200) | 0.2.5 | 201 = 200 = PAID 200 · 33.4 TPS · 정합성 전부 PASS | 정합성 PASS |
+| 01 읽기 스파이크 | 0.2.0 | 평균 1,222 RPS, 201,750 요청 중 429 가 60% · 목록 p95 19.96 ms | **FAIL** (속도 제한·발생기) |
+| 03 HPA 연쇄 | 0.2.2 | catalog 3→5, gateway 3→4 만 확장. 나머지 5개 미확장 (게이트웨이 429 가 뒤쪽 CPU 를 묶음) | **미입증** |
+| 04 소크 | 0.2.2 | 30 분 50 RPS, 초과판매·원장 차이 0, 재시작 0. notification-audit 힙 +14~17% | 통과 (단, 30 분) |
+| E1 WAS kill | 0.2.0 | Ready 복귀 5.59 초(유휴) / 8.18 초(부하) · 부하 중 고아 주문 1건 (한계 4) | MTTR PASS |
+| E2 카나리 지연 주입 | 0.2.5 + 분석 주기 변경(TS-073) | **재측정 후 PASS (검증자 확인)**: 주입→abort 300ms **8.4 / 14.32 / 8.93 초** · 450ms **8.69 초** · 700ms **10.06 초** (n=5, 임계 p95 ≤ 1.0s · 오류율 ≤ 10% · failureLimit 0 · 표본 8 불변). 정상 배포 3회 오탐 0. 이전: 96.6 / 110.0 초, 700ms 미롤백. **한계**: 카나리 Ready 이후 주입에 한정 — Ready 이전 주입(TS-105)은 progressDeadline 180초 abort 경로로 미시험(최대 약 180초). run1 preflight 실패로 무효, run2 복구 롤링 중 카탈로그 프로브 1건 실패 | **PASS (조건부)** |
+| E3 PG primary kill | 0.1.x | 쓰기 중단 20.31 / 23.18 / 20.27 초 · 커밋된 148 건 유실 0 | PASS (재측정 필요) |
+| E4d Redis master 장애 45 초 | 0.2.5 | PAID 600/600 ×2 · 초과판매 0 · 중복결제 0 · 원장 0.00 · Redis 보존식 hold 만료 후 0 (직후 +12/+7) · Sentinel 승격 2.1~2.2 초 | PASS |
+| E5 Kafka broker kill | 0.2.2 | 4,800 발행 = 4,800 소비 · ISR 복구 17.83 초 · outbox 적체 550 → 0 (71 초) | PASS |
+| E6 Redis 네트워크 고립 | 0.2.0 | 승격 7.59 초 · Redis 보존식 +59 (한계 3) | 한계 재현 |
+| PDB | 0.2.2 | 1차 축출 201, 66 ms 뒤 2차 축출 429 거절 | PASS |
+| 런북 | — | 4종 + 템플릿 | PASS |
+
+**미달 원인 (실측 근거)**
+- 처리량: 재고 버킷화(TS-100/110)로 재고 DB 잠금 대기는 0 이 됐다. 이제 order-payment 스레드 39 개 중 29 개가 주문 DB 연결 풀(6) 대기이고, 주문 DB 커밋은 동기 복제(SyncRep) 대기다. 풀 확대는 시험하지 않았다(가설).
+- E2 (해결): 롤백이 늦은 이유는 분석 주기 대기(interval 10s + 순차 측정)였다. 판정식은 그대로 두고 interval 5s·8요청 동시로 바꿔 8.4~14.3 초가 됐다(TS-073). 근거 [`sre/reports/e2-canary-delay-v2/`](./sre/reports/e2-canary-delay-v2/).
+- 01·03: nginx 속도 제한(IP 당 100 r/s)과 단일 IP 발생기 조건이다. 서버 한계는 측정하지 못했다.
+
+이번 재측정에서 고친 결함: Redis 페일오버 후 옛 master 쓰기 유실(TS-101 후속, SentinelSwitchGuard), 만료 sweeper 경쟁, 덜 팔림 이중 계산(후속 4), 재고 버킷 deadlock(TS-112), Kafka trace 단절(TS-111).
+
+- 원본: [`sre/reports/README.md`](./sre/reports/README.md) §6~§9 · [`sre/reports/02-after-0.2.5/`](./sre/reports/02-after-0.2.5/) · [`sre/reports/e4-redis-kill-v5/`](./sre/reports/e4-redis-kill-v5/)
 
 ---
 
@@ -262,7 +341,7 @@
 | TS-042 | 4 | 주문 트레이스가 Kafka 경계에서 끊김 (Outbox 릴레이가 새 루트 스팬) | **미해결** (개발 단계) |
 | TS-043 | 4 | Hubble 플로우 버퍼가 약 1분 만에 덮어써짐 | 우회 |
 | TS-044 | 4 | exemplar 라벨명·`increase()`·중복 record 린트 | 해결 |
-| TS-045 | 4 | Tempo OOM CrashLoop — 완료 보고 뒤에 발생, Gate 4 가 발견 | 해결 (재검증 전) |
+| TS-045 | 4 | Tempo OOM CrashLoop — 완료 보고 뒤에 발생, Gate 4 가 발견 | 해결 (2026-12-05 Gate 4 재검증 PASS) |
 | TS-046 | — | **호스트(MacBook) 슬립으로 전체 클러스터 정지** (wake 후 34분 만에 정상화) | 해결 (덮개 슬립 방지는 사용자 결정) |
 | TS-047 | — | 슬립 후 CNPG 레플리카 타임라인 분기 — 오퍼레이터는 "healthy" 로 표시 | 해결 (재클론) |
 | TS-048 | — | chrony 가 685초 지연을 step 하지 않음 (`makestep 1 3`) | 해결 |

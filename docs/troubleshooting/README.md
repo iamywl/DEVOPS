@@ -68,6 +68,20 @@
 | TS-058 | 5 | 반응형 CircuitBreaker 가 숨은 bulkhead(25)를 강제하고 그 거절을 서킷 실패로 셈 | 높음 | 해결(한도 100 + 거절 무시) |
 | TS-059 | 5 | 05 를 REPEAT=2 로 돌리면 100·150 수준이 전부 403 | 낮음 | 해결(수준을 나눠 재실행) |
 | TS-060 | 5 | 게이트웨이를 고치자 02 의 201 이 985 → 405 로 감소(재고 서비스 Hikari 고갈) | 높음 | 미해결 — 기록만 |
+| TS-061 | dev | 재고 서비스 JSON 로그: MDC `traceId` 와 에이전트 `trace_id` 가 겹치면 로그 한 줄 전체가 버려짐(`trace_id has already been written`) | 높음 | 해결(코드+단위 테스트, 클러스터 미확인) |
+| TS-062 | dev | Redis 페일오버 초과판매(TS-054/한계 2): PG 에 총 좌석 권위값이 없었음 | 높음 | 코드 수정+로컬 테스트, **클러스터 재측정 전** |
+| TS-063 | dev | 확정 응답 유실 후 환불됐는데 좌석이 팔린 채 남음(TS-053/한계 5) | 높음 | 코드 수정+로컬 테스트, **클러스터 재측정 전** |
+| TS-064 | dev | 재고 확정 경로가 핫 로우 잠금과 DB 커넥션을 Redis 왕복 내내 쥐고 있음(TS-060 원인 후보) + 풀×파드 > 롤 연결 한도 | 높음 | 코드 수정+로컬 테스트, **풀 크기 조정은 infra 몫, 재측정 전** |
+| TS-065 | dev | Outbox 릴레이가 원 요청의 trace 를 복원하지 않아 Kafka 경계에서 trace 가 끊김(TS-042) | 높음 | 코드 수정+실 Kafka 통합 테스트, 클러스터 Tempo 재확인 전 |
+| TS-066 | dev | Spring Framework 6.2.19 CRITICAL 2건 → Spring Boot 4.0.10 / Framework 7.0.11 마이그레이션 | 높음 | 빌드·테스트 green, 이미지 Trivy 재스캔 전 |
+| TS-070 | infra | DB 롤 연결 한도(40) < Σ(풀×최대 파드)(재고 160·주문 240) — 풀 env·롤 한도 정합 (TS-060 의 인프라 몫) | 높음 | 해결(적용·실측; 부하 재측정 전) |
+| TS-071 | infra | dev-w1 CPU requests 84% → 72% (dev overlay 서비스 requests 250m→150m) | 낮음 | 해결 |
+| TS-072 | infra | `verify.sh` Kafka 라운드트립을 오프셋 기반으로 교체(TS-056 해소) · prod 환경변수 변경이 catalog 카나리 p95 관문에서 1회 자동 중단(재시도로 통과) | 낮음 | 해결 |
+| TS-073 | infra | E2 카나리 자동 롤백 96.6~110.0s(목표 60s): 분석 측정 1회가 길고(실패 시 30~37s) 간격 10s — 임계값 불변·측정 병렬화·interval 5s·progressDeadline 180s | 높음 | 수정(렌더·로컬 스크립트 시험; **클러스터 재측정 전**) |
+| TS-080 | 4 | Tempo(limit 2Gi) 재기동 후 15분 관측 + `delete pod` 시험 (TS-045 후속) | 중간 | 해결 — 15분 최대 580Mi, 삭제 후 32 초 Ready·기존 trace 보존·수집기 재시도로 신규 trace 도달 |
+| TS-081 | 4 | 알림 공백 메움(TS-052): 노드 NotReady·시계·복제 중단·Vault 봉인·Redis 페일오버·수집 공백 11개 규칙 | 중간 | 해결(규칙 11개 로드·1개 실발화 확인) — 호스트-VM 시계는 직접 측정 불가(한계) |
+| TS-082 | 4 | 대시보드 빈 쿼리 5개·`hubble_dns_*` 부재·dev 에이전트 부재 정리 | 낮음 | prod 빈 쿼리 0 · DNS 가시성 정책으로 해결 · dev 에이전트는 CPU 요청 85% 로 미적용(한계) |
+| TS-083 | 4 | 대시보드 ConfigMap 5개를 한 번에 갱신하자 Grafana(CPU limit 500m)가 약 10분간 응답 불능(readiness 2/3) | 중간 | 자연 회복 — 한 번에 하나씩 적용 또는 CPU limit 상향 필요 |
 
 ---
 
@@ -607,3 +621,734 @@ flowchart LR
 
 **결론**: 02 에서 201 985 → 405, 구간 TPS 12.15 → 5.59. 게이트웨이 503 은 4,128 → 526 으로 줄었지만 요청이 더 멀리 가서 `inventory-lock-service` 의 confirm 이 Hikari 풀(20, 대기 3s) 고갈로 500 을 1,203건 냈고(`hikaricp_connections_timeout_total` +1,258, 대기 최대 74), 주문 서비스의 inventory 서킷이 열려 503 9,263 건. 환불된 주문의 재고 확정 잔존(한계 5)도 15 → 486 으로 커졌다. 초과판매·중복결제·원장 차이는 0. 풀이 막힌 직접 원인(행 잠금 경합 추정)은 재고 서비스 ERROR 로그가 `trace_id has already been written` 로 묻혀 **확인하지 못했다**. 이번 범위 밖이라 수정하지 않음. 증빙: [`bottleneck-analysis` §4.5](../performance/bottleneck-analysis.md).
 - **추가 관찰**: 02 직후 HPA 가 주문 서비스를 7 개까지 늘리자 4번째 이후 파드가 `FATAL: too many connections for role` 로 기동에 실패(CrashLoopBackOff), 부하가 끝나 HPA 가 줄일 때까지 `smoke.sh prod` 의 `deploy.ready` 가 FAIL. 스케일아웃만으로는 DB 풀 문제를 풀 수 없다. 수정하지 않았다.
+
+## TS-061 — 로그 한 줄이 통째로 사라진다: `The name 'trace_id' has already been written`
+
+**결론**: JSON 로그 설정이 Micrometer 의 MDC 키 `traceId` 를 `trace_id` 로 **이름 변경**해 두었는데, OTel 자바에이전트도 같은 이름의 MDC 키 `trace_id` 를 넣는다. 둘이 한 이벤트에 함께 있으면 Spring Boot 의 JSON 작성기가 `IllegalStateException` 을 던지고 logback 은 **그 로그 한 줄 전체를 버린다**. 재고 서비스의 ERROR 로그가 이것 때문에 비어 TS-060 의 원인을 로그로 확인하지 못했다.
+- **재현(로컬, 실제 설정)**: MDC 에 `traceId`+`trace_id` 를 동시에 넣고 `log.info` → 로그 대신 `ERROR in ch.qos.logback.core.ConsoleAppender[CONSOLE] - Appender [CONSOLE] failed to append ... The name 'trace_id' has already been written`. 한쪽 키만 있으면 정상 출력.
+- **해결**: `platform-common.yml` 에서 4개 MDC 키(`traceId`,`spanId`,`trace_id`,`span_id`)를 일반 MDC 출력에서 제외하고, `TraceIdMembersCustomizer` 가 `trace_id`/`span_id` 를 **한 번만**(에이전트 값 우선) 쓴다. 처음엔 같은 이름으로 추가했더니 `exclude` 가 추가한 멤버도 지워서(로그에서 trace_id 소실), 내부 이름 `tid`/`sid` 로 추가 후 `rename` 으로 최종 이름을 주는 방식으로 바꿨다.
+- **검증**: `StructuredLogTraceIdTest`(실제 `platform-common.yml` 로 SpringApplication 기동, 5가지 MDC 조합 — 한쪽만/둘 다/예외 스택/없음 — 모두 한 줄씩 출력, `has already been written` 없음, 에이전트 값 우선).
+- **미확인**: 클러스터의 두 키가 왜 동시에 들어오는지(`MANAGEMENT_TRACING_ENABLED=false` 인데도)는 확인하지 못했다. 이 수정은 원인과 무관하게 중복 자체를 없앤다. 파일: `services/common/src/main/resources/platform-common.yml`, `services/common/.../logging/TraceIdMembersCustomizer.java`.
+
+## TS-062 — Redis 페일오버 초과판매에 대한 최종 방어선과 복구 절차 (TS-054 / 한계 2)
+
+**결론**: 초과판매를 "Redis 가 틀리지 않는다"에 맡기지 않고, **PostgreSQL 의 총 좌석 수를 권위값**으로 두어 확정 시점에 `sold + qty <= total` 로 막는다. 초과분은 확정이 `409 CAPACITY_EXCEEDED` 로 실패하고 주문 서비스의 기존 환불·보상 경로(TS-063)로 간다. Redis 카운터는 `total − sold − 살아있는 예약` 으로 재구성한다. 클러스터 재측정(`sre/chaos/04`)은 아직이다 — 아래는 로컬 결과.
+- **변경**: `V2__capacity_guard_and_cancel.sql`(`CHECK (sold_quantity <= total_quantity) NOT VALID` — 기존 행은 소급 검사 안 함), 확정을 조건부 UPDATE(`WHERE sold_quantity + ? <= total_quantity`)로, 재고 적재(`POST /internal/inventory/stock`)는 PG 총 좌석+Redis 를 함께 기록, `POST /internal/inventory/stock/{event}/{sku}/rebuild?force=`(기본 `false`=clamp: 부풀려진 카운터만 **내리고** 절대 올리지 않음, `true`=정확히 설정, Lua `rebuild.lua` 가 ZSET 의 살아있는 예약 합을 원자적으로 계산), 선택 스케줄러 `StockWatchdog`(`inventory.watchdog.enabled`, 기본 꺼짐; clamp 만), 거절 시 카운터를 되돌리지 않고(좌석은 실제로 매진) clamp.
+- **검증(로컬 Testcontainers, Redis+PG)**: 총 10석·Redis 를 30 으로 부풀린 뒤 30 스레드가 예약+확정 → **확정 정확히 10, 거절 20, DB sold 10, CONFIRMED 행 10, 거절된 보류는 PG 행 없음, 카운터 0**. 직접 SQL 로 `sold > total` 갱신은 제약 위반. PG 에 행이 없는 재고(Redis 만 적재)는 확정 거절. rebuild: 총 20·확정 3·보류 2 → 15, clamp 는 올리지 않고 force 는 정확히 설정.
+- **한계(솔직히)**: ① Redis 가 *낮아지는* 방향(복원 증가분 유실)은 clamp 가 못 고친다 — force 가 필요하고 트래픽이 조용할 때 해야 한다(PG 읽기와 Lua 사이 확정이 끼면 카운터가 한 번 더 깎여 **낮게**만 틀린다). ② 초과 예약을 받은 고객은 결제까지 갔다가 환불된다(경험 악화) — 초과판매는 막지만 "예약 단계 거절"은 아니다. ③ 이미 `sold > total` 인 옛 행(실험 잔재)은 NOT VALID 라 통과하지만 그 행을 갱신하면 제약에 걸린다: 이벤트 재적재(`/stock`)로 해소. ④ 클러스터에서 실제 페일오버로 0건이 되는지는 **미측정**.
+
+## TS-063 — 확정이 불확실하게 끝난 뒤 환불되면 좌석이 팔린 채 남는다 (TS-053 / 한계 5)
+
+**결론**: 두 겹으로 막았다. ① 주문 서비스가 확정 호출이 `UnavailableException`(타임아웃·5xx·서킷 열림)으로 끝나면 **환불 전에 예약 상태를 조회**해 `CONFIRMED` 면 주문을 `PAID` 로 유지한다(환불 안 함). ② 환불이 일어났다면 `payment.failed` 보상이 이제 **이미 확정된 예약도 취소**한다(PG `CONFIRMED→CANCELLED`, `sold` 감소, Redis 재고 복원, 멱등).
+- **원인 재확인**: `release.lua` 는 `ZREM` 이 성공할 때만 되돌리는데 확정된 예약은 이미 ZSET 에서 빠져 있어 보상이 아무것도 안 했다.
+- **변경**: `cancel.lua`, `ReservationService.compensate()`(=release + 확정 취소; 명시적 `release()`/`DELETE` 는 **확정 판매를 절대 되돌리지 않는 기존 의미를 유지**), `GET /internal/inventory/reservations/{id}`, `InventoryClient.statusOrNull`, 결제 상태 `REFUNDED`(환불한 경우; 카드 거절은 `FAILED` 유지), 실패 사유 `INVENTORY_CAPACITY_EXCEEDED` 분리. PG 는 확정 전에 Redis 가 `CONFIRMED` 로만 바뀌고 PG 기록 전에 죽은 경우도 보상이 PG 행을 `CANCELLED` 로 채워 일치시킨다.
+- **검증(로컬)**: 재고 IT — 확정 후 동시 보상 6회 → 취소 1·NOOP 5, 재고 복원 1회, PG sold 0, 이후 확정 시도 실패 / `payment.failed` 8회 재전달 폭풍 / 명시적 release 는 확정을 되돌리지 않음. 주문 IT(스텁 재고 서버) — 확정 500 이지만 상태 `CONFIRMED` → 201 `PAID`·환불 0·`SUCCEEDED`; 확정 500·상태 `RESERVED` → 402·환불 1·결제 `REFUNDED`; 409 `CAPACITY_EXCEEDED` → 사유 분리·`REFUNDED`.
+- **남은 위험**: 확정이 느려 읽기 타임아웃(2s)으로 "불확실"인데 상태 조회 시점엔 아직 `RESERVED` 면 환불되고, 늦게 도착한 확정은 보상(`payment.failed`)이 취소한다 — 최종 일관되지만 그 사이 잠깐 `sold` 가 늘었다 줄 수 있다. 클러스터 재측정 전.
+
+## TS-064 — 재고 확정 경로의 핫 로우 잠금·커넥션 점유와 DB 롤 연결 한도 (TS-060)
+
+**결론(코드 분석, 클러스터 미측정)**: 직전 `confirm` 은 `TransactionTemplate` 안에서 (1) Redis 해시 읽기 (2) 예약 INSERT (3) **`inventory_item` 같은 행 UPSERT**(핫 로우, 행 잠금 획득) (4) Redis Lua 확정을 순서대로 수행했다. 행 잠금과 풀 커넥션을 **Redis 왕복 2회 이상 동안** 쥔 채 같은 이벤트의 모든 확정이 그 한 행에 줄을 섰다 → 풀 20 이 잠금 대기 스레드로 차고 3초 뒤 `Connection is not available`(500). 이것은 이슈 본문의 "행 잠금 경합 추정"과 일치하는 **코드상 근거**이지 실측 확인은 아니다(TS-061 때문에 로그를 못 봤다).
+- **변경**: Redis 확정(원자 관문)을 **먼저**, DB 커넥션을 쥐지 않은 채 수행 → 그 뒤 PG 트랜잭션은 문장 2개(예약 INSERT, 핫 로우 조건부 UPDATE)로 **핫 로우 잠금이 마지막 문장~커밋까지만**. 실패 시 Redis 상태가 `CONFIRMED` 로 남아도 재시도가 코드 2(이미 확정)로 PG 단계만 다시 수행(멱등).
+- **핫 로우 자체는 남는다**: 같은 이벤트·SKU 의 확정 직렬화는 총량 제한을 정확히 지키는 대가다. 줄이려면 SKU 를 구역/블록으로 쪼개거나(재고 샤딩) 판매량을 예약 행의 집계로 바꿔야 한다 — 이번엔 하지 않았다.
+- **풀 크기 × 최대 파드 수 vs DB 롤 연결 한도(보고만; 수정은 infra)**: `infra/data-ha/base/cnpg/cluster.yaml` 의 롤 `connectionLimit: 40`(서비스 롤마다). HPA 최대: 재고 8, 주문 8, (카탈로그 8, 원장 3, 알림 4). 코드 기본 풀: 재고 20(`minimum-idle` 5), 주문 30(5), `DB_POOL_MAX` 환경변수로 덮지 않음(infra/k8s 에 설정 없음). **재고 8×20=160, 주문 8×30=240 ≫ 40.** 최대 파드에서 40 을 넘지 않으려면 파드당 풀 ≤ 5(= 40/8)이고, 기동 시 Flyway 연결·릴레이 1개 여유를 두면 4(8×4=32, 여유 8). 관찰된 "7개째 근처 파드 기동 실패"는 `minimum-idle` 5 × 7 = 35 + Flyway/릴레이로 40 을 넘은 것과 산술적으로 부합한다(미검증 추정). 권장: `DB_POOL_MAX=4`·`DB_POOL_MIN_IDLE=1`(재고·주문), 또는 롤 한도를 `파드수×풀` 이상으로 상향 + `max_connections`(prod 200) 총량 점검, 또는 PgBouncer. 이번 수정으로 확정의 커넥션 점유 시간이 크게 줄어 작은 풀에서도 버틸 가능성이 높지만 **측정하지 않았다**.
+- **검증(로컬)**: 기존 100스레드 확정·확정 vs 해제 경합 테스트 통과(단언 완화 없음), 신규 부하 가드는 없음(성능 수치는 클러스터 재측정 필요).
+
+## TS-065 — Outbox 릴레이가 원 요청 trace 를 잃는다 (TS-042)
+
+**결론**: 릴레이 스레드엔 현재 span 이 없어 Kafka 계측이 **새 trace** 를 헤더에 주입했다. 이제 릴레이는 각 outbox 행의 `traceparent` 를 부모로 복원한 PRODUCER span 안에서 `kafka.send` 하므로 계측이 **원래 trace id** 를 헤더에 넣는다(`TraceRestore`). 운영은 OTel 자바에이전트(`MANAGEMENT_TRACING_ENABLED=false`, Micrometer 트레이서 없음)라서 OTel API 경로를 따로 두었고, 트레이싱이 아예 없을 때는 `traceparent` 헤더를 직접 붙인다.
+- **검증(로컬, 실 Kafka+PG)**: `OutboxTraceContinuityIT` — 요청 span 에서 outbox 행을 쓰고, span 없는 스레드에서 `relayBatch()` → Kafka 레코드의 `traceparent` trace id 가 **원래 id 와 같음**. 복원을 끄면(대조 실험) `expected c4b0c36c… but was 1948ebad…` 로 실패해 테스트가 실제로 그 결함을 잡음을 확인. `TraceRestoreTest`: 파싱·잘못된 값·OTel API 경로(전역 no-op 환경에서도 trace id 유지).
+- **미검증**: 자바에이전트 경로는 에이전트 없이 API 만으로 단위 검증했다(에이전트가 API 호출을 가로채 부모를 반영하는 것은 클러스터에서 Tempo 로 확인해야 함). 소비자 쪽은 에이전트/리스너 관측이 헤더를 읽어 같은 trace 에 합류한다고 가정(TS-042 증빙과 일치하는 설계) — 재측정 필요.
+
+## TS-066 — Spring Boot 4.0.10 / Spring Framework 7.0.11 로 올림 (Gate 2 CRITICAL)
+
+**결론**: Boot 3.5.16 → **4.0.10**(Framework **7.0.11**, Tomcat 11.0.27, Netty 4.2.20, Spring Cloud 2025.1.5). 7개 서비스 `bootJar` 의 의존 jar 를 `trivy rootfs`(로컬 캐시 DB, `--skip-db-update`)로 훑어 **CRITICAL·HIGH 0건**. 이미지 단위 스캔(Gate 2 의 실제 방식)과 DB 최신성은 메인 세션이 확인해야 한다. 단위 45 + 통합 37 통과.
+- **고친 것**: Boot 4 모듈화로 패키지·스타터 이동 — `org.springframework.boot.{jdbc,kafka,data.redis}.autoconfigure.*`, `spring-boot-starter-{webmvc,kafka,flyway,restclient}`, 트레이싱 `spring-boot-micrometer-tracing-opentelemetry`, Jackson 2 `ObjectMapper` 를 주입하는 4개 서비스에 `spring-boot-jackson2`(Boot 4 기본은 Jackson 3). Spring 7 에서 `HttpHeaders` 가 `Map` 이 아니라 테스트의 `containsKey` → `containsHeader`. 보안 핀(tomcat/netty/jackson/postgresql)은 제거(BOM 이 더 새 버전을 관리). `RestClient` 응답을 Jackson 2 `JsonNode` 로 받으면 Jackson 3 변환기가 못 읽어(상태 조회가 null → 환불로 오판) 레코드로 바꿨다 — 마이그레이션 중 통합 테스트가 잡은 실제 회귀.
+- **추가한 가드 테스트**: `ActuatorAndApiSmokeIT`(실 HTTP 두 포트 — probes·Prometheus 지표·JSON 모양·400), `GatewayBootSmokeIT`(게이트웨이 컨텍스트가 Redis 속도 제한·서킷브레이커를 거쳐 프록시, 지표 노출).
+- **미검증(위험)**: 컨테이너 이미지로 실제 기동한 것은 아니다. Jackson 3 로 직렬화되는 REST 응답의 모양(Instant 등)은 재고 서비스 스모크로만 확인. Spring Boot 4 + OTel 자바에이전트 조합, `application-k8s.yml` 의 속성(`management.*`, `spring.cloud.gateway.server.webflux.*`)이 모두 유효한지는 클러스터 배포 스모크에서 확인해야 한다. Redisson 3.52 는 Boot 4 스타터 없이 직접 구성이라 영향 없음(통합 테스트 통과).
+
+## TS-070 — DB 롤 연결 한도와 Hikari 풀 × 최대 파드 정합 (TS-060 인프라 몫)
+
+**결론**: prod 에서 풀(env 미설정, 코드 기본값)과 HPA 최대 파드를 곱하면 롤 한도 `connectionLimit 40` 을 4~6 배 넘었다. 풀을 `DB_POOL_MAX` 등 환경변수로 줄이고(base Deployment env) 롤 한도를 `(maxReplicas+1)×풀` 로 prod overlay 에서 재설정해 **primary 쓰기 합 175 ≤ 가용 ≈189** 로 맞췄다. 부하 재측정(처리량)은 **아직**이다.
+
+적용 전 실측(2026-12-04, prod, `psql` on pg-main-2 / `kubectl get hpa`):
+
+| 항목 | 값 |
+|---|---|
+| `max_connections` / `superuser_reserved_connections` | 200 / 3 |
+| 5개 앱 롤 `rolconnlimit` | 전부 40 |
+| 배포 env 의 `*POOL*` | 없음 → 코드 기본: 재고 20(min-idle 5)·주문 30(5)·catalog 쓰기 3/읽기 20·ledger 15/8·audit 10 |
+| HPA max (재고·주문·catalog·ledger·audit) | 8·8·8·3·4 |
+| 최악 합 | 재고 8×20=160 · 주문 8×30=240 (한도 40 의 4·6 배) |
+| 평상시 연결(min 파드) | inventory 15 · order 15 · catalog 3 · ledger 6 · audit 4 |
+
+적용 후:
+
+| 항목 | 값 |
+|---|---|
+| 풀 env | 재고 7(min-idle 2) · 주문 6(1) · catalog 쓰기 2/읽기 6 · ledger 5/3 · audit 4 |
+| `rolconnlimit` (psql) | catalog 54 · inventory 63 · order 54 · ledger 20 · audit 20 |
+| 평상시 연결(psql, pg_stat_activity) | inventory 9 · order 6 · catalog 6 · ledger 8 · audit 6 |
+| primary 합(최대 파드+surge) | 63+54+18+20+20 = **175** (가용 200−3−≈8 ≈189) |
+
+- **근거와 표**: [`infra/data-ha/README.md` §11](../../infra/data-ha/README.md). 산식은 롤 한도 = (HPA max + maxSurge 1) × 쓰기 풀(읽기 풀은 standby 에서 따로 셈 — 큰 쪽이 한도).
+- **변경 파일**: `infra/k8s/base/{inventory-lock,order-payment,catalog-search,settlement-ledger,notification-audit}-*/deployment.yaml`(env 추가), `infra/data-ha/overlays/prod/kustomization.yaml`(롤 한도 JSON6902 패치). CNPG `managed.roles` 는 병합되지 않는 배열이라 인덱스 패치를 썼다. 롤 한도 변경은 재시작 없이 반영됨(`kubectl diff` 로 변경이 `connectionLimit` 5줄뿐임을 확인 후 적용).
+- **한계**: 풀 축소가 처리량에 미치는 영향은 **미측정**(TS-064 의 확정 경로 커넥션 점유 단축이 배포돼야 성립). 페일오버로 standby 가 1 대만 남으면 catalog 읽기+쓰기가 한 서버에 몰려 합이 한도에 근접(§11). 근본 해법은 PgBouncer.
+
+## TS-071 — dev-w1 CPU requests 84% 의 80% 미만 조정
+
+**결론**: dev-w1(allocatable 4000m) 의 CPU requests 합이 3385m(84%) 였고 `edge-gateway`·`queue`·`order`·`inventory`·`catalog` 컨테이너 requests 를 250m→150m 으로 낮춰 **2885m(72%)** 로 내렸다(`kubectl describe node dev-w1`). limits 는 그대로. HPA(70% of requests)는 그만큼 일찍 반응하지만 dev 는 max 2 라 영향이 작다. 변경: `infra/k8s/overlays/dev/kustomization.yaml`(prod 렌더에는 150m 0건).
+
+## TS-072 — Kafka 라운드트립 검증 방식 교체 (TS-056) · catalog 카나리 p95 관문
+
+**TS-056 원인과 해결**: 마커를 찾으려 `--from-beginning` 으로 토픽 전체를 읽었기에 시간이 토픽 크기에 비례했다(부하 뒤 5,479건에서 20s 초과). 이제 produce 직전 파티션별 끝 오프셋(`kafka-get-offsets.sh --time -1`)을 저장 → produce → 끝 오프셋이 늘어난 파티션만 그 오프셋부터 소비(후보가 여럿이면 차례로). 읽는 양이 토픽 크기와 무관하다. 파일: `infra/data-ha/scripts/verify.sh`. 검증: prod 에서 PASS ("partition 7 from offset 530", 전체 13초). **미검증**: 과거 실패를 재현하는 대조 실험은 하지 않았다(현재 토픽이 작음) — 설계상 시간이 토픽 크기에 의존하지 않는다는 점에 근거.
+
+**관찰**: 위 env 변경을 prod 에 Sync 하자 catalog 는 Rollout 이라 카나리가 시작됐고 분석(`canary-http-probe`)이 1회 `p95_seconds=1.253 > 1` 로 FAIL → 자동 중단(Degraded). TS-041 과 같은 패턴(신규 파드 콜드 JIT). `kubectl argo rollouts retry` 후 `catalog-search-service-85788bd47b-25.1` Successful, 앱 Healthy. 기준은 완화하지 않았다.
+
+## TS-073 — E2 카나리 자동 롤백 지연: 감지 속도를 올리되 임계값은 그대로
+
+**결론**: 롤백 96.6s(300ms)·110.0s(450ms) 중 **절반 이상은 분석이 아니라 카나리 파드 기동**(주입을 Running 직후에 해 Ready 까지 +51s)이었고, 분석 쪽은 "측정 1회가 길고(실패 시 30~37s) 간격이 10s" 인 구조였다. 임계값(p95 ≤ 1.0s, 비-200 ≤ 10%, `failureLimit: 0`, 표본 8)은 **그대로** 두고 측정 1회 소요와 간격만 줄였다. 클러스터 재측정은 아직 없다 — 아래 예상치는 **계산**이다.
+
+**실측 타임라인 (run3, 300ms, T0 = 주입, `state-rollout.tsv` · `analysisruns.yaml`)**
+
+```mermaid
+gantt
+  dateFormat  X
+  axisFormat  %ss
+  title 변경 전 run3 (주입 기준 초)
+  section Rollout
+  카나리 트리거~주입 (T0 -2.0)       :done, 0, 2
+  파드 기동~Ready (Paused 도달)       :active, 2, 53
+  section 분석 (AnalysisRun 17:05:30~17:06:00)
+  첫 측정 job 1회 (30s, 8회 순차)     :crit, 53, 83
+  section 롤백
+  abort 판정 -> Degraded (+81.1)      :82, 83
+  카나리 파드 종료·scale down (15.5s) :83, 98
+```
+
+| 구간 | 실측 | 비고 |
+|---|---|---|
+| 트리거 → 주입 | 2.0s | 스크립트가 파드 Running 즉시 주입(TS-105) |
+| 주입 → 카나리 Ready(Paused) | 51.2s | JVM 기동 + readiness 주기 10s. 분석은 이 뒤에 시작(`startingStep: 1`) |
+| 첫 측정 시작 → 실패 판정 | 29.7s (17:05:30→17:06:00) | 아래 분해 |
+| abort → 롤백 완료 | 16.7s | Degraded 1.2s + 카나리 파드 종료 15.5s (`terminationGracePeriodSeconds: 45`) |
+
+측정 1회(실패 시 30~37s, 정상 시 약 9s — 정상 5회 측정이 16:16:43→52 로 9s, 주기 19s = 9+10) 분해:
+- curl 3s 타임아웃 × 실패 2~3회 = 6~9s, 요청 사이 `sleep 0.5` × 7 ≈ 3.5s, job 기동·정리 약 5s(정상 측정의 9s 에서 4s 순차 호출 제외) → 계산상 15~18s. **관측 29.7~37s 와 약 12~19s 차이는 자료로 설명되지 않는다**(job 파드 타임스탬프가 남지 않음). 그래서 프로브가 `elapsed_s` 를 출력하도록 했다 — 재측정 때 스크립트 시간과 Argo 측정 시간의 차이로 오버헤드를 분리한다.
+- 지연이 300ms 인데 curl 이 3s 에 걸린 이유(netem `direction: to` 가 파드 전체 egress 에 걸려 소켓 큐가 쌓이는 것으로 추정)도 **추정**이다.
+
+**변경 (`infra/k8s/components/rollouts-canary/`)**
+
+| 항목 | 전 | 후 | 근거 |
+|---|---|---|---|
+| p95 / 오류율 / `failureLimit` / 표본 수 | 1.0s / 10% / 0 / 8 | **동일** | 요구사항: 완화 금지. N=8 에서 p95 = 최댓값이라 판정 강도 동일 |
+| 요청 방식 | 순차, 0.5s 간격 | 8개 **동시** | 측정 시간 (N-1)×0.5s + 타임아웃×실패 수 → 최대 타임아웃 1회 |
+| curl `-m` | 3s | 2s | p95 기준 1.0s 의 2배: 1~2s 지연은 p95 가, 2s 초과는 오류율이 잡음 → 더 엄격하면 엄격했지 약해지지 않음 |
+| `interval` | 10s | 5s | 측정 사이 대기 절반 |
+| `progressDeadlineSeconds` | 300 | 180 | startupProbe 예산(5s×36=180s)과 일치. 정상 Ready 는 약 50s 라 정상 배포는 영향 없음 |
+| `startingStep` | 1 | 1(유지) | 0 으로 내리면 Ready 파드가 없는 카나리 Service 를 측정해 **모든 배포가 오탐 abort** |
+| provider | job | job(유지) | 아래 검토 |
+
+**provider 검토**: `web` 은 HTTP 1회와 JSON 값만 평가해 지연 분포(p95)를 못 얻고 컨트롤러가 직접 호출한다. `prometheus` 는 스크레이프(15~30s)+rate 창 때문에 job 보다 느리고 카나리가 트래픽 라우팅 없이 파드 수 비율(1/4)만 받아 표본이 적다. job 이 이 구조에서 가장 빠르고 판정 근거가 직접적이다.
+
+**예상 감지 시간** (주입을 `canary-ready` 로 한 뒤 기준; 측정 1회 = job 기동 약 5s + 최대 2s):
+
+```mermaid
+gantt
+  dateFormat  X
+  axisFormat  %ss
+  title 변경 후 예상 (주입 기준, 최악)
+  section 분석
+  진행 중이던 정상 측정 완료 (<=7)   :0, 7
+  interval                            :7, 12
+  실패 측정 (5+2)                     :crit, 12, 19
+  section 롤백
+  abort -> 카나리 종료 (16.7 실측)    :19, 36
+```
+
+- 최악 약 19s 감지 + 16.7s 롤백 ≈ **36s**, 평균 약 13s + 16.7 ≈ 30s (< 60s). 변경 전 같은 가정의 최악은 9+10+30=49s 감지 + 16.7 ≈ 66s 였다. 롤백 구간 16.7s 는 파드 종료 시간이라 손대지 않았다.
+- **검증**: `kubectl kustomize infra/k8s/overlays/{dev,prod}` 성공, prod 에 interval 5s·progressDeadline 180 반영. 프로브 스크립트를 호스트에서 로컬 HTTP 서버 지연 0/0.3/1.3/2.5s 로 시험 → `OK`/`OK`/`FAIL p95`(1.31s)/`FAIL error rate`(8/8, p95=2.000), 소요 0~2s. `kubectl argo rollouts lint` 는 workloadRef 라벨 불일치(`app.kubernetes.io/name`)로 오류를 내는데 이번 변경과 무관한 렌더 산출물 기준 사항이다.
+- **위험**: 동시 8요청이 콜드 JIT 에 더 불리한지는 클러스터에서 미검증(TS-067 워밍업이 있음). 정상 배포 3회 연속 통과를 재측정 항목으로 둔다.
+- **TS-105(700ms)**: 파드가 Ready 가 못 되면 분석이 시작되지 않는 구조 자체는 유지된다. `progressDeadlineAbort: true` 는 이미 있었고 deadline 만 180s 로 줄였다. 지연이 그보다 먼저 풀리면(예: 180s 주입) 지연 없는 파드가 Ready 가 되어 통과하는 것이 정상 동작이다.
+
+**재측정 결과 (2026-12-05 05:1x, prod 0.2.5, `sre/reports/e2-canary-delay-v2/`, [README §7.4b](../../sre/reports/README.md))**: 정상 배포 3회 오탐 0(측정 27회 전부 통과, 106s/회). 지연 주입 5회 모두 자동 롤백: abort 8.4s(300ms) · 8.9s(300ms, Ready+8s) · 14.3s(300ms, Ready+3s) · 8.7s(450ms) · 10.1s(700ms). 설계 예상(최악 36s)보다 짧았다(주기 11s). 파드 안 소요 `elapsed_s` 0~2s 인데 Argo 측정은 4~9s — 오버헤드 약 4~7s 가 측정 시간의 대부분. 이전 30~37s 잔차 중 ~7~10s 는 이전 프로브에 `elapsed_s` 가 없어 규명 불가. 한계: 주입이 Ready 후(TS-105 우회), 450·700ms n=1.
+
+## TS-080 — Tempo 재기동 후 안정성(TS-045 후속)
+
+**결론**: limit 2Gi 에서 15분(14:37~14:53 UTC, 30초 간격 32 샘플) **최대 580Mi, 재시작 횟수 불변**(OOM 없음). `kubectl delete pod tempo-0` 후 **32초(14:55:29 → 14:56:11) 만에 Ready**, 삭제 전 trace(`9b12445c…`, 응답 42,708 B)는 삭제 후에도 동일 크기로 조회됨(PVC 보존). 삭제 중 수집기가 `Exporting failed. Will retry` 로 재시도해, 삭제 직후 보낸 주문의 trace 가 **약 40초 뒤** 조회됨(첫 조회 시점엔 0 B → 14:56:56 에 61,676 B → 이후 42,705 B).
+
+- **메모리 추이**(`docs/evidence/phase4/tempo/tempo-memory-15min.csv`): 271Mi(14:39) → 286 → 278 → 290 → 184(14:47) → 438(14:49) → **579Mi(14:51)** → 398Mi(14:53). 1Gi 에서 OOM 이던 WAL 완성 피크가 2Gi 안에서 흡수됨(피크 약 29%).
+- **관찰**: 재기동 시 `failed to replay block. removing.`(WAL meta json 없음) 경고 — 강제 삭제 순간 쓰고 있던 블록 1개가 버려진다. 삭제 전 15초 이내 trace 는 유실될 수 있다(미실측: 유실 건수).
+- **트레이스 크기 변화**(61,676 → 42,705 B)는 같은 trace 를 조기 조회/완성 후 조회한 차이로 추정(원인 미검증).
+- **미수행**: 24시간 안정성, 부하 중 재기동.
+
+## TS-081 — 알림 공백 메움 (TS-052 후속)
+
+**결론**: `observability/rules/incident-gap-alerts.yaml`(PrometheusRule `incident-gap-alerts`, 그룹 `incident.gap` 11개)을 로드했고 `promtool` 통과, Prometheus API 에서 11개 모두 `health=ok`. 한 규칙을 **실데이터 기반으로 임계만 낮춰 실제 발화**시켜 AlertManager 도달을 확인했다.
+
+| 규칙 | 잡는 사고 | 사용 지표 / 방식 |
+|---|---|---|
+| NodeNotReady | 노드 NotReady | `kube_node_status_condition{Ready,true}==0` 2m |
+| ClusterClockSkewSuspected / ClusterClockAhead | 호스트-VM 시계 차이(**간접**) | dev/prod 샘플 타임스탬프(VM 시계) 대 Prometheus 시각, 지연 >120s / 미래 >30s |
+| CNPGReplicaNotStreaming / CNPGNoPrimary | 복제 스트리밍 중단 | `in_recovery==1 and wal_receiver_up==0` (primary 는 receiver 0 이 정상이라 in_recovery 로 한정), primary 0개 |
+| VaultSealedOrNotReady | Vault 봉인 | Vault 메트릭 미수집 → `vault-0` readinessProbe(`vault status`, 봉인 시 exit 2) → `kube_pod_status_ready` |
+| RedisMasterChanged / RedisNoMaster | Redis 페일오버 | `redis_instance_info{role="master"}` 가 15분 전에 없던 instance 에 생김 / master 0 |
+| RemoteClusterMetricsGap | Alloy remote-write 단절 | 30분 전엔 있던 클러스터의 `up` 이 사라짐 |
+| PrometheusCollectionGap | Prometheus 슬립/정지 후 수집 공백 | 최근 10분 안 kubelet 샘플 간격 >5분 (사후 알림) |
+| PrometheusRuleEvalMissed | 규칙 평가 누락 | `prometheus_rule_group_iterations_missed_total` |
+
+- **실발화 증거**: 임시 규칙(`ClusterClockSkewSuspectedFIRETEST`, 임계 5s)이 Prometheus `/api/v1/alerts` 에 dev `27.8`·prod `13.2` 로 `firing`, AlertManager `/api/v2/alerts` 에 `active`(startsAt 14:41:53Z) — **시험 규칙은 삭제함**. 정상 지연이 20~35s 임도 함께 확인(그래서 실규칙 임계는 120s).
+- **실발화 못 한 규칙**: 나머지 10개는 로드·평가 정상·`inactive`(현재 정상)만 확인했다. Vault 봉인·Redis 페일오버·노드 정지는 서비스 영향이 커서 일부러 일으키지 않았다. **조건식 자체는 실사고 재현으로 검증되지 않음.**
+- **한계 1**: 호스트-VM 시계를 직접 재는 지표가 없다(node-exporter 미사용). 위 규칙은 platform VM 대비 상대 차이만 본다 — platform 자신의 시계가 어긋나면 보이지 않는다.
+- **한계 2**: AlertManager 수신자가 `null` 이라 사람에게 전달되지 않는다. Prometheus 자신이 죽은 경우는 Watchdog 부재를 외부에서 봐야 한다.
+- **한계 3**: `CNPGReplicaNotStreaming` 은 값이 현재 모두 정상이라 false-positive 여부만 확인(`inactive`).
+- 사전 존재 지표 점검 중 발견: Vault 는 Prometheus 에 전혀 수집되지 않는다(`up{job=~".*vault.*"}` 0 시리즈) — secops 소유, 미조치.
+
+## TS-082 — 빈 쿼리 5개 · hubble_dns · dev 에이전트
+
+**결론**: `verify-dashboards.py prod` 98 쿼리 중 **빈 결과 5 → 0**, 오류 0. `hubble_dns_queries_total` 이 dev·prod 양쪽에서 나오기 시작. dev 에이전트는 못 넣었다.
+
+- **빈 쿼리 5개 원인**: 오류·503 이 0 인 정상 상태에서 분자가 비어 벡터 나눗셈 결과가 빈 시리즈. 수정: 해당 5개 쿼리에 `or vector(0)`(`observability/grafana/gen_dashboards.py` → 대시보드 재생성·ConfigMap 적용). 빈 결과 = "데이터 없음"이 아니라 "0" 을 보이게 한 것이므로, **메트릭이 사라진 경우와 구분이 안 되는 부작용**이 있다(Scouter/Prometheus 수집 단절은 `RemoteClusterMetricsGap` 이 따로 잡는다).
+- **hubble_dns 부재 원인**: cilium 에 `dns:query` 메트릭은 켜져 있었지만, DNS 질의가 L7 프록시를 거치지 않아 Hubble 이 파싱하지 않았다(L7 DNS 규칙 없음). 수정: `observability/policies/32-ticketing-dns-visibility.yaml`(kube-dns :53 에 `rules.dns: matchPattern "*"`; 허용 범위는 늘리지 않음)을 dev·prod `ticketing` 에 적용. 결과: dev 합계 180, prod inventory-lock-service 0.29 q/s 등. 적용 직후 `smoke.sh dev` PASS. **prod 스모크는 FAIL 이었으나 원인은 이 정책이 아니다** — 그 시점 다른 작업으로 catalog Rollout 이 새 리비전 시도 후 카나리 p95(1.25s > 1.0s) 게이트로 중단돼 `deploy.ready` 가 Degraded(TS-041 과 같은 콜드 첫 요청 패턴). 정책 적용 전후 DNS 해석 실패 로그는 확인하지 않았다(미검증).
+- **dev 에이전트 부재**: dev-w1 CPU requests 84%(3385m/4000m) 로 OTel+Scouter 에이전트 initContainer/사이드 오버헤드를 더할 여유가 없다. `infra/k8s` 오버레이(비소유)를 바꿔야 하므로 적용하지 않았다. dev 의 span-metrics·trace 기반 대시보드 패널(dev 빈 쿼리 14개)은 이 때문에 빈다. 알려진 한계로 유지.
+
+## TS-083 — Grafana 대시보드 일괄 갱신 후 약 10분 응답 불능
+
+**결론**: `kubectl apply -k observability/grafana`(ConfigMap 5개 동시 갱신) 직후 Grafana 가 약 10분간 `api/health` 000(타임아웃), 파드 `2/3`(readiness 실패)였다가 자연 회복. 원인 후보는 grafana 컨테이너 CPU limit 500m 포화(`top` 으로 501m) — 사이드카가 5개 대시보드를 reload 하는 동안 `failed to save dashboard … context canceled`, `http: Handler timeout` 이 반복됐다. **원인은 CPU 포화로 추정, limit 상향 후 재현 비교는 하지 않았다.**
+- **영향**: 이 동안 Grafana 프록시 경유 조회(Tempo/Loki, `trace_pillars.py`·`check-kafka-trace-boundary.sh`)가 모두 실패 — Grafana 에 의존하지 않는 Prometheus/Tempo 직접 조회는 정상.
+- **운영 절차**: Grafana 가 방금 재기동된 직후(이 시점도 클러스터 재기동 직후 30분)에는 대시보드를 한 번에 하나씩 적용하거나, `kps-values.yaml` 의 grafana CPU limit 을 올린다(미적용 — helm upgrade 는 다음 설치 시).
+
+---
+
+## Phase 3 후속 — `data` NS 정책 · TS-027 해소 (secops, 2026-12-05)
+
+## TS-090 — `data` NS 에 default-deny 를 얹는 첫 시도가 스모크 실패로 자동 롤백됨 (원인은 정책이 아님)
+
+**결론**: `apply-data.sh prod` 가 `verify.sh prod` PASS 후 `smoke.sh prod` 에서 `deploy.ready: not Ready -> catalog-search-service(rollout 4/3 Paused)` 로 FAIL → 스크립트가 **정책 전체를 자동 삭제**했다. 정책을 뺀 상태의 스모크도 똑같이 **37 PASS / 같은 1 FAIL** 이어서, 원인은 다른 에이전트가 진행 중인 catalog 카나리 롤아웃(분석 `catalog-search-service-85788bd47b-25` p95 실패 → 재시도)이다. 롤아웃이 `Healthy` 가 된 뒤 정책을 다시 적용해 **verify PASS · smoke 38 PASS · `data` DROPPED 0**.
+
+- **2차 시도 중 1회 더 실패**: 스모크가 `catalog.list.first.status 503` 등 7건 FAIL(`smoke-prod-after-run1-FAILED-concurrent-rollout.log`). Hubble DROPPED 는 `ticketing/edge-gateway -> 10.40.0.38:8080 (world)` EGRESS DENIED — **`data` 가 아니라 이미 사라진 catalog 파드 IP** 로 가던 트래픽(롤아웃 교체 중). 롤아웃 완료 후 재실행으로 PASS. 즉 "정책이 data 로의 흐름을 막았다" 는 증거는 없다.
+- **교훈**: 스모크 FAIL 을 곧바로 정책 탓으로 보지 말고 **같은 스모크를 정책 없이** 돌려 기준선을 만든다(`smoke-prod-baseline-no-datapolicy.log`). 동시 작업(카나리·HPA)이 있으면 롤아웃이 `Healthy` 인지부터 본다.
+- **증빙**: [`apply-prod.log`](../evidence/phase3/secops-data-netpol/apply-prod.log), [`smoke-prod-baseline-no-datapolicy.log`](../evidence/phase3/secops-data-netpol/smoke-prod-baseline-no-datapolicy.log), [`smoke-prod-after-run1-FAILED-concurrent-rollout.log`](../evidence/phase3/secops-data-netpol/smoke-prod-after-run1-FAILED-concurrent-rollout.log) → [`smoke-prod-after.log`](../evidence/phase3/secops-data-netpol/smoke-prod-after.log), [`verify-prod-after.log`](../evidence/phase3/secops-data-netpol/verify-prod-after.log), [`hubble-dropped-prod-after.txt`](../evidence/phase3/secops-data-netpol/hubble-dropped-prod-after.txt)
+
+## TS-091 — TS-027: nginx 사이드카·curl 분석 이미지 교체
+
+**결론**: curl `8.11.1`(CRITICAL 5) → `curlimages/curl:8.23.0`(**CRITICAL 0**, 이미 `infra/data-ha/minio` 가 쓰던 태그). nginx 는 공식 이미지로는 0 이 안 돼 **한 패키지만 올린 파생 이미지**를 만들었다 — Trivy Operator 실측 **CRITICAL 3/HIGH 33 → CRITICAL 0/HIGH 10**(dev 클러스터, 같은 스캐너).
+
+| 이미지 | CRITICAL / HIGH (호스트 Trivy, 같은 DB) | 비고 |
+|---|---|---|
+| `nginx-unprivileged:1.28.0-alpine` | 3 / 66 | 기존 |
+| `nginx-unprivileged:1.30.6-alpine3.24` (stable) | 5 | nginx 1.30.6-r1 자체 CRITICAL 4(수정 1.30.7-r0) + brotli — 탈락 |
+| `nginx-unprivileged:1.31.7-alpine3.24` (mainline) | 1 / 26 | 남은 1건 `brotli-libs 1.2.0-r1` `CVE-2026-111497`(수정 1.2.1-r0 가 Alpine 에 있으나 이미지 미재빌드) |
+| **`nginx-edge:1.31.7-alpine3.24-b1`** (`apk upgrade brotli-libs`) | **0 / 26** | Trivy Operator(dev): **0 / 10**(fixed 만 집계) |
+| `curl:8.11.1` → `8.23.0` | 5 / 35 → **0 / 39** | |
+
+- **빌드·배포**: [`secops/images/nginx-edge/Dockerfile`](../../secops/images/nginx-edge/Dockerfile) → `docker build` → `docker save` → `crane push --insecure 192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1`(digest `sha256:720b0822…22d8`, arm64 단일 매니페스트). 태그 재사용 없음.
+- **실패 1건**: 처음 `registry.local:5000/…` 로 썼더니 노드에서 `lookup registry.local … no such host` 로 `ErrImagePull`(기존 서비스 이미지는 overlay 의 `images:` 가 `192.168.67.28:30500` 로 치환해 줌). overlay(타 에이전트 소유)를 건드리지 않으려고 **베이스에 레지스트리 주소를 직접** 적었다. 구 파드는 Ready 로 남아 서비스 영향 없음(롤링 업데이트가 신규 파드 실패 시 멈춤).
+- **상태**: 매니페스트 수정(`infra/k8s/base/edge-gateway/deployment.yaml` 이미지 1줄, `infra/k8s/components/rollouts-canary/analysis-template.yaml` 이미지 1줄) 완료. **dev 적용·검증 완료**(rollout 성공, `smoke.sh dev` 38 PASS). **prod 에는 적용하지 못했다** — `kubectl set image` 가 권한 분류기에 의해 거부되어(prod edge-gateway 롤링 변경) 사용자 승인 전까지 보류. prod 의 `curl` 분석 이미지는 AnalysisTemplate 이 반영돼야 바뀐다.
+- **한계**: 파생 이미지는 베이스가 갱신되면 다시 만들어야 한다(자동화 없음). nginx 1.31.x 는 mainline 이다(prod 첫 적용 시 `nginx -t` 와 헬스체크는 dev 에서 통과함).
+- **증빙**: [`trivy-candidates.txt`](../evidence/phase3/secops-data-netpol/trivy-candidates.txt), [`trivy-operator-dev-nginx-after.txt`](../evidence/phase3/secops-data-netpol/trivy-operator-dev-nginx-after.txt), [`nginx-edge-digest.txt`](../evidence/phase3/secops-data-netpol/nginx-edge-digest.txt), [`smoke-dev-after-nginx.log`](../evidence/phase3/secops-data-netpol/smoke-dev-after-nginx.log)
+
+## TS-092 — Hubble 링 버퍼가 45초라 1차 관찰이 불완전했다
+
+**결론**: `hubble observe --since 30m` 로 "30분치" 를 봤다고 생각했지만 `Current/Max Flows: 16,380/16,380`, `Flows/s: 358` — **버퍼가 약 45초치**였다. 이 1차 결과에는 cnpg-system 오퍼레이터 → pg:8000, MinIO(30900) egress 가 **빠져 있었다**(이벤트성 흐름). 그대로 정책을 쓰면 백업 아카이빙과 오퍼레이터 경로가 막혔을 것이다.
+
+- **조치**: `hubble observe --follow -o json` 을 파일로 **10분 이상 캡처**(prod 40k 흐름, dev 4분)한 뒤 SYN·목적지 포트 기준으로 집계. 이후 cnpg-system→pg:8000(24건), pg→`192.168.67.28:30900`(5건) 이 관찰돼 정책에 반영.
+- **교훈**: 정책 근거 관찰은 `--since` 가 아니라 **이벤트 주기(오퍼레이터 reconcile, 백업)를 덮는 길이의 follow 캡처**로 한다. 그래도 "관찰되지 않은 흐름" 은 정책이 없다는 뜻이 아니다 — 스케줄 백업·페일오버 시 새로 생기는 init/join Job 은 라벨 기반(`cnpg.io/cluster`)으로 허용했다.
+- **증빙**: [`hubble-flows-prod-before.txt`](../evidence/phase3/secops-data-netpol/hubble-flows-prod-before.txt), [`hubble-flows-dev-before.txt`](../evidence/phase3/secops-data-netpol/hubble-flows-dev-before.txt), [`hubble-flows-prod-after.txt`](../evidence/phase3/secops-data-netpol/hubble-flows-prod-after.txt)
+
+## TS-093 — 실습 타협 재검토: dev PG NodePort 와 Gatekeeper failurePolicy
+
+**결론**: dev PG NodePort 30532 는 **필요**(Vault 가 다른 클러스터) → 닫는 대신 `fromCIDR`(platform 노드 /32 3개)로 소스를 한정했고, 정책 후에도 Vault `database/creds/ticketing-ro` 발급 성공, Mac 에서의 접속은 DROPPED. Gatekeeper `failurePolicy: Ignore` 는 **요청대로 변경하지 않고** 근거만 기록(`secops/README.md` §4-2): `Fail` 이면 Gatekeeper 가 내려간 동안 모든 NS 의 파드 생성이 막혀 복구가 순환한다.
+
+- **확인한 소스 IP 가정**: 이전 README 는 "Vault 노드 IP 로 추정(미확인)" 이었다. 이번엔 정책 적용 후 Vault 발급이 성공함으로 확인(소스가 192.168.67.27~29 중 하나), 반대로 Mac(192.168.67.1) 은 `policy-verdict:none INGRESS DENIED` 로 확인.
+- **증빙**: [`hubble-dropped-dev-hostprobe.txt`](../evidence/phase3/secops-data-netpol/hubble-dropped-dev-hostprobe.txt), [`apply-dev.log`](../evidence/phase3/secops-data-netpol/apply-dev.log)
+
+## TS-067 — Ready 직후 첫 요청이 느려 카나리가 abort 됨: 기동 시 자기 워밍업 (common `platform.warmup`)
+
+**결론**: catalog-search-service 가 readiness 를 UP 으로 알리기 *전에* 루프백으로 자기 자신을 호출해 JIT·커넥션 풀·캐시를 데운다. 분석 임계치(p95 ≤ 1.0s)와 시작 지연은 건드리지 않았다(실사용자 지연을 숨기므로).
+
+```mermaid
+flowchart LR
+  A[컨텍스트 기동 / 웹서버 listen] --> B[ApplicationReadyEvent 리스너: StartupWarmup]
+  B -->|127.0.0.1:server.port 로 GET N회, 동시 4| C{N회 완료 or maxDuration}
+  C --> D[리스너 종료]
+  D --> E[Boot 가 ACCEPTING_TRAFFIC 발행]
+  E --> F[/actuator/health/readiness UP -> Service 엔드포인트 편입/]
+  A -.기동~D 구간 readiness.-> G[REFUSING_TRAFFIC = OUT_OF_SERVICE]
+```
+
+- **증상(실측, Tempo/Argo 분석)**: 0.2.0 카나리 3회 연속 abort, p95 1.253 / 1.307 / 1.041 s (non200 0). 0.1.3 에서도 1회(TS-041 콜드 JIT). 즉 Ready 직후 첫 요청이 느림.
+- **원인**: Boot 는 ApplicationReadyEvent 리스너가 *모두 반환한 뒤* ACCEPTING_TRAFFIC 을 발행하므로, 리스너 안에서 동기로 워밍업하면 그 동안 readiness 는 OUT_OF_SERVICE 이고 웹서버는 이미 루프백 요청을 받는다. `readinessProbe` 는 이미 `/actuator/health/readiness`(8081) 라 **매니페스트 변경 불필요**. startupProbe 는 liveness(36×5s) 라 워밍업이 최대 20초여도 영향 없음.
+- **안전장치**: `platform.warmup.max-duration`(기본 20s) 지나면 실패해도 Ready 로 전환(기동 불가 방지). 예외는 삼킨다. 로그 `startup warm-up finished: ok= failed= took_ms=` 와 게이지 `platform_warmup_duration_seconds`, `platform_warmup_requests_ok/failed`.
+- **설정**: `platform.warmup.enabled`(common 기본 false; catalog 만 `WARMUP_ENABLED` 기본 true), `requests`(30), `concurrency`(4), `max-duration`(20s), `request-timeout`(3s), `paths`. 다른 서비스는 `platform.warmup.enabled=true` + `paths` 만 지정하면 된다(이번에는 catalog 만 활성화).
+- **테스트**: `StartupWarmupTest` 3건 — 워밍업 요청 진행 중 `REFUSING_TRAFFIC`, 종료 후 `ACCEPTING_TRAFFIC`, 전부 500 이어도 ACCEPTING, 응답 지연 시 maxDuration 으로 종료.
+- **한계**: 워밍업 후 실제 p95 개선은 **미측정**(새 이미지 카나리 재실행 필요). 상세 경로(`/{eventId}`)는 이벤트 ID 를 몰라 목록 경로만 호출.
+
+## TS-068 — Kafka 스팬이 주문 trace 에 붙지 않음: javaagent 가 Micrometer(Boot SDK) 스팬을 보지 못함
+
+**결론**: 재현했다. OTel javaagent(2.34.0, 이미지와 동일 jar)가 붙은 JVM 에서 `TraceRestore` 가 Micrometer 트레이서로 만든 부모 스팬은 에이전트의 `Context.current()` 에 반영되지 않아, 에이전트가 Kafka 헤더에 넣는 traceparent 가 복원된 trace 가 아니었다(결과적으로 `OutboxRelay.poll` 스케줄러 스팬 아래로 붙음).
+
+| 경로 (agent 부착) | 에이전트가 주입하는 traceparent |
+|---|---|
+| 복원 없음 | `null` |
+| OTel API 경로(`tracer=null`) | `00-4bf92f35…4736-<새 span>-01` (원본 trace id 유지) |
+| Micrometer 경로(Boot SDK 기반 `OtelTracer`) — **기존 동작** | `null` (복원 무시) |
+
+- **원인**: 운영은 `MANAGEMENT_TRACING_ENABLED=false` 인데도 Tracer 빈이 존재(outbox 행에 traceparent 가 저장되고 있음 = 실측). `OutboxRelay` 는 `tracer != null` 이면 Micrometer 경로만 썼고, 그 스팬은 앱 클래스패스의 자체 OTel SDK 것이라 에이전트가 브리지하는 컨텍스트로 전파되지 않았다. 가설이던 "opentelemetry-api 가 런타임에 없음"은 아니다(micrometer-tracing-bridge-otel 이 이미 끌어옴).
+- **수정**: 에이전트 부착 여부를 부트스트랩 로더에서 `io.opentelemetry.javaagent.bootstrap.AgentInitializer` 로 탐지해, 부착되어 있으면 tracer 유무와 무관하게 OTel API 경로를 먼저 쓴다. 미부착이면 기존 Micrometer 경로(`OutboxTraceContinuityIT` 유지).
+- **테스트**: `TraceRestoreJavaagentTest` — 실제 jar 로 `-javaagent` 자식 JVM 을 띄워 주입 traceparent 의 trace id 를 단언. `OTEL_AGENT_JAR` 미설정이면 skip(가짜 통과 아님): `OTEL_AGENT_JAR=/path/opentelemetry-javaagent.jar ./gradlew :common:test`.
+- **미검증**: 클러스터 Tempo 에서 Kafka 스팬이 HTTP trace 아래에 붙는지(새 이미지 배포 후 `observability/scripts/check-kafka-trace-boundary.sh`).
+
+## TS-094 — data NS CNP 에 Kafka → kube-apiserver egress 누락: 재시작한 브로커만 CrashLoop
+
+**결론**: `kafka` CNP(`30-kafka.yaml`)에 kube-apiserver:6443 egress 가 없어, 정책 적용 뒤 **재시작된** `kafka-main-dual-1` 이 기동 중 Strimzi `KubernetesSecretConfigProvider` 의 Secret(`kafka-main-trustbundle`) 조회 타임아웃으로 CrashLoopBackOff(ISR 2/3, under-replicated 134, `verify.sh prod` FAIL 2건, min.insync=2 라 여유 0). sre 가 `Hubble data/kafka-main-dual-1 <> kube-apiserver:6443 EGRESS DENIED` 54건으로 확정(`sre/reports/finding-kafka-cnp-apiserver/`). **내 정책 결함이다.**
+
+- **관찰이 놓친 이유**: TS-092 의 캡처(10분)는 이미 **떠 있는** 브로커만 봤다. apiserver 접근은 브로커 **기동 시점에만** 일어난다(Secret/ConfigMap 조회, init) — 실행 중에는 호출이 없어 흐름에 안 잡혔다. pg 와 entity-operator 는 상시 apiserver 를 호출해 6443 이 관찰됐지만 Kafka 브로커는 안 보였다. 게다가 `kubectl apply` 직후 스모크·verify 가 PASS 한 것도 "기존 파드는 기동 경로를 타지 않는다" 때문이라 회귀를 못 잡았다.
+- **수정**: `30-kafka.yaml` egress 에 `toEntities: [kube-apiserver, remote-node]` `6443/TCP` 추가, prod·dev 적용. 브로커만 필요하다(entity-operator·pg 는 이미 있음). Redis 는 `automountServiceAccountToken: false`, init 은 ConfigMap 볼륨 복사뿐이라 apiserver 접근이 없어 추가하지 않았다.
+- **결과(prod)**: 백오프 종료 후 `kafka-main-dual-1` Ready(RESTARTS 9), `verify.sh prod` **RESULT PASS**(`kafka.under-replicated-partitions: 0`), Hubble `data` NS DROPPED 0. `smoke.sh prod` 는 catalog Rollout Degraded 에서 FAIL(deploy.ready + catalog 503 6건) — Hubble DROPPED 는 `edge-gateway -> 10.40.1.168:8080 (world)` 즉 사라진 파드 IP 로 가는 ticketing 쪽 트래픽으로 data 정책과 무관(TS-090 과 같은 양상, 메인 세션 처리 중).
+- **재기동 경로 검증(dev)**: 브로커 1개(dev 는 1개) 재시작 → 22초 만에 Ready, Hubble 에 `data/kafka-main-dual-0 -> kube-apiserver:6443 FORWARDED`, data DROPPED 0. prod 에서는 여유 0 이라 브로커를 일부러 재시작하지 않았다.
+- **교훈**: 정책 근거 관찰에는 **"파드 재시작 경로"** 가 반드시 들어가야 한다 — 먼저 dev 에서 구성요소별로 파드를 1개씩 재시작하며 캡처하고, 그 뒤에 prod 에 적용한다. 같은 이유로 **Redis·CNPG 재기동 경로는 아직 dev 에서도 검증하지 않았다**(미수행, 아래 참고).
+- **증빙**: [`verify-prod-after-kafka-fix.log`](../evidence/phase3/secops-data-netpol/verify-prod-after-kafka-fix.log), [`smoke-prod-after-kafka-fix.log`](../evidence/phase3/secops-data-netpol/smoke-prod-after-kafka-fix.log), [`hubble-dropped-dev-broker-restart.txt`](../evidence/phase3/secops-data-netpol/hubble-dropped-dev-broker-restart.txt)
+
+---
+
+## Phase 4 후속 — 정합성 패널·경보, Tempo 부하 중 관측 (observability, 2026-12-05)
+
+## TS-084 — 대시보드를 하나씩 적용해도 Grafana 가 매번 약 1분 응답 불능 (TS-083 재현)
+
+**결론**: TS-083 의 운영 절차("한 번에 하나씩")를 지켰는데도 ConfigMap 1개를 적용할 때마다 Grafana 가 `api/health` 000 · 파드 `2/3` 이 됐다. 회복은 **약 40~90초**(TS-083 의 10분보다 짧음). 원인은 같은 것으로 추정(grafana 컨테이너 CPU limit 500m 포화 — `top` 501m 관측), **limit 상향 후 비교는 하지 않았다.**
+
+| 시각(UTC) | 동작 | health | grafana CPU |
+|---|---|---|---|
+| 16:23 | `dashboard-tk-business` apply | 000 → (~40s 후) 200 | 501m |
+| 16:26 | `dashboard-tk-jvm` apply | 000(16:26:56) → 200(16:27:36) | 501m |
+
+- 사이드카 로그: `/api/admin/provisioning/dashboards/reload` 가 `Read timed out (10s)` 로 재시도 반복 → 이후 성공. 재기동은 하지 않았고 자연 회복.
+- **영향**: 두 번의 짧은 공백 동안 Grafana 프록시 경유 조회만 실패(Prometheus 직접 조회·부하 측정에는 영향 없음). 최종적으로 `tk-business`(29패널, 정합성 행 포함)·`tk-jvm`(17패널, 워밍업 행 포함) 이 API 로 확인됨.
+- **미해결**: 근본 해결은 `kps-values.yaml` grafana CPU limit 상향(미적용, 다음 helm upgrade 때). 대시보드 갱신은 부하 측정 구간 밖에서 하는 편이 안전하다.
+- **절차 메모**: `kubectl kustomize observability/grafana` 출력을 ConfigMap 별로 쪼개 `apply --server-side` 로 하나씩 적용했다.
+
+## TS-085 — 0.2.2 정합성·워밍업 메트릭: 패널·경보 추가와 "첫 이벤트 전에는 시리즈가 없음" 한계
+
+**결론**: 서비스 코드 기준으로 알려진 메트릭 중 **실제 Prometheus 에 노출된 것만** 패널화했다. 대시보드 107개 쿼리 중 빈 결과 0 · 오류 0(`verify-dashboards.py prod`).
+
+| 메트릭 | 실제 노출 이름·라벨 | 패널/경보 |
+|---|---|---|
+| `inventory_confirm_rejected_total` | `{reason="capacity"}` 확인 | tk-business "재고 확정 거절 사유", 경보 `InventoryConfirmCapacityRejectSurge`(info, 5분 >20 — 임계 **가정**) |
+| `inventory_confirm_refused_total{reason}` | **아직 시리즈 없음**(이벤트 미발생) | 같은 패널(`or vector(0)` 으로 0 선) |
+| `inventory_stock_rebuilt_total` | `{mode="clamp"}` 확인 | "재구축 / 만료 후 확정 / 확정 불확실" |
+| `inventory_expired_settled_confirmed_total` | 라벨 없음 | 같은 패널 + 경보 `ExpiredReservationSettledConfirmed`(warning, 10분 >0) |
+| `orders_hold_lost_total{reason}` | **아직 시리즈 없음** | "주문 hold 상실 사유"(`or vector(0)`) |
+| `platform_warmup_duration_seconds` / `platform_warmup_requests_ok` / `_failed` | **`_total` 접미사 없는 게이지**, 파드별 | tk-jvm "워밍업" 행 |
+
+- **한계 1**: 카운터는 첫 이벤트 전에 시리즈가 없어 `or vector(0)` 로 0 선을 그린다 — "0건 발생" 과 "메트릭 미노출" 을 이 패널만으로는 구분할 수 없다(`desc` 에 명시). 이벤트가 생기면 실제 reason 라벨이 나타나야 하며 **그 시점의 라벨 값은 미검증**이다.
+- **한계 2**: `platform_warmup_duration_seconds` 는 일부 파드에서 `NaN`(워밍업 미완료/비활성) — 패널은 그대로 보여 준다.
+- **한계 3**: 주문 `failure_reason`(RESERVATION_* 등)·payments `REFUNDED` 는 **Prometheus 메트릭으로 노출되지 않아**(DB 상태값) 패널·경보를 만들지 않았다. `orders_placed_total` 의 result 라벨은 현재 `paid`/`replay`/`idempotency_mismatch` 만 확인.
+- **경보 한계**: `increase()` 는 새로 생긴 카운터 시리즈의 첫 증가분을 놓칠 수 있다. 두 규칙은 `promtool check rules` SUCCESS 후 `kubectl apply` 했고 Prometheus `/api/v1/rules` 에서 health ok · inactive 로 로드됨을 확인(발화 시험은 하지 않았다).
+- 코드: [`gen_dashboards.py`](../../observability/grafana/gen_dashboards.py), [`alerts.yaml`](../../observability/rules/alerts.yaml)
+
+## TS-086 — Gate 4 "부하 중 안정성": Tempo 15분 관측 (재기동 시험 제외)
+
+**결론**: prod 부하·카오스 측정이 진행되는 15분(31샘플) 동안 Tempo 메모리 **min 100Mi · max 940Mi(limit 2Gi 의 46%)**, **restartCount 0 · OOMKilled 없음 · ready 유지**. 다만 같은 시간 edge-gateway 요청률은 **min 0.7 · max 57.7 req/s** 로 강한 지속 부하가 아니었고, TS-045 의 OOM 조건을 재현하지는 못했다.
+
+- 궤적: 168~243Mi 기준선 → 16:26~16:27 에 401→572→940Mi 상승 → 940Mi 1.5분 유지 → 16:29:51 213Mi 급락 → 100Mi. 급락 원인(flush/GC)은 **확인하지 않았다**.
+- `delete pod tempo-0` 재기동 시험은 사용자 지시로 부하 중에는 하지 않았다(미수행).
+- 증빙: [`tempo-memory-under-load-15min.csv`](../evidence/phase4/tempo/tempo-memory-under-load-15min.csv), [`.summary.txt`](../evidence/phase4/tempo/tempo-memory-under-load-15min.summary.txt)
+
+## TS-111 — TS-068 수정 후에도 Kafka 발행 스팬이 주문 트레이스에 안 붙음: 원인 2개 (Boot 4 ContextStorage 래퍼 + KafkaTemplate observation)
+
+**결론**: 0.2.2 에서도 `order.paid publish` 가 trace `f836ad51…`(루트 `OutboxRelay.poll`)에 있었던 이유는 **서로 독립인 두 원인**이다. 둘 다 고치자 같은 시나리오에서 발행 스팬이 저장된 trace `4bf724c8…` 로 들어갔다(실제 앱 jar + 실제 javaagent 2.34.0 + scouter 동시 부착 + Docker PG/Kafka).
+
+```mermaid
+flowchart LR
+  P["poll() on scheduling-1<br/>(agent span OutboxRelay.poll)"] --> R["TraceRestore.open"]
+  R -->|"원인 1: setParent(Context.root()+remote)<br/>Boot 4 ContextStorage 래퍼 → 브리지가 부모 무시<br/>'outbox publish' 가 새 trace"| X1["x"]
+  R -->|"수정: remote span 을 current 로 만들고 암묵 부모"| S["outbox publish (trace 4bf724c8)"]
+  S --> T["KafkaTemplate.send"]
+  T -->|"원인 2: template.observation-enabled=true<br/>Micrometer observation 이 에이전트가 읽는 컨텍스트를 대체<br/>'order.paid publish' 가 또 새 trace"| X2["x"]
+  T -->|"수정: 에이전트 부착 시 template observation off"| K["order.paid publish (trace 4bf724c8)"]
+```
+
+| 실험 (실제 order-payment 앱, 에이전트 부착) | 'outbox publish' trace | 'order.paid publish' trace |
+|---|---|---|
+| 0.2.2 그대로 | `0a027655…`(새 trace) | `f09f1f50…`(새 trace) |
+| 부모 지정만 수정 | `4bf724c8…` | `0a9e27e2…`(새 trace) |
+| 부모 지정 수정 + `SPRING_KAFKA_TEMPLATE_OBSERVATION_ENABLED=false` | `4bf724c8…` | `4bf724c8…` |
+| 최종 수정 (template observation 을 코드가 끔), scouter 포함 | `4bf724c8…` | `4bf724c8…` |
+
+- **진단 포인트**: Tempo 에 `outbox publish*` 스팬이 한 번도 없었다 → `TraceRestore` 가 만든 스팬이 아예 내보내진 적이 없음. 탐지(`AgentInitializer`)는 true 였고(로컬 확인) 앱 안에서 `Context.root()` 기반 부모만 무시됨. 디버그로 `ContextStorage.get()` 이 `OpenTelemetryEventPublisherBeansApplicationListener$Wrapper$Storage`(Boot 4 가 감쌈) 임을 확인.
+- Boot 4 는 `MANAGEMENT_TRACING_ENABLED=false` 여도 Micrometer Tracer 빈이 남는다(기동 로그 `micrometerTracerBean=true`).
+- 코드: [`TraceRestore.java`](../../services/common/src/main/java/com/devops/ticketing/common/trace/TraceRestore.java), [`AgentKafkaTracingAutoConfiguration.java`](../../services/common/src/main/java/com/devops/ticketing/common/kafka/AgentKafkaTracingAutoConfiguration.java). 기동 시 로그 한 줄 `outbox trace restore: path=… javaagent=… micrometerTracerBean=…` 추가.
+- 재현 테스트: [`OutboxTraceUnderAgentIT`](../../services/order-payment-service/src/test/java/com/devops/ticketing/order/OutboxTraceUnderAgentIT.java)(실제 `OrderApplication` 을 javaagent 와 함께 자식 JVM 으로 실행, `OTEL_AGENT_JAR` 없으면 skip). 자동구성 import 한 줄을 빼면 이 테스트가 FAILED 로 바뀌는 것을 확인했다.
+- **한계**: 클러스터에서의 재검증(새 이미지 배포 후 Tempo)은 **아직 하지 않았다**. 소비자 측(`listener.observation-enabled`)은 건드리지 않았다(운영에서 process 스팬이 발행 스팬의 자식으로 이미 연결됨).
+
+> **TS-100~104 는 `sre/reports/README.md` §6(0.2.0 재측정)의 발견을 정식 기록한 것이고, 0.2.2 재측정(§7) 결과를 "그 뒤" 로 덧붙였다. TS-105~109 는 0.2.2 재측정에서 새로 나온 건이다.** (SRE 에이전트 작성. 사전 보고서 §8 의 원문은 이 세션에 없어 §6 본문과 이번 실측으로 재구성했다.)
+
+### 후속 (2026-12-05): "0.2.3 prod 에서도 BROKEN" 은 오진 — 본 트레이스가 0.2.2 파드의 것이었다
+
+**결론**: 0.2.3 prod 의 Kafka trace 는 끊기지 않는다. 메인 세션이 본 trace `40531954…` 는 **이미 사라진 0.2.2 ReplicaSet(`order-payment-service-7cd5885485`) 파드**의 것이고, 0.2.3 파드(`77b8d6b74b`)가 만든 trace `0b9f352e…`(저장 traceparent 예시 `00-0b9f352e…-e7c9ecafe2308815-01` 와 동일) 에는 `outbox publish *` 스팬이 있다. 코드 변경은 없었다.
+
+```mermaid
+flowchart TB
+  subgraph old["trace 40531954… (0.2.2, RS 7cd5885485 파드 ljpm9) = 이전 BROKEN"]
+    A1["OutboxRelay.poll (root)"] --> A2["order.created publish"]
+    A1 --> A3["order.paid publish"]
+  end
+  subgraph new["trace 0b9f352e… (0.2.3, RS 77b8d6b74b 파드 lmtf2) = 정상"]
+    B0["edge-gateway POST orders"] --> B1["order-payment POST /api/orders"]
+    B1 -. "outbox.traceparent 저장 (e7c9ecaf…)" .-> B2["outbox publish order.created (platform-outbox-relay)"]
+    B2 --> B3["order.created publish (kafka-clients)"] --> B4["notification order.created process"]
+    B1 -. "traceparent" .-> B5["outbox publish order.paid"] --> B6["order.paid publish"]
+    B6 --> B7["settlement order.paid process"] --> B8["outbox publish ledger.posted"] --> B9["ledger.posted process (notification)"]
+  end
+```
+
+| 확인 | 실측 |
+|---|---|
+| prod 이미지 로컬 재현(0.2.3 이미지 그대로, 에이전트 2개 + prod JAVA_TOOL_OPTIONS, `@Scheduled` OutboxRelay, 실제 Flyway 스키마, Kafka 4.4/PG 17 컨테이너) | outbox 행 `traceparent=00-0b9f352e…` 삽입 → `outbox publish order.paid`(tracer `platform-outbox-relay`) 와 `order.paid publish`(kafka-clients-0.11) 둘 다 traceId `0b9f352e45b7f7bfcafe49d285b3251f`. Scouter 부착·`/app/lib` 레이아웃·`MANAGEMENT_TRACING_ENABLED=false` 에서도 동일 |
+| Tempo TraceQL, 최근 24h, `OutboxRelay.poll > *publish` 이면서 파드가 0.2.3 RS | 0 건 |
+| 같은 쿼리, 파드가 0.2.2 RS | 200 건(검색 limit 에 걸림) |
+| 0.2.3 파드의 `outbox publish *` 스팬 | 존재(trace `0b9f352e…` 의 order.created / order.paid / ledger.posted) |
+| `OutboxRelayJavaagentIT`(실제 javaagent 2.34.0 아래 @Scheduled 릴레이, Testcontainers) | 2 tests, 0 failures (tracer bean 있음/없음) |
+
+**교훈**: 트레이스 검증은 (1) trace 의 `k8s.pod.name` 이 지금 배포된 ReplicaSet 인지 먼저 확인하고, (2) 서비스별로 "저장된 traceparent 의 traceId 로 조회" 해야 한다. 배포 직후 Tempo 에는 이전 버전 trace 가 섞여 있다. 남은 한계: 0.2.3 파드 기준 표본이 주문 3건(그중 outbox 까지 간 것 1건)뿐이라 부하 하에서의 비율은 미측정 — 부하 후 `{ name=~"outbox publish.*" }` 대 `{ name="OutboxRelay.poll" } > { name=~".* publish" }` 건수를 다시 세야 한다.
+
+## TS-100 — 02 선착순 처리량이 오르지 않음: 같은 재고 행 UPDATE 직렬화 → 재고 버킷화(0.2.1)로 해소, 병목은 주문 DB 풀로 이동
+
+**결론**: 0.2.0 에서 풀 7·핫 로우 직렬화 때문에 500 VU 가 재고 1,000 을 못 팔았다(201 503/341/357, TPS 5~8). 0.2.1 버킷화(16개, SKIP LOCKED) 뒤 **1000/1000/1000 매진, 구간 TPS 36.1 / 30.3 / 48.2, 503(inventory) 0, 402 0, Lock:transactionid 0건**. 새 병목은 order-payment 의 `orders-write` 풀(6)과 주문 DB 커밋 대기다.
+
+```mermaid
+flowchart LR
+  A["0.2.0: inventory_item 한 행 UPDATE<br/>SyncRep 동안 잠금 보유"] -->|표본당 6~27 Lock:transactionid| B["Hikari 7 고갈<br/>http 112 중 93 스레드 대기"]
+  B -->|버킷 16 · SKIP LOCKED| C["0.2.2: 재고 대기 0"]
+  C --> D["order http 39 중 29 스레드 getConnection 대기<br/>order_app SyncRep/WALWrite"]
+```
+
+| 지표 | 0.2.0 (3회) | 0.2.2 (3회) |
+|---|---|---|
+| 201 / 1,000 | 503 · 341 · 357 | 1000 · 1000 · 1000 |
+| 구간 TPS | 7.70 · 4.90 · 5.07 | 36.1 · 30.3 · 48.2 |
+| 503 inventory | 5,290 · 7,841 · 7,631 | 0 · 0 · 0 |
+| inventory-write Hikari 타임아웃 | +660 · +1,035 | 0 · 0 · 0 |
+| 스레드 덤프 | inventory: 93/112 `tx.execute` 대기 | order-payment: 29/39 `HikariPool.getConnection` 대기(풀 max 6) |
+
+- **한계**: 3회 구성이 달라(콜드 3파드 / HPA 잔존 / 정상 3파드) 평균 내지 않았다. 매진 시 시험이 끝나므로 TPS 는 "1,000 을 파는 데 걸린 시간"의 역수다. 풀 확대는 시도하지 않았다(측정만) — "풀이 원인" 은 가설.
+- **증빙**: `sre/reports/02-after-0.2.2/` · [`README §7.1`](../../sre/reports/README.md)
+
+## TS-101 — E4d: Redis 페일오버 중 초과판매·환불 좌석 잔존 → 0 으로 수정, 그러나 I3(Redis 보존식) 잔차는 재발·확대
+
+**결론**: 판매 한도는 지켜진다(PAID 600 = 재고 600, 초과판매·중복결제·장부차·I4d 모두 0, 4회). 하지만 Redis 카운터는 페일오버에서 차감이 사라져 **+346/+347** 부풀려진 채 남는다(0.2.0 에서는 +2/+4). 원인은 규명하지 못했고, 프로덕션에서 `inventory.watchdog.enabled` 가 꺼져 있어 자가치유가 없다(이벤트 종료 후 `stock:…` = 344 확인).
+
+| | 0.2.0 이전 | 0.2.0 | 0.2.2 (주입 T0+5s, 2회) |
+|---|---|---|---|
+| PAID / 600 | 814 | 599 | **600 · 600** |
+| I4d | 12 | 0 | 0 |
+| I3 잔차 | – | +2 / +4 | **+347 / +346** |
+| 거절 사유 카운터 | – | `capacity` 합 32/34 등 | 시리즈 없음(거절 0건) |
+
+- 설명(추정): PG 버킷이 권위가 되어 Redis 값이 틀려도 한도는 지켜지지만, Redis 는 "사전 필터" 로서 의미를 잃는다. 확인한 것은 결과(344)까지다.
+- 주입 T0+12s 2회는 무효(TS-107).
+- **증빙**: `sre/reports/e4-redis-kill-v3/` · [`README §7.2`](../../sre/reports/README.md)
+
+### TS-101 후속 — I3 잔차 +346/+347 의 원인: 옛 master 가 살아 있는 동안 서비스가 계속 거기에 썼다
+
+**결론**: 서비스(Lettuce)는 Sentinel 에게 master 를 **연결을 열 때 한 번** 물어보고 연결이 끊어질 때까지 유지한다. Sentinel 이 새 master 를 발표(T0+1.7s)해도 옛 master(redis-2)는 파드가 종료되는 ~11s 동안 `role:master` 로 살아 있었고, 서비스는 그 동안의 **차감 344건과 그 hold 를 옛 master 에 확정 응답했다**. 옛 master 가 replica 로 합류하며 전부 버려졌다. 초과판매가 없었던 것은 PG 버킷 한도 덕이다. (watchdog 문제가 아니다: 버려진 것은 카운터가 아니라 쓰기 자체다.)
+
+```mermaid
+sequenceDiagram
+  participant App as inventory 서비스(Lettuce 풀)
+  participant R2 as redis-2 (옛 master, 종료 중)
+  participant R0 as redis-0 (새 master)
+  participant S as Sentinel
+  Note over App,R2: T0 ~ T0+1.7s: 256건 차감, 카운터 344 (복제됨)
+  S->>R0: 승격 (T0+1.7s, +switch-master)
+  Note over App,R2: 연결은 안 끊김 → 계속 redis-2 로 씀
+  App->>R2: reserve/confirm 344건 (T0+1.7s ~ 종료 시점 T0+7.9s)
+  Note over R2: ~T0+13s 파드 종료 · 이 쓰기는 R0 로 복제된 적 없음
+  R2-->>R0: 재기동 후 replica 로 합류 → Full resync → 344건 소멸
+  Note over R0: 카운터 344 · 확정 hash 256개 (기대 0 / 600)
+```
+
+**증거**
+- Sentinel 로그(prod redis-1, UTC): 16:42:47.12 `+switch-master redis-2 → redis-0`, **`+convert-to-slave redis-2` 없음**, 16:43:03.19 `+sdown slave redis-2`(5s 전부터 불응 = ~16:42:58), 16:43:31 `-sdown`. k6 종료 16:42:53.46 — 즉 **부하 전체가 옛 master 가 아직 master 인 구간 안에 끝났다**.
+- 현재 Redis 상태: run1 `evt-k6-20261205T014224` 카운터 344 + 살아남은 확정 hash **256개**(=600−344), run2 `evt-k6-20261205T014425` 카운터 340 + hash **260개**. 숫자 관계가 "페일오버 전 차감만 남고 이후 344/340건이 통째로 사라짐" 과 일치(분리된 lineage).
+- 지표: 두 실행 모두 reserve 성공 델타 600, confirm 델타 600(=PAID), 해제·거절 0 → 카운터를 되살리는 앱 경로(INCRBY)는 쓰이지 않았다.
+- 재현(Testcontainers, 실제 Redis 7.4.12 master+replica+Sentinel, 옛 master 는 살려 둠, `RedisFailoverFollowIT`): Sentinel 발표 후 새 master 에 첫 쓰기까지 **10,234 ms · 옛 master 에 확정된 reserve 326건**. 0.2.0 의 +2/+4 가 작았던 것은 주입 시점이 달라 그 창에 든 쓰기가 적었기 때문(추정).
+
+| 조치 | 새 master 첫 쓰기 | 옛 master 에 간 쓰기 |
+|---|---|---|
+| 없음(0.2.2) | 10,234 ms | 326 |
+| `ReadFrom.UPSTREAM`(Lettuce master/replica 모드) | 4,564 ms | 143 — Lettuce 의 Sentinel 이벤트 갱신이 느림, 채택 안 함 |
+| **`SentinelSwitchGuard`** | **264 ms** | **7** |
+
+**수정**: `SentinelSwitchGuard` — Sentinel 을 100ms 로 폴링(`SENTINEL MASTER`), 주소가 두 번 연속 다르게 보이면 **옛 master 의 일반 클라이언트 연결을 `CLIENT KILL TYPE normal`** 로 끊는다(Sentinel 이 demote 때 하는 것과 같은 명령, 복제 연결은 영향 없음). Lettuce·Redisson 이 재연결하며 Sentinel 에서 새 master 를 다시 얻는다. 전환 이벤트는 `StockWatchdog`(켜진 경우)가 받아 카운터를 바로 다시 깎는다.
+
+**남은 한계**: 폴링 주기 + 2회 확인 동안(≈200ms) 옛 master 에 간 쓰기는 여전히 버려진다(위 7건) — 비동기 복제의 바닥. 근본 방어는 redis 설정 `min-replicas-to-write 1` + `min-replicas-max-lag 2`(옛 master 가 replica 를 잃으면 스스로 쓰기를 거부)이며 `infra/data-ha` 소유라 **`infra-mw-engineer` 에게 권고**. 운영 배포 후 E4d 재측정에서 I3 잔차가 실제로 줄었는지는 **아직 측정하지 않았다**(이 후속은 테스트 컨테이너 실측뿐).
+
+**watchdog(`inventory.watchdog.enabled`) 운영 활성화 권고: 예.** 이유: 카운터가 부풀면(위 7건 같은 잔여, 또는 hold 가 사라진 경우) clamp 는 **낮추기만** 하므로 초과판매를 만들 수 없고(PG 한도가 최종 방어), 30s 주기 + 전환 이벤트 즉시 실행으로 I3 를 복구한다. 단 이는 잔차 복구이고 위 원인 수정을 대체하지 않는다.
+
+### TS-101 후속 2 — `holdWhoseConfirmTransitionWasLost…` 간헐 실패("expected 4 but was 5")의 원인: 실제 경쟁 조건
+
+**결론**: 테스트 결함이 아니라 `ExpirySweeper` 의 실제 버그다. 한 틱이 (1) 만료 hold 읽기 → (2) PG 가 "팔렸다"고 하는 것을 settle → (3) **별도 Redis 호출로 만료 hold 전부 복원** 순서였는데, (1)과 (3) 사이에 새로 보이게 된 hold(페일오버 재생, 마감 도래)는 PG 확인 없이 복원돼 **팔린 좌석이 카운터에 +1** 로 돌아왔다. 창이 틱당 ~1ms 라 단일 실행에서는 드물게(1회 관찰) 실패한다.
+- 재현: 틱의 모든 위상을 표본 추출하는 `lostConfirmHoldAppearingAtAnyPhaseOfTheSweepTickIsSettledNeverRestored`(300회, 마감 지난 lost-confirm hold 를 0~200ms 무작위 시점에 삽입) — **수정 전 10/300, 11/300 실패(2회 실행)**, 수정 후 0/300.
+- 수정: 한 스냅샷이 두 단계를 모두 구동한다. `sweep.lua` 는 이제 호출자가 넘긴 member 만 복원(ZREM 게이트 유지), 스냅샷 뒤에 나타난 hold 는 다음 틱에 PG 확인을 거친다. PG 조회 실패 시 그 틱은 건너뛴다(확인 없이 복원하지 않음).
+- 원 테스트 반복 12회 실행: 12/12 통과(Assertion 변경 없음).
+
+### TS-101 후속 3 — 0.2.4 prod 실측: 가드가 I3 +346/+347 을 없앴지만, run1 은 hold 만료 뒤 −11
+
+**결론**: `SentinelSwitchGuard` 적용 후(0.2.4, 상태 기반 트리거, 2회 모두 VALID) 이벤트 종료 시점의 Redis 카운터가 0 이다(0.2.2: 344/340). 초과판매·중복결제·ledger diff·I4d 는 0. 그러나 **run1 은 hold 만료(5분) 뒤 I3 잔차 −11**(redis 0 + PAID 589 = 589 ≠ 600), run2 는 0. 표본 2 에서 결과가 갈려 "항상 0" 이라고 쓸 수 없다.
+
+| | 0.2.2 (2회) | 0.2.4 run1 | 0.2.4 run2 |
+|---|---|---|---|
+| Sentinel 승격 | +1.8s | +2.27s | +2.28s |
+| `inventory_redis_master_switch_total` | – | +3 | +6 |
+| PAID/600 | 600 · 600 | 589 | 600 |
+| I3 잔차 | +347 · +346 | 0 → **−11**(만료 후) | 0 → 0 |
+| Redis 잔량 T0+11.8s → T0+77s | 344 / 340 | 0 → 0 | 0 → 0 |
+
+- watchdog 보정 전·후 구분: 카운터가 종료 직후부터 0 이고 77초 뒤(30s 주기 2회 이후)에도 0 이므로 보정이 만든 값이 아니다. 단 watchdog 이 켜져 있어 가드 단독 효과는 분리하지 못했다(`stock_rebuilt{mode=clamp}` run1 +3·run2 +9).
+- run1 −11: verify 시점 I3 PASS 는 상쇄였다(hold 11 = 이미 PAID 인 11건의 확정 전이 유실분 + Redis 에서 새어 나간 차감 11). `ExpirySweeper` 가 18:29:33 에 11건을 `already sold in PostgreSQL ... seat not restored` 로 정리(PG `CONFIRMED` 11 · 주문 `PAID` 11 확인) → 식이 589. 주문 12건 `PAYMENT_FAILED/RESERVATION_NOT_FOUND`(전액 REFUNDED). 11석이 PG 에 남았는데 Redis 0 이라 매진 응답 — 덜 팔리는 방향(fail-safe). **원인 미규명**(reserve 가 PG 행 없이 Redis 에만 남는 경로로 추정, 검증 안 함).
+- **증빙**: `sre/reports/e4-redis-kill-v4/` · [`README §8.1`](../../sre/reports/README.md)
+
+### TS-101 후속 4 — run1 의 −11: 원인은 watchdog 의 `live` 이중 계산(확정), 12건 중 유실 경로는 일부만 확정
+
+**결론**: 덜 팔린 11석은 "PG 에 CONFIRMED 인 11건이 증발"한 것이 아니다(그 11건은 PAID 589 안에 있다). **PG 에 남은 11석(600−589)을 Redis 카운터가 0 으로 기억했다.** 카운터를 0 으로 눌러 둔 것은 `rebuild.lua` 가 확정 전이를 유실한 hold 를 "진행 중 hold" 로 한 번 더 뺀 것(11 = 이중 계산)이고, 한 번 낮아진 카운터를 올리는 경로가 없어서 sweeper 가 hold 를 정리한 뒤에도 0 으로 남았다. 오버셀 방향이 아니라 fail-safe 방향.
+
+```mermaid
+flowchart TD
+  A["failover: 확정 전이 11건이 옛 master 에서 유실<br/>(새 master: hold=RESERVED, ZSET 멤버 존재 / PG: CONFIRMED)"] --> B["watchdog clamp: target = total - sold - live<br/>600 - 589 - 11 = 0   (sold 에 이미 든 11을 live 로 또 뺌)"]
+  B --> C["카운터 0 · 실제 PG 여유 11석"]
+  C --> D["5분 뒤 ExpirySweeper: 11건 settle(CONFIRMED, 좌석 복구 안 함 - 정상)"]
+  D --> E["clamp 는 낮추기만: 0 -> 11 이 계산돼도 올리지 않음<br/>(30초마다 'rebuilt: 0 -> 11' 만 로그)"]
+  E --> F["미판매 11석 · 이후 요청 INSUFFICIENT/SOLD_OUT"]
+```
+
+**증거 (prod 읽기 전용 조회)**
+- PG `inventory`: 이벤트 `evt-k6-20261205T032413` 버킷 Σcapacity 600 · Σsold 589(16개), reservation = CONFIRMED 589 + CANCELLED 1. 로그의 11개 hold id 를 직접 조회: **11건 모두 `CONFIRMED`, 연결된 주문 11건 모두 `PAID`** (보고서의 "PG CONFIRMED·주문 PAID" 서술은 맞다. 모순이 아니라, 그 11건은 이미 589 에 포함돼 있었다).
+- `orders`: PAID 589 · PAYMENT_FAILED/RESERVATION_NOT_FOUND 12 · SOLD_OUT 60.
+- inventory 파드 로그(3개 파드 모두), hold 정리 직후부터 30초마다: `stock counter … rebuilt: 0 -> 11 (total=600, sold=589, live holds=0)`. PG 는 "11석 남음" 을 계속 말하고 있었고 Redis 는 0, clamp 는 올리지 않는다.
+- hold 정리 전 clamp 의 `live` 값 자체(11 포함 여부)는 그 시점 로그가 `previous==target` 이라 남지 않아 **직접 확인하지 못했다**. 이중 계산은 코드와 재현 테스트로 확정(아래), 해당 시점 값은 추정.
+- 재현 테스트(수정 전): 5석 판매 중 3건의 확정 전이를 유실시킨 뒤 `rebuildStock` → `live` **3**(기대 0), 카운터가 15 → 12 로 내려감.
+
+**확정한 것 / 못한 것**
+- 확정: (1) 이중 계산 결함, (2) 낮아진 카운터를 올리는 경로 부재, (3) 11건 hold 는 판매 완료 상태(좌석 증발 아님).
+- 미확정: 12건 `RESERVATION_NOT_FOUND` 중 어느 것이 "reserve 쓰기 유실"이고 어느 것이 "confirm 전 hash 유실"인지(Redis 키는 이미 만료·종료). PG 에 reservation 행이 없는 reserve 가 11건이었는지 12건이었는지 분해하지 못했다. 12 − 11 = 1 은 CANCELLED 1건과 관계가 있을 수 있으나 확인하지 못했다.
+
+**수정** (`services/inventory-lock-service`)
+1. `rebuild.lua`: PG 가 CONFIRMED 로 아는 hold id 목록(ARGV[5..])을 받아 `live` 에서 제외. Java 는 ZSET → PG(CONFIRMED 조회) → 총량/판매량 순서로 읽는다(순서 반대면 카운터가 높아지는 방향의 오차가 생기므로 낮아지는 쪽 오차만 허용).
+2. 신규 `raise` 모드(`ReservationService.raiseStockIfStable`, watchdog 주기 패스): **같은 target(total−sold−live)이 두 번 연속(30s 간격) 관측되고, Lua 가 target 과 첫 관측값의 일치를 다시 확인할 때만** 카운터를 target 까지 올린다(target 초과 불가). 부하 중 target 이 계속 움직이면 올리지 않는다. 최후 방어는 PG 버킷 CHECK.
+3. clamp 로그가 "올리지 않은 0→11" 을 30초마다 찍던 것을 제거(낮춘 경우·force 만 기록).
+
+**테스트(실제 Testcontainers: Redis 7.4.12 + PG 17)**: 신규 4건 — 이중 계산 방지(수정 전 실패 확인: `expected 0 but was 3`), 두 번 관측 후에만 상승(11까지, 초과 없음), target 이 움직이면 보류, 60 스레드 경쟁 중 상승해도 sold ≤ 30·카운터 ∈ [0, 30−확정]. 기존 포함 `InventoryConcurrencyIT` 28 + `ActuatorAndApiSmokeIT` + `RedisFailoverFollowIT` 전체 통과.
+
+**한계**: 상승 경로의 잔여 창 — 확정이 Redis 단계를 넘은 뒤 PG 커밋 전(풀 대기 최대 수 초)에 두 번의 같은 target 이 겹칠 확률은 30s 간격 조건으로 사실상 배제하지만 0 이라고 증명하지는 못했다. 그 경우도 PG 버킷이 초과 확정을 거절(CAPACITY_EXCEEDED, 오버셀 없음)한다. 이미지 빌드·prod 재측정(E4d)은 하지 않았다: **수정이 run1 같은 −11 을 없앤다는 prod 증거는 아직 없다.**
+
+**0.2.5 prod 실측 (2026-12-05 04:3x~04:5x KST, E4d ×2, 둘 다 VALID)** — 상세 `sre/reports/README.md` §9.1, 근거 `sre/reports/e4-redis-kill-v5/run{1,2}/`
+
+| | run1 | run2 |
+|---|---|---|
+| PAID / 600 · 초과판매 · 중복결제 · ledger diff · I4d | 600 · 0 · 0 · 0.00 · 0 | 600 · 0 · 0 · 0.00 · 0 |
+| I3 (a) 종료 직후 / (b) hold 만료·sweeper 뒤(+330s) / (c) 그 뒤 +95s | FAIL +12 / **PASS 0** / PASS 0 | FAIL +7 / **PASS 0** / PASS 0 |
+| clamp 로그 | `507 -> 472 (sold=128, live holds=0, lost-confirm holds ignored=12)` | `464 -> 411 (sold=185, live holds=4, ignored=7)` |
+| `stock_rebuilt{mode=raise}` 증가 / 로그 "raised" | 0 / 0줄 | 0 / 0줄 |
+
+- 확인된 것: 수정된 `rebuild.lua` 는 확정 전이를 유실한 hold(12·7건)를 live 에서 제외해(`ignored=`) 카운터를 이중으로 낮추지 않았고, 두 회 모두 덜 팔림이 없었다(0.2.4 run1 의 589/−11 은 재현되지 않음). (a) 의 양수 잔차는 만료 전 ZSET 에 남은 유실 hold 수와 정확히 같고 sweeper 가 정리한 뒤 0.
+- **확인하지 못한 것**: raise 경로는 발동하지 않았다 → "덜 팔림을 PG 여유석까지 복구하고 그 좌석이 팔린다" 는 prod 증거 없음. 0.2.4 도 run2 는 −11 이 없었으므로 2회 무결함이 수정의 효과를 증명하지 않는다.
+- 관찰: Redis 전환 감지 시각이 파드마다 달랐다(3개 중 1~2개가 T0+8.5s, 나머지 T0+2.0s). 초과판매 0 이었으나 감지 전 구간은 옛 master 쓰기 가능 — 원인 미조사.
+
+## TS-102 — E1: 부하 중 order-payment kill 시 실행 중 주문 1건이 고아로 남음 (known-limitations 4)
+
+**결론**: 0.2.0 재측정에서 재현했고(주문 행 없는 결제 1 · IN_PROGRESS 멱등키 1 · 확정 1), 정리 장치가 없다는 설계 한계다. 초과판매·중복결제·장부차는 0. **0.2.2 에서는 E1 을 재실행하지 않았다 — 해결되었다는 증거 없음.** 관련 이미지 변경(`status()` 가 PG 미기록이면 CONFIRMING 반환)이 사용자 응답은 바꿀 수 있으나 고아 행 정리는 아니다(추정).
+- **증빙**: `sre/reports/e1-was-kill/` · `README §6`
+
+## TS-103 — E6: Redis 고립 중 옛 master 쓰기 구간의 차감이 새 master 에서 +59 사라짐 (known-limitations 3)
+
+**결론**: NetworkChaos partition 은 containerd 2.2.1+Cilium 에서 동작했고(승격 T0+7.59s), 프로브 이벤트 사후 보존식 차이 **+59** 가 남았다. 한도에 닿지 않는 이벤트라 초과판매는 아니다. 고립 중 쓰기와 59건의 관계는 규명 못 함. 0.2.2 재실행 없음.
+- **증빙**: `sre/reports/e6-redis-partition/` · `README §6`
+
+## TS-104 — 부하 발생기가 맥북이라 지연·처리량 해석이 오염될 수 있음
+
+**결론**: 02 3회 모두 호스트 CPU idle 최저가 **0.30% / 0.0% / 0.36%**(k6 10~17%, VM 9대와 공용), 03 은 4.85%, 소크 04(50 RPS)만 46.7%. 02 의 p95/p99·429 에 발생기 포화가 섞여 있을 수 있어 "서버 한계" 로 해석하지 않는다. 해결책은 **별도 머신에서 k6 실행**(미수행).
+- **증빙**: 각 실행의 `host.tsv`
+
+## TS-105 — E2: 700ms 지연이 롤백이 아니라 승격으로 끝남 — readiness 프로브가 먼저 카나리를 막았다
+
+**결론**: 카나리 파드 기동 직후 700ms 를 주입하면 파드가 **readiness 타임아웃(3s)** 으로 Ready 가 안 되고, 분석(AnalysisRun)은 Ready 이후에 시작되므로 지연이 해제된 뒤(+183.6s)의 정상 파드를 검사해 **통과·승격**했다(274.4s). 사전 문서의 "700ms → p95>1s 롤백" 가설은 **반증**, "300ms 는 롤백 안 됨" 가설도 반증(300ms 롤백 96.6s, 450ms 110.0s).
+
+```mermaid
+flowchart TD
+  T["T0 지연 주입 (카나리 Running 직후)"] --> R{"readiness 3s 안에 응답?"}
+  R -->|700ms: 아니오| N["Ready 안 됨 → 트래픽·분석 없음<br/>chaos 만료(+180s) 후 Ready → 분석 통과 → 승격"]
+  R -->|450/300ms: 예| A["분석 프로브: 8회 중 2~3회 curl 3s 타임아웃<br/>error_percent 25~37 → Failed → abort"]
+```
+
+- 분석 실패 사유는 p95>1.0s 가 아니라 **curl 3초 타임아웃에 의한 non200**(`p95_seconds=3.000`) — 임계값 튜닝 대상이 아니라 오류율 규칙이 잡은 것이다.
+- 목표 롤백 60초(주입 기준)는 **미달**(110.0s / 96.6s). 감지→완료 15.7s / 16.7s.
+- **증빙**: `sre/reports/e2-canary-delay/` · [`README §7.4`](../../sre/reports/README.md)
+
+**수정 (스크립트, 미실행)**: `measure-mttr.sh` 의 canary-delay 계열에 `--inject-when canary-ready|canary-running` 추가, **기본 `canary-ready`** (카나리 파드 `Ready=True` 확인 뒤 주입, 대기 상한 120s). `canary-running` 은 옛 동작. 주입 정책은 `target.txt` 의 `inject_when=` 로 남는다. 다음 라운드에서 700ms 가 정말 롤백되는지 재측정한다(결과는 아직 없음).
+
+```mermaid
+flowchart LR
+  T[트리거 patch] --> P[카나리 파드 생성] --> RDY{Ready=True?}
+  RDY -->|아니오| P
+  RDY -->|예, 기본| I[지연 주입] --> AN[분석 프로브가 지연을 겪음]
+```
+- 검증: `--plan` 출력의 `주입시점 canary-ready`, Ready 게이트 jq 필터를 Ready=False/True 파드 2개 샘플로 시험 → `ready_gate=yes -> b`(Ready 파드만), `no -> a`(Running 즉시).
+
+**재측정 (v2, 05:1x)**: `canary-ready` 주입으로 700ms 도 **롤백됨**(주입 후 10.1s, 분석 8/8 curl 2s 타임아웃, `run4-700ms`). 승격으로 끝나지 않았다. 다만 이는 readiness 경로를 우회한 시험이고, **지연이 기동 자체를 막는 경우(`canary-running`, progressDeadline 180s abort)는 이번에 재시험하지 않았다.**
+
+## TS-106 — E2 롤백 뒤 Rollout 이 Degraded 로 남고 복구 스크립트가 거부함
+
+**결론**: 자동 롤백(abort)된 Rollout 은 `Degraded` 이고 `drill.py restore` 가 "Healthy 가 아님" 으로 종료한다. `measure-mttr.sh` 는 그 거부를 기록만 해 **실험 후 Rollout 이 Degraded 로 남았다**. 수동으로 Deployment 템플릿의 `drill.ticketing/revision` 어노테이션을 제거하면 8초 만에 Healthy. (스크립트 수정은 이번에 하지 않음 — `drill.py` 는 sre 소유 아님.)
+- 같은 결함: `measure-mttr.sh` 의 `kc argo rollouts ...` 는 플러그인 앞에 `--kubeconfig` 를 둬 실패 → `kubectl argo rollouts get ... --kubeconfig` 로 고쳤다. 지연 크기를 `DELAY_MS` 로 덮어쓸 수 있게 했다.
+- **증빙**: `sre/reports/e2-canary-delay/run{2-450ms,3-300ms}/manual-restore.txt`
+
+**수정**: `sre/scripts/rollout-restore.sh` 신설(drill.py 는 sre 소유가 아니라 그대로 두고 앞단에서 분기). `measure-mttr.sh` 가 이것을 호출한다. 실행 시 상태와 계획을 로그로 출력한다.
+
+```mermaid
+flowchart TD
+  S[rollout 상태 조회] --> H{Healthy 이고 abort 아님?}
+  H -->|예| D["drill.py restore (기존 경로)"]
+  H -->|아니오: Degraded/abort| P["템플릿의 drill.ticketing/revision 제거 patch<br/>(수동 절차와 동일)"] --> W[Healthy 될 때까지 대기 180s] --> OK[완료 로그 / 실패 시 종료코드 1]
+```
+- 검증(읽기 전용): 현재 Healthy 에서 `--dry-run` → `계획: drill.py restore (Healthy 경로)`. kubectl 스텁으로 Degraded+abort+어노테이션 있음을 흉내내 `--dry-run` → `계획: 어노테이션 제거 patch 후 Healthy 대기 (abort/Degraded 경로)`. 실제 patch·Healthy 대기 경로는 클러스터에서 실행하지 않았다(다음 E2 에서 확인).
+
+**첫 실전 (v2, 05:1x)**: `rollout-restore.sh` Degraded/abort 경로 **6/6 성공**(`restore_rc=0`, 6회 모두 Healthy 복귀). 소요 2s 5회, 1회 106s — 직전 정상 배포의 어노테이션이 stable 이라 제거 자체가 새 리비전의 정상 카나리가 된 경우(기대 동작). 실험 종료 시 Rollout Healthy.
+
+## TS-107 — 시스템이 빨라지자 E4d·E5 의 "주입 시점" 이 부하 종료 뒤로 밀려 무효 실행이 생김
+
+**결론**: 0.2.2 에서 60 VU 주문 구간이 12~13초로 줄어(0.2.0 은 수십 초) E4d `--at 12`(T0+12s) 는 부하 종료 직전에 주입돼 I3 잔차가 0 으로 나왔고(유효하지 않음), E5 는 `MAX_ATTEMPTS=20` 기본값 때문에 60x20=1,200건·25초에 끝나고 `measure-mttr.sh` 의 20초 정상 구간 뒤에 주입돼 부하 종료 후였다. **주입 시각을 부하 구간 안으로 옮겨 재실행**(E4d `--at 5`, E5 `MAX_ATTEMPTS=200` + `--chaos-at 0`)했다. 교훈: 처리량이 바뀌면 시나리오의 시간 상수도 재검증한다.
+- **증빙**: `sre/reports/e4-redis-kill-v3/run*-d-600/` vs `*-at5/`, `e5-kafka-kill/run1-injected-after-load-end/` vs `run2-injected-under-load/`
+
+**수정 (스크립트, 미실행)**: ① 주입을 **상태 기반**으로 — `e4d-run.sh` 기본 `--after-orders 50`(inventory_confirm_total 증가분), `run-load.sh --chaos-after-orders N`(기본 시간 기반 `--chaos-at` 은 유지). 트리거 timeout 이면 주입하지 않고 INVALID. ② 사전 검사: e4d 는 `VUS*BUYS < 2 x after-orders` 면 시작 전 중단. ③ **사후 자동 판정** `sre/scripts/injection-validity.py` — T0 가 k6 종료 뒤이거나 남은 부하 < 5s 면 `INVALID`(종료코드 3), `validity.txt`·`result.txt` 에 기록.
+
+```mermaid
+flowchart LR
+  K[k6 시작] --> C{확정 주문 +N 건?}
+  C -->|예| I[주입 T0]
+  C -->|timeout| X[주입 안 함 → INVALID]
+  I --> E[k6 종료] --> V{T0 가 부하 구간 안 & 남은 부하 ≥5s?}
+  V -->|예| OK[VALID]
+  V -->|아니오| BAD[INVALID]
+```
+- 검증(기존 실측 manifest 에 소급 적용, 사람 판정과 일치): E4d `run1-d-600` T0=k6+12.1s·남은 1.6s → **INVALID**, `run1-d-600-at5` +5.1s·8.0s → VALID, `run2-d-600` INVALID, `run2-d-600-at5` VALID; E5 `run1-injected-after-load-end` 종료 5.9s 뒤 → **INVALID**, `run2-injected-under-load` +22.8s·70.2s → VALID.
+
+## TS-108 — Sentinel 승격 시간이 같은 조건에서 1.87s 와 24.15s 로 갈림
+
+**결론**: E4d(`pod-failure` 45s) 승격 시각은 at5 2회 1.81/1.90s, T0+12s 2회 중 run1 1.87s·**run2 24.15s**(redis-1→redis-2). 원인 미규명(sentinel 폴링 지연이 아니라 `sentinel.tsv` 가 0.3s 간격으로 옛 master 를 계속 보고함 — 관측 범위까지). 24초 동안 쓰기가 막혔는지는 그 실행이 부하 종료 후라 측정 못 함.
+- **증빙**: `sre/reports/e4-redis-kill-v3/run2-d-600/sentinel.tsv`
+
+## TS-109 — HPA 연쇄 확장 검증 불충분: 게이트웨이 429 가 뒤쪽 서비스 CPU 를 70% 아래로 묶음
+
+**결론**: 03(100→1000 RPS, 7.3분)에서 catalog 3→5, gateway 3→4 만 확장, inventory·order·queue·settlement·notification 은 확장 없음. 429 가 catalog 73,038 · 주문 8,621. 속도 제한(Nginx 100 r/s/IP·SCG RATE_*)을 풀지 않아 "연쇄" 는 **검증하지 못했다**. PDB 는 확장·축소 중 위반 없음(최소 disruptionsAllowed 1), 별도 Eviction 시험에서 첫 요청 201 · 두 번째 429(PDB 거절) 확인.
+- **증빙**: `sre/reports/03-hpa-0.2.2/raw/snapshots/{hpa,pdb}.tsv`, `sre/reports/pdb-0.2.2/`
+
+## TS-120 — Grafana CPU 500m 한도 고착(throttling 28~40%) 과 "미적용" 대시보드가 이미 반영돼 있던 일
+
+**결론**: Grafana `grafana` 컨테이너 CPU limit 을 500m → 1000m 으로 올렸다(helm upgrade, 기존 릴리스 revision 확장). tk-red/tk-network 는 ConfigMap 이 이미 파일과 동일해 `apply` 가 무변경이었다.
+
+```mermaid
+flowchart LR
+  A[11h 측정\nCPU max 0.500 = limit\nthrottled 기간 28~40%] --> B[limit 1000m\nhelm upgrade kube-prometheus-stack]
+  B --> C[파드 재생성 3/3 Ready]
+  C --> D[Grafana 는 persistence=false\n재생성 때 사이드카가 CM 에서 전부 재로드]
+  D --> E[dashboard version=1 유지\n패널 수는 파일과 일치]
+```
+
+- **측정**(Prometheus, 11h): grafana 컨테이너 CPU 평균 0.146 core · p95 0.310 · **최대 0.500(=limit)**, `cfs_throttled_periods/periods` 1h 0.362 · 6h 0.404 · 11h 0.276. 메모리 working set 최대 340Mi / limit 384Mi(88%) — 이번엔 건드리지 않음(다음 후보).
+- **대시보드**: Grafana DB 가 비영속이라 파드가 재생성되면 모든 대시보드가 version 1 로 다시 만들어진다. 따라서 "버전 증가"는 갱신 지표가 될 수 없고, 판정은 ConfigMap==파일 diff 와 패널 수(tk-red 15, tk-network 14)로 했다.
+- **교훈**: 비영속 Grafana 에서는 대시보드 갱신 확인을 API version 이 아니라 CM-파일 diff 로 한다. 증빙: `docs/evidence/phase4/tempo/tempo-delete-pod-retest.*` (Tempo 재시험은 같은 날 수행).
+
+## TS-110 — 재고 버킷 설계: 왜 16 버킷 · `SKIP LOCKED` · 호환 view/trigger
+
+**결론**: 단일 `inventory_item` 행 UPDATE 직렬화(`Lock:transactionid`, 실측은 [TS-100](#ts-100--02-선착순-처리량이-오르지-않음-같은-재고-행-update-직렬화--재고-버킷화021로-해소-병목은-주문-db-풀로-이동))를 없애기 위해 재고를 K 개 행으로 쪼갰다. 총량 보장은 "버킷마다 자기 몫을 CHECK 로 지킨다 → Σcapacity = total 이 곧 하드 캡" 이라 PG 가 여전히 최종 권위다.
+
+```mermaid
+flowchart LR
+  subgraph before["이전: 1행"]
+    A1[confirm A] --> H[(inventory_item<br/>sold += q)]
+    A2[confirm B] --> H
+    A3[confirm C] --> H
+  end
+  subgraph after["이후: K=16 버킷"]
+    B1[confirm A] --> K0[(bucket 0)]
+    B2[confirm B] --> K1[(bucket 7)]
+    B3[confirm C] --> K2[(bucket 12)]
+  end
+  before -. "행 잠금 대기 → 버킷 분산" .-> after
+```
+
+| 결정 | 이유 |
+|---|---|
+| **16 버킷** (`min(16, max(1, 재고))`) | 확정 동시도(서비스 파드 × 풀 ≈ 수십)보다 버킷이 많으면 충돌이 드물고, 더 늘려도 이득이 줄며 "남은 좌석이 버킷에 흩어져 큰 수량이 쪼개지는" 비용만 커진다. 재고가 16 미만이면 버킷 수 = 재고(빈 버킷 방지). 이 값은 **튜닝 전 기본값**이며 16 이 최적이라는 측정은 없다(`INVENTORY_BUCKETS` 로 조정). |
+| **조건부 UPDATE + `FOR UPDATE SKIP LOCKED`** | 확정은 "남은 자리가 있는 버킷 중 지금 잠기지 않은 것" 을 집는다. 잠긴 버킷을 기다리지 않으므로 대기가 줄고(1단계), 자리 있는 버킷이 전부 잠겨 있으면 락을 쥐지 않은 채 하나를 기다리며(2단계, 데드락 없음), 수량이 한 버킷보다 크면 여러 버킷에 나눠 가져오고(3단계), 모든 버킷이 차면 거절(`CAPACITY_EXCEEDED`). 한도는 `CHECK (sold <= capacity)` 가 마지막 방어선. |
+| **`reservation_allocation`** | 어느 버킷에서 몇 석을 가져왔는지 기록 → 취소(환불)는 **같은 버킷에 정확히 돌려준다**(수량이 버킷 하나보다 크면 여러 버킷에 분할). |
+| **옛 테이블 → `inventory_item_legacy`, 같은 이름의 view + `INSTEAD OF UPDATE` trigger** | 롤링 배포 중 0.2.0 파드는 아직 `UPDATE inventory_item SET sold_quantity = sold_quantity + q` 를 보낸다. view 가 읽기를 유지하고 trigger 가 그 UPDATE 를 버킷으로 분배(한도 초과면 `check_violation`)하므로 신·구 혼재에서도 같은 좌석을 두 번 팔 수 없다. 복사 동안 `LOCK TABLE ... EXCLUSIVE` 로 쓰기를 막아 옛 UPDATE 가 유실되지 않게 했다. |
+| expand/contract | 구 파드가 사라진 뒤 `V4` 에서 legacy 와 view·trigger 를 제거(아직 안 함). |
+
+**검증(통합 테스트, 실제 PostgreSQL)**: 버킷 합 = total, 다수 스레드 동시 확정에서 Σsold = total 정확히, 일부 버킷이 가득 차면 다른 버킷으로 넘침 + 초과분 거절, 큰 수량 분할·취소 시 같은 버킷 복귀, 구 파드식 UPDATE 도 버킷으로 라우팅되고 한도 유지. 처리량 이득(`Lock:transactionid` 해소 전·후)은 실제 클러스터 측정이며 TS-100 을 본다 — 이 항목은 **설계 근거**이고 수치를 새로 주장하지 않는다.
+- **한계**: 합계 조회(`inventory_item` view)는 `GROUP BY` 라 버킷 수만큼 읽는다(조회 빈도가 낮아 허용). 버킷 수를 바꾸는 재분배 도구는 없다(이벤트 생성 시점 고정).
+
+
+
+## TS-112 — 재고 버킷 대기 경로 데드락(40P01): `FOR UPDATE ... ORDER BY rotation LIMIT 1` 이 행을 여러 개 잠근다
+
+**결론**: TS-110 의 2단계("락을 쥐지 않은 채 하나를 기다리므로 데드락 없음")는 **틀린 서술**이었다. `ORDER BY (bucket_no + rot) % K LIMIT 1 FOR UPDATE` 는 PostgreSQL 에서 `LockRows` 가 `Limit` 아래에 있어, 정렬 순서대로 행을 **잠근 뒤** 재검사(`capacity - sold >= ?`)에서 탈락한 행의 잠금을 **계속 쥔 채** 다음 행으로 넘어간다. 호출자마다 `rot` 가 달라 잠금 순서가 엇갈리면 순환 대기가 생긴다. 근본 수정: 대기 경로를 "잠금 없는 후보 조회 + 단일 행 조건부 UPDATE" 로 바꿔 한 문장이 한 행만 기다리게 했다.
+
+```mermaid
+sequenceDiagram
+  participant A as 확정 A (rot=3)
+  participant B as 확정 B (rot=5)
+  participant R as inventory_bucket
+  Note over A,B: 남은 자리가 있는 버킷이 거의 없는 경합 상태
+  A->>R: FOR UPDATE bucket 4 (획득)
+  B->>R: FOR UPDATE bucket 6 (획득)
+  A->>R: bucket 4 재검사 탈락 (잠금은 유지) -> bucket 6 대기
+  B->>R: bucket 6 재검사 탈락 (잠금은 유지) -> bucket 4 대기
+  R-->>B: ERROR 40P01 deadlock detected
+  Note over A,B: 수정 후: 후보는 잠금 없이 SELECT, UPDATE ... WHERE bucket_no=? AND capacity-sold>=? 로 한 행만 대기
+```
+
+| 항목 | 실측 |
+|---|---|
+| 증상 | `InventoryConcurrencyIT.inflatedRedisCounterAfterFailover_...` 가 강제 재실행에서 1건 실패, `ERROR: deadlock detected ... while locking tuple in relation "inventory_bucket"` (SQL = 2단계 pick) |
+| 재현 (수정 전) | 같은 시나리오(재고 10, 30 스레드 동시 확정) 40회 반복: **6/40 실패** (`rep-before.log`) |
+| 재현 (수정 후) | 같은 40회 반복 + 매 회 `pg_stat_database.deadlocks` 증가 0 단언: **0/40 실패**, 3회 더 반복해도 각 41/41 통과 |
+| 전체 | `./gradlew build integrationTest --rerun-tasks --no-build-cache`: 150 tests, 0 failures, BUILD SUCCESSFUL |
+| prod 영향 확인(읽기 전용) | inventory-lock-service 파드 3개 로그 "deadlock/40P01" 0건; `pg-main-1/2/3` PG 로그 "deadlock detected" 0건; `pg_stat_database.deadlocks` 전 DB(inventory 포함) 0. 단 파드는 55~60분 전 기동분이라 이전 부하 구간의 증거는 아님 |
+
+**변경**: `StockBuckets.allocate` 2단계를 `waitForOne`(잠금 없는 후보 SELECT → 단일 행 조건부 UPDATE, 재검사 실패면 다음 시도)로 교체, 1단계 `SKIP LOCKED` 는 유지. 안전망으로 `ReservationService.confirm` 의 DB 트랜잭션을 40P01/락 실패에 한해 최대 3회 재시도(`inventory.confirm.deadlock_retry` 카운터). 재시도는 근본 수정과 함께일 때만 의미가 있으며, 테스트는 PG 가 데드락을 **감지하지 않았음**을 직접 단언해 재시도가 원인을 가리지 못하게 했다.
+
+- **한계**: 1단계 `SKIP LOCKED` 도 재검사 탈락 행의 잠금을 쥘 수 있다(대기하지 않으므로 단독으로는 데드락 불가). 이 잠금을 쥔 채 2·3단계에서 대기하면 이론상 순환이 남아 있어 재시도가 마지막 방어선이다. 40회 반복에서는 발생하지 않았으나 발생 확률 0 을 증명한 것은 아니다.
+
+**0.2.5 prod 실측 (부하 02, 500 VU · 재고 1,000, 1회)** — 상세 `sre/reports/README.md` §9.2, 근거 `sre/reports/02-after-0.2.5/run1-500vu-1000/`
+
+- `inventory_confirm_deadlock_retry_total`: 6개 inventory 파드(HPA 3→6) 모두 **시리즈 없음(증가 0, 재시도 0회)**. prod PG `pg_stat_database.deadlocks` inventory/orders/ledger = 0/0/0(부하 후). E4d ×2 후(각 단계) 도 0.
+- 정합성 PASS(oversell 0 · duplicate 0 · ledger diff 0.00, I3 PASS, I10 201 1,000 = PAID 1,000). p95/p99 2,411/2,853ms · TPS 48.5 (0.2.4: 2,320/2,872 · 49.4) — 구분되지 않음.
+- 한계: 0.2.4 에서 데드락이 났는지 측정한 적이 없어 "수정 전 대비 감소" 는 말할 수 없다. 부하 후 "deadlocks 전" 값은 직전 E4d 스냅샷(0)으로 대체(사전 스냅샷 명령 실패, `NOTE-snapshots.txt`). 표본 1.
+
+## TS-095 — Gate 2 재검증 FAIL: prod nginx-exporter 사이드카(`1.5.1`) CRITICAL 1 / HIGH 44 → 공식 `1.5.3` 으로 교체
+
+**결론**: `nginx/nginx-prometheus-exporter:1.5.1` 은 Go 1.25.3 stdlib(`CVE-2025-68121`, crypto/tls)을 품고 있어 Gate 2 의 유일한 FAIL 이었다. 직접 재빌드할 필요 없이 **공식 `1.5.3`(2026-08-14 릴리스, go1.26.6)** 이 이미 CRITICAL 0 이라 태그만 올렸다. 매니페스트만 변경, **prod 에는 적용하지 않았다**(SRE 실측 진행 중).
+
+```mermaid
+flowchart LR
+  A["1.5.1 (2025-10, go1.25.3)\nC 1 / H 44"] -->|"레지스트리 조회"| B{"공식 상위 태그"}
+  B -->|"1.5.4 (2026-12-04, 하루 전)"| X["2주 기준 미달 - 제외"]
+  B -->|"1.5.3 (2026-08-14, go1.26.6)"| C["C 0 / H 8 - 채택"]
+  C --> D["nginx_up 1 (로컬 stub_status)"]
+  C --> E["prod 렌더에 1.5.3 확인 (미적용)"]
+```
+
+| 항목 | 실측 |
+|---|---|
+| 1.5.1 (linux/arm64, 호스트 Trivy) | Total 45 (CRITICAL 1, HIGH 44) |
+| **1.5.3 (linux/arm64)** | **Total 8 (CRITICAL 0, HIGH 8)** — 전부 Go stdlib `CVE-2026-111943`류(수정 1.26.10/1.27.3), 상위 공식 빌드 대기 |
+| 1.5.4 | 2026-12-04 릴리스(조회 시점 하루 전) — 2주 규칙으로 제외, 스캔 결과 요약 줄 미출력(미평가) |
+| 1.5.3 digest | `sha256:85666e7fde7e253f1c6d978f9a961245df4c9cdb7677e1866d9bb28e8f9ee41d` |
+| 호환성 | 인자 `--nginx.scrape-uri`, `--web.listen-address` 그대로 유효. 로컬 docker 로 nginx `stub_status` 에 붙여 `-u 10001 --read-only --cap-drop ALL` 로 실행: `nginx_up 1`, `nginx_connections_active 1`, `goversion="go1.26.6"` |
+| 렌더 | `kubectl kustomize infra/k8s/overlays/prod` 에 `image: nginx/nginx-prometheus-exporter:1.5.3` |
+| Gatekeeper | `:latest` 금지·필수 라벨·privileged 금지 3종뿐 — 레지스트리 허용목록 없음, `1.5.3` 은 모두 통과(정책 변경 불필요) |
+
+- **재빌드(`secops/images/` 파생)를 안 한 이유**: 공식 태그가 CRITICAL 0 이라 파생 이미지는 유지 비용만 늘린다(TS-091 의 nginx-edge 는 공식에 수정판이 없어서 만들었다).
+- **한계**: HIGH 8 은 남는다. dev 클러스터 임시 사이드카 검증은 생략(로컬 검증만). prod 반영은 edge-gateway 롤링이 필요하므로 SRE 실측 종료 후 메인 세션이 적용해야 한다. `observability/README.md` 56행은 아직 `1.5.1` 로 적혀 있다(타 에이전트 소유, 미수정).

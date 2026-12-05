@@ -1,0 +1,8 @@
+Tempo(tempo-0, platform/observability) 메모리 — prod 부하·카오스 측정 중 15분 관측 (재기동 시험 없음)
+관측: 2026-12-04 16:20:50~16:35:53 UTC, 30초 간격 31샘플 (scripts/watch-pod-memory.sh observability tempo-0 30 31, kubectl top)
+limit 2Gi / request 768Mi (kubectl get pod 실측)
+결과: 메모리 min 100Mi · max 940Mi (limit 의 46%), restartCount 0, lastTerminated 비어 있음(OOMKilled 없음), ready=true 전 구간
+궤적: 168→243Mi 기준선 → 16:26~16:27 401→572→940Mi 로 상승, 16:27:51~16:29:21 940Mi 유지 → 16:29:51 213Mi 로 급락(블록 flush/GC 추정, 미확인) → 16:31:52 이후 100Mi
+같은 시간대 prod edge-gateway 요청률(Prometheus, 1분 rate): min 0.7 · max 57.7 req/s (sre-chaos 측정 진행 중이라 부하 강도는 가변적 — 지속 최대 부하 아님)
+한계: 부하가 약했고(최대 57.7 req/s) 15분이다. TS-045 에서 OOM 이 났던 조건(고부하 트레이스 폭주)을 재현한 것은 아니다. 급락 원인은 확인하지 않았다.
+원본: tempo-memory-under-load-15min.csv
