@@ -367,6 +367,7 @@ flowchart TD
 | HPA 03 | 503 3.36%(12-05: 20.80%), p95 357 ms, 정합성 PASS. 확장: gateway 4→8, queue 3→4. catalog·쓰기 계열은 확장 없음 → **연쇄는 부분 입증** | `sre/reports/03-hpa-ts129/` |
 | E3 PG kill MTTR (0.2.7) | 24.36 / 24.28 / 27.29 초, 조회 중단 없음 | `sre/reports/e3-cnpg-kill-0.2.7/` |
 | 작업자 실수 TS-130 | 생성기 `--set` 누락 → 03 1차에서 prod-w2 노드 OOM 9건(무효), 12-06 01 실행들의 VU 조건이 기준과 달랐음(d 로 보강). 부수: `IN_PROGRESS` 멱등키 6건 잔류(known-limitations 4 실발생) | TS-130 |
+| **Gate 5 재검증 (`gate-verifier`, 12-06 오후)** | **FAIL** — 읽기 p95 81~105 ms(목표 < 50 ms), 3,500 RPS 503 7.71%·5,000 미측정, 쓰기 49~87 TPS, HPA 연쇄 부분. PASS: 정합성(03: 초과판매·중복결제 0, ledger diff 0.00), MTTR 24~27 초, 캐시 적중률 1.0000, 라이브 상태. 문서와 원본 수치 불일치 없음, 지적 2건 반영(TS-126 상태 갱신, gateway Scouter 근거 한계 명시). Gate 4 회귀 없음: 0.2.7·에이전트 변경 후 주문 trace 60건 중 CONNECTED 54 · NO_PUBLISH 6 · BROKEN 0 | gate-verifier 보고 |
 | 쓰기 처리량 | 이번 세션에서 재측정하지 않음. 49~87 TPS 로 FAIL 기록 유지(사용자 결정) | §3-8-2 |
 
 ## 4. 실측 트러블슈팅 로그 인덱스

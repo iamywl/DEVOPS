@@ -80,7 +80,7 @@
 | TS-123 | infra | Redis `min-replicas-to-write 1` 매니페스트화 · dev 실측: 복제본 0 이면 NOREPLICAS, 앱은 500 으로 노출 | 높음 | dev 실측 후 prod 적용(min-replicas 1/10, 앱 0.2.6 에서 503 으로 매핑 — worklog §8) |
 | TS-124 | 5 | 읽기 한계는 edge-gateway: 2,000 RPS 503 37%·OOMKilled | 높음 | 해결(12-06 prod 적용·재측정: 503 37.28%→7.04%, OOM 0) |
 | TS-125 | 5 | 쓰기 병목은 PG 커밋 대기(WALWrite·SyncRep), 49/87 TPS | 높음 | 미해결(종결) — 사용자 결정 12-06: 동기복제 유지, 대조 측정 안 함, FAIL 로 기록 |
-| TS-126 | 5 | 이미지 `JDK_JAVA_OPTIONS` 가 `JAVA_TOOL_OPTIONS` 힙 설정을 덮어씀(7개 서비스 공통) | 높음 | 게이트웨이만 해결, 나머지 6개는 이미지 재빌드 필요 |
+| TS-126 | 5 | 이미지 `JDK_JAVA_OPTIONS` 가 `JAVA_TOOL_OPTIONS` 힙 설정을 덮어씀(7개 서비스 공통) | 높음 | 해결 — 0.2.7 에서 7개 서비스 근본 수정(튜닝 플래그를 `JAVA_TOOL_OPTIONS` 로 이동), dev·prod 실효 값 확인 |
 | TS-127 | 5 | (작업자 실수) 생성기 메모리 증설로 prod 워커 노드 OOM 13건·prod-w3 일시 NotReady | 높음 | 복구(verify·smoke PASS), 3,500 RPS 결과 없음 |
 | TS-128 | 5 | 읽기 다음 병목: catalog 파드당 약 800 rps 에서 CPU 1코어 포화, 신규 파드는 약 40초 동안 트래픽 거의 없음 | 높음 | L1 캐시 구현·로컬 실측(약 2,500→6,000 RPS). prod 에서는 효과 없음 → TS-129 |
 | TS-129 | 5 | catalog L1(0.2.7) prod 효과 없음(응답 376 B, 가설 오류) → 서브에이전트 토론으로 CPU/요청 분해 실험 결정 | 높음 | 해결(읽기 2,000 RPS): dev A/B → Scouter 제외·min 4+4·풀 수명 60s 적용, 503 0건·p95 90 ms. p95 < 50 ms 목표는 미달 |
@@ -1576,6 +1576,8 @@ sequenceDiagram
 - 조치: prod 오버레이에서 **edge-gateway 만** `JDK_JAVA_OPTIONS` 를 덮어썼다(이미지의 egd·attach 플래그는 유지). 효과는 TS-124 후속 표의 v2 행에 있다.
 - **영향 범위 (미조치)**: 나머지 6개 서비스도 같은 구조라서 `app-jvm` 의 `MaxRAMPercentage=75` 는 원래부터 이미지 값과 같았다. 지금까지는 결과가 같았지만, 앞으로 `app-jvm` 의 힙 플래그를 바꾸면 효과가 없다. 근본 수정(Dockerfile 에서 힙 플래그 제거 또는 `JAVA_TOOL_OPTIONS` 로 일원화)은 이미지를 다시 빌드해야 해서 하지 않았다.
 
+**후속 (2026-12-06, 0.2.7 근본 수정)**: `services/Dockerfile.template` 에서 튜닝 플래그(G1·MaxRAMPercentage·HeapDump·ExitOnOOM)를 `JAVA_TOOL_OPTIONS` 기본값으로 옮겼다. `JDK_JAVA_OPTIONS` 에는 egd·attach 만 남겼다. 7개 서비스를 0.2.7 로 다시 빌드했다. 확인: dev catalog 파드에서 `MaxRAMPercentage = 70 {environment}`·`TieredStopAtLevel = 1`(dev 오버레이 값이 처음으로 실제 적용됨), prod 게이트웨이는 덮어쓰기 없이 `MaxHeapSize = 591396864`. 게이트웨이의 `JDK_JAVA_OPTIONS` 덮어쓰기 패치는 제거했다. 위 '영향 범위 (미조치)' 는 0.2.6 시점 기록이다.
+
 ## TS-127 — (작업자 실수) 3,500 RPS 재측정에서 생성기 메모리 limit 을 올려 prod 워커 3대에 노드 OOM, prod-w3 일시 NotReady
 
 **결론**: TS-124 수정 뒤 3,500 RPS 를 다시 재려고 했다. 1차 시도는 k6 파드 2개가 limit 256Mi 에서 OOMKilled 되어 Job 이 BackoffLimitExceeded 로 끝났다(무효). 2차 시도에서 메인 세션이 `--mem-limit 448` 로 44파드를 띄웠다. 워커 노드 메모리 limit 합이 이미 150% 이상 초과 할당된 상태였고, 그 위에 생성기를 더 얹어 **노드 단위 SystemOOM** 이 났다. prod-w3 는 잠시 NotReady 가 됐고, 게이트웨이·order-payment 파드 1개씩이 재시작됐다(exit 143). **3,500 RPS 결과는 없다.**
@@ -1667,6 +1669,7 @@ flowchart TD
 - 기록: `docs/reports/debates/ts129-{evidence,round1,round2-decision}.md`. 측정: `sre/reports/01-read-spike-0.2.7/`.
 - dev A/B 결과(`sre/reports/ts129-dev-ab-20261206/`): 에이전트 2개를 끄면 CPU/요청이 catalog −40.5%·gateway −25.7%, OTel 만 남기면 catalog −31.9%. 샘플링 5%(−3.5%/+4.5%), nginx 로그 끄기(−4~8%), 히스토그램 끄기(−1~2%)는 기준(15%) 미달. 기준선 3회의 잡음은 catalog 0.009·gateway 0.068 ms/req.
 - prod 적용 후(`sre/reports/01-read-spike-ts129/`): 2,000 RPS 503 0~53건(0.00~0.02%), p95 81~105 ms. 12-05 와 옵션까지 같은 실행은 503 0건·p95 90.2 ms. 3,500 RPS 는 503 7.71%.
+- **근거의 한계 (gate-verifier 지적)**: Scouter 제외의 dev 근거는 catalog 에서만 기준을 넘는다(OTel 만: −31.9%). 게이트웨이는 OTel 만 남겼을 때 −9.4% 로 기준(15%) 미달이다. −25.7% 는 두 에이전트를 모두 껐을 때 값이다. 즉 게이트웨이에서 Scouter 를 뺀 효과는 dev 에서 입증되지 않았고, prod 개선은 함께 적용한 용량·연결 변경과 섞여 있다.
 - 토론이 기각한 것: 게이트웨이 CFS 스로틀링 원인설(실측 0~9%), 샘플링 비율 낮추기(효과 없음 — 비용은 export 가 아니라 계측 자체), 최소 6+6 파드(메모리 부족).
 - 남은 것: p95 < 50 ms 목표 미달. 묶어서 적용한 4개 변경의 개별 기여는 prod 에서 분리하지 않았다. gateway·catalog 는 Scouter XLog 가 없다.
 

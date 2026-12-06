@@ -23,7 +23,7 @@ xychart-beta
 
 | 변경 | 근거 |
 |---|---|
-| gateway·catalog 에서 Scouter 에이전트 제외 (OTel 만) | dev A/B: OTel 만 남기면 catalog CPU/요청 −31.9%, 둘 다 끄면 −40.5% / gateway −25.7% (`../ts129-dev-ab-20261206/`) |
+| gateway·catalog 에서 Scouter 에이전트 제외 (OTel 만) | dev A/B: OTel 만 남기면 catalog CPU/요청 −31.9% (기준 15% 통과). **gateway 는 −9.4% 로 기준 미달** — gateway 쪽 근거는 약하다(둘 다 껐을 때 −25.7%). `../ts129-dev-ab-20261206/` |
 | HPA min 3→4 (gateway, catalog), scaleUp 15초마다 최대 4파드 추가 | 램프 시작 용량 공백 (infra) |
 | catalog requests 250m→500m, HPA 목표 70%→50% | catalog CFS 스로틀링 최대 53% (observability 실측) |
 | SCG 풀 max-life-time 60s, max-idle-time 20s | 새 파드로 연결 재분배 (infra) |

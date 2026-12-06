@@ -22,6 +22,7 @@ flowchart LR
 | catalog | 3→8, 237 s | 4→4 (확장 없음) |
 | inventory · order · settlement · notification | 확장 없음 | 확장 없음 |
 
+- 첫 확장 시각은 `hpa.tsv` 에서 스냅샷 수집 시작 기준으로 계산했다(양쪽 같은 방법). 첫 스냅샷 행을 0 으로 잡으면 약 18~20초씩 늦게 나온다. 비교에는 영향이 없다.
 - 옵션(양쪽 동일): `STEPS=400,800,1600,2400,3200 STEP_S=120 COOL_S=300 MIX_ORDER_PCT=1 MIX_QUEUE_PCT=2 POOL=20 PRE_VUS=20 MAX_VUS=150`, 재고 100,000.
 - "연쇄"(읽기 → 쓰기 계층으로 확장이 번지는 것)는 이 부하 구성에서 일어나지 않는다. 쓰기 서비스를 확장시키려면 주문 비율을 올려야 하는데, 그러면 PG 커밋 병목(TS-125)에 먼저 걸린다. 쓰기 계열 확장은 12-05 부하 02 분산 실행(inventory·order 3→8)에서 따로 관측됐다.
 - 1차 시도(12:56)는 옵션 누락으로 무효다(TS-130, `run1-INVALID-default-vus/`).
