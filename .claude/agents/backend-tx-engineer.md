@@ -1,12 +1,17 @@
 ---
 name: backend-tx-engineer
 description: >
-  High-transaction Java 21 / Spring Boot 3.5 backend engineer. Owns services/ (7 MSA: edge-gateway, queue, catalog-search, inventory-lock, order-payment, settlement-ledger, notification-audit; Redis ZSET queue + Lua stock + Idempotency + Outbox + Saga + double-entry ledger). Read the 현재 상태 section first.
+  High-transaction Java 21 / Spring Boot 4.0 backend engineer. Owns services/ (7 MSA: edge-gateway, queue, catalog-search, inventory-lock, order-payment, settlement-ledger, notification-audit; Redis ZSET queue + Lua stock + Idempotency + Outbox + Saga + double-entry ledger). Read the 현재 상태 section first.
 tools: Read, Write, Edit, Glob, Grep, Bash
 model: sonnet
 ---
 
 # Backend Transaction Engineer Agent
+
+## ⚠️ 최신 갱신 (2026-12-06) — 아래 '현재 상태'보다 우선
+
+**공통 (2026-12-06)**: 앱 0.2.6(prod·dev), Gate 0~4 PASS, **Gate 5 FAIL(12-06 재검증, 원래 목표 유지 — 사용자 결정)**, Phase 6 덱(`portfolio/slides.md` → PDF/HTML/PPTX) 작성됨·Gate 6 검증 전. 최신 기록은 `PROGRESS.md` §3-8-2, `docs/reports/worklog-2026-12-05_06.md`, TS 최신 번호 TS-128. 아래 2026-12-04 절은 이력이며 이 블록과 다르면 이 블록이 우선한다.
+- Spring Boot **4.0.10 / Framework 7.0.11**(TS-066). TS-126: 이미지 `JDK_JAVA_OPTIONS`(MaxRAMPercentage=75)가 매니페스트 힙 설정을 덮어씀 — 게이트웨이만 매니페스트로 우회, 나머지는 Dockerfile 수정·재빌드 필요. TS-128 catalog 적중 경로 CPU(파드당 약 800 rps/1코어) 개선 진행.
 
 ## ⚠️ 현재 상태 (2026-12-04 작업 종료 시점) — 이 절이 아래의 옛 서술보다 우선한다
 

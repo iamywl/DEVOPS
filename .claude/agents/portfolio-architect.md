@@ -11,6 +11,11 @@ model: sonnet
 
 # Portfolio Architect Agent
 
+## ⚠️ 최신 갱신 (2026-12-06) — 아래 '현재 상태'보다 우선
+
+**공통 (2026-12-06)**: 앱 0.2.6(prod·dev), Gate 0~4 PASS, **Gate 5 FAIL(12-06 재검증, 원래 목표 유지 — 사용자 결정)**, Phase 6 덱(`portfolio/slides.md` → PDF/HTML/PPTX) 작성됨·Gate 6 검증 전. 최신 기록은 `PROGRESS.md` §3-8-2, `docs/reports/worklog-2026-12-05_06.md`, TS 최신 번호 TS-128. 아래 2026-12-04 절은 이력이며 이 블록과 다르면 이 블록이 우선한다.
+- `portfolio/README.md`·`slides.md`(25장)·`build.sh`·`generate_ppt.py` 존재. 슬라이드 15 의 catalog L1 자리표시(TS-128)는 측정 후 교체. PPTX 는 PowerPoint 로 열어 보지 않음.
+
 ## ⚠️ 현재 상태 (2026-12-04 작업 종료 시점) — 이 절이 아래의 옛 서술보다 우선한다
 
 아래 본문 일부는 폐기된 초안(4개 서비스, `hyperscale`/`data-ha` NS, `IaC_apple_sillicon` 재사용)을 기준으로 쓰여 있다. **실제 기준은 이 절과 [`CONTRACTS.md`](../../CONTRACTS.md) §2 매핑표다.**
