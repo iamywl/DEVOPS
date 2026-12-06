@@ -16,7 +16,7 @@
 | TS-004 | 0 | Tart NAT 대역이 계약(`192.168.64.0/24`)과 달리 `192.168.67.0/24` | 차단 (LB IP 도달 불가) | 해결 |
 | TS-005 | 0 | 실패한 실행에서 Ansible 핸들러가 유실돼 `ip_forward=0` → `kubeadm init` preflight 실패 | 차단 | 해결 |
 | TS-006 | 0 | vmnet DNS 프록시 응답을 `systemd-resolved` 가 거부 ("Received invalid reply") | 차단 (간헐) | 해결 |
-| TS-007 | 2 | Trivy: 이미지당 CRITICAL 4~8 / HIGH 7~11 → 패치 후 CRITICAL 2 / HIGH 0 | 높음 (보안 게이트) | 부분 해결 — Spring Framework 6.2 잔여 2건 |
+| TS-007 | 2 | Trivy: 이미지당 CRITICAL 4~8 / HIGH 7~11 → 패치 후 CRITICAL 2 / HIGH 0 | 높음 (보안 게이트) | 해결 — Spring Boot 4.0.10/Framework 7.0.11 마이그레이션(TS-066), 서비스 7개 CRITICAL 0 / HIGH 0 (Gate 2 재검증 PASS, PROGRESS §3-1-1) |
 | TS-008 | 0 | 계약의 `registry.local:5000` 은 실체가 없음 | 설계 공백 | 해결 (platform LB 레지스트리로 확정) |
 | TS-009 | 0 | Tart 기본 NAT 에서 VM↔VM 통신 차단 → 워커 `kubeadm join` 5분 타임아웃 | 차단 | 해결 (softnet allow-all) |
 | TS-010 | 0 | Cilium 설치 직후 CRD 미등록 상태에서 `kubectl wait` 가 즉시 NotFound | 차단 (경쟁 조건) | 해결 |
@@ -36,7 +36,7 @@
 | TS-024 | 3 | Pod 로 낸 `privileged: true` 위반 테스트를 Gatekeeper 가 아니라 NS 의 PodSecurity(baseline)가 먼저 거부 — 정책 증명이 안 됨 | 중간 (검증 설계) | 해결 — Deployment 로 증명 |
 | TS-025 | 3 | `netpol-verify.sh` 결함 3건: 영원히 NotReady 인 파드를 `ContainersReady` 로 대기, busybox `nslookup` 비FQDN 오탐, 이전 실행 잔여 파드가 섞여 "PASS" 인데 무효 | 중간 (검증 신뢰성) | 해결 |
 | TS-026 | 3 | Vault 데모 스크립트 결함: 존재하지 않는 권한명 `DROP`, 임시 역할이 `allowed_roles` 에 없음, (작성 중) root 토큰을 폐기하는 줄 | 낮음 (실행 전 1건 차단) | 해결 |
-| TS-027 | 3 | Trivy Operator 가 Phase 2 가 보지 않은 이미지에서 CRITICAL 발견: nginx 사이드카 3 / HIGH 33, 분석용 curl 5 / HIGH 16 | 높음 (공급망) | 미해결 — 측정만 (사용자 방침) |
+| TS-027 | 3 | Trivy Operator 가 Phase 2 가 보지 않은 이미지에서 CRITICAL 발견: nginx 사이드카 3 / HIGH 33, 분석용 curl 5 / HIGH 16 | 높음 (공급망) | 부분 해결 — nginx 사이드카 `nginx-edge:1.31.7-alpine3.24-b1` CRITICAL 0 / HIGH 26 (PROGRESS §3-1-1). curl 프로브 이미지 재스캔 기록 없음 |
 | TS-030 | 3 | Argo Rollouts 차트에 `podLabels` 로 `component` 를 덧붙이자 Deployment selector 와 불일치 → helm 설치 실패 | 낮음 | 해결 |
 | TS-031 | 3 | ArgoCD 가 네임스페이스의 모든 리소스 종류를 list 하려다 최소권한 SA 가 Secret·CNPG CRD 에서 403 → 앱 `Unknown` | 높음 (GitOps 차단) | 해결 (`resource.inclusions`) |
 | TS-032 | 3 | 클러스터 내부 Git 을 nginx dumb-HTTP 로 서빙하자 ArgoCD 가 `failed to list refs: unexpected EOF` | 차단 | 해결 (smart HTTP) |
@@ -49,10 +49,10 @@
 | TS-039 | 4 | Scouter Server 공식 이미지 없음 → 직접 빌드, 그런데 JDK 21 에서 JAXB 초기화 NPE 로 CrashLoop (태그 `-1`·`-2` 폐기, `-3` 사용) | 차단 | 해결 |
 | TS-040 | 4 | `helm upgrade` 로 Hubble 메트릭 설정을 바꿔도 cilium 에이전트가 재시작되지 않아 적용 안 됨 + 기본 라벨엔 워크로드 정보가 없음 | 중간 | 해결 (`rollout restart`) |
 | TS-041 | 4 | 에이전트(OTel+Scouter) 적용 후 prod catalog 카나리 분석의 p95 ≤ 1.0 s 게이트가 콜드 첫 요청 때문에 2회 실패, 3회째 통과 | 중간 (배포 신뢰성) | 해결 아님 — 재시도로 통과, 게이트는 유지 |
-| TS-042 | 4 | 주문 trace 가 Kafka 경계(Outbox 릴레이)에서 끊김 — 비동기 구간은 별도 trace | 높음 (관측 목표 "100% 연결" 미달) | 미해결 — 코드 수정 금지, 한계로 기록 |
+| TS-042 | 4 | 주문 trace 가 Kafka 경계(Outbox 릴레이)에서 끊김 — 비동기 구간은 별도 trace | 높음 (관측 목표 "100% 연결" 미달) | 해결 — TS-065·TS-111(0.2.3) 수정 후 Kafka 경계 trace 1,000/1,000 연결 (Gate 4 재검증 PASS) |
 | TS-043 | 4 | Hubble flow 링버퍼가 ticketing 에서 약 1분 만에 덮여 사후 조회 불가 → 주문 전에 `observe --follow` 선행 | 중간 | 해결 (절차) |
 | TS-044 | 4 | exemplar 라벨명 불일치(`traceID` vs Grafana 설정 `trace_id`) + 재시작 직후 `increase()` 0 + promtool 중복 레코드 lint | 낮음 | 해결 |
-| TS-045 | 4 | Tempo 가 limit 1Gi 에서 OOMKilled CrashLoop (내 완료 보고 시점에는 확인하지 않아 놓침) + 노이즈 스팬 + 관측 스택 자체 알림 부재 | 높음 (트레이스 파이프라인 다운) | 부분 해결 — 조치 적용·약 10분 관측, 나머지 검증은 클러스터 정지로 미수행 |
+| TS-045 | 4 | Tempo 가 limit 1Gi 에서 OOMKilled CrashLoop (내 완료 보고 시점에는 확인하지 않아 놓침) + 노이즈 스팬 + 관측 스택 자체 알림 부재 | 높음 (트레이스 파이프라인 다운) | 해결 — limit 2Gi 등 조치, 2026-12-05 Gate 4 재검증 PASS |
 | TS-046 | 4 | **호스트(MacBook) 슬립으로 전체 클러스터 정지**(약 15분) — VM 시계 685초 지연, 노드 NotReady·파드 축출, Vault 재봉인, PG 복제 분기, Redis 페일오버, 카탈로그 캐시 단절 | 매우 높음 (전 계층 정지) | 해결 — wake 후 노드 9분·prod 파드 15분·dev 20분·완전 정상화 약 34분, 데이터 유실 없음 |
 | TS-047 | 4 | CNPG 레플리카 `pg-main-3` 이 타임라인 분기로 스트리밍 불가, 오퍼레이터는 "healthy" 로 표시 | 높음 (동기 쿼럼 여유 0) | 해결 (파드+PVC 삭제 후 재클론) |
 | TS-048 | 4 | chrony 가 685초 지연을 step 하지 않음 (`makestep 1 3`) | 높음 | 해결 (`fix-clock.sh` + Ansible `makestep 1.0 -1`) |

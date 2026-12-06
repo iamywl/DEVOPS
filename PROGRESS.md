@@ -360,7 +360,7 @@ flowchart TD
 | TS-004 | 0 | Tart NAT 대역 불일치 (`192.168.64` → 실측 `192.168.67`) | 해결 |
 | TS-005 | 0 | 유실된 Ansible 핸들러 → `ip_forward=0` → kubeadm preflight 실패 | 해결 |
 | TS-006 | 0 | vmnet DNS 응답을 systemd-resolved 가 거부 | 우회 (상위 리졸버 고정) |
-| TS-007 | 2 | Trivy CRITICAL/HIGH | 부분 해결 (Spring Framework 6.2 잔여 2건) |
+| TS-007 | 2 | Trivy CRITICAL/HIGH | 해결 (Boot 4.0.10 마이그레이션, 서비스 7개 CRITICAL 0 / HIGH 0) |
 | TS-008 | 0 | `registry.local:5000` 실체 없음 | 해결 (platform 레지스트리) |
 | TS-009 | 0 | Tart 기본 NAT 의 VM↔VM 차단 → 워커 조인 실패 | 해결 (softnet allow-all) |
 | TS-010 | 0 | Cilium CRD 대기 경쟁 조건 | 해결 |
@@ -380,7 +380,7 @@ flowchart TD
 | TS-024 | 3 | privileged Pod 위반을 PodSecurity 가 먼저 거부해 Gatekeeper 증명 불가 | 해결 (Deployment 로 실증) |
 | TS-025 | 3 | 네트워크 정책 검증 스크립트 결함 3건 (PASS 인데 무효였던 실행 포함) | 해결 |
 | TS-026 | 3 | Vault 데모 스크립트 결함 | 해결 |
-| TS-027 | 3 | nginx 사이드카·curl 이미지 CRITICAL | **미해결** (측정만) |
+| TS-027 | 3 | nginx 사이드카·curl 이미지 CRITICAL | 부분 해결 (nginx-edge CRITICAL 0 / HIGH 26, curl 재스캔 기록 없음) |
 | TS-030 | 3 | Rollouts 차트 `podLabels` 가 selector 를 깨뜨림 | 해결 |
 | TS-031 | 3 | ArgoCD 최소권한 SA 가 전체 리소스 list 에서 403 | 해결 |
 | TS-032 | 3 | ArgoCD 가 dumb-HTTP Git 을 못 읽음 | 해결 (smart HTTP) |
@@ -393,7 +393,7 @@ flowchart TD
 | TS-039 | 4 | Scouter 공식 이미지 없음 → 직접 빌드, JDK 21 에서 JAXB 로 크래시 | 해결 |
 | TS-040 | 4 | Hubble 메트릭 설정 변경이 DaemonSet 재시작 없이는 반영 안 됨 | 해결 |
 | TS-041 | 4 | 에이전트 적용 후 카나리 지연 관문(p95 1초)을 2회 초과 → 자동 롤백, 3회차 통과 | 관찰 (기준 유지) |
-| TS-042 | 4 | 주문 트레이스가 Kafka 경계에서 끊김 (Outbox 릴레이가 새 루트 스팬) | **미해결** (개발 단계) |
+| TS-042 | 4 | 주문 트레이스가 Kafka 경계에서 끊김 (Outbox 릴레이가 새 루트 스팬) | 해결 (TS-065·111, 1,000/1,000 연결) |
 | TS-043 | 4 | Hubble 플로우 버퍼가 약 1분 만에 덮어써짐 | 우회 |
 | TS-044 | 4 | exemplar 라벨명·`increase()`·중복 record 린트 | 해결 |
 | TS-045 | 4 | Tempo OOM CrashLoop — 완료 보고 뒤에 발생, Gate 4 가 발견 | 해결 (2026-12-05 Gate 4 재검증 PASS) |
