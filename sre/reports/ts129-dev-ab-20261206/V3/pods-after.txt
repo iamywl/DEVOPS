@@ -1,0 +1,8 @@
+NAME                                        READY   STATUS    RESTARTS   AGE     IP            NODE     NOMINATED NODE   READINESS GATES
+catalog-search-service-74cd956d48-z6rbk     1/1     Running   0          4m23s   10.20.1.156   dev-w1   <none>           <none>
+edge-gateway-7dbdd96d8b-kmph6               2/2     Running   0          4m21s   10.20.1.253   dev-w1   <none>           <none>
+inventory-lock-service-7768494b8d-vhq6s     1/1     Running   0          43m     10.20.1.186   dev-w1   <none>           <none>
+notification-audit-worker-65764b79d-t5lxx   1/1     Running   0          42m     10.20.1.64    dev-w1   <none>           <none>
+order-payment-service-646496f9c6-nzmdc      1/1     Running   0          42m     10.20.1.133   dev-w1   <none>           <none>
+queue-service-5b9d94f598-lqqkc              1/1     Running   0          43m     10.20.1.212   dev-w1   <none>           <none>
+settlement-ledger-service-f6d7477bf-q8rvw   1/1     Running   0          43m     10.20.1.227   dev-w1   <none>           <none>

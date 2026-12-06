@@ -1,0 +1,10 @@
+usage_usec 66059110
+user_usec 59714153
+system_usec 6344957
+nice_usec 0
+core_sched.force_idle_usec 0
+nr_periods 943
+nr_throttled 57
+throttled_usec 1265917
+nr_bursts 0
+burst_usec 0

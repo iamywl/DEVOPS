@@ -1,0 +1,2 @@
+configmap/edge-gateway-nginx-d5tdd6dmgg patched
+30:    access_log off;

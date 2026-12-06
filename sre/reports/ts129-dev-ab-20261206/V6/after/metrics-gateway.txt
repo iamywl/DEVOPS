@@ -1,0 +1,14 @@
+http_server_requests_seconds_count{application="edge-gateway",error="none",exception="none",method="GET",outcome="SERVER_ERROR",status="503",uri="/fallback/{service}"} 7
+http_server_requests_seconds_sum{application="edge-gateway",error="none",exception="none",method="GET",outcome="SERVER_ERROR",status="503",uri="/fallback/{service}"} 0.322833807
+http_server_requests_seconds_count{application="edge-gateway",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/{*path}"} 48
+http_server_requests_seconds_sum{application="edge-gateway",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/health/{*path}"} 0.232180602
+http_server_requests_seconds_count{application="edge-gateway",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus"} 9
+http_server_requests_seconds_sum{application="edge-gateway",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/actuator/prometheus"} 0.118166874
+http_server_requests_seconds_count{application="edge-gateway",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN"} 90109
+http_server_requests_seconds_sum{application="edge-gateway",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="UNKNOWN"} 800.726118609
+http_server_requests_seconds_count{application="edge-gateway",error="none",exception="none",method="GET",outcome="UNKNOWN",status="200",uri="UNKNOWN"} 79
+http_server_requests_seconds_sum{application="edge-gateway",error="none",exception="none",method="GET",outcome="UNKNOWN",status="200",uri="UNKNOWN"} 0.526558364
+jvm_gc_pause_seconds_count{action="end of minor GC",application="edge-gateway",cause="G1 Evacuation Pause",gc="G1 Young Generation"} 142
+jvm_gc_pause_seconds_sum{action="end of minor GC",application="edge-gateway",cause="G1 Evacuation Pause",gc="G1 Young Generation"} 0.524
+process_cpu_time_ns_total{application="edge-gateway"} 1.2848E11
+process_cpu_usage{application="edge-gateway"} 0.25823045267489714

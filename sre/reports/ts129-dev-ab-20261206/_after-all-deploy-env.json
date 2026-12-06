@@ -1,0 +1,757 @@
+[
+  {
+    "c": [
+      {
+        "args": null,
+        "env": [
+          {
+            "name": "SPRING_PROFILES_ACTIVE",
+            "value": "k8s"
+          },
+          {
+            "name": "SERVER_PORT",
+            "value": "8080"
+          },
+          {
+            "name": "MANAGEMENT_SERVER_PORT",
+            "value": "8081"
+          },
+          {
+            "name": "OBJ_NAME",
+            "valueFrom": {
+              "fieldRef": {
+                "apiVersion": "v1",
+                "fieldPath": "metadata.labels['app.kubernetes.io/name']"
+              }
+            }
+          },
+          {
+            "name": "JVM_BASE_OPTS",
+            "valueFrom": {
+              "configMapKeyRef": {
+                "key": "JVM_BASE_OPTS",
+                "name": "app-jvm-24cfmh66kb"
+              }
+            }
+          },
+          {
+            "name": "JVM_AGENT_OPTS",
+            "valueFrom": {
+              "configMapKeyRef": {
+                "key": "JVM_AGENT_OPTS",
+                "name": "app-jvm-24cfmh66kb"
+              }
+            }
+          },
+          {
+            "name": "JAVA_TOOL_OPTIONS",
+            "value": "$(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)"
+          },
+          {
+            "name": "DB_WRITE_POOL_MAX",
+            "value": "2"
+          },
+          {
+            "name": "DB_READ_POOL_MAX",
+            "value": "6"
+          },
+          {
+            "name": "DB_URL",
+            "value": "jdbc:postgresql://pg-main-rw.data.svc:5432/catalog"
+          },
+          {
+            "name": "DB_READ_URL",
+            "value": "jdbc:postgresql://pg-main-ro.data.svc:5432/catalog"
+          },
+          {
+            "name": "DB_USERNAME",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "username",
+                "name": "pg-catalog-app"
+              }
+            }
+          },
+          {
+            "name": "DB_PASSWORD",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "password",
+                "name": "pg-catalog-app"
+              }
+            }
+          },
+          {
+            "name": "REDIS_SENTINEL_NODES",
+            "value": "redis-sentinel.data.svc:26379"
+          },
+          {
+            "name": "REDIS_SENTINEL_MASTER",
+            "value": "mymaster"
+          },
+          {
+            "name": "REDIS_PASSWORD",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "password",
+                "name": "redis-auth"
+              }
+            }
+          }
+        ],
+        "image": "192.168.67.28:30500/ticketing/catalog-search-service:0.2.7",
+        "name": "catalog-search-service",
+        "resources": {
+          "limits": {
+            "cpu": "1",
+            "memory": "1Gi"
+          },
+          "requests": {
+            "cpu": "150m",
+            "memory": "512Mi"
+          }
+        }
+      }
+    ],
+    "n": "catalog-search-service"
+  },
+  {
+    "c": [
+      {
+        "args": null,
+        "env": [
+          {
+            "name": "SPRING_PROFILES_ACTIVE",
+            "value": "k8s"
+          },
+          {
+            "name": "SERVER_PORT",
+            "value": "8081"
+          },
+          {
+            "name": "MANAGEMENT_SERVER_PORT",
+            "value": "9090"
+          },
+          {
+            "name": "OBJ_NAME",
+            "valueFrom": {
+              "fieldRef": {
+                "apiVersion": "v1",
+                "fieldPath": "metadata.labels['app.kubernetes.io/name']"
+              }
+            }
+          },
+          {
+            "name": "JVM_BASE_OPTS",
+            "valueFrom": {
+              "configMapKeyRef": {
+                "key": "JVM_BASE_OPTS",
+                "name": "app-jvm-24cfmh66kb"
+              }
+            }
+          },
+          {
+            "name": "JVM_AGENT_OPTS",
+            "valueFrom": {
+              "configMapKeyRef": {
+                "key": "JVM_AGENT_OPTS",
+                "name": "app-jvm-24cfmh66kb"
+              }
+            }
+          },
+          {
+            "name": "JAVA_TOOL_OPTIONS",
+            "value": "$(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)"
+          },
+          {
+            "name": "REDIS_SENTINEL_NODES",
+            "value": "redis-sentinel.data.svc:26379"
+          },
+          {
+            "name": "REDIS_SENTINEL_MASTER",
+            "value": "mymaster"
+          },
+          {
+            "name": "REDIS_PASSWORD",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "password",
+                "name": "redis-auth"
+              }
+            }
+          },
+          {
+            "name": "ADMISSION_HMAC_SECRET",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "secret",
+                "name": "queue-admission-hmac"
+              }
+            }
+          },
+          {
+            "name": "CATALOG_URI",
+            "value": "http://catalog-search-service:8080"
+          },
+          {
+            "name": "QUEUE_URI",
+            "value": "http://queue-service:8080"
+          },
+          {
+            "name": "ORDER_URI",
+            "value": "http://order-payment-service:8080"
+          },
+          {
+            "name": "LEDGER_URI",
+            "value": "http://settlement-ledger-service:8080"
+          }
+        ],
+        "image": "192.168.67.28:30500/ticketing/edge-gateway:0.2.7",
+        "name": "edge-gateway",
+        "resources": {
+          "limits": {
+            "cpu": "1",
+            "memory": "768Mi"
+          },
+          "requests": {
+            "cpu": "150m",
+            "memory": "512Mi"
+          }
+        }
+      },
+      {
+        "args": [
+          "nginx",
+          "-g",
+          "daemon off;"
+        ],
+        "env": null,
+        "image": "192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1",
+        "name": "nginx",
+        "resources": {
+          "limits": {
+            "cpu": "500m",
+            "memory": "128Mi"
+          },
+          "requests": {
+            "cpu": "100m",
+            "memory": "64Mi"
+          }
+        }
+      }
+    ],
+    "n": "edge-gateway"
+  },
+  {
+    "c": [
+      {
+        "args": null,
+        "env": [
+          {
+            "name": "SPRING_PROFILES_ACTIVE",
+            "value": "k8s"
+          },
+          {
+            "name": "SERVER_PORT",
+            "value": "8080"
+          },
+          {
+            "name": "MANAGEMENT_SERVER_PORT",
+            "value": "8081"
+          },
+          {
+            "name": "OBJ_NAME",
+            "valueFrom": {
+              "fieldRef": {
+                "apiVersion": "v1",
+                "fieldPath": "metadata.labels['app.kubernetes.io/name']"
+              }
+            }
+          },
+          {
+            "name": "JVM_BASE_OPTS",
+            "valueFrom": {
+              "configMapKeyRef": {
+                "key": "JVM_BASE_OPTS",
+                "name": "app-jvm-24cfmh66kb"
+              }
+            }
+          },
+          {
+            "name": "JVM_AGENT_OPTS",
+            "valueFrom": {
+              "configMapKeyRef": {
+                "key": "JVM_AGENT_OPTS",
+                "name": "app-jvm-24cfmh66kb"
+              }
+            }
+          },
+          {
+            "name": "JAVA_TOOL_OPTIONS",
+            "value": "$(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)"
+          },
+          {
+            "name": "DB_POOL_MAX",
+            "value": "7"
+          },
+          {
+            "name": "DB_POOL_MIN_IDLE",
+            "value": "2"
+          },
+          {
+            "name": "DB_URL",
+            "value": "jdbc:postgresql://pg-main-rw.data.svc:5432/inventory"
+          },
+          {
+            "name": "DB_USERNAME",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "username",
+                "name": "pg-inventory-app"
+              }
+            }
+          },
+          {
+            "name": "DB_PASSWORD",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "password",
+                "name": "pg-inventory-app"
+              }
+            }
+          },
+          {
+            "name": "REDIS_SENTINEL_NODES",
+            "value": "redis-sentinel.data.svc:26379"
+          },
+          {
+            "name": "REDIS_SENTINEL_MASTER",
+            "value": "mymaster"
+          },
+          {
+            "name": "REDIS_PASSWORD",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "password",
+                "name": "redis-auth"
+              }
+            }
+          },
+          {
+            "name": "KAFKA_BOOTSTRAP_SERVERS",
+            "value": "kafka-main-kafka-bootstrap.data.svc:9092"
+          }
+        ],
+        "image": "192.168.67.28:30500/ticketing/inventory-lock-service:0.2.7",
+        "name": "inventory-lock-service",
+        "resources": {
+          "limits": {
+            "cpu": "1",
+            "memory": "1Gi"
+          },
+          "requests": {
+            "cpu": "150m",
+            "memory": "512Mi"
+          }
+        }
+      }
+    ],
+    "n": "inventory-lock-service"
+  },
+  {
+    "c": [
+      {
+        "args": null,
+        "env": [
+          {
+            "name": "SPRING_PROFILES_ACTIVE",
+            "value": "k8s"
+          },
+          {
+            "name": "KAFKA_DLQ_ONLY_TOPICS",
+            "value": "order.created,inventory.released"
+          },
+          {
+            "name": "SERVER_PORT",
+            "value": "8080"
+          },
+          {
+            "name": "MANAGEMENT_SERVER_PORT",
+            "value": "8081"
+          },
+          {
+            "name": "OBJ_NAME",
+            "valueFrom": {
+              "fieldRef": {
+                "apiVersion": "v1",
+                "fieldPath": "metadata.labels['app.kubernetes.io/name']"
+              }
+            }
+          },
+          {
+            "name": "JVM_BASE_OPTS",
+            "valueFrom": {
+              "configMapKeyRef": {
+                "key": "JVM_BASE_OPTS",
+                "name": "app-jvm-24cfmh66kb"
+              }
+            }
+          },
+          {
+            "name": "JVM_AGENT_OPTS",
+            "valueFrom": {
+              "configMapKeyRef": {
+                "key": "JVM_AGENT_OPTS",
+                "name": "app-jvm-24cfmh66kb"
+              }
+            }
+          },
+          {
+            "name": "JAVA_TOOL_OPTIONS",
+            "value": "$(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)"
+          },
+          {
+            "name": "DB_POOL_MAX",
+            "value": "4"
+          },
+          {
+            "name": "DB_URL",
+            "value": "jdbc:postgresql://pg-main-rw.data.svc:5432/audit"
+          },
+          {
+            "name": "DB_USERNAME",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "username",
+                "name": "pg-audit-app"
+              }
+            }
+          },
+          {
+            "name": "DB_PASSWORD",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "password",
+                "name": "pg-audit-app"
+              }
+            }
+          },
+          {
+            "name": "KAFKA_BOOTSTRAP_SERVERS",
+            "value": "kafka-main-kafka-bootstrap.data.svc:9092"
+          }
+        ],
+        "image": "192.168.67.28:30500/ticketing/notification-audit-worker:0.2.7",
+        "name": "notification-audit-worker",
+        "resources": {
+          "limits": {
+            "cpu": "1",
+            "memory": "768Mi"
+          },
+          "requests": {
+            "cpu": "200m",
+            "memory": "384Mi"
+          }
+        }
+      }
+    ],
+    "n": "notification-audit-worker"
+  },
+  {
+    "c": [
+      {
+        "args": null,
+        "env": [
+          {
+            "name": "SPRING_PROFILES_ACTIVE",
+            "value": "k8s"
+          },
+          {
+            "name": "SERVER_PORT",
+            "value": "8080"
+          },
+          {
+            "name": "MANAGEMENT_SERVER_PORT",
+            "value": "8081"
+          },
+          {
+            "name": "OBJ_NAME",
+            "valueFrom": {
+              "fieldRef": {
+                "apiVersion": "v1",
+                "fieldPath": "metadata.labels['app.kubernetes.io/name']"
+              }
+            }
+          },
+          {
+            "name": "JVM_BASE_OPTS",
+            "valueFrom": {
+              "configMapKeyRef": {
+                "key": "JVM_BASE_OPTS",
+                "name": "app-jvm-24cfmh66kb"
+              }
+            }
+          },
+          {
+            "name": "JVM_AGENT_OPTS",
+            "valueFrom": {
+              "configMapKeyRef": {
+                "key": "JVM_AGENT_OPTS",
+                "name": "app-jvm-24cfmh66kb"
+              }
+            }
+          },
+          {
+            "name": "JAVA_TOOL_OPTIONS",
+            "value": "$(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)"
+          },
+          {
+            "name": "DB_POOL_MAX",
+            "value": "6"
+          },
+          {
+            "name": "DB_POOL_MIN_IDLE",
+            "value": "1"
+          },
+          {
+            "name": "DB_URL",
+            "value": "jdbc:postgresql://pg-main-rw.data.svc:5432/orders"
+          },
+          {
+            "name": "DB_USERNAME",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "username",
+                "name": "pg-orders-app"
+              }
+            }
+          },
+          {
+            "name": "DB_PASSWORD",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "password",
+                "name": "pg-orders-app"
+              }
+            }
+          },
+          {
+            "name": "KAFKA_BOOTSTRAP_SERVERS",
+            "value": "kafka-main-kafka-bootstrap.data.svc:9092"
+          },
+          {
+            "name": "INVENTORY_BASE_URL",
+            "value": "http://inventory-lock-service:8080"
+          }
+        ],
+        "image": "192.168.67.28:30500/ticketing/order-payment-service:0.2.7",
+        "name": "order-payment-service",
+        "resources": {
+          "limits": {
+            "cpu": "1",
+            "memory": "1Gi"
+          },
+          "requests": {
+            "cpu": "150m",
+            "memory": "512Mi"
+          }
+        }
+      }
+    ],
+    "n": "order-payment-service"
+  },
+  {
+    "c": [
+      {
+        "args": null,
+        "env": [
+          {
+            "name": "SPRING_PROFILES_ACTIVE",
+            "value": "k8s"
+          },
+          {
+            "name": "SERVER_PORT",
+            "value": "8080"
+          },
+          {
+            "name": "MANAGEMENT_SERVER_PORT",
+            "value": "8081"
+          },
+          {
+            "name": "OBJ_NAME",
+            "valueFrom": {
+              "fieldRef": {
+                "apiVersion": "v1",
+                "fieldPath": "metadata.labels['app.kubernetes.io/name']"
+              }
+            }
+          },
+          {
+            "name": "JVM_BASE_OPTS",
+            "valueFrom": {
+              "configMapKeyRef": {
+                "key": "JVM_BASE_OPTS",
+                "name": "app-jvm-24cfmh66kb"
+              }
+            }
+          },
+          {
+            "name": "JVM_AGENT_OPTS",
+            "valueFrom": {
+              "configMapKeyRef": {
+                "key": "JVM_AGENT_OPTS",
+                "name": "app-jvm-24cfmh66kb"
+              }
+            }
+          },
+          {
+            "name": "JAVA_TOOL_OPTIONS",
+            "value": "$(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)"
+          },
+          {
+            "name": "REDIS_SENTINEL_NODES",
+            "value": "redis-sentinel.data.svc:26379"
+          },
+          {
+            "name": "REDIS_SENTINEL_MASTER",
+            "value": "mymaster"
+          },
+          {
+            "name": "REDIS_PASSWORD",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "password",
+                "name": "redis-auth"
+              }
+            }
+          },
+          {
+            "name": "ADMISSION_HMAC_SECRET",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "secret",
+                "name": "queue-admission-hmac"
+              }
+            }
+          }
+        ],
+        "image": "192.168.67.28:30500/ticketing/queue-service:0.2.7",
+        "name": "queue-service",
+        "resources": {
+          "limits": {
+            "cpu": "1",
+            "memory": "1Gi"
+          },
+          "requests": {
+            "cpu": "150m",
+            "memory": "512Mi"
+          }
+        }
+      }
+    ],
+    "n": "queue-service"
+  },
+  {
+    "c": [
+      {
+        "args": null,
+        "env": [
+          {
+            "name": "SPRING_PROFILES_ACTIVE",
+            "value": "k8s"
+          },
+          {
+            "name": "SERVER_PORT",
+            "value": "8080"
+          },
+          {
+            "name": "MANAGEMENT_SERVER_PORT",
+            "value": "8081"
+          },
+          {
+            "name": "OBJ_NAME",
+            "valueFrom": {
+              "fieldRef": {
+                "apiVersion": "v1",
+                "fieldPath": "metadata.labels['app.kubernetes.io/name']"
+              }
+            }
+          },
+          {
+            "name": "JVM_BASE_OPTS",
+            "valueFrom": {
+              "configMapKeyRef": {
+                "key": "JVM_BASE_OPTS",
+                "name": "app-jvm-24cfmh66kb"
+              }
+            }
+          },
+          {
+            "name": "JVM_AGENT_OPTS",
+            "valueFrom": {
+              "configMapKeyRef": {
+                "key": "JVM_AGENT_OPTS",
+                "name": "app-jvm-24cfmh66kb"
+              }
+            }
+          },
+          {
+            "name": "JAVA_TOOL_OPTIONS",
+            "value": "$(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)"
+          },
+          {
+            "name": "DB_POOL_MAX",
+            "value": "5"
+          },
+          {
+            "name": "DB_READ_POOL_MAX",
+            "value": "3"
+          },
+          {
+            "name": "DB_URL",
+            "value": "jdbc:postgresql://pg-main-rw.data.svc:5432/ledger"
+          },
+          {
+            "name": "DB_READ_URL",
+            "value": "jdbc:postgresql://pg-main-ro.data.svc:5432/ledger"
+          },
+          {
+            "name": "DB_USERNAME",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "username",
+                "name": "pg-ledger-app"
+              }
+            }
+          },
+          {
+            "name": "DB_PASSWORD",
+            "valueFrom": {
+              "secretKeyRef": {
+                "key": "password",
+                "name": "pg-ledger-app"
+              }
+            }
+          },
+          {
+            "name": "KAFKA_BOOTSTRAP_SERVERS",
+            "value": "kafka-main-kafka-bootstrap.data.svc:9092"
+          }
+        ],
+        "image": "192.168.67.28:30500/ticketing/settlement-ledger-service:0.2.7",
+        "name": "settlement-ledger-service",
+        "resources": {
+          "limits": {
+            "cpu": "1",
+            "memory": "768Mi"
+          },
+          "requests": {
+            "cpu": "200m",
+            "memory": "384Mi"
+          }
+        }
+      }
+    ],
+    "n": "settlement-ledger-service"
+  }
+]

@@ -1,0 +1,5 @@
+namespace/loadgen created
+resourcequota/loadgen created
+ciliumnetworkpolicy.cilium.io/loadgen-default-deny created
+ciliumnetworkpolicy.cilium.io/loadgen-k6 created
+ciliumnetworkpolicy.cilium.io/edge-gateway-from-loadgen created

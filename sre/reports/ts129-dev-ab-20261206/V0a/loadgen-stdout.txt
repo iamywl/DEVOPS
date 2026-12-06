@@ -1,0 +1,38 @@
+== loadgen plan
+  cluster    dev      image 192.168.67.28:30500/loadgen/k6:1.5.0
+  script     01-read-spike.js       pods 7 (Indexed Job, 파드마다 소스 IP 1개)   RUN_BASE 20261206T111658
+  대상       http://edge-gateway.ticketing.svc.cluster.local:8080  (ClusterIP 직접 — NodePort SNAT 을 거치지 않아 소스 IP 가 파드 IP 로 보존된다; 검증은 'loadgen.sh ips')
+  파드당 환경변수:
+    PEAK_RPS: 전체 500 -> 파드당 72 (파드 7 개 합계 최대 504)
+    START_RPS: 전체 500 -> 파드당 72 (파드 7 개 합계 최대 504)
+    공통:  WARM_S=60 RAMP_S=1 HOLD_S=120 DOWN_S=1 DETAIL_PCT=0
+  파드당 상한 80 RPS  최대 파드당 RPS(계획) 72
+  파드 리소스 requests cpu 50m mem 64Mi / limits cpu 300m mem 256Mi   배치 edge-gateway/catalog-search 파드가 없는 노드 선호(강제 아님)
+  재고 적재  0 (03 만 의미)    시작 동기화 +40s
+  산출       /Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261206T111658-loadgen-01
+  단계       apply -k sre/k8s/loadgen -> ConfigMap -> [재고] -> collect-snapshot(+loadgen top) -> Job -> 로그 수거 -> aggregate
+namespace/loadgen unchanged
+resourcequota/loadgen unchanged
+ciliumnetworkpolicy.cilium.io/loadgen-default-deny unchanged
+ciliumnetworkpolicy.cilium.io/loadgen-k6 unchanged
+ciliumnetworkpolicy.cilium.io/edge-gateway-from-loadgen unchanged
+11:16:59 job k6-20261206t111658 apply (START_AT=1796523458, +40s)
+job.batch/k6-20261206t111658 condition met
+== loadgen aggregate  (/Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261206T111658-loadgen-01)
+파드 7 (summary 수거 7), 서로 다른 소스 IP 7, 시작 시각 편차 0s
+합계: 요청 91728  200(조회) 91675  429 0 (0.00%)  5xx/503 46 (0.05%)  기타/neterr 0  dropped_iterations 0
+합산 RPS(시험 전체 평균, 램프·다운 포함) 501.9  (가장 긴 파드 182.8s 기준)
+p95(ms) 파드별 min/median/max = 8.2 / 9.0 / 9.2 ; 요청수 가중 평균(근사, 진짜 합산 분포 아님) 8.8
+p95_list(ms) 파드별 min/median/max = 8.2 / 9.0 / 9.2 ; 요청수 가중 평균(근사, 진짜 합산 분포 아님) 8.8
+p99(ms) 파드별 min/median/max = 597.9 / 602.3 / 613.1 ; 요청수 가중 평균(근사, 진짜 합산 분포 아님) 603.3
+p99_list(ms) 파드별 min/median/max = 597.9 / 602.3 / 613.2 ; 요청수 가중 평균(근사, 진짜 합산 분포 아님) 603.3
+
+idx	pod	ip	node	reqs	rps	429	429%	5xx	p95_ms	p95_list_ms	dropped	cpu_avg_m	cpu_max_m	k6_exit
+0	1658-0-6sv6v	10.20.1.254	dev-w1	13104	72.0	0	0.00	10	9.0	9.0	0	-	-	99
+1	1658-1-87kn4	10.20.1.244	dev-w1	13104	71.7	0	0.00	9	8.2	8.2	0	-	-	99
+2	1658-2-dcsr7	10.20.1.107	dev-w1	13104	72.0	0	0.00	3	8.3	8.2	0	-	-	99
+3	1658-3-xkrxb	10.20.1.222	dev-w1	13104	71.7	0	0.00	6	9.2	9.2	0	-	-	99
+4	1658-4-97rlk	10.20.1.243	dev-w1	13104	71.8	0	0.00	8	9.2	9.2	0	-	-	99
+5	1658-5-5pl9p	10.20.1.151	dev-w1	13104	71.7	0	0.00	6	9.0	9.0	0	-	-	99
+6	1658-6-st5wf	10.20.1.117	dev-w1	13104	71.7	0	0.00	4	8.8	8.7	0	-	-	99
+11:20:49 done: /Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261206T111658-loadgen-01 (Job 은 ttl 1h 후 자동 삭제; 즉시 정리: loadgen.sh clean --cluster dev)

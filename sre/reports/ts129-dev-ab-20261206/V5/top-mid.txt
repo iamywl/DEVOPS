@@ -1,0 +1,12 @@
+POD                                         NAME                        CPU(cores)   MEMORY(bytes)   
+catalog-search-service-59b8775757-cckgz     catalog-search-service      180m         432Mi           
+edge-gateway-79f6df4c99-4nvcz               edge-gateway                483m         508Mi           
+edge-gateway-79f6df4c99-4nvcz               nginx                       77m          21Mi            
+inventory-lock-service-7768494b8d-vhq6s     inventory-lock-service      18m          340Mi           
+notification-audit-worker-65764b79d-t5lxx   notification-audit-worker   9m           235Mi           
+order-payment-service-646496f9c6-nzmdc      order-payment-service       4m           241Mi           
+queue-service-5b9d94f598-lqqkc              queue-service               3m           230Mi           
+settlement-ledger-service-f6d7477bf-q8rvw   settlement-ledger-service   12m          270Mi           
+NAME     CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+dev-cp   125m         6%       1430Mi          51%         
+dev-w1   1442m        36%      6427Mi          65%         

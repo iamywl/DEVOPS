@@ -1,0 +1,5 @@
+hit=252409
+miss=16
+l1=245217
+pods=catalog-search-service-64ffd974f9-4887r,catalog-search-service-64ffd974f9-ltn84,catalog-search-service-64ffd974f9-plp5t,catalog-search-service-64ffd974f9-s66dm,catalog-search-service-64ffd974f9-vxnch
+ts_ms=1796523140752

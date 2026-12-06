@@ -45,8 +45,10 @@ configMapGenerator:
 patches:
 - target: {kind: HorizontalPodAutoscaler, name: edge-gateway}
   patch: |-
-    - {op: replace, path: /spec/minReplicas, value: 3}
+    # TS-129: 램프 시작 용량 공백 — min 3→4, scaleUp 은 15초마다 최대 4파드 (기존 30초마다 100% 와 함께, 큰 쪽 적용)
+    - {op: replace, path: /spec/minReplicas, value: 4}
     - {op: replace, path: /spec/maxReplicas, value: 8}
+    - {op: add, path: /spec/behavior/scaleUp/policies/-, value: {type: Pods, value: 4, periodSeconds: 15}}
 # TS-124: 768Mi 에서 MaxRAMPercentage=75(힙 576Mi) + javaagent 2개 + Netty direct → cgroup OOMKilled, CPU limit 1 포화.
 # 게이트웨이만 힙 비율을 낮추고 direct 상한을 두며 limit 을 올린다 (공유 app-jvm 은 그대로).
 # 0.2.7 부터 이미지가 튜닝 플래그를 JDK_JAVA_OPTIONS 에 두지 않으므로(TS-126) JVM_BASE_OPTS 만으로 적용된다.
@@ -61,6 +63,15 @@ patches:
           containers:
           - name: edge-gateway
             env:
+            # TS-129 (dev A/B): 에이전트 2개가 요청당 CPU 의 26~41%, catalog 에서는 대부분 Scouter. 엣지·읽기 경로(gateway, catalog)는 OTel 만 남긴다.
+            - name: JVM_AGENT_OPTS
+              valueFrom: null
+              value: "-javaagent:/opt/agents/opentelemetry-javaagent.jar"
+            # TS-129: 풀 연결 수명 제한 — 새 catalog 파드로 연결이 재분배되게 한다 (기본값은 무제한)
+            - name: SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_HTTPCLIENT_POOL_MAX_LIFE_TIME
+              value: "60s"
+            - name: SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_HTTPCLIENT_POOL_MAX_IDLE_TIME
+              value: "20s"
             - name: JVM_BASE_OPTS
               valueFrom: null
               value: "-XX:MaxRAMPercentage=55 -XX:MaxDirectMemorySize=128m -XX:ReservedCodeCacheSize=96m -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp"
@@ -114,7 +125,27 @@ patches:
               labelSelector: {matchLabels: {app.kubernetes.io/name: queue-service}}
 - target: {kind: HorizontalPodAutoscaler, name: catalog-search-service}
   patch: |-
-    - {op: replace, path: /spec/minReplicas, value: 3}
+    # TS-129: min 3→4, requests 250m→500m 에 맞춰 목표 70%→50% (파드당 250m 에서 확장), scaleUp 가속
+    - {op: replace, path: /spec/minReplicas, value: 4}
+    - {op: replace, path: /spec/metrics/0/resource/target/averageUtilization, value: 50}
+    - {op: add, path: /spec/behavior/scaleUp/policies/-, value: {type: Pods, value: 4, periodSeconds: 15}}
+- target: {kind: Deployment, name: catalog-search-service}
+  patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata: {name: catalog-search-service}
+    spec:
+      template:
+        spec:
+          containers:
+          - name: catalog-search-service
+            env:
+            - name: JVM_AGENT_OPTS      # TS-129: OTel 만 (Scouter 제외)
+              valueFrom: null
+              value: "-javaagent:/opt/agents/opentelemetry-javaagent.jar"
+            resources:
+              requests: {cpu: 500m, memory: 512Mi}
+              limits: {cpu: "1", memory: 1Gi}
 - target: {kind: PodDisruptionBudget, name: catalog-search-service}
   patch: |-
     - {op: replace, path: /spec/minAvailable, value: 2}

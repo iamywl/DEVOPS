@@ -1,0 +1,37 @@
+LAST SEEN   TYPE     REASON             OBJECT                           MESSAGE
+3m51s       Normal   SuccessfulCreate   job/k6-20261206t111219           Created pod: k6-20261206t111219-0-l7krt
+3m50s       Normal   SuccessfulCreate   job/k6-20261206t111219           Created pod: k6-20261206t111219-3-6t6x4
+3m50s       Normal   Scheduled          pod/k6-20261206t111219-2-qkdgg   Successfully assigned loadgen/k6-20261206t111219-2-qkdgg to dev-w1
+3m50s       Normal   SuccessfulCreate   job/k6-20261206t111219           Created pod: k6-20261206t111219-4-q4grw
+3m50s       Normal   Scheduled          pod/k6-20261206t111219-1-bgztt   Successfully assigned loadgen/k6-20261206t111219-1-bgztt to dev-w1
+3m50s       Normal   SuccessfulCreate   job/k6-20261206t111219           Created pod: k6-20261206t111219-5-lv78b
+3m50s       Normal   Scheduled          pod/k6-20261206t111219-4-q4grw   Successfully assigned loadgen/k6-20261206t111219-4-q4grw to dev-w1
+3m50s       Normal   SuccessfulCreate   job/k6-20261206t111219           Created pod: k6-20261206t111219-1-bgztt
+3m50s       Normal   SuccessfulCreate   job/k6-20261206t111219           Created pod: k6-20261206t111219-6-sdltq
+3m50s       Normal   SuccessfulCreate   job/k6-20261206t111219           Created pod: k6-20261206t111219-2-qkdgg
+3m50s       Normal   Scheduled          pod/k6-20261206t111219-0-l7krt   Successfully assigned loadgen/k6-20261206t111219-0-l7krt to dev-w1
+3m50s       Normal   Scheduled          pod/k6-20261206t111219-6-sdltq   Successfully assigned loadgen/k6-20261206t111219-6-sdltq to dev-w1
+3m50s       Normal   Scheduled          pod/k6-20261206t111219-3-6t6x4   Successfully assigned loadgen/k6-20261206t111219-3-6t6x4 to dev-w1
+3m50s       Normal   Scheduled          pod/k6-20261206t111219-5-lv78b   Successfully assigned loadgen/k6-20261206t111219-5-lv78b to dev-w1
+3m49s       Normal   Pulled             pod/k6-20261206t111219-0-l7krt   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+3m48s       Normal   Created            pod/k6-20261206t111219-4-q4grw   Container created
+3m48s       Normal   Created            pod/k6-20261206t111219-6-sdltq   Container created
+3m48s       Normal   Pulled             pod/k6-20261206t111219-4-q4grw   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+3m48s       Normal   Created            pod/k6-20261206t111219-3-6t6x4   Container created
+3m48s       Normal   Started            pod/k6-20261206t111219-4-q4grw   Container started
+3m48s       Normal   Pulled             pod/k6-20261206t111219-3-6t6x4   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+3m48s       Normal   Pulled             pod/k6-20261206t111219-5-lv78b   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+3m48s       Normal   Created            pod/k6-20261206t111219-5-lv78b   Container created
+3m48s       Normal   Started            pod/k6-20261206t111219-5-lv78b   Container started
+3m48s       Normal   Started            pod/k6-20261206t111219-2-qkdgg   Container started
+3m48s       Normal   Pulled             pod/k6-20261206t111219-6-sdltq   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+3m48s       Normal   Started            pod/k6-20261206t111219-3-6t6x4   Container started
+3m48s       Normal   Started            pod/k6-20261206t111219-6-sdltq   Container started
+3m48s       Normal   Created            pod/k6-20261206t111219-2-qkdgg   Container created
+3m48s       Normal   Pulled             pod/k6-20261206t111219-2-qkdgg   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+3m48s       Normal   Started            pod/k6-20261206t111219-1-bgztt   Container started
+3m48s       Normal   Created            pod/k6-20261206t111219-1-bgztt   Container created
+3m48s       Normal   Pulled             pod/k6-20261206t111219-1-bgztt   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+3m48s       Normal   Started            pod/k6-20261206t111219-0-l7krt   Container started
+3m48s       Normal   Created            pod/k6-20261206t111219-0-l7krt   Container created
+6s          Normal   Completed          job/k6-20261206t111219           Job completed
