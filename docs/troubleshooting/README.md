@@ -75,9 +75,14 @@
 | TS-065 | dev | Outbox 릴레이가 원 요청의 trace 를 복원하지 않아 Kafka 경계에서 trace 가 끊김(TS-042) | 높음 | 코드 수정+실 Kafka 통합 테스트, 클러스터 Tempo 재확인 전 |
 | TS-066 | dev | Spring Framework 6.2.19 CRITICAL 2건 → Spring Boot 4.0.10 / Framework 7.0.11 마이그레이션 | 높음 | 빌드·테스트 green, 이미지 Trivy 재스캔 전 |
 | TS-070 | infra | DB 롤 연결 한도(40) < Σ(풀×최대 파드)(재고 160·주문 240) — 풀 env·롤 한도 정합 (TS-060 의 인프라 몫) | 높음 | 해결(적용·실측; 부하 재측정 전) |
-| TS-121 | infra | prod 쓰기 병목(order Hikari 풀 6): `max_connections` 200→300 · 풀 6→15 로 연결 예산 재정합 | 높음 | 적용·실측(부하 재측정 전) |
+| TS-121 | infra | prod 쓰기 병목(order Hikari 풀 6): `max_connections` 200→300 · 풀 6→15 로 연결 예산 재정합 | 높음 | 적용·재측정 완료 — 풀 15 에서도 49.3 TPS(호스트)/87.2 TPS(분산), 다음 병목 PG 커밋(TS-125) |
 | TS-122 | infra | verify.sh Kafka 왕복 프로브가 `order.paid` 에 비-envelope 마커를 넣어 `order.paid.dlq` 를 오염 | 중간 | dev 적용·실측 (prod 미적용) |
-| TS-123 | infra | Redis `min-replicas-to-write 1` 매니페스트화 · dev 실측: 복제본 0 이면 NOREPLICAS, 앱은 500 으로 노출 | 높음 | dev 적용·실측 (prod 미적용, 앱 위험 보고) |
+| TS-123 | infra | Redis `min-replicas-to-write 1` 매니페스트화 · dev 실측: 복제본 0 이면 NOREPLICAS, 앱은 500 으로 노출 | 높음 | dev 실측 후 prod 적용(min-replicas 1/10, 앱 0.2.6 에서 503 으로 매핑 — worklog §8) |
+| TS-124 | 5 | 읽기 한계는 edge-gateway: 2,000 RPS 503 37%·OOMKilled | 높음 | 해결(12-06 prod 적용·재측정: 503 37.28%→7.04%, OOM 0) |
+| TS-125 | 5 | 쓰기 병목은 PG 커밋 대기(WALWrite·SyncRep), 49/87 TPS | 높음 | 미해결 — 동기복제 유지 결정 |
+| TS-126 | 5 | 이미지 `JDK_JAVA_OPTIONS` 가 `JAVA_TOOL_OPTIONS` 힙 설정을 덮어씀(7개 서비스 공통) | 높음 | 게이트웨이만 해결, 나머지 6개는 이미지 재빌드 필요 |
+| TS-127 | 5 | (작업자 실수) 생성기 메모리 증설로 prod 워커 노드 OOM 13건·prod-w3 일시 NotReady | 높음 | 복구(verify·smoke PASS), 3,500 RPS 결과 없음 |
+| TS-128 | 5 | 읽기 다음 병목: catalog 파드당 약 800 rps 에서 CPU 1코어 포화, 신규 파드는 약 40초 동안 트래픽 거의 없음 | 높음 | 코드 수정·로컬 측정 진행 중, prod 미측정 |
 | TS-071 | infra | dev-w1 CPU requests 84% → 72% (dev overlay 서비스 requests 250m→150m) | 낮음 | 해결 |
 | TS-072 | infra | `verify.sh` Kafka 라운드트립을 오프셋 기반으로 교체(TS-056 해소) · prod 환경변수 변경이 catalog 카나리 p95 관문에서 1회 자동 중단(재시도로 통과) | 낮음 | 해결 |
 | TS-073 | infra | E2 카나리 자동 롤백 96.6~110.0s(목표 60s): 분석 측정 1회가 길고(실패 시 30~37s) 간격 10s — 임계값 불변·측정 병렬화·interval 5s·progressDeadline 180s | 높음 | 수정(렌더·로컬 스크립트 시험; **클러스터 재측정 전**) |
@@ -1590,3 +1595,32 @@ flowchart LR
 
 - 교훈: NS ResourceQuota 안에 들어간다고 노드에 여유가 있는 것은 아니다. 생성기 메모리를 늘리려면 파드 수를 줄이거나, 노드 할당 가능 메모리에서 기존 limit 합을 뺀 값으로 상한을 계산해야 한다. 3,500 RPS 는 이 환경(한 호스트에서 생성기와 서버가 메모리를 나눠 씀)에서 생성기 자원이 모자라 재지 않았다.
 - 원본: `sre/reports/01-read-spike-after-ts124/run-3500-INVALID-generator-oom.console`(1차), `run-3500.console`·`run-3500-INVALID-node-oom/`(2차).
+
+## TS-128 — 읽기 다음 병목: catalog 파드당 약 800 rps 에서 CPU 1코어 포화, 신규 파드는 약 40초 동안 트래픽을 거의 못 받음
+
+**결론**: TS-124/126 수정 뒤 2,000 RPS(v2)에서 남은 503 7.04% 의 원인은 catalog-search 계층이다. 캐시 적중률이 1.0 인데도 **파드 하나가 초당 약 800 요청에서 CPU 약 1코어**를 쓴다. 요청당 약 1ms 의 CPU 다. 또 HPA 가 늘린 파드는 생성 후 약 40초 동안 거의 요청을 받지 못했다. 원본 파드 3개 사이의 부하도 고르지 않았다.
+
+```mermaid
+flowchart LR
+  A["2,000 RPS"] --> B["gateway catalog bulkhead"]
+  B --> C["catalog 파드 3개<br/>최대 788 / 336 / 504 rps<br/>CPU 최대 797m (limit 1)"]
+  C -->|"CPU 166%/70%"| D["HPA 3→8"]
+  D --> E["신규 파드: 생성 후 약 40초 동안 0~17 rps<br/>(JVM 기동 + 워밍업 + 에이전트 2개)"]
+  C --> F["bulkhead 가용 0 → /fallback 503"]
+```
+
+구간별 파드 요청률(rps, `server-req.tsv` 의 `http_server_requests_seconds_count` 차분, 시험 시작 기준):
+
+| 경과 | 2gswb | 5qr8w | 7lx99 | 6hpw9 (신규) | g9rfw (신규) | tznmx (신규) |
+|---|---|---|---|---|---|---|
+| 121 s | 547 | 406 | 416 | — | — | — |
+| 140 s | 788 | 336 | 504 | 생성 | 생성 | 생성 |
+| 161 s | 792 | 296 | 452 | 0 | 0 | 0 |
+| 181 s | 803 | 502 | 541 | 1 | 1 | 17 |
+| 200 s | 634 | 632 | 437 | 62 | 65 | 165 |
+| 239 s | 331 | 400 | 357 | 236 | 179 | 338 |
+
+- 적중 경로 (`CacheAside.get` → `CatalogController`): Redis GET → `readTree`(엔트리 전체) → `readValue`(List 역직렬화) → Spring 이 응답을 다시 직렬화. 적중 요청마다 네트워크 왕복 1회와 JSON 변환 3회가 일어난다. 여기에 javaagent 2개(OTel·Scouter)의 요청당 계측 비용이 더해진다.
+- 기존 파드 간 불균형(788 vs 336)의 원인은 **확인하지 않았다**. 게이트웨이 → catalog ClusterIP 연결이 keep-alive 로 고정되는 것은 가설이다.
+- 조치(진행 중, 클러스터 정지 상태): 프로세스 내 L1 캐시를 두고 직렬화된 응답 바이트를 그대로 반환해 요청당 CPU 를 줄인다. 로컬 Docker `--cpus 1` 에서 전후 비교로 실측한다. prod 효과는 미측정이다.
+- 원본: `sre/reports/01-read-spike-after-ts124/run-2000rps-25pods-v2/snapshots/{server-req,top-pods,hpa,gateway-cb}.tsv`.
