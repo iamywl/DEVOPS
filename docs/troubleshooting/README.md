@@ -84,6 +84,7 @@
 | TS-127 | 5 | (작업자 실수) 생성기 메모리 증설로 prod 워커 노드 OOM 13건·prod-w3 일시 NotReady | 높음 | 복구(verify·smoke PASS), 3,500 RPS 결과 없음 |
 | TS-128 | 5 | 읽기 다음 병목: catalog 파드당 약 800 rps 에서 CPU 1코어 포화, 신규 파드는 약 40초 동안 트래픽 거의 없음 | 높음 | L1 캐시 구현·로컬 실측(약 2,500→6,000 RPS). prod 에서는 효과 없음 → TS-129 |
 | TS-129 | 5 | catalog L1(0.2.7) prod 효과 없음(응답 376 B, 가설 오류) → 서브에이전트 토론으로 CPU/요청 분해 실험 결정 | 높음 | 진행 중 — dev A/B |
+| TS-130 | 5 | (작업자 실수) 생성기 `--set` 옵션 누락 — 03 에서 prod-w2 노드 OOM 9건 재발, 01 재측정의 '같은 조건' 표기 부정확 | 높음 | 복구(verify·smoke PASS), 같은 옵션으로 재측정 중 |
 | TS-071 | infra | dev-w1 CPU requests 84% → 72% (dev overlay 서비스 requests 250m→150m) | 낮음 | 해결 |
 | TS-072 | infra | `verify.sh` Kafka 라운드트립을 오프셋 기반으로 교체(TS-056 해소) · prod 환경변수 변경이 catalog 카나리 p95 관문에서 1회 자동 중단(재시도로 통과) | 낮음 | 해결 |
 | TS-073 | infra | E2 카나리 자동 롤백 96.6~110.0s(목표 60s): 분석 측정 1회가 길고(실패 시 30~37s) 간격 10s — 임계값 불변·측정 병렬화·interval 5s·progressDeadline 180s | 높음 | 수정(렌더·로컬 스크립트 시험; **클러스터 재측정 전**) |
@@ -1665,3 +1666,26 @@ flowchart TD
 
 - 기록: `docs/reports/debates/ts129-{evidence,round1,round2-decision}.md`. 측정: `sre/reports/01-read-spike-0.2.7/`.
 - 진행 중: dev A/B (`sre/reports/ts129-dev-ab-20261206/`).
+
+## TS-130 — (작업자 실수) 분산 생성기를 12-05 기준 실행의 `--set` 옵션 없이 돌림: 03 에서 prod-w2 노드 OOM 9건 재발, 01 재측정들의 "같은 조건" 표기는 부정확
+
+**결론**: 메인 세션이 12-06 의 모든 `loadgen.sh run` 을 `--div` 만 주고 실행했다. 12-05 기준 실행은 `--set PRE_VUS=20 MAX_VUS=150`(01), 그리고 `STEP_S=120 COOL_S=300 MIX_ORDER_PCT=1 MIX_QUEUE_PCT=2 POOL=20`(03)을 함께 줬다. 옵션이 빠지면 k6 스크립트 기본값이 적용된다. 01 은 VU 200/2,000, 03 은 VU 300/3,000·주문 10%·STEP 90초다.
+
+```mermaid
+flowchart LR
+  A["--set 누락"] --> B["01: 파드당 VU 200 사전할당 / 상한 2,000<br/>(기준: 20 / 150)"]
+  A --> C["03: VU 300 / 3,000 · 주문 10% · POOL 100<br/>(기준: 20 / 150 · 1% · 20)"]
+  B --> D["서버가 느려지면 VU 가 쌓여 k6 메모리 급증<br/>→ TS-127 의 k6 OOM (가능성 높음, 재현 확인 안 함)"]
+  C --> E["12:58 prod-w2 SystemOOM 9건 (k6 8 · alloy 1)<br/>Job 실패 · 집계 0 · 2400초 대기"]
+```
+
+| 영향 | 내용 |
+|---|---|
+| 03 1차 (12:56) | **무효**. prod-w2 SystemOOM 9건, alloy-metrics OOMKilled 1회. 노드 NotReady 없음, data NS 재시작 없음. 사후 `verify.sh`·`smoke.sh` PASS |
+| 정합성 | 초과판매 0·중복결제 0·ledger diff 0.00. 다만 **I5f FAIL — `IN_PROGRESS` 로 남은 멱등키 6건**(40분 뒤에도 그대로). 요청이 중간에 끊기면 남는 known-limitations 4(정리 작업 없음)가 실제로 발생한 사례다 |
+| 01 재측정 (TS-124 v1·v2, 0.2.7, TS-129 a·b·c, 3,500) | 시간 구성(WARM 30·RAMP 60·HOLD 120)은 기본값이 같아 부하 곡선은 동일하다. VU 상한만 다르다. 기준 실행은 VU 150 에서 막혀 초과분을 `dropped_iterations` 로 버렸고(12-05: 17,772), 12-06 실행은 버리지 않고 서버에 그대로 보냈다. 12-06 쪽이 더 가혹한 조건이라 개선 폭이 부풀려지지는 않았다. 그래도 "같은 조건"이라는 표기는 틀렸다 → 같은 옵션으로 1회 재측정해 보강한다 |
+| TS-127 재해석 | 3,500 RPS 에서 k6 가 256Mi 를 넘긴 것은 VU 200/2,000 기본값 때문일 가능성이 높다. 12-06 12:43 의 3,500 RPS 는 서버가 빨라져 같은 기본값으로도 통과했다 |
+
+- 놓친 지점: `loadgen.sh plan` 출력의 `공통:` 줄이 비어 있었는데 확인하지 않고 실행했다. TS-127 뒤에도 "생성기 메모리 = VU 수" 라는 연결을 따져 보지 않았다.
+- 재발 방지: 실행 전 `plan` 의 `공통:` 줄을 기준 실행의 `manifest.json` `per_pod_env` 와 대조한다. Job 실패 감시(15초 주기)를 붙여 실패 시 즉시 중단한다(2400초 대기 제거).
+- 원본: `sre/reports/03-hpa-ts129/run1-INVALID-default-vus/`.

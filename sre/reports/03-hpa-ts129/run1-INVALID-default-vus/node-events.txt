@@ -1,0 +1,9 @@
+default        41m         Warning   SystemOOM              node/prod-w2                                        System OOM encountered, victim process: alloy, pid: 8826
+default        41m         Warning   SystemOOM              node/prod-w2                                        System OOM encountered, victim process: k6, pid: 251033
+default        41m         Warning   SystemOOM              node/prod-w2                                        System OOM encountered, victim process: k6, pid: 251094
+default        41m         Warning   SystemOOM              node/prod-w2                                        System OOM encountered, victim process: k6, pid: 251161
+default        41m         Warning   SystemOOM              node/prod-w2                                        System OOM encountered, victim process: k6, pid: 250976
+default        40m         Warning   SystemOOM              node/prod-w2                                        System OOM encountered, victim process: k6, pid: 251012
+default        40m         Warning   SystemOOM              node/prod-w2                                        System OOM encountered, victim process: k6, pid: 251211
+default        40m         Warning   SystemOOM              node/prod-w2                                        System OOM encountered, victim process: k6, pid: 251138
+default        40m         Warning   SystemOOM              node/prod-w2                                        System OOM encountered, victim process: k6, pid: 251106
