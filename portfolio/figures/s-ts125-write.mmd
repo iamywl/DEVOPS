@@ -1,0 +1,12 @@
+flowchart LR
+  A["order-payment<br/>Hikari 15 / 파드 · 활성 최대 70"] -->|"INSERT / UPDATE + COMMIT"| B["pg-main-2"]
+  B --> C["WAL 쓰기 대기<br/>LWLock/WALWrite 최대 71"]
+  B --> D["동기복제 ACK 대기 (ANY 1)<br/>IPC/SyncRep 최대 46"]
+  C --> E["커밋 직렬화<br/>87.2 TPS 부근"]
+  D --> E
+  E --> F["Hikari pending 최대 133<br/>→ 게이트웨이 orders bulkhead 소진<br/>→ 503 16,977"]
+  B -.- G["PG CPU 최대 1,123m / 2 core<br/>(CPU 는 여유)"]
+  style C fill:#fadbd8,stroke:#c0392b
+  style D fill:#fadbd8,stroke:#c0392b
+  style E fill:#fdebd0,stroke:#b9770e
+  style G fill:#d5f5e3,stroke:#1e8449

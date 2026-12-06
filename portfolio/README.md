@@ -976,6 +976,34 @@ flowchart LR
 | 서비스 코드 · 테스트 | [`services/README.md`](../services/README.md) |
 | 개념을 먼저 이해 | [`edudoc/README.md`](../edudoc/README.md) |
 
+### 7.1 슬라이드 덱 다시 만들기
+
+**결론**: 덱의 원본은 [`slides.md`](./slides.md) 한 개이고, HTML·PDF·PPTX 는 모두 여기서 만든다. 클러스터는 필요 없다. 수치를 바꾸려면 `slides.md` 만 고친 뒤 `portfolio/build.sh` 를 실행한다.
+
+```mermaid
+flowchart LR
+    S["slides.md (Marp)"] --> H["DEVOPS_Portfolio.html"]
+    S --> P["DEVOPS_Portfolio.pdf"]
+    S --> G["generate_ppt.py (python-pptx)"] --> X["DEVOPS_Portfolio.pptx"]
+    M["figures/s-*.mmd"] -->|"mmdc"| I["figures/s-*.png"] --> S
+    F["figures/fig-*.png · chart-*.png"] --> S
+```
+
+| 단계 | 명령 (저장소 루트에서) |
+|---|---|
+| 전체 | `portfolio/build.sh` |
+| HTML | `marp --html --allow-local-files portfolio/slides.md -o portfolio/DEVOPS_Portfolio.html </dev/null` |
+| PDF | `marp --html --allow-local-files --pdf portfolio/slides.md -o portfolio/DEVOPS_Portfolio.pdf </dev/null` |
+| PPTX | `python3 portfolio/generate_ppt.py` (`slides.md` 를 파싱해 같은 내용으로 생성) |
+| 슬라이드 전용 그림 | `figures/s-*.mmd` → `mmdc -b white -s 2` (기존 `fig-*` 는 `figures/render.sh`) |
+
+- 로컬 이미지가 있으므로 `--allow-local-files` 가 필요하다. HTML 은 이미지를 상대 경로로 참조하므로 `portfolio/` 안에서 열어야 한다.
+- `marp` 는 stdin 이 열려 있으면 멈춘 일이 있어 `</dev/null` 로 실행한다(이 세션에서 2분 넘게 응답 없음을 겪었다).
+- 쪽수 확인: `python3 -c "import pypdf;print(len(pypdf.PdfReader('portfolio/DEVOPS_Portfolio.pdf').pages))"` — 이 값이 `slides.md` 슬라이드 수(25)와 같아야 한다(macOS `mdls` 는 이 파일에서 `(null)` 을 돌려줬다).
+- `python-pptx` 는 이 호스트의 기본 `python3`(anaconda, 1.0.2)에 이미 설치돼 있어 venv 를 만들지 않았다. 없으면 `python3 -m venv portfolio/.venv && portfolio/.venv/bin/pip install python-pptx pillow` 후 `PY=portfolio/.venv/bin/python portfolio/build.sh` (`.venv/` 는 커밋하지 않는다).
+- 슬라이드 15 의 "catalog L1 결과 반영 예정 (TS-128)" 자리표시는 측정이 끝나면 수치와 출처로 교체한다.
+- **미확인**: PPTX 를 PowerPoint·Keynote 에서 열어 레이아웃(글자 넘침 등)을 눈으로 확인하지 못했다(LibreOffice 미설치). 정본은 PDF/HTML 이다.
+
 ---
 
 ## 부록 A. 문서 지도
