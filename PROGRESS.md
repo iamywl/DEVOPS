@@ -346,6 +346,8 @@ flowchart TD
 | TS-127 (신규, 작업자 실수) | 3,500 RPS 재측정 중 생성기 메모리 증설 → 워커 노드 SystemOOM 13건, prod-w3 일시 NotReady. 3,500 결과 없음. 사후 verify·smoke PASS | TS-127 |
 | 다음 병목 | catalog-search (HPA max 8, CPU 166%/70%, 게이트웨이 catalog bulkhead 가용 0) | v2 `hpa-after.txt`, `gateway-cb.tsv` |
 | Gate 5 목표 | 사용자 결정: **원래 목표 유지**(미달은 FAIL 로 기록) | 2026-12-05 세션 |
+| 쓰기 처리량 (TS-125) | 사용자 결정(12-06): **PG 동기복제(RPO 0) 유지, 대조 측정 안 함 — 49~87 TPS 를 FAIL 로 기록** | 2026-12-06 세션 |
+| 진행 방식 | 사용자 지시(12-06): **남은 실험을 끝까지 자율 진행**(결정이 꼭 필요한 것만 질문). 막히면 **관련 서브에이전트들에게 각자 안을 내게 하고 메인 세션이 서로의 안을 전달해 반론·합의(토론)시킨 뒤** 결론대로 개발한다(서브에이전트끼리는 직접 호출 불가 — CLAUDE.md §1). 토론 결과는 TS 기록에 남긴다 | 2026-12-06 세션 |
 | **Gate 5 재검증 (`gate-verifier`, 12-06)** | **FAIL** — 쓰기 49~87 TPS(목표 500+), 읽기 2,000 RPS 503 7.04%·p95 1,097 ms(목표 p95 < 50 ms), 3,500·5,000 유효 측정 없음, HPA 연쇄 부분 입증. PASS: 초과판매 0·중복결제 0·ledger diff 0.00, E4d partition1 I3 만료 후 0, MTTR(PG 20~23 s, WAS 5.6~8.2 s), 카나리 롤백 8.4~14.3 s. 문서와 원본 불일치 0건. 라이브: 게이트웨이 MaxHeapSize 591,396,864, verify·smoke PASS, chaos·loadgen 잔여물 없음 | gate-verifier 보고 |
 
 ## 4. 실측 트러블슈팅 로그 인덱스

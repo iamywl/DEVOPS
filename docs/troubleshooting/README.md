@@ -79,7 +79,7 @@
 | TS-122 | infra | verify.sh Kafka 왕복 프로브가 `order.paid` 에 비-envelope 마커를 넣어 `order.paid.dlq` 를 오염 | 중간 | dev 적용·실측 (prod 미적용) |
 | TS-123 | infra | Redis `min-replicas-to-write 1` 매니페스트화 · dev 실측: 복제본 0 이면 NOREPLICAS, 앱은 500 으로 노출 | 높음 | dev 실측 후 prod 적용(min-replicas 1/10, 앱 0.2.6 에서 503 으로 매핑 — worklog §8) |
 | TS-124 | 5 | 읽기 한계는 edge-gateway: 2,000 RPS 503 37%·OOMKilled | 높음 | 해결(12-06 prod 적용·재측정: 503 37.28%→7.04%, OOM 0) |
-| TS-125 | 5 | 쓰기 병목은 PG 커밋 대기(WALWrite·SyncRep), 49/87 TPS | 높음 | 미해결 — 동기복제 유지 결정 |
+| TS-125 | 5 | 쓰기 병목은 PG 커밋 대기(WALWrite·SyncRep), 49/87 TPS | 높음 | 미해결(종결) — 사용자 결정 12-06: 동기복제 유지, 대조 측정 안 함, FAIL 로 기록 |
 | TS-126 | 5 | 이미지 `JDK_JAVA_OPTIONS` 가 `JAVA_TOOL_OPTIONS` 힙 설정을 덮어씀(7개 서비스 공통) | 높음 | 게이트웨이만 해결, 나머지 6개는 이미지 재빌드 필요 |
 | TS-127 | 5 | (작업자 실수) 생성기 메모리 증설로 prod 워커 노드 OOM 13건·prod-w3 일시 NotReady | 높음 | 복구(verify·smoke PASS), 3,500 RPS 결과 없음 |
 | TS-128 | 5 | 읽기 다음 병목: catalog 파드당 약 800 rps 에서 CPU 1코어 포화, 신규 파드는 약 40초 동안 트래픽 거의 없음 | 높음 | 코드 수정·로컬 측정 진행 중, prod 미측정 |
