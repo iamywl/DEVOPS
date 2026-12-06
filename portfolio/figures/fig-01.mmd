@@ -1,24 +1,24 @@
 flowchart LR
     subgraph OK["실측으로 확인됨"]
         A1["테스트 150 (단위 52 + 통합 98) 실패 0<br/>초과판매 0 · 중복결제 0 · 원장 0.00 (0.2.5)"]
-        A2["PG primary 종료 20.3~23.2 s · 유실 0<br/>WAS kill 5.6~8.2 s"]
+        A2["PG primary 종료 쓰기 중단 24.3~27.3 s (0.2.7)<br/>20.3~23.2 s (0.1.x) · WAS kill 5.6~8.2 s"]
         A3["카나리 자동 롤백 8.4~14.3 s (0.2.5)"]
         A4["Trivy 서비스 이미지 CRITICAL 0 · HIGH 0<br/>Gatekeeper 5/5 · 네트워크 정책 18/18"]
         A5["Kafka 경계 trace 40/40 연결<br/>대시보드 쿼리 107 · 빈 결과 0"]
         A6["E4d partition1: I3 +12 → 만료 후 0<br/>호스트 슬립 2회 모두 유실 0"]
     end
     subgraph WARN["부분 확인 · 주의"]
-        B1["읽기 2,000 RPS: 503 7.04%<br/>(37.28% 에서 개선) · 병목 catalog 로 이동"]
+        B1["읽기 2,000 RPS: 503 0건 · p95 90.2 ms<br/>(37.28% · 2,630.6 ms 에서 개선, 1회)<br/>3,500 RPS: 503 7.71% (1회)"]
         B2["알림 외부 발송 없음 (수신자 null)"]
-        B3["TS-126: 힙 플래그 덮어쓰기<br/>다른 6개 서비스는 미조치"]
+        B3["gateway·catalog 는 Scouter 제외 (OTel 만)<br/>같은 설정 503 13.84% vs 3.56% (파드 나이 잡음)"]
     end
-    subgraph FAIL["실패 — Gate 5 (12-05, 12-06 두 번 FAIL)"]
+    subgraph FAIL["Gate 5 — 독립 검증 3회 모두 FAIL"]
         C1["쓰기 49~87 TPS (목표 500~1,000)"]
-        C2["읽기 2,000 RPS p95 중앙 1,097 ms<br/>(목표 p95 < 50 ms)"]
-        C3["HPA 연쇄는 부분 입증"]
+        C2["읽기 2,000 RPS p95 중앙 90.2 ms<br/>(목표 p95 < 50 ms 미달)"]
+        C3["HPA 연쇄는 부분 입증<br/>(gateway 4→8 · queue 3→4 만 확장)"]
     end
     subgraph NM["유효 측정 없음"]
-        D1["읽기 3,500 · 5,000 RPS<br/>(3,500 은 TS-127 작업자 실수로 무효)"]
+        D1["읽기 5,000 RPS 미실행<br/>(3,500 은 12-05 무효 → 12-06 1회 유효)"]
         D2["Istio mTLS · Keycloak<br/>서비스의 Vault 실사용"]
     end
     style OK fill:#d5f5e3,stroke:#1e8449

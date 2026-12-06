@@ -169,3 +169,22 @@ for a, vals, title, fmt in ((ax[0], pct503, "503 비율 (%)", "{:.2f}"),
     a.set_xticks(range(3)); a.set_xticklabels(labels, fontsize=7.5)
     a.set_title(title, fontsize=10); a.set_ylim(0, max(vals) * 1.18)
 save(fig, "chart-ts124-before-after.png")
+
+
+# ---- 9. 2,000 RPS 503 비율의 경과 (TS-124 → TS-129) ---------------------------
+# 출처: sre/reports/01-read-spike-ts129/README.md (xychart·표), 01-read-spike-0.2.7/README.md, 01-read-spike-after-ts124/README.md.
+#       p95 는 같은 표의 "파드 p95 중앙값". 조건마다 1회 실행. 앞 3개 값은 --set 없이(VU 200/2,000) 실행됐고
+#       12-05 기준·합의안 d 는 --set PRE_VUS=20 MAX_VUS=150 (TS-130).
+labels = ["12-05 기준\n(768Mi · 힙 75%)", "게이트웨이 수정\n(0.2.6 v2)", "0.2.7\n파드 나이 약 3분", "0.2.7\n파드 나이 약 1시간", "합의안 d\n(0.2.7 · 12-05 와\n같은 옵션)"]
+pct = [37.28, 7.04, 13.84, 3.56, 0.00]
+p95v = [2630.6, 1097.1, 833.1, 468.5, 90.2]
+cols = [R, O, O, O, G]
+fig, ax = plt.subplots(figsize=(9.2, 3.8))
+ax.bar(range(5), pct, color=cols, alpha=0.85, width=0.55)
+for i, (v, p) in enumerate(zip(pct, p95v)):
+    ax.text(i, v + 1.0, "{:.2f}%".format(v), ha="center", fontsize=10, fontweight="bold")
+labels = [l + "\np95 {:,.1f} ms".format(p) for l, p in zip(labels, p95v)]
+ax.set_xticks(range(5)); ax.set_xticklabels(labels, fontsize=8)
+ax.set_ylim(0, 44); ax.set_ylabel("503 비율 (%)")
+ax.set_title("prod 2,000 RPS 읽기 부하: 503 비율 (막대 아래 = 파드 p95 중앙값)", fontsize=10)
+save(fig, "chart-ts129-503.png")

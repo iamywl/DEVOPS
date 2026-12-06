@@ -3,7 +3,7 @@ marp: true
 theme: default
 paginate: true
 size: 16:9
-footer: "선착순 티켓팅 플랫폼 · 4개 직무 포트폴리오 · 기준 2026-12-06 (앱 0.2.6, prod)"
+footer: "선착순 티켓팅 플랫폼 · 4개 직무 포트폴리오 · 기준 2026-12-06 14:20 (앱 0.2.7, prod)"
 style: |
   section { font-family: "Apple SD Gothic Neo", "Noto Sans KR", "Helvetica Neue", sans-serif; font-size: 23px; padding: 36px 52px 48px 52px; color: #1c2833; }
   section h1 { font-size: 33px; margin: 0 0 10px 0; color: #17202a; border-bottom: 3px solid #2e5c8a; padding-bottom: 6px; }
@@ -32,13 +32,13 @@ style: |
 
 ![h:46 icon](../docs/assets/icons/kubernetes.png)![h:46 icon](../docs/assets/icons/cilium.png)![h:46 icon](../docs/assets/icons/postgresql.png)![h:46 icon](../docs/assets/icons/redis.png)![h:46 icon](../docs/assets/icons/apache-kafka.png)![h:46 icon](../docs/assets/icons/prometheus.png)![h:46 icon](../docs/assets/icons/grafana.png)![h:46 icon](../docs/assets/icons/grafana-tempo.png)![h:46 icon](../docs/assets/icons/grafana-loki.png)![h:46 icon](../docs/assets/icons/opentelemetry.png)![h:46 icon](../docs/assets/icons/argo.png)![h:46 icon](../docs/assets/icons/vault.png)![h:46 icon](../docs/assets/icons/trivy.png)![h:46 icon](../docs/assets/icons/grafana-k6.png)![h:46 icon](../docs/assets/icons/chaos-mesh.png)
 
-<small>기준일 2026-12-06 02:40 KST · 앱 0.2.6 · 수치는 `PROGRESS.md`·`sre/reports/` 의 실행 출력만 인용. Spring·GitHub 는 상표 정책상 텍스트로 표기. 아이콘 출처: docs/assets/icons/SOURCES.md</small>
+<small>기준일 2026-12-06 14:20 KST · 앱 0.2.7 · 수치는 `PROGRESS.md`·`sre/reports/` 의 실행 출력만 인용. Spring·GitHub 는 상표 정책상 텍스트로 표기. 아이콘 출처: docs/assets/icons/SOURCES.md</small>
 
 ---
 
 # 1. 요약 — Gate 0~4 PASS, Gate 5 FAIL (원래 목표 유지)
 
-> 돈·재고 정합성(초과판매 0 · 중복결제 0 · 원장 0.00)은 통과했다. 쓰기 49~87 TPS 와 읽기 p95 1,097 ms 는 목표에 못 미쳐 Gate 5 는 두 번(12-05, 12-06) 독립 검증에서 FAIL 이다.
+> 돈·재고 정합성(초과판매 0 · 중복결제 0 · 원장 0.00)은 통과했다. 읽기 2,000 RPS 는 503 0건까지 좋아졌지만 p95(81~105 ms)·쓰기(49~87 TPS)는 목표 미달이라 Gate 5 는 세 번(12-05, 12-06 오전·오후) 독립 검증에서 모두 FAIL 이다.
 
 | Gate | 범위 | 결과 |
 |---|---|---|
@@ -47,10 +47,10 @@ style: |
 | 2 | 서비스 빌드·배포 | **PASS** (12-05 재검증, 직전 FAIL: Trivy CRITICAL 14) |
 | 3 | DevSecOps · GitOps | **PASS** |
 | 4 | 5-Pillar 관측 | **PASS** (12-05 재검증, 직전 FAIL: Tempo OOM·trace 단절) |
-| 5 | 부하 · 카오스 | **FAIL** (12-05, 12-06 재검증도 FAIL) |
+| 5 | 부하 · 카오스 | **FAIL** (12-05 · 12-06 오전 · 12-06 오후 재검증 모두 FAIL, 원래 목표 기준) |
 | 6 | 포트폴리오 | 진행 중 (이 문서) |
 
-<small>**Table 1** — Gate 결과. 출처: PROGRESS.md §1·§3-8-2, portfolio/README.md Table 2. FAIL 은 기준을 낮추지 않고 그대로 두었다.</small>
+<small>**Table 1** — Gate 결과. 출처: PROGRESS.md §1·§3-8-2·§3-8-3, portfolio/README.md Table 2. FAIL 은 기준을 낮추지 않고 그대로 두었다.</small>
 
 ---
 
@@ -82,7 +82,7 @@ style: |
 |---|---|---|
 | 관측 | prod 201 주문 표본 **40/40 trace 연결** · 대시보드 쿼리 **107 / 빈 결과 0** · 알림 규칙 58 | 5~6 |
 | DevOps · DevSecOps | 서비스 이미지 7개 **CRITICAL 0 · HIGH 0** · Gatekeeper 5/5 · 네트워크 정책 18/18 | 7~8 |
-| SRE | PG primary 종료 **20.3~23.2 s · 유실 0** · WAS kill 5.6~8.2 s · 카나리 롤백 8.4~14.3 s | 9~10 |
+| SRE | PG primary 종료 **24.3~27.3 s (0.2.7)** · 20.3~23.2 s (0.1.x) · WAS kill 5.6~8.2 s · 카나리 롤백 8.4~14.3 s | 9~10 |
 | 미들웨어 | 초과판매 **214 → 0** · 중복결제 0 · 원장 차이 0.00 (Redis 페일오버 포함) | 11~12 |
 
 <small>**Table 2** — 직무별 대표 증거. 출처: portfolio/README.md Table 1 (PROGRESS.md §3-1-1·§3-2·§3-3-1·§3-7). 각 값의 조건·한계는 해당 슬라이드에 적었다.</small>
@@ -144,20 +144,20 @@ style: |
 
 ---
 
-# 9. SRE — PG primary 를 3번 죽였고 쓰기는 20~23초 뒤 돌아왔다, 유실 0
+# 9. SRE — PG primary 를 죽이면 쓰기는 20~27초 뒤 돌아온다 (0.1.x 20~23 s, 0.2.7 24~27 s)
 
-> 목표 30 s 대비 쓰기 중단 **20.31 / 23.18 / 20.27 s**(평균 21.25), 동기복제(any 1)에서 201 응답 148건 유실 0. WAS kill(E1)은 5.59 s(유휴) / 8.18 s(부하).
+> 목표 30 s 대비 쓰기 중단 0.2.7 **24.36 / 24.28 / 27.29 s**, 0.1.x **20.31 / 23.18 / 20.27 s**(평균 21.25, 201 응답 148건 유실 0). 0.2.7 이 3~4 s 길고 **이유는 조사하지 않았다**. WAS kill(E1)은 5.59 s(유휴) / 8.18 s(부하).
 
-| 회차 | MTTR_write | 승격 감지 |
+| 회차 | 0.1.x MTTR_write | 0.2.7 MTTR_write (조회 중단 없음) |
 |---|---|---|
-| 1 | 20.31 s | 22.32 s |
-| 2 | 23.18 s | 21.88 s |
-| 3 | 20.27 s | 22.22 s |
+| 1 | 20.31 s | 24.36 s |
+| 2 | 23.18 s | 24.28 s |
+| 3 | 20.27 s | 27.29 s |
 
-- 한계: 컨트롤 플레인 생존 조건(CP 장애 미실행), 앱 0.1.x 때 측정 — 0.2.x 재측정 필요, 프로브 해상도 1 s
+- 한계: 컨트롤 플레인 생존 조건(CP 장애 미실행), 프로브 해상도 1 s, 회차당 1회. 차트(Figure 7)는 0.1.x 값만
 - E1 부하 중 고아 주문 1건 관측(한계 4)
 
-<small>**Figure 7** — MTTR 3회. 데이터: sre/reports/e3-cnpg-kill/. 평균 21.25 s 는 3개 값의 산술평균.</small>
+<small>**Figure 7** — MTTR 3회(0.1.x). 데이터: sre/reports/e3-cnpg-kill/ (0.1.x), sre/reports/e3-cnpg-kill-0.2.7/ (0.2.7, 표). 평균 21.25 s 는 0.1.x 3개 값의 산술평균.</small>
 
 ![bg right:42% fit](./figures/chart-e3-mttr.png)
 
@@ -205,13 +205,13 @@ style: |
 
 ---
 
-# 13. 읽기 경로 전→후 — 2,000 RPS 에서 503 이 37.28% → 7.04%
+# 13. 읽기 경로 1단계 — 게이트웨이 수정으로 2,000 RPS 503 이 37.28% → 7.04% (0.2.6)
 
 > 읽기 한계는 백엔드(catalog 서버측 p95 88~132 ms)가 아니라 edge-gateway(CPU·메모리·bulkhead)였다. 수정 후 503 **7.04%**, dropped **0**, p95 중앙값 2,630.6 → **1,097.1 ms**, 게이트웨이 OOMKilled **0**.
 
 ![h:360](./figures/chart-ts124-before-after.png)
 
-<small>**Figure 11** — 2,000 RPS 의 503 비율·파드 p95 중앙값·게이트웨이 OOMKilled(이전 / v1 / v2). 조건: 분산 25파드, 429 0, 조건마다 **1회 실행**. 생성기와 서버가 한 호스트를 나눠 쓴다. 출처: sre/reports/01-read-spike-after-ts124/README.md. **목표 p95 < 50 ms 에는 여전히 미달.**</small>
+<small>**Figure 11** — (12-06 오전 단계, 이후 슬라이드 15~18 에서 0건까지) 2,000 RPS 의 503 비율·파드 p95 중앙값·게이트웨이 OOMKilled(이전 / v1 / v2). 조건: 분산 25파드, 429 0, 조건마다 **1회 실행**. 생성기와 서버가 한 호스트를 나눠 쓴다. 출처: sre/reports/01-read-spike-after-ts124/README.md. **목표 p95 < 50 ms 에는 이 단계에서도 미달.**</small>
 
 ---
 
@@ -227,23 +227,83 @@ style: |
 | v1 (1Gi · 힙 75% 그대로) | 24.18% | 5,863.3 ms | 2 |
 | **v2 (1Gi · 힙 564Mi 적용)** | **7.04%** | **1,097.1 ms** | **0** |
 
-<small>**Figure 12 / Table 3** — v2 에서 `MaxHeapSize = 591396864` 를 같은 컨테이너에서 확인. 출처: TS-124 후속 표, TS-126, sre/reports/01-read-spike-after-ts124/. 나머지 6개 서비스는 같은 구조이나 이미지 재빌드가 필요해 미조치(지금은 값이 같아 무해).</small>
+<small>**Figure 12 / Table 3** — v2 에서 `MaxHeapSize = 591396864` 를 같은 컨테이너에서 확인. 출처: TS-124 후속 표, TS-126, sre/reports/01-read-spike-after-ts124/. 나머지 6개 서비스도 같은 구조였고 0.2.7 에서 **7개 서비스 모두 Dockerfile 템플릿에서 근본 수정**했다(dev 에서 매니페스트 힙 플래그 적용 확인).</small>
 
 ---
 
-# 15. 읽기 — 다음 병목은 catalog-search (CPU 요청당 약 1 ms)
+# 15. 읽기 — L1 캐시는 로컬에서 먹혔고 prod 에서는 안 먹혔다: 메인 세션의 가설 오류 (TS-129)
 
-> v2 에서 남은 503 7.04% 의 원인은 catalog 계층이다. 캐시 적중률 1.0000 인데도 파드 하나가 초당 약 800 요청에서 CPU 약 1코어를 쓰고, HPA 가 늘린 신규 파드는 약 40초 동안 요청을 거의 받지 못했다.
+> 로컬(응답 15,467 B)에서 히트당 CPU 0.30 → 0.12 ms 였지만, prod 목록 응답은 **376 B** 라 줄일 비용이 작았다. 2,000 RPS 503 은 7.04% → **13.84%**. 응답 크기를 확인하지 않은 작업자 실수다.
 
-![w:1150](./figures/s-ts128-catalog.png)
+| | 로컬 하네스 (`--cpus 1`) | prod (0.2.7) |
+|---|---|---|
+| 목록 응답 | 15,467 B (이벤트 100건) | **376 B** (이벤트 3건) |
+| 히트당 CPU | 약 0.30 → 0.12 ms (−60%) | 약 1.2 ms/요청, 변화 없음 |
+| p95 < 50 ms 최대 RPS | 약 2,500 → 6,000 (격자 기준) | 2,000 RPS 503 7.04% → 13.84% |
+| L1 동작 | — | hit 277,138 중 L1 269,169 (97%) — 정상 |
 
-<div class="ph">catalog L1 결과 반영 예정 (TS-128) — 프로세스 내 L1 캐시 전후 수치는 아직 측정 중이며 이 슬라이드에 수치를 적지 않았다. prod 효과는 미측정.</div>
+- 로컬 수치는 prod 로 환산하지 않는다(게이트웨이·TLS·에이전트 export 가 로컬에 없음). 교훈: 측정 전 `curl -w %{size_download}` 한 번.
+- 막힌 지점이라 사용자 지시대로 서브에이전트 토론을 열었다 → 다음 슬라이드.
 
-<small>**Figure 13** — TS-128 의 측정 구조. HPA catalog 8/8 · CPU 166%/70%. 기존 파드 간 불균형(788 vs 336 rps)의 원인은 **확인하지 못했다**. 출처: TS-128, v2 snapshots/{server-req,hpa,gateway-cb}.tsv.</small>
+<small>**Table 3a** — 출처: sre/reports/catalog-l1-local-20261206/, sre/reports/01-read-spike-0.2.7/, TS-128·129. 로컬은 단일 호스트 Docker·단일 실행, prod 는 조건마다 1회.</small>
 
 ---
 
-# 16. 쓰기 경로의 한계 — 49~87 TPS, 병목은 PG 커밋 대기 (TS-125)
+# 16. 읽기 — 세 서브에이전트가 2라운드 토론했고, 결론은 "추정 말고 dev 에서 재자"였다
+
+> backend · observability · infra 의 1라운드 안은 전부 추정이었다(에이전트 비중 "약 1 ms" 대 "0.4 ms 미만"). 반론 뒤 각자 물러서 dev A/B 로 CPU/요청을 분해하기로 합의했다.
+
+![h:400](./figures/s-ts129-debate.png)
+
+<small>**Figure 13a** — 토론 흐름. 서브에이전트끼리는 직접 호출할 수 없어 메인 세션이 안을 전달했다. gateway CFS 스로틀링 원인설은 실측 0~9% 로 철회, infra 최소 6+6 은 노드 메모리 부족으로 4+4 로 축소. 출처: docs/reports/debates/ts129-{evidence,round1,round2-decision}.md.</small>
+
+---
+
+# 17. 읽기 — dev A/B: 요청당 CPU 의 큰 몫은 에이전트
+
+> 에이전트 둘을 끄면 catalog −40.5% · gateway −25.7%. **15% 규칙을 통과한 Scouter 제거 근거는 catalog 뿐**이다(gateway 는 OTel 만 남기면 −9.4%).
+
+| 변형 | catalog ms/req | gateway JVM ms/req |
+|---|---|---|
+| 기준선 (잡음: 0.002 / 0.040) | 0.371 / 0.369 | 1.031 / 1.071 |
+| 에이전트 둘 다 끔 | **0.220 (−40.5%)** | **0.781 (−25.7%)** |
+| OTel 만 (Scouter 제거) | **0.252 (−31.9%)** | 0.952 (−9.4%, 규칙 미달) |
+| 샘플러 5% · nginx 로그 끔 · 히스토그램 끔 | −3.5% · −4.1% · −1.9% | +4.5% · −7.5% · −1.2% |
+
+- prod 적용: gateway·catalog OTel 만, HPA min 4+4, catalog requests 500m·목표 50%, SCG 풀 수명 60s
+- **대가**: 두 서비스는 prod 에서 Scouter 없음(OTel trace 100%, 나머지 5개는 두 에이전트)
+- **한계**: prod 개선은 묶음 적용한 용량·연결 변경과 교란됨. 변형은 1회씩
+
+<small>**Table 3b** — dev 파드 1개, 평탄 504 rps. 출처: sre/reports/ts129-dev-ab-20261206/, docs/reports/debates/ts129-round2-decision.md.</small>
+
+---
+
+# 18. 읽기 결과 — 2,000 RPS 503 37.28% → 0건, p95 2,631 → 90 ms. 그래도 p95 < 50 ms 는 미달
+
+> 12-05 와 같은 옵션(d)에서 **503 0 / 321,761, dropped 17,772 → 4, p95 중앙값 90.2 ms**. 3,500 RPS 첫 유효 측정은 503 7.71% · p95 1,048 ms(1회). 목표 p95 < 50 ms 에는 **여전히 못 미친다**.
+
+![h:330](./figures/chart-ts129-503.png)
+
+<small>**Figure 13b** — 37.28 → 7.04 → 13.84 / 3.56 → 0.00 %. 조건마다 1회. 같은 설정의 13.84% 와 3.56% 는 파드 나이(약 3분 대 약 1시간)만 다르다(잡음). 앞 세 값은 `--set` 없이(VU 200/2,000), 12-05 와 d 는 `--set PRE_VUS=20 MAX_VUS=150` (TS-130). 합의안 b·c: 503 9건·53건, p95 81.2·104.5 ms. 출처: sre/reports/01-read-spike-ts129/, 01-read-spike-0.2.7/.</small>
+
+---
+
+# 19. HPA 연쇄 03 — 503 20.80% → 3.36% 이지만 연쇄는 여전히 부분만 보였다
+
+> 확장한 것은 gateway(4→8)와 queue(3→4)뿐이다. catalog 는 4파드로 버텼고 쓰기 서비스는 확장하지 않았다(주문 비율 1%).
+
+| | 12-05 | 12-06 (합의안) |
+|---|---|---|
+| 요청 / 503 | 1,123,995 / 233,827 (20.80%) | 1,125,640 / 37,838 (**3.36%**) |
+| p95 중앙값 · dropped | 770.2 ms · 2,170 | 357.0 ms · 1,144 |
+| gateway · queue · catalog | 3→6 · 3→6 · 3→8 | 4→8 · 3→4 · 4 유지 |
+| 정합성 | PASS | PASS (초과판매 0 · 중복결제 0 · ledger diff 0.00) |
+
+<small>**Table 3c** — 같은 옵션(STEPS 400→3,200, PRE_VUS 20, MAX_VUS 150)·1회. 1차 시도는 `--set` 누락으로 노드 OOM 9건, 무효(TS-130). 출처: sre/reports/03-hpa-ts129/.</small>
+
+---
+
+# 20. 쓰기 경로의 한계 — 49~87 TPS, 병목은 PG 커밋 대기 (TS-125)
 
 > 풀 6→15 후에도 호스트 k6 는 48.5 → **49.3 TPS**(변화 없음), 분산 20파드·재고 20,000 에서 **87.2 TPS**(전량 PAID, 정합성 PASS). 목표 500~1,000 TPS 에는 크게 미달.
 
@@ -256,57 +316,58 @@ style: |
 
 ---
 
-# 17. 무엇이 왜 실패했나 — Gate 5 FAIL 의 원인을 환경·코드·결정·실수로 나눴다
+# 21. 무엇이 왜 실패했나 — Gate 5 FAIL 의 원인을 환경·코드·결정·실수로 나눴다
 
 > 목표를 낮추지 않고 FAIL 로 둔다. 원인 분류는 측정으로 좁힌 범위까지만 적었다.
 
 - 보라: **설정 결정** (동기복제 유지)
-- 파랑: **코드·구성** (catalog 요청당 CPU, 신규 파드 워밍업)
+- 파랑: **코드·구성** (catalog·게이트웨이 요청당 CPU, 신규 파드 워밍업)
 - 주황: **환경** (호스트 단일 IP, 생성기·서버 한 호스트)
-- 빨강: **작업자 실수** (TS-127)
+- 빨강: **작업자 실수** (TS-127 · TS-130)
 - 이 환경에서 목표가 **달성 가능한지는 결론내지 않는다** (환경 제약과 코드 한계가 섞여 있다)
 
-<small>**Figure 15** — Gate 5 미달 항목과 원인. 출처: PROGRESS.md §3-8-2, TS-125·127·128.</small>
+<small>**Figure 15** — Gate 5 미달 항목과 원인. 출처: PROGRESS.md §3-8-2·§3-8-3, TS-125·127·129·130.</small>
 
 ![bg right:52% fit](./figures/s-gate5-causes.png)
 
 ---
 
-# 18. Gate 5 판정표 — 통과한 것과 못 한 것을 같은 표에 둔다
+# 22. Gate 5 판정표 — 통과한 것과 못 한 것을 같은 표에 둔다
 
-> 통과: 정합성·MTTR·카나리 롤백. 미달: 쓰기·읽기 처리량. 유효 측정 없음: 3,500·5,000 RPS.
+> 통과: 정합성·MTTR·카나리 롤백·캐시 적중률. 미달: 쓰기·읽기 p95. 3,500 RPS 는 1회 유효(503 7.71%), 5,000 RPS 는 미측정. 12-06 오후 `gate-verifier` 재검증 판정: **FAIL**.
 
 | 항목 | 목표 | 실측 | 판정 |
 |---|---|---|---|
 | 초과판매 · 중복결제 · 원장 | 0 · 0 · 0 | **0 · 0 · 0.00** | <span class="pass">PASS</span> |
-| PG primary MTTR / WAS | < 30 s | 20~23 s / 5.6~8.2 s | <span class="pass">PASS</span> |
+| PG primary MTTR / WAS | < 30 s | 24.3~27.3 s (0.2.7; 0.1.x 20~23 s) / 5.6~8.2 s | <span class="pass">PASS</span> |
 | 카나리 자동 롤백 | < 60 s | 8.4~14.3 s | <span class="pass">PASS</span> |
 | 쓰기 처리량 | 500~1,000 TPS | 49.3 / 87.2 TPS | <span class="fail">FAIL</span> |
-| 읽기 2,000 RPS p95 | < 50 ms | 중앙값 1,097 ms · 503 7.04% | <span class="fail">FAIL</span> |
-| 읽기 3,500 · 5,000 RPS | 유효 측정 | 없음 (TS-127 무효 · 미실행) | <span class="fail">FAIL</span> |
-| HPA 연쇄 확장 | 입증 | 부분 (gateway·queue 31 s, catalog 181 s, 쓰기 서비스 미확장) | <span class="fail">FAIL</span> |
+| 읽기 2,000 RPS p95 | < 50 ms | 중앙값 81~105 ms (d 90.2 ms) · 503 0.00~0.02% | <span class="fail">FAIL</span> |
+| 읽기 3,500 · 5,000 RPS | 유효 측정 | 3,500: 503 7.71% · p95 1,048 ms (1회) / 5,000: 미측정 | <span class="fail">FAIL</span> |
+| HPA 연쇄 확장 | 입증 | 부분 (03: gateway 4→8 · queue 3→4, catalog·쓰기 서비스 미확장, 503 3.36%) | <span class="fail">FAIL</span> |
 
-<small>**Table 4** — Gate 5 (12-06 재검증, gate-verifier). 출처: PROGRESS.md §3-8-2. 1,000 RPS 는 503 0.24% 로 통과. 문서-원본 불일치 0건.</small>
+<small>**Table 4** — Gate 5 (12-06 오후 재검증, gate-verifier). 출처: PROGRESS.md §3-8-3, 01-read-spike-ts129/, 03-hpa-ts129/. 1,000 RPS 는 503 0.24% 로 통과. 문서-원본 불일치 0건. Gate 4 회귀 없음(주문 trace 60건: CONNECTED 54 · NO_PUBLISH 6 · BROKEN 0). 쓰기는 이번 세션에 재측정하지 않았고 동기복제 유지 결정으로 49~87 TPS FAIL 유지.</small>
 
 ---
 
-# 19. 트러블슈팅 · 작업자 실수 — 생성기 메모리를 올렸다가 노드 3대에 OOM (TS-127)
+# 23. 작업자 실수 두 건 — 생성기 메모리 증설(TS-127)과 `--set` 옵션 누락(TS-130)이 노드 OOM 을 냈다
 
 > 3,500 RPS 재측정 중 작업자(메인 세션)가 `--mem-limit 448` 로 44파드를 띄워 워커 노드 SystemOOM 13건, prod-w3 일시 NotReady. **3,500 RPS 결과는 없다.**
 
-![w:1150](./figures/fig-29.png)
+![h:150](./figures/fig-29.png)
 
-- 피해: victim 13건 전부 `k6`, 같은 노드의 게이트웨이·order-payment 파드 1개씩 재시작(exit 143), data NS 재시작 0
-- 사후: `verify.sh prod` PASS · `smoke.sh prod` PASS
-- 교훈: NS ResourceQuota 안이라고 노드에 여유가 있는 것이 아니다 — 생성기 메모리는 (노드 할당 가능 − 기존 limit 합)으로 상한을 계산한다
+- TS-127: victim 13건 전부 `k6`, 게이트웨이·order-payment 파드 1개씩 재시작, data NS 0. 사후 verify·smoke PASS
+- 교훈: NS quota 안이라고 노드에 여유가 있는 것이 아니다 — 생성기 메모리는 (노드 할당 가능 − 기존 limit 합)으로 상한 계산
 
-<small>**Figure 16** — 실수의 연쇄. 출처: TS-127, sre/reports/01-read-spike-after-ts124/run-3500-INVALID-*.</small>
+- **TS-130 (12-06 오후)**: 분산 생성기를 12-05 기준 실행의 `--set` 옵션 없이 실행 → 03 1차에서 prod-w2 노드 OOM 9건(무효). 앞서 01 재측정들을 "같은 조건"이라 적은 표기는 부정확했고(VU 상한 200/2,000 대 20/150), 옵션까지 같은 재측정 d 로 바로잡았다. 부수: `IN_PROGRESS` 멱등키 6건 잔류(한계 4 실발생)
+
+<small>**Figure 16** — TS-127 의 연쇄. 출처: TS-127, TS-130, sre/reports/01-read-spike-after-ts124/run-3500-INVALID-*, sre/reports/03-hpa-ts129/run1-INVALID-default-vus/.</small>
 
 ---
 
-# 20. 트러블슈팅 하이라이트 — 실패 기록은 숨기지 않고 원인까지 좁혔다
+# 24. 트러블슈팅 하이라이트 — 실패 기록은 숨기지 않고 원인까지 좁혔다
 
-> TS-001~128 중 직무별로 가장 가르침이 큰 5건. 전부 docs/troubleshooting/README.md 에 있다.
+> TS-001~130 중 직무별로 가장 가르침이 큰 6건. 전부 docs/troubleshooting/README.md 에 있다.
 
 | TS | 직무 | 무슨 일 | 교훈 |
 |---|---|---|---|
@@ -314,13 +375,14 @@ style: |
 | 034 | DevOps | 롤백 시간이 카나리 Ready 보다 앞섬(가짜 값) | 값이 너무 좋으면 측정 도구부터 의심 |
 | 045 | 관측 | 완료 보고 후 Tempo OOM, 검증자가 발견 | 구현자 자체 보고만으로 Gate 를 닫지 않는다 |
 | 054 | SRE | Redis 페일오버 중 재고 600 에 814건 판매 | "초과판매 0"은 조건부 사실 |
-| 126 | 미들웨어·SRE | 힙 설정이 이미지 env 에 덮어써짐 | 매니페스트가 아니라 실행 중 프로세스의 실효값으로 확인 |
+| 126 | 미들웨어·SRE | 힙 설정이 이미지 env 에 덮어써짐 (0.2.7 에서 7개 서비스 근본 수정) | 매니페스트가 아니라 실행 중 프로세스의 실효값으로 확인 |
+| 129 | 관측·SRE | L1 캐시가 prod(376 B 응답)에서 무효, 메인 세션의 가설 오류 | 최적화 전 prod 실제 값부터 재고, 막히면 추정 대신 A/B |
 
 <small>**Table 5** — 선별 사례. 출처: portfolio/README.md §4, docs/troubleshooting/README.md. 12-04 호스트 슬립(TS-046)으로 VM 9대가 약 15분 멈춘 사건도 기록했다(완전 정상화 34분, 유실 없음).</small>
 
 ---
 
-# 21. 검증 방법론 — 구현자와 검증자를 분리했고, 검증자가 실제로 Gate 를 막았다
+# 25. 검증 방법론 — 구현자와 검증자를 분리했고, 검증자가 실제로 Gate 를 막았다
 
 > 구현 에이전트의 완료 보고가 아니라 읽기 전용 `gate-verifier` 의 독립 재실행으로만 Gate 를 통과시킨다. Gate 2·4 는 FAIL → 수정 → PASS, Gate 5 는 목표 유지로 FAIL.
 
@@ -330,33 +392,33 @@ style: |
 
 ---
 
-# 22. 측정하지 않았거나 확인하지 못한 것
+# 26. 측정하지 않았거나 확인하지 못한 것
 
 > 비어 있는 곳을 추정으로 채우지 않았다. 아래는 "유효 측정 없음" 또는 "미수행"이다.
 
 | 구분 | 항목 |
 |---|---|
-| 유효 측정 없음 | 읽기 3,500 RPS (1차 k6 OOM, 2차 노드 OOM) · 5,000 RPS · 게이트웨이 단일 파드 처리량 |
+| 유효 측정 없음 | 읽기 5,000 RPS(미실행) · 3,500 RPS 는 12-06 에 **1회**만 유효(503 7.71%) · 게이트웨이 단일 파드 처리량 · p95 < 50 ms 달성 여부 |
 | 미수행 (Phase 3) | Istio mTLS · Keycloak · 서비스의 Vault 실사용 · `data` NS 정책 · ArgoCD 의 GitHub Sync (소스는 클러스터 내부 스냅샷) |
-| 미확인 | 백업 restore · 0.2.x CI 전체 재실행 · 알림 외부 발송(수신자 `null`) · 한계 5 의 0.2.x 재측정값 |
+| 미확인 | prod 에서 Scouter 제거만의 개별 효과(묶음 적용, 교란) · 토론이 정한 주문 1,000건 trace 재검증 · 백업 restore · 0.2.x CI 전체 재실행 · 알림 외부 발송(수신자 `null`) · 한계 5 의 0.2.x 재측정값 |
 | 이 덱 | PPTX 의 PowerPoint·Keynote 렌더링 시각 확인은 하지 못함 |
 
 <small>**Table 6** — 출처: portfolio/README.md Table 11·12. 성능 수치는 대부분 조건마다 1회 실행(분산 미상).</small>
 
 ---
 
-# 23. 다음 단계 — 측정이 끝난 뒤에만 개발한다 (사용자 방침)
+# 27. 다음 단계 — 측정이 끝난 뒤에만 개발한다 (사용자 방침)
 
-> 가장 가까운 일은 catalog L1 결과 반영(TS-128)이고, Gate 5 는 원래 목표를 유지한 채 다시 검증받는다.
+> Gate 5 는 12-06 오후 재검증에서도 FAIL 이다. 원래 목표를 유지한 채 남은 병목(게이트웨이 · PG 커밋)을 측정한 뒤에만 고친다.
 
-- **catalog L1 (TS-128)**: 로컬 `--cpus 1` 전후 측정 → prod 재측정 → Gate 5 재검증
-- **TS-126 후속**: 나머지 6개 서비스 Dockerfile 의 힙 플래그를 `JAVA_TOOL_OPTIONS` 로 일원화(이미지 재빌드)
+- **읽기 p95 < 50 ms**: 게이트웨이(요청당 CPU 약 3.4 ms, HPA max 8·노드 메모리 84%)가 3,500 RPS 의 한계 — 측정 후 결정
+- **관측 범위**: gateway·catalog 의 Scouter 제외가 gateway 에서는 dev 근거(−9.4%)가 약하다 — 재확인 필요
 - **쓰기(TS-125)**: 동기복제 해제 대조 실험 여부는 사용자 결정 사항 — 현재 구성 유지
-- **3,500·5,000 RPS**: 생성기 메모리를 (노드 할당 가능 − 기존 limit 합)으로 산정해 재시도
+- **3,500 반복·5,000 RPS**: 3,500 은 1회뿐이라 잡음 폭을 모른다. 실행 전 `loadgen.sh plan` 의 `공통:` 줄을 기준 실행과 대조(TS-130)
 - **보안·운영**: Istio mTLS · Keycloak · Vault 서비스 연동 · 알림 수신자 · 백업 restore 검증
 - **형상**: 브랜치 `platform/phase0-5-build`, PR #1 열림·미병합. 이 덱의 커밋은 사용자 승인 후
 
-<small>**Table 7** — 출처: portfolio/README.md Table 12, TS-124~128, PROGRESS.md §3-8-2.</small>
+<small>**Table 7** — 출처: portfolio/README.md Table 12, TS-124~130, PROGRESS.md §3-8-2·§3-8-3.</small>
 
 ---
 
