@@ -30,7 +30,8 @@ for n in $(select_nodes "${SEL}"); do
     tart set "$n" --cpu "${cpu}" --memory $(( mem_gb * 1024 )) ${disk_args}
 
     log "${n}: starting headless (log: ${LOG_DIR}/${n}.log)"
-    nohup tart run --no-graphics "$n" >> "${LOG_DIR}/${n}.log" 2>&1 < /dev/null &
+    # shellcheck disable=SC2086  # TART_NET_ARGS is intentionally word-split
+    nohup tart run --no-graphics ${TART_NET_ARGS} "$n" >> "${LOG_DIR}/${n}.log" 2>&1 < /dev/null &
     disown || true
   fi
 

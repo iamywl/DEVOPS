@@ -1,0 +1,8 @@
+catalog_cache_total{result="early_refresh"} 0.0
+catalog_cache_total{result="fallback"} 0.0
+catalog_cache_total{result="hit"} 266515.0
+catalog_cache_total{result="miss"} 106.0
+catalog_cache_total{result="redis_error"} 0.0
+catalog_cache_total{result="stale_served"} 0.0
+catalog_cache_total{result="wait_hit"} 24.0
+catalog_cache_total{result="wait_timeout"} 0.0

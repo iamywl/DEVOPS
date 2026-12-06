@@ -1,0 +1,24 @@
+## inventory-lock-service-7787c5c68c-gd27h
+270
+## inventory-lock-service-7787c5c68c-kltmn
+229
+## inventory-lock-service-7787c5c68c-plkv5
+236
+## inventory-lock-service-7787c5c68c-tj477
+249
+## order-payment-service-66446455d7-46n5r
+0
+## order-payment-service-66446455d7-cmggt
+0
+## order-payment-service-66446455d7-g6wrp
+0
+## order-payment-service-66446455d7-hbgrn
+0
+## order-payment-service-66446455d7-nxrk7
+0
+## order-payment-service-66446455d7-pl7qp
+0
+## order-payment-service-66446455d7-q8lph
+0
+## order-payment-service-66446455d7-qszpr
+0

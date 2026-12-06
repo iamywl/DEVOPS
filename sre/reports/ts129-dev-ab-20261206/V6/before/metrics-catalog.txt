@@ -1,0 +1,6 @@
+http_server_requests_seconds_count{application="catalog-search-service",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/catalog/events"} 30026
+http_server_requests_seconds_sum{application="catalog-search-service",error="none",exception="none",method="GET",outcome="SUCCESS",status="200",uri="/api/catalog/events"} 52.113492795
+jvm_gc_pause_seconds_count{action="end of minor GC",application="catalog-search-service",cause="G1 Evacuation Pause",gc="G1 Young Generation"} 30
+jvm_gc_pause_seconds_sum{action="end of minor GC",application="catalog-search-service",cause="G1 Evacuation Pause",gc="G1 Young Generation"} 0.265
+process_cpu_time_ns_total{application="catalog-search-service"} 3.655E10
+process_cpu_usage{application="catalog-search-service"} 0.19647058823529412

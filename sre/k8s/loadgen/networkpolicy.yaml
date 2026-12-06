@@ -1,0 +1,50 @@
+# loadgen NS: 기본 차단(Ingress/Egress) + 허용은 "edge-gateway:8080 과 kube-dns:53" 뿐이다. (Zero-Trust 대칭)
+# 백엔드 서비스·Redis·Postgres·Kafka 로는 직접 갈 수 없다 -> 생성기는 게이트웨이 진입점만 두드린다.
+# Cilium: 빈 규칙 `- {}` 는 "해당 방향 default-deny, 허용 없음". 이어지는 규칙들이 허용을 얹는다.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: loadgen-default-deny
+  namespace: loadgen
+  labels:
+    app.kubernetes.io/name: loadgen-default-deny
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: network-policy
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - {}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: loadgen-k6
+  namespace: loadgen
+  labels:
+    app.kubernetes.io/name: loadgen-k6-netpol
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: network-policy
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: loadgen-k6
+  ingress:
+    - {}   # k6 파드는 어떤 인입도 받지 않는다 (kubelet 의 logs/exec 는 정책 대상이 아님)
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": kube-system
+            "k8s-app": kube-dns
+      toPorts:
+        - ports:
+            - {port: "53", protocol: UDP}
+            - {port: "53", protocol: TCP}
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": ticketing
+            "app.kubernetes.io/name": edge-gateway
+      toPorts:
+        - ports:
+            - {port: "8080", protocol: TCP}

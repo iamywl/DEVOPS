@@ -1,0 +1,15 @@
+monitoring alertmanager-kube-prometheus-stack-alertma init init-config-reloader 24Mi 64Mi 
+monitoring alertmanager-kube-prometheus-stack-alertma main alertmanager 48Mi 128Mi 
+monitoring alertmanager-kube-prometheus-stack-alertma main config-reloader 24Mi 64Mi 
+monitoring kube-prometheus-stack-grafana-7fdf59959-wg main grafana-sc-dashboard 48Mi 128Mi 
+monitoring kube-prometheus-stack-grafana-7fdf59959-wg main grafana-sc-datasources 48Mi 128Mi 
+monitoring kube-prometheus-stack-grafana-7fdf59959-wg main grafana 128Mi 384Mi 
+monitoring kube-prometheus-stack-kube-state-metrics-6 main kube-state-metrics 48Mi 128Mi 
+monitoring kube-prometheus-stack-operator-79579c6c55- main kube-prometheus-stack 64Mi 160Mi 
+monitoring loki-0 main loki 256Mi 768Mi 
+monitoring prometheus-kube-prometheus-stack-prometheu init init-config-reloader 24Mi 64Mi 
+monitoring prometheus-kube-prometheus-stack-prometheu main prometheus 1Gi 2Gi 
+monitoring prometheus-kube-prometheus-stack-prometheu main config-reloader 24Mi 64Mi 
+observability otel-collector-opentelemetry-collector-676 main opentelemetry-collector 128Mi 512Mi 
+observability scouter-server-0 main scouter-server 384Mi 640Mi 
+observability tempo-0 main tempo 768Mi 2Gi 

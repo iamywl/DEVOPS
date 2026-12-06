@@ -1,0 +1,27 @@
+# Hubble DNS 가시성(hubble_dns_queries_total): kube-dns :53 에 L7 DNS 규칙(전체 허용 패턴)을 얹어 Cilium DNS 프록시가 질의를 파싱하게 한다.
+# 허용 범위는 늘리지 않는다(기존 정책이 이미 kube-dns :53 허용) — 관측 전용. 대칭성: Egress 만 의미가 있고 kube-dns 쪽 Ingress 는 secops 정책이 이미 허용.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: observability-dns-visibility
+  namespace: ticketing
+  labels:
+    app.kubernetes.io/name: observability-dns-visibility-netpol
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: network-policy
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/part-of: ticketing
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - {port: "53", protocol: UDP}
+            - {port: "53", protocol: TCP}
+          rules:
+            dns:
+              - matchPattern: "*"

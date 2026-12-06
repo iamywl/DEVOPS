@@ -1,0 +1,32 @@
+{
+ "experiment": "canary-delay",
+ "t0_epoch_ms": 1796415550502,
+ "consecutive_ok_required": 5,
+ "gw_catalog_read": {
+  "probes_after_t0": 46,
+  "codes_after_t0": {
+   "200": 46
+  },
+  "user_visible_failure": false
+ },
+ "gw_order_write": {
+  "probes_after_t0": 40,
+  "codes_after_t0": {
+   "201": 40
+  },
+  "user_visible_failure": false
+ },
+ "gw_queue_enter": {
+  "probes_after_t0": 45,
+  "codes_after_t0": {
+   "200": 45
+  },
+  "user_visible_failure": false
+ },
+ "rollout": {
+  "rollback_detected_after_inject_s": 8.69,
+  "rollback_completed_after_inject_s": 8.69,
+  "rolled_back": true,
+  "promoted_without_rollback_after_inject_s": null
+ }
+}

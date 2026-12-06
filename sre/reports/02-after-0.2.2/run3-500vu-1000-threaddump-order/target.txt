@@ -1,0 +1,4 @@
+since=2026-12-04T16:35:53Z
+threaddump_pod=order-payment-service-7cd5885485-ljpm9 at=1796402180275
+run_load_rc=1
+raw_dir=raw/20261205T013553-02

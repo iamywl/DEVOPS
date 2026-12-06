@@ -1,0 +1,31 @@
+{
+ "experiment": "was-kill",
+ "t0_epoch_ms": 1796398649748,
+ "consecutive_ok_required": 5,
+ "gw_catalog_read": {
+  "probes_after_t0": 38,
+  "codes_after_t0": {
+   "200": 38
+  },
+  "user_visible_failure": false
+ },
+ "gw_order_write": {
+  "probes_after_t0": 26,
+  "codes_after_t0": {
+   "201": 26
+  },
+  "user_visible_failure": false
+ },
+ "gw_queue_enter": {
+  "probes_after_t0": 38,
+  "codes_after_t0": {
+   "200": 38
+  },
+  "user_visible_failure": false
+ },
+ "deploy": {
+  "ready_dropped_after_t0_s": 1.69,
+  "ready_restored_after_t0_s": 8.18,
+  "note": "ready 가 한 번도 떨어지지 않았다면 null(폴링 1초보다 빨리 복구되었거나 영향 없음)"
+ }
+}

@@ -1,0 +1,44 @@
+# Alloy 공통 값 (chart grafana/alloy 1.16.0 / Alloy v1.22.0). 최소 권한 RBAC, non-root, 읽기 전용 루트 FS.
+image: {tag: v1.22.0}
+crds: {create: false}
+configReloader: {enabled: false}
+alloy:
+  enableReporting: false
+  stabilityLevel: generally-available
+  storagePath: /tmp/alloy
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: true
+    capabilities: {drop: [ALL]}
+    seccompProfile: {type: RuntimeDefault}
+  mounts:
+    extra:
+      - {name: alloy-data, mountPath: /tmp/alloy}
+controller:
+  volumes:
+    extra:
+      - {name: alloy-data, emptyDir: {sizeLimit: 256Mi}}
+  podLabels:
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: observability-collector
+rbac:
+  rules:
+    - apiGroups: ["", "discovery.k8s.io"]
+      resources: ["endpoints", "endpointslices", "pods", "services"]
+      verbs: ["get", "list", "watch"]
+    - apiGroups: [""]
+      resources: ["pods/log", "namespaces"]
+      verbs: ["get", "list", "watch"]
+  clusterRules:
+    - apiGroups: [""]
+      resources: ["nodes"]
+      verbs: ["get", "list", "watch"]
+    # kubelet cAdvisor 를 API server 노드 프록시로 스크레이프
+    - apiGroups: [""]
+      resources: ["nodes/proxy", "nodes/metrics"]
+      verbs: ["get"]
+service: {enabled: false}
+serviceMonitor: {enabled: false}

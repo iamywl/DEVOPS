@@ -1,0 +1,27 @@
+--- platform
+NAME          CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+platform-cp   85m          4%       1132Mi          40%         
+platform-w1   37m          0%       829Mi           10%         
+platform-w2   31m          0%       794Mi           10%         
+NAME          CPU   MEM
+platform-cp   2     2857192Ki
+platform-w1   4     8001292Ki
+platform-w2   4     8001292Ki
+--- dev
+NAME     CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+dev-cp   134m         6%       1165Mi          41%         
+dev-w1   35m          0%       624Mi           6%          
+NAME     CPU   MEM
+dev-cp   2     2857192Ki
+dev-w1   4     10049280Ki
+--- prod
+NAME      CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+prod-cp   72m          3%       939Mi           33%         
+prod-w1   33m          0%       615Mi           5%          
+prod-w2   26m          0%       535Mi           4%          
+prod-w3   27m          0%       602Mi           5%          
+NAME      CPU   MEM
+prod-cp   2     2857192Ki
+prod-w1   6     12109108Ki
+prod-w2   6     12109108Ki
+prod-w3   6     12109108Ki

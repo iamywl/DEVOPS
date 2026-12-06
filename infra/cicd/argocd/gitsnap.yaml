@@ -1,0 +1,58 @@
+# 클러스터 내부 임시 Git 서버 (읽기 전용, dumb HTTP): bare repo 를 이미지에 구워 lighttpd+git-http-backend(smart HTTP)로 서빙한다.
+# 목적: 커밋/푸시 전의 작업 트리 스냅샷을 ArgoCD 소스로 쓰기. GitHub 로 전환하면 삭제한다 (README "GitHub 전환").
+# __GITSNAP_IMAGE__ 는 build-snapshot.sh 가 치환한다 (태그 = 스냅샷 트리 해시).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gitsnap
+  namespace: argocd
+  labels: &l
+    app.kubernetes.io/name: gitsnap
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: delivery
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app.kubernetes.io/name: gitsnap}
+  template:
+    metadata:
+      labels: *l
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+      - name: gitsnap
+        image: __GITSNAP_IMAGE__
+        imagePullPolicy: IfNotPresent
+        ports: [{name: http, containerPort: 8080}]
+        readinessProbe: {httpGet: {path: "/git/repo.git/info/refs?service=git-upload-pack", port: http}, periodSeconds: 5}
+        livenessProbe: {httpGet: {path: "/git/repo.git/info/refs?service=git-upload-pack", port: http}, periodSeconds: 20}
+        resources:
+          requests: {cpu: 10m, memory: 16Mi}
+          limits: {cpu: 200m, memory: 96Mi}
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          capabilities: {drop: [ALL]}
+        volumeMounts:
+        - {name: tmp, mountPath: /tmp}
+      volumes:
+      - {name: tmp, emptyDir: {sizeLimit: 16Mi}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gitsnap
+  namespace: argocd
+  labels:
+    app.kubernetes.io/name: gitsnap
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: delivery
+spec:
+  type: ClusterIP
+  selector: {app.kubernetes.io/name: gitsnap}
+  ports: [{name: http, port: 8080, targetPort: http}]

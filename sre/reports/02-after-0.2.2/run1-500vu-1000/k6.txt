@@ -1,0 +1,697 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: 02-flash-sale-contention.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 500 max VUs, 10m30s max duration (incl. graceful stop):
+              * flash_sale: 1 iterations for each of 500 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+
+running (00m00.9s), 500/500 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 500 VUs  00m00.9s/10m0s  000/500 iters, 1 per VU
+
+running (00m01.9s), 500/500 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 500 VUs  00m01.9s/10m0s  000/500 iters, 1 per VU
+
+running (00m02.9s), 500/500 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 500 VUs  00m02.9s/10m0s  000/500 iters, 1 per VU
+
+running (00m03.9s), 500/500 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 500 VUs  00m03.9s/10m0s  000/500 iters, 1 per VU
+time="2026-12-05T01:21:22+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-402-2" source=console
+time="2026-12-05T01:21:22+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-33-0" source=console
+time="2026-12-05T01:21:22+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-180-0" source=console
+time="2026-12-05T01:21:22+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-98-0" source=console
+time="2026-12-05T01:21:22+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-405-0" source=console
+time="2026-12-05T01:21:23+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-402-2" source=console
+time="2026-12-05T01:21:23+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-264-1" source=console
+
+running (00m04.9s), 500/500 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 500 VUs  00m04.9s/10m0s  000/500 iters, 1 per VU
+time="2026-12-05T01:21:23+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-424-0" source=console
+time="2026-12-05T01:21:23+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-412-0" source=console
+time="2026-12-05T01:21:23+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-386-1" source=console
+time="2026-12-05T01:21:23+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-399-0" source=console
+time="2026-12-05T01:21:23+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-116-0" source=console
+time="2026-12-05T01:21:23+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-464-0" source=console
+time="2026-12-05T01:21:23+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-234-0" source=console
+time="2026-12-05T01:21:23+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-261-0" source=console
+time="2026-12-05T01:21:23+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-412-0" source=console
+time="2026-12-05T01:21:23+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-264-1" source=console
+time="2026-12-05T01:21:23+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-32-0" source=console
+time="2026-12-05T01:21:23+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-424-0" source=console
+time="2026-12-05T01:21:23+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-21-1" source=console
+time="2026-12-05T01:21:23+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-399-0" source=console
+time="2026-12-05T01:21:23+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-464-0" source=console
+
+running (00m05.9s), 500/500 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 500 VUs  00m05.9s/10m0s  000/500 iters, 1 per VU
+time="2026-12-05T01:21:24+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-186-0" source=console
+time="2026-12-05T01:21:24+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-375-0" source=console
+time="2026-12-05T01:21:24+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-232-0" source=console
+time="2026-12-05T01:21:24+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-479-0" source=console
+time="2026-12-05T01:21:24+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-431-0" source=console
+time="2026-12-05T01:21:24+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-234-0" source=console
+time="2026-12-05T01:21:24+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-64-0" source=console
+time="2026-12-05T01:21:24+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-438-1" source=console
+time="2026-12-05T01:21:24+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-264-1" source=console
+time="2026-12-05T01:21:24+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-48-0" source=console
+time="2026-12-05T01:21:24+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-103-0" source=console
+time="2026-12-05T01:21:24+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-261-0" source=console
+time="2026-12-05T01:21:24+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-306-0" source=console
+time="2026-12-05T01:21:24+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-459-0" source=console
+time="2026-12-05T01:21:24+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-424-0" source=console
+time="2026-12-05T01:21:24+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-500-0" source=console
+time="2026-12-05T01:21:24+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-431-0" source=console
+time="2026-12-05T01:21:24+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-55-1" source=console
+time="2026-12-05T01:21:24+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-261-0" source=console
+
+running (00m06.9s), 499/500 VUs, 1 complete and 0 interrupted iterations
+flash_sale   [   0% ] 500 VUs  00m06.9s/10m0s  001/500 iters, 1 per VU
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-172-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-255-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-23-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-30-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-194-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-215-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-97-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-75-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-369-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-348-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-439-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-264-1" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-214-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-179-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-278-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-424-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-497-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-156-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-291-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-343-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-170-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-198-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-238-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-307-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-470-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-500-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-102-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-373-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-358-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-38-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-342-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-257-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-153-1" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-442-1" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-237-1" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-337-1" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-126-1" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-44-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-114-0" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-415-1" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-449-1" source=console
+time="2026-12-05T01:21:25+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-437-1" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-439-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-500-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-432-0" source=console
+
+running (00m07.9s), 493/500 VUs, 7 complete and 0 interrupted iterations
+flash_sale   [   1% ] 500 VUs  00m07.9s/10m0s  007/500 iters, 1 per VU
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-240-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-245-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-67-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-409-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-291-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-85-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-499-1" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-101-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-148-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-408-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-99-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-309-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-252-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-333-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-266-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-228-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-484-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-150-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-111-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-195-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-134-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-443-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-18-2" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-329-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-249-1" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-199-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-157-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-381-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-160-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-407-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-274-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-46-1" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-487-1" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-98-1" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-67-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-166-1" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-372-2" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-252-0" source=console
+time="2026-12-05T01:21:26+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-99-0" source=console
+time="2026-12-05T01:21:27+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-293-0" source=console
+time="2026-12-05T01:21:27+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-329-0" source=console
+time="2026-12-05T01:21:27+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-246-1" source=console
+
+running (00m08.9s), 490/500 VUs, 10 complete and 0 interrupted iterations
+flash_sale   [   2% ] 500 VUs  00m08.9s/10m0s  010/500 iters, 1 per VU
+time="2026-12-05T01:21:27+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-295-0" source=console
+time="2026-12-05T01:21:27+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-69-0" source=console
+time="2026-12-05T01:21:27+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-303-0" source=console
+time="2026-12-05T01:21:27+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-288-0" source=console
+time="2026-12-05T01:21:27+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-129-2" source=console
+time="2026-12-05T01:21:27+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-298-0" source=console
+time="2026-12-05T01:21:27+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-200-0" source=console
+time="2026-12-05T01:21:27+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-493-1" source=console
+time="2026-12-05T01:21:27+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-11-0" source=console
+time="2026-12-05T01:21:27+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-388-0" source=console
+time="2026-12-05T01:21:27+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-8-0" source=console
+time="2026-12-05T01:21:27+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-416-0" source=console
+time="2026-12-05T01:21:27+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-236-0" source=console
+time="2026-12-05T01:21:27+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-16-0" source=console
+time="2026-12-05T01:21:27+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-175-1" source=console
+time="2026-12-05T01:21:27+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-69-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-264-2" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-388-0" source=console
+
+running (00m09.9s), 484/500 VUs, 16 complete and 0 interrupted iterations
+flash_sale   [   3% ] 500 VUs  00m09.9s/10m0s  016/500 iters, 1 per VU
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 other503 k6-20261205T012101-375-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-8-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-95-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-37-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-236-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-355-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-66-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-210-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-229-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-125-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-5-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-206-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-11-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-363-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-283-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 other503 k6-20261205T012101-168-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-368-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-176-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-416-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-16-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-397-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-417-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-354-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-189-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-256-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-475-1" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-481-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-312-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-404-2" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-155-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 other503 k6-20261205T012101-93-1" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-7-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-116-1" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-241-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-231-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-69-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-143-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-435-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-177-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-472-1" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-36-2" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-371-1" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-127-2" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 other503 k6-20261205T012101-205-2" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-95-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-262-2" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-244-1" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 other503 k6-20261205T012101-476-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-176-0" source=console
+time="2026-12-05T01:21:28+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-368-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-290-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-57-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-300-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 other503 k6-20261205T012101-395-1" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-89-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-286-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-142-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-116-1" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-167-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-417-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-155-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-494-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 other503 k6-20261205T012101-20-2" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-265-0" source=console
+
+running (00m10.9s), 476/500 VUs, 24 complete and 0 interrupted iterations
+flash_sale   [   5% ] 500 VUs  00m10.9s/10m0s  024/500 iters, 1 per VU
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-233-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-29-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-404-2" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-245-1" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-440-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 other503 k6-20261205T012101-213-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-13-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-59-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-17-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-148-1" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-64-2" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-225-2" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-426-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-255-1" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-68-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-48-1" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-369-1" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-103-1" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-487-2" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-488-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-374-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-391-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 other503 k6-20261205T012101-299-2" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-167-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-182-1" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-300-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 503 other503 k6-20261205T012101-41-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-404-2" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-13-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-440-0" source=console
+time="2026-12-05T01:21:29+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-329-1" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-17-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-267-0" source=console
+
+running (00m11.9s), 466/500 VUs, 34 complete and 0 interrupted iterations
+flash_sale   [   7% ] 500 VUs  00m11.9s/10m0s  034/500 iters, 1 per VU
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-4-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-288-1" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-167-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-299-2" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-185-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-421-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-212-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-67-1" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-110-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-357-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 other503 k6-20261205T012101-144-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-234-1" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-429-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-52-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-282-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-305-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-444-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-438-2" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-498-1" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-316-2" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-292-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-74-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-401-2" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-419-1" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-483-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-175-2" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-428-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-4-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-268-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-284-1" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-479-1" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-90-0" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-420-2" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-352-1" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-259-1" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-201-1" source=console
+time="2026-12-05T01:21:30+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-439-1" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-165-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-431-1" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-28-1" source=console
+
+running (00m12.9s), 461/500 VUs, 39 complete and 0 interrupted iterations
+flash_sale   [   8% ] 500 VUs  00m12.9s/10m0s  039/500 iters, 1 per VU
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-338-2" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-495-2" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-232-1" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-354-1" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-220-1" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-110-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-467-2" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-112-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-152-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-144-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-361-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-113-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-485-1" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-392-1" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-298-1" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-16-1" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-123-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-473-2" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-291-1" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 other503 k6-20261205T012101-33-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-239-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-284-1" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 429 rate429 k6-20261205T012101-294-2" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-321-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-181-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-482-2" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-72-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-278-1" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-52-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-1-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-4-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-438-2" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-95-1" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-489-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-436-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-268-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-280-2" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-162-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-224-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-10-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-24-1" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-272-1" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-351-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-134-1" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-197-2" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 other503 k6-20261205T012101-264-2" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-325-1" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-219-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-89-1" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-118-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-500-1" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-83-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-183-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-230-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-350-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-82-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-251-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-35-0" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-155-1" source=console
+time="2026-12-05T01:21:31+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-443-2" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-186-2" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-385-0" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-65-2" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-269-0" source=console
+
+running (00m13.9s), 446/500 VUs, 54 complete and 0 interrupted iterations
+flash_sale   [  11% ] 500 VUs  00m13.9s/10m0s  054/500 iters, 1 per VU
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-276-2" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-105-0" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-476-1" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-379-1" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-16-1" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-424-2" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-296-2" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-327-1" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-346-2" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-196-0" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 other503 k6-20261205T012101-297-0" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-33-0" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-295-2" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-222-1" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-86-0" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-303-1" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-409-1" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-359-2" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-360-0" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-365-0" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-260-0" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-294-2" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-182-2" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-73-0" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-320-0" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-158-1" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-318-1" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-264-2" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 other503 k6-20261205T012101-367-1" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-376-0" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-5-1" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 500 other k6-20261205T012101-464-0" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-78-1" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-463-0" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-390-1" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-246-1" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-287-1" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-289-0" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-146-2" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-261-2" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-58-2" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-168-1" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-216-0" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-497-0" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-240-1" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-375-1" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-44-0" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-209-1" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-188-2" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-383-1" source=console
+time="2026-12-05T01:21:32+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-459-2" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-14-1" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-247-1" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-249-1" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-297-0" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-32-2" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-223-0" source=console
+
+running (00m14.9s), 427/500 VUs, 73 complete and 0 interrupted iterations
+flash_sale   [  15% ] 500 VUs  00m14.9s/10m0s  073/500 iters, 1 per VU
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-367-1" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 500 other k6-20261205T012101-277-0" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-88-0" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-45-1" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 other503 k6-20261205T012101-124-1" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-430-2" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-341-2" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-339-2" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-283-0" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-98-2" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-447-2" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-347-2" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-111-0" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-217-1" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-36-2" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-47-2" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-395-2" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-229-0" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-493-2" source=console
+time="2026-12-05T01:21:33+09:00" level=info msg="KEYLOG 500 other k6-20261205T012101-446-1" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-189-0" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-241-0" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-371-1" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-99-0" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-279-1" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-184-2" source=console
+
+running (00m15.9s), 419/500 VUs, 81 complete and 0 interrupted iterations
+flash_sale   [  16% ] 500 VUs  00m15.9s/10m0s  081/500 iters, 1 per VU
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-457-2" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-306-2" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-125-0" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-465-2" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-108-1" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-200-1" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 other503 k6-20261205T012101-151-1" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-231-0" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 500 other k6-20261205T012101-163-1" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-79-2" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-426-0" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-488-0" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-472-1" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-312-0" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-256-0" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-206-0" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-374-0" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-91-2" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-177-0" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-302-2" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-11-0" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-363-0" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-68-0" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-435-0" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-48-1" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-262-2" source=console
+time="2026-12-05T01:21:34+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-41-1" source=console
+time="2026-12-05T01:21:35+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-345-2" source=console
+time="2026-12-05T01:21:35+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-69-0" source=console
+time="2026-12-05T01:21:35+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-427-2" source=console
+time="2026-12-05T01:21:35+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-203-1" source=console
+time="2026-12-05T01:21:35+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-265-0" source=console
+time="2026-12-05T01:21:35+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-494-0" source=console
+
+running (00m16.9s), 398/500 VUs, 102 complete and 0 interrupted iterations
+flash_sale   [  20% ] 500 VUs  00m16.9s/10m0s  102/500 iters, 1 per VU
+time="2026-12-05T01:21:35+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-210-0" source=console
+time="2026-12-05T01:21:35+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-143-0" source=console
+time="2026-12-05T01:21:35+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-475-1" source=console
+time="2026-12-05T01:21:35+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-7-0" source=console
+time="2026-12-05T01:21:35+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-225-2" source=console
+time="2026-12-05T01:21:35+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-66-0" source=console
+time="2026-12-05T01:21:35+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-481-0" source=console
+time="2026-12-05T01:21:35+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-421-0" source=console
+time="2026-12-05T01:21:35+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-281-2" source=console
+time="2026-12-05T01:21:35+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-67-1" source=console
+time="2026-12-05T01:21:35+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-286-0" source=console
+time="2026-12-05T01:21:35+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-103-1" source=console
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-64-2" source=console
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-127-2" source=console
+
+running (00m17.9s), 382/500 VUs, 118 complete and 0 interrupted iterations
+flash_sale   [  24% ] 500 VUs  00m17.9s/10m0s  118/500 iters, 1 per VU
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-290-0" source=console
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-259-1" source=console
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-352-1" source=console
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-487-2" source=console
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-433-1" source=console
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-431-1" source=console
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-176-0" source=console
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-467-2" source=console
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 500 other k6-20261205T012101-355-0" source=console
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-201-1" source=console
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-29-0" source=console
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-299-2" source=console
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-212-0" source=console
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-292-0" source=console
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-28-1" source=console
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-361-0" source=console
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-165-0" source=console
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-245-1" source=console
+time="2026-12-05T01:21:36+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-181-0" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-391-0" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-495-2" source=console
+
+running (00m18.9s), 357/500 VUs, 143 complete and 0 interrupted iterations
+flash_sale   [  29% ] 500 VUs  00m18.9s/10m0s  143/500 iters, 1 per VU
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-278-1" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-401-2" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-392-1" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-185-0" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-90-0" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-298-1" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-234-1" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-291-1" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-305-0" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-482-2" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-419-1" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-327-1" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-158-1" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-360-0" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-479-1" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-443-2" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-24-1" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-379-1" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-420-2" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-316-2" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-498-1" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-473-2" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-359-2" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-321-0" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-232-1" source=console
+time="2026-12-05T01:21:37+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-303-1" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-444-0" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-439-1" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-175-2" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-168-1" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-483-0" source=console
+
+running (00m19.9s), 330/500 VUs, 170 complete and 0 interrupted iterations
+flash_sale   [  34% ] 500 VUs  00m19.9s/10m0s  170/500 iters, 1 per VU
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-188-2" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-280-2" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-338-2" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-197-2" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-33-0" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-65-2" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-409-1" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-123-0" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-287-1" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-112-0" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-296-2" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-144-0" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-247-1" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-276-2" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-219-0" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-152-0" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-476-1" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-367-1" source=console
+time="2026-12-05T01:21:38+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-346-2" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-269-0" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-383-1" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-186-2" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-430-2" source=console
+
+running (00m20.9s), 271/500 VUs, 229 complete and 0 interrupted iterations
+flash_sale   [  46% ] 500 VUs  00m20.9s/10m0s  229/500 iters, 1 per VU
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-146-2" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-447-2" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-371-1" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-240-1" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-395-2" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-283-0" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-318-1" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-32-2" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-196-0" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-261-2" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-279-1" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-295-2" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-217-1" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-312-0" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-184-2" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-229-0" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-125-0" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-78-1" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-91-2" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-14-1" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-375-1" source=console
+time="2026-12-05T01:21:39+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-465-2" source=console
+time="2026-12-05T01:21:40+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-79-2" source=console
+time="2026-12-05T01:21:40+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-302-2" source=console
+
+running (00m21.9s), 166/500 VUs, 334 complete and 0 interrupted iterations
+flash_sale   [  67% ] 500 VUs  00m21.9s/10m0s  334/500 iters, 1 per VU
+time="2026-12-05T01:21:40+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-48-1" source=console
+time="2026-12-05T01:21:40+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-108-1" source=console
+time="2026-12-05T01:21:40+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-210-0" source=console
+time="2026-12-05T01:21:40+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-69-0" source=console
+time="2026-12-05T01:21:40+09:00" level=info msg="KEYLOG 503 gw503 k6-20261205T012101-341-2" source=console
+
+running (00m22.9s), 137/500 VUs, 363 complete and 0 interrupted iterations
+flash_sale   [  73% ] 500 VUs  00m22.9s/10m0s  363/500 iters, 1 per VU
+
+running (00m23.9s), 112/500 VUs, 388 complete and 0 interrupted iterations
+flash_sale   [  78% ] 500 VUs  00m23.9s/10m0s  388/500 iters, 1 per VU
+
+running (00m24.9s), 092/500 VUs, 408 complete and 0 interrupted iterations
+flash_sale   [  82% ] 500 VUs  00m24.9s/10m0s  408/500 iters, 1 per VU
+
+running (00m25.9s), 066/500 VUs, 434 complete and 0 interrupted iterations
+flash_sale   [  87% ] 500 VUs  00m25.9s/10m0s  434/500 iters, 1 per VU
+
+running (00m26.9s), 040/500 VUs, 460 complete and 0 interrupted iterations
+flash_sale   [  92% ] 500 VUs  00m26.9s/10m0s  460/500 iters, 1 per VU
+
+running (00m27.9s), 012/500 VUs, 488 complete and 0 interrupted iterations
+flash_sale   [  98% ] 500 VUs  00m27.9s/10m0s  488/500 iters, 1 per VU
+
+running (00m28.9s), 002/500 VUs, 498 complete and 0 interrupted iterations
+flash_sale   [ 100% ] 500 VUs  00m28.9s/10m0s  498/500 iters, 1 per VU
+
+== 02-flash-sale-contention ==
+FAIL  ord_503_other  count==0
+FAIL  ord_429  count==0
+FAIL  ord_201  rate>=500
+PASS  queue_not_admitted_vus  count==0
+PASS  ord_neterr  count==0
+FAIL  ord_503_gw_fallback  count==0
+derived: {"client_201_created":1000,"client_paid_qty":1000,"order_attempts":1845,"ord_409_soldout":264,"ord_409_inprogress":0,"ord_402":0,"ord_403":0,"ord_429":149,"ord_503_gw_fallback":410,"ord_503_inventory_unavailable":0,"ord_503_other":17,"ord_neterr":0,"order_window_s":27.733,"tps_window":36.058125698626185,"attempts_per_s_window":66.52724191396531,"queue_wait_p50_ms":4791,"queue_wait_p95_ms":10199.899999999996,"queue_wait_max_ms":13303,"order_latency_p95_ms":5092.808599999999,"order_latency_p99_ms":6246.3654799999995,"vus_admitted":500,"vus_not_admitted":0,"queue_enter_429":811,"queue_status_429":1682}
+summary json: /Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261205T012101-02/summary.json
+
+running (00m29.4s), 000/500 VUs, 500 complete and 0 interrupted iterations
+flash_sale ✓ [ 100% ] 500 VUs  00m29.4s/10m0s  500/500 iters, 1 per VU
+time="2026-12-05T01:21:47+09:00" level=error msg="thresholds on metrics 'ord_201, ord_429, ord_503_gw_fallback, ord_503_other' have been crossed"

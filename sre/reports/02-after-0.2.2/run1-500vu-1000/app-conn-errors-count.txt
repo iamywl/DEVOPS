@@ -1,0 +1,20 @@
+## inventory-lock-service-5b95bd456f-26f9t
+0
+## inventory-lock-service-5b95bd456f-nzvdd
+0
+## inventory-lock-service-5b95bd456f-rv6jx
+0
+## inventory-lock-service-5b95bd456f-xd7m7
+0
+## order-payment-service-7cd5885485-4c655
+0
+## order-payment-service-7cd5885485-5ksn4
+15
+## order-payment-service-7cd5885485-gtswt
+0
+## order-payment-service-7cd5885485-ljpm9
+0
+## order-payment-service-7cd5885485-n96x2
+3
+## order-payment-service-7cd5885485-th8wd
+0

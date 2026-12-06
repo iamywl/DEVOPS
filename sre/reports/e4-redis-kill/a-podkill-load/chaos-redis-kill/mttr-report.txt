@@ -1,0 +1,48 @@
+{
+ "experiment": "redis-kill",
+ "t0_epoch_ms": 1796370748405,
+ "consecutive_ok_required": 5,
+ "gw_catalog_read": {
+  "probes_after_t0": 176,
+  "codes_after_t0": {
+   "200": 176
+  },
+  "user_visible_failure": false
+ },
+ "gw_order_write": {
+  "probes_after_t0": 146,
+  "codes_after_t0": {
+   "503": 29,
+   "402": 1,
+   "201": 116
+  },
+  "user_visible_failure": true,
+  "first_fail_ms": 1796370749254,
+  "first_fail_after_t0_s": 0.85,
+  "last_fail_ms": 1796370800825,
+  "recovered_ms": 1796370801884,
+  "outage_s": 52.63,
+  "failed_probes_in_episode": 27,
+  "recovered": true
+ },
+ "gw_queue_enter": {
+  "probes_after_t0": 173,
+  "codes_after_t0": {
+   "200": 172,
+   "500": 1
+  },
+  "user_visible_failure": true,
+  "first_fail_ms": 1796370749669,
+  "first_fail_after_t0_s": 1.26,
+  "last_fail_ms": 1796370749669,
+  "recovered_ms": 1796370751474,
+  "outage_s": 1.8,
+  "failed_probes_in_episode": 1,
+  "recovered": true
+ },
+ "redis": {
+  "old_master": "redis-2",
+  "sentinel_master_changed_after_t0_s": null,
+  "new_master": null
+ }
+}

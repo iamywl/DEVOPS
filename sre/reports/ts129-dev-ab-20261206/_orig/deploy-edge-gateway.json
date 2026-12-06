@@ -1,0 +1,395 @@
+{
+    "apiVersion": "apps/v1",
+    "kind": "Deployment",
+    "metadata": {
+        "annotations": {
+            "argocd.argoproj.io/tracking-id": "ticketing-dev:apps/Deployment:ticketing/edge-gateway",
+            "deployment.kubernetes.io/revision": "14",
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{\"argocd.argoproj.io/tracking-id\":\"ticketing-dev:apps/Deployment:ticketing/edge-gateway\"},\"labels\":{\"app.kubernetes.io/component\":\"gateway\",\"app.kubernetes.io/name\":\"edge-gateway\",\"app.kubernetes.io/part-of\":\"ticketing\"},\"name\":\"edge-gateway\",\"namespace\":\"ticketing\"},\"spec\":{\"replicas\":1,\"revisionHistoryLimit\":5,\"selector\":{\"matchLabels\":{\"app.kubernetes.io/name\":\"edge-gateway\"}},\"strategy\":{\"rollingUpdate\":{\"maxSurge\":1,\"maxUnavailable\":0},\"type\":\"RollingUpdate\"},\"template\":{\"metadata\":{\"annotations\":{\"prometheus.io/path\":\"/actuator/prometheus\",\"prometheus.io/port\":\"9090\",\"prometheus.io/scrape\":\"true\"},\"labels\":{\"app.kubernetes.io/component\":\"gateway\",\"app.kubernetes.io/name\":\"edge-gateway\",\"app.kubernetes.io/part-of\":\"ticketing\"}},\"spec\":{\"automountServiceAccountToken\":false,\"containers\":[{\"env\":[{\"name\":\"SPRING_PROFILES_ACTIVE\",\"value\":\"k8s\"},{\"name\":\"SERVER_PORT\",\"value\":\"8081\"},{\"name\":\"MANAGEMENT_SERVER_PORT\",\"value\":\"9090\"},{\"name\":\"OBJ_NAME\",\"valueFrom\":{\"fieldRef\":{\"fieldPath\":\"metadata.labels['app.kubernetes.io/name']\"}}},{\"name\":\"JVM_BASE_OPTS\",\"valueFrom\":{\"configMapKeyRef\":{\"key\":\"JVM_BASE_OPTS\",\"name\":\"app-jvm-24cfmh66kb\"}}},{\"name\":\"JVM_AGENT_OPTS\",\"valueFrom\":{\"configMapKeyRef\":{\"key\":\"JVM_AGENT_OPTS\",\"name\":\"app-jvm-24cfmh66kb\"}}},{\"name\":\"JAVA_TOOL_OPTIONS\",\"value\":\"$(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)\"},{\"name\":\"REDIS_SENTINEL_NODES\",\"value\":\"redis-sentinel.data.svc:26379\"},{\"name\":\"REDIS_SENTINEL_MASTER\",\"value\":\"mymaster\"},{\"name\":\"REDIS_PASSWORD\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"password\",\"name\":\"redis-auth\"}}},{\"name\":\"ADMISSION_HMAC_SECRET\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"secret\",\"name\":\"queue-admission-hmac\"}}},{\"name\":\"CATALOG_URI\",\"value\":\"http://catalog-search-service:8080\"},{\"name\":\"QUEUE_URI\",\"value\":\"http://queue-service:8080\"},{\"name\":\"ORDER_URI\",\"value\":\"http://order-payment-service:8080\"},{\"name\":\"LEDGER_URI\",\"value\":\"http://settlement-ledger-service:8080\"}],\"image\":\"192.168.67.28:30500/ticketing/edge-gateway:0.2.7\",\"imagePullPolicy\":\"IfNotPresent\",\"livenessProbe\":{\"failureThreshold\":3,\"httpGet\":{\"path\":\"/actuator/health/liveness\",\"port\":9090},\"periodSeconds\":10,\"timeoutSeconds\":3},\"name\":\"edge-gateway\",\"ports\":[{\"containerPort\":8081,\"name\":\"http\"},{\"containerPort\":9090,\"name\":\"http-mgmt\"}],\"readinessProbe\":{\"failureThreshold\":3,\"httpGet\":{\"path\":\"/actuator/health/readiness\",\"port\":9090},\"periodSeconds\":10,\"timeoutSeconds\":3},\"resources\":{\"limits\":{\"cpu\":\"1\",\"memory\":\"768Mi\"},\"requests\":{\"cpu\":\"150m\",\"memory\":\"512Mi\"}},\"securityContext\":{\"allowPrivilegeEscalation\":false,\"capabilities\":{\"drop\":[\"ALL\"]},\"readOnlyRootFilesystem\":true,\"runAsGroup\":10001,\"runAsNonRoot\":true,\"runAsUser\":10001,\"seccompProfile\":{\"type\":\"RuntimeDefault\"}},\"startupProbe\":{\"failureThreshold\":36,\"httpGet\":{\"path\":\"/actuator/health/liveness\",\"port\":9090},\"periodSeconds\":5,\"timeoutSeconds\":3},\"volumeMounts\":[{\"mountPath\":\"/tmp\",\"name\":\"tmp\"}]},{\"args\":[\"nginx\",\"-g\",\"daemon off;\"],\"image\":\"192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1\",\"imagePullPolicy\":\"IfNotPresent\",\"livenessProbe\":{\"failureThreshold\":3,\"httpGet\":{\"path\":\"/healthz\",\"port\":8082},\"periodSeconds\":10},\"name\":\"nginx\",\"ports\":[{\"containerPort\":8443,\"name\":\"https\"},{\"containerPort\":8080,\"name\":\"http-edge\"},{\"containerPort\":8082,\"name\":\"http-nginx-mgmt\"}],\"readinessProbe\":{\"failureThreshold\":3,\"httpGet\":{\"path\":\"/healthz\",\"port\":8082},\"periodSeconds\":5},\"resources\":{\"limits\":{\"cpu\":\"500m\",\"memory\":\"128Mi\"},\"requests\":{\"cpu\":\"100m\",\"memory\":\"64Mi\"}},\"securityContext\":{\"allowPrivilegeEscalation\":false,\"capabilities\":{\"drop\":[\"ALL\"]},\"readOnlyRootFilesystem\":true,\"runAsGroup\":10001,\"runAsNonRoot\":true,\"runAsUser\":10001,\"seccompProfile\":{\"type\":\"RuntimeDefault\"}},\"startupProbe\":{\"failureThreshold\":30,\"httpGet\":{\"path\":\"/healthz\",\"port\":8082},\"periodSeconds\":2},\"volumeMounts\":[{\"mountPath\":\"/tmp\",\"name\":\"tmp\"},{\"mountPath\":\"/etc/nginx/nginx.conf\",\"name\":\"nginx-conf\",\"readOnly\":true,\"subPath\":\"nginx.conf\"},{\"mountPath\":\"/etc/nginx/tls\",\"name\":\"tls\",\"readOnly\":true}]}],\"securityContext\":{\"fsGroup\":10001,\"runAsGroup\":10001,\"runAsNonRoot\":true,\"runAsUser\":10001,\"seccompProfile\":{\"type\":\"RuntimeDefault\"}},\"serviceAccountName\":\"edge-gateway\",\"terminationGracePeriodSeconds\":45,\"volumes\":[{\"emptyDir\":{\"sizeLimit\":\"256Mi\"},\"name\":\"tmp\"},{\"configMap\":{\"name\":\"edge-gateway-nginx-d5tdd6dmgg\"},\"name\":\"nginx-conf\"},{\"name\":\"tls\",\"secret\":{\"defaultMode\":288,\"secretName\":\"edge-gateway-tls\"}}]}}}}\n"
+        },
+        "creationTimestamp": "2026-12-04T02:50:55Z",
+        "generation": 22,
+        "labels": {
+            "app.kubernetes.io/component": "gateway",
+            "app.kubernetes.io/name": "edge-gateway",
+            "app.kubernetes.io/part-of": "ticketing"
+        },
+        "name": "edge-gateway",
+        "namespace": "ticketing",
+        "resourceVersion": "403214",
+        "uid": "182dc6a1-b1a5-461b-8eaf-c7bc355df2fa"
+    },
+    "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 1,
+        "revisionHistoryLimit": 5,
+        "selector": {
+            "matchLabels": {
+                "app.kubernetes.io/name": "edge-gateway"
+            }
+        },
+        "strategy": {
+            "rollingUpdate": {
+                "maxSurge": 1,
+                "maxUnavailable": 0
+            },
+            "type": "RollingUpdate"
+        },
+        "template": {
+            "metadata": {
+                "annotations": {
+                    "prometheus.io/path": "/actuator/prometheus",
+                    "prometheus.io/port": "9090",
+                    "prometheus.io/scrape": "true"
+                },
+                "labels": {
+                    "app.kubernetes.io/component": "gateway",
+                    "app.kubernetes.io/name": "edge-gateway",
+                    "app.kubernetes.io/part-of": "ticketing"
+                }
+            },
+            "spec": {
+                "automountServiceAccountToken": false,
+                "containers": [
+                    {
+                        "env": [
+                            {
+                                "name": "SPRING_PROFILES_ACTIVE",
+                                "value": "k8s"
+                            },
+                            {
+                                "name": "SERVER_PORT",
+                                "value": "8081"
+                            },
+                            {
+                                "name": "MANAGEMENT_SERVER_PORT",
+                                "value": "9090"
+                            },
+                            {
+                                "name": "OBJ_NAME",
+                                "valueFrom": {
+                                    "fieldRef": {
+                                        "apiVersion": "v1",
+                                        "fieldPath": "metadata.labels['app.kubernetes.io/name']"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "JVM_BASE_OPTS",
+                                "valueFrom": {
+                                    "configMapKeyRef": {
+                                        "key": "JVM_BASE_OPTS",
+                                        "name": "app-jvm-24cfmh66kb"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "JVM_AGENT_OPTS",
+                                "valueFrom": {
+                                    "configMapKeyRef": {
+                                        "key": "JVM_AGENT_OPTS",
+                                        "name": "app-jvm-24cfmh66kb"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "JAVA_TOOL_OPTIONS",
+                                "value": "$(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)"
+                            },
+                            {
+                                "name": "REDIS_SENTINEL_NODES",
+                                "value": "redis-sentinel.data.svc:26379"
+                            },
+                            {
+                                "name": "REDIS_SENTINEL_MASTER",
+                                "value": "mymaster"
+                            },
+                            {
+                                "name": "REDIS_PASSWORD",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "password",
+                                        "name": "redis-auth"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "ADMISSION_HMAC_SECRET",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "secret",
+                                        "name": "queue-admission-hmac"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "CATALOG_URI",
+                                "value": "http://catalog-search-service:8080"
+                            },
+                            {
+                                "name": "QUEUE_URI",
+                                "value": "http://queue-service:8080"
+                            },
+                            {
+                                "name": "ORDER_URI",
+                                "value": "http://order-payment-service:8080"
+                            },
+                            {
+                                "name": "LEDGER_URI",
+                                "value": "http://settlement-ledger-service:8080"
+                            }
+                        ],
+                        "image": "192.168.67.28:30500/ticketing/edge-gateway:0.2.7",
+                        "imagePullPolicy": "IfNotPresent",
+                        "livenessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/actuator/health/liveness",
+                                "port": 9090,
+                                "scheme": "HTTP"
+                            },
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 3
+                        },
+                        "name": "edge-gateway",
+                        "ports": [
+                            {
+                                "containerPort": 8081,
+                                "name": "http",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 9090,
+                                "name": "http-mgmt",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/actuator/health/readiness",
+                                "port": 9090,
+                                "scheme": "HTTP"
+                            },
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 3
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "1",
+                                "memory": "768Mi"
+                            },
+                            "requests": {
+                                "cpu": "150m",
+                                "memory": "512Mi"
+                            }
+                        },
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "readOnlyRootFilesystem": true,
+                            "runAsGroup": 10001,
+                            "runAsNonRoot": true,
+                            "runAsUser": 10001,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "startupProbe": {
+                            "failureThreshold": 36,
+                            "httpGet": {
+                                "path": "/actuator/health/liveness",
+                                "port": 9090,
+                                "scheme": "HTTP"
+                            },
+                            "periodSeconds": 5,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 3
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp"
+                            }
+                        ]
+                    },
+                    {
+                        "args": [
+                            "nginx",
+                            "-g",
+                            "daemon off;"
+                        ],
+                        "image": "192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1",
+                        "imagePullPolicy": "IfNotPresent",
+                        "livenessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/healthz",
+                                "port": 8082,
+                                "scheme": "HTTP"
+                            },
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "name": "nginx",
+                        "ports": [
+                            {
+                                "containerPort": 8443,
+                                "name": "https",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 8080,
+                                "name": "http-edge",
+                                "protocol": "TCP"
+                            },
+                            {
+                                "containerPort": 8082,
+                                "name": "http-nginx-mgmt",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/healthz",
+                                "port": 8082,
+                                "scheme": "HTTP"
+                            },
+                            "periodSeconds": 5,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "500m",
+                                "memory": "128Mi"
+                            },
+                            "requests": {
+                                "cpu": "100m",
+                                "memory": "64Mi"
+                            }
+                        },
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "readOnlyRootFilesystem": true,
+                            "runAsGroup": 10001,
+                            "runAsNonRoot": true,
+                            "runAsUser": 10001,
+                            "seccompProfile": {
+                                "type": "RuntimeDefault"
+                            }
+                        },
+                        "startupProbe": {
+                            "failureThreshold": 30,
+                            "httpGet": {
+                                "path": "/healthz",
+                                "port": 8082,
+                                "scheme": "HTTP"
+                            },
+                            "periodSeconds": 2,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp"
+                            },
+                            {
+                                "mountPath": "/etc/nginx/nginx.conf",
+                                "name": "nginx-conf",
+                                "readOnly": true,
+                                "subPath": "nginx.conf"
+                            },
+                            {
+                                "mountPath": "/etc/nginx/tls",
+                                "name": "tls",
+                                "readOnly": true
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {
+                    "fsGroup": 10001,
+                    "runAsGroup": 10001,
+                    "runAsNonRoot": true,
+                    "runAsUser": 10001,
+                    "seccompProfile": {
+                        "type": "RuntimeDefault"
+                    }
+                },
+                "serviceAccount": "edge-gateway",
+                "serviceAccountName": "edge-gateway",
+                "terminationGracePeriodSeconds": 45,
+                "volumes": [
+                    {
+                        "emptyDir": {
+                            "sizeLimit": "256Mi"
+                        },
+                        "name": "tmp"
+                    },
+                    {
+                        "configMap": {
+                            "defaultMode": 420,
+                            "name": "edge-gateway-nginx-d5tdd6dmgg"
+                        },
+                        "name": "nginx-conf"
+                    },
+                    {
+                        "name": "tls",
+                        "secret": {
+                            "defaultMode": 288,
+                            "secretName": "edge-gateway-tls"
+                        }
+                    }
+                ]
+            }
+        }
+    },
+    "status": {
+        "availableReplicas": 1,
+        "conditions": [
+            {
+                "lastTransitionTime": "2026-12-06T01:50:55Z",
+                "lastUpdateTime": "2026-12-06T01:50:55Z",
+                "message": "Deployment has minimum availability.",
+                "reason": "MinimumReplicasAvailable",
+                "status": "True",
+                "type": "Available"
+            },
+            {
+                "lastTransitionTime": "2026-12-04T02:50:55Z",
+                "lastUpdateTime": "2026-12-06T01:56:20Z",
+                "message": "ReplicaSet \"edge-gateway-764d7857f5\" has successfully progressed.",
+                "reason": "NewReplicaSetAvailable",
+                "status": "True",
+                "type": "Progressing"
+            }
+        ],
+        "observedGeneration": 22,
+        "readyReplicas": 1,
+        "replicas": 1,
+        "terminatingReplicas": 0,
+        "updatedReplicas": 1
+    }
+}

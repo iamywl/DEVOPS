@@ -23,14 +23,32 @@ public class InventoryClient {
         public SoldOutException(String m) { super(m); }
     }
 
+    /** Why a confirm was refused. EXPIRED = the hold's TTL really elapsed; NOT_FOUND = the hold hash is gone (lost/evicted); NOT_ACTIVE = already released/cancelled/rejected/swept. */
+    public enum HoldLostReason {
+        CAPACITY_EXCEEDED("INVENTORY_CAPACITY_EXCEEDED"), EXPIRED("RESERVATION_EXPIRED"),
+        NOT_FOUND("RESERVATION_NOT_FOUND"), NOT_ACTIVE("RESERVATION_NOT_ACTIVE");
+        private final String failureReason;
+        HoldLostReason(String failureReason) { this.failureReason = failureReason; }
+        public String failureReason() { return failureReason; }
+        public String metricTag() { return name().toLowerCase(); }
+    }
+
     /** reservation id unknown/expired/already released: the hold is gone, payment must be undone. */
     public static class HoldLostException extends RuntimeException {
-        public HoldLostException(String m) { super(m); }
+        private final HoldLostReason reason;
+        public HoldLostException(String m) { this(m, HoldLostReason.NOT_ACTIVE); }
+        public HoldLostException(String m, boolean capacityExceeded) { this(m, capacityExceeded ? HoldLostReason.CAPACITY_EXCEEDED : HoldLostReason.NOT_ACTIVE); }
+        public HoldLostException(String m, HoldLostReason reason) { super(m); this.reason = reason; }
+        public HoldLostReason reason() { return reason; }
+        /** true when PostgreSQL (the authority on total seats) refused the sale, not a lost/expired hold. */
+        public boolean capacityExceeded() { return reason == HoldLostReason.CAPACITY_EXCEEDED; }
     }
 
     public static class UnavailableException extends RuntimeException {
         public UnavailableException(String m, Throwable cause) { super(m, cause); }
     }
+
+    record HoldStatus(String status) {}
 
     public record Reservation(String reservationId, Instant expiresAt) {}
 
@@ -62,10 +80,43 @@ public class InventoryClient {
         call(() -> client.post().uri("/internal/inventory/reservations/{id}/confirm", reservationId)
                 .exchange((req, res) -> {
                     int s = res.getStatusCode().value();
-                    if (s == 404 || s == 409) throw new HoldLostException("reservation " + reservationId + " cannot be confirmed (HTTP " + s + ")");
+                    if (s == 404 || s == 409) {
+                        String body = res.bodyTo(String.class);
+                        throw new HoldLostException("reservation " + reservationId + " cannot be confirmed (HTTP " + s + ")",
+                                classify(s, body));
+                    }
                     if (res.getStatusCode().is2xxSuccessful()) return Boolean.TRUE;
                     throw new UnavailableException("inventory confirm -> HTTP " + s, null);
                 }));
+    }
+
+    /** Maps the inventory service's machine-readable error code to the reason a hold was lost. */
+    static HoldLostReason classify(int httpStatus, String body) {
+        if (body != null) {
+            if (body.contains("CAPACITY_EXCEEDED")) return HoldLostReason.CAPACITY_EXCEEDED;
+            if (body.contains("RESERVATION_EXPIRED")) return HoldLostReason.EXPIRED;
+            if (body.contains("RESERVATION_NOT_FOUND")) return HoldLostReason.NOT_FOUND;
+            if (body.contains("RESERVATION_NOT_ACTIVE")) return HoldLostReason.NOT_ACTIVE;
+        }
+        return httpStatus == 404 ? HoldLostReason.NOT_FOUND : HoldLostReason.NOT_ACTIVE;
+    }
+
+    /**
+     * Status of a hold ("RESERVED", "CONFIRMED", "RELEASED", "EXPIRED", "CANCELLED", "REJECTED") or null when it cannot
+     * be determined (unknown reservation, inventory unreachable). Used only to resolve an UNCERTAIN confirm (TS-053);
+     * a single attempt without Retry so the order path does not stall further.
+     */
+    public String statusOrNull(String reservationId) {
+        try {
+            return breaker.executeSupplier(() -> client.get().uri("/internal/inventory/reservations/{id}", reservationId)
+                    .exchange((req, res) -> {
+                        if (!res.getStatusCode().is2xxSuccessful()) return (String) null;
+                        HoldStatus n = res.bodyTo(HoldStatus.class);
+                        return n == null ? null : n.status();
+                    }));
+        } catch (RuntimeException e) {
+            return null;
+        }
     }
 
     private <T> T call(Supplier<T> s) {

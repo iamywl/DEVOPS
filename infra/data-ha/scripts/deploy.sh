@@ -20,7 +20,7 @@ if [ "$CLUSTER" = "platform" ]; then
   kc apply -k "$DATA_HA_DIR/minio"
   kc -n backup rollout status statefulset/minio --timeout=300s
   kc -n backup wait --for=condition=Complete job/minio-init --timeout=300s
-  echo "OK MinIO deployed (S3 API: http://192.168.64.200:9000)"
+  echo "OK MinIO deployed (S3 API: http://192.168.67.28:30900)"
   exit 0
 fi
 

@@ -1,0 +1,2 @@
+hit_delta=2 miss_delta=1
+cache_hit_ratio=0.6667

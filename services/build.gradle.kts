@@ -9,7 +9,7 @@ val springBootVersion = libs.versions.spring.boot.get()
 
 allprojects {
     group = "com.devops.ticketing"
-    version = "0.1.0"
+    version = "0.1.3"
     repositories { mavenCentral() }
 }
 
@@ -18,11 +18,19 @@ subprojects {
     apply(plugin = "io.spring.dependency-management")
 
     extra["testcontainers.version"] = testcontainersVersion
+    // Boot 4.0.10 manages Framework 7.0.11, Tomcat 11.0.27, Netty 4.2.20, PostgreSQL 42.7.14: the Boot 3.5 pins (tomcat/netty/jackson/postgresql) are gone.
 
     configure<io.spring.gradle.dependencymanagement.dsl.DependencyManagementExtension> {
         imports {
             mavenBom("org.springframework.boot:spring-boot-dependencies:$springBootVersion")
             mavenBom("org.springframework.cloud:spring-cloud-dependencies:$springCloudVersion")
+        }
+        dependencies {
+            dependencySet("org.bouncycastle:1.87") {
+                entry("bcprov-jdk18on"); entry("bcpkix-jdk18on"); entry("bcutil-jdk18on")
+            }
+            dependency("org.xerial.snappy:snappy-java:1.1.10.9")
+            dependency("at.yawk.lz4:lz4-java:1.11.4")
         }
     }
 

@@ -1,0 +1,29 @@
+NAME                                                             READY   STATUS      RESTARTS      AGE     IP            NODE      NOMINATED NODE   READINESS GATES
+3456d083-408f-4534-9854-e923fec44d0c.canary-http-probe.1-vpc47   0/1     Completed   0             108m    <none>        prod-w2   <none>           <none>
+3456d083-408f-4534-9854-e923fec44d0c.canary-http-probe.2-nnpld   0/1     Completed   0             107m    <none>        prod-w2   <none>           <none>
+3456d083-408f-4534-9854-e923fec44d0c.canary-http-probe.3-f7sv6   0/1     Completed   0             107m    <none>        prod-w2   <none>           <none>
+3456d083-408f-4534-9854-e923fec44d0c.canary-http-probe.4-fwddp   0/1     Completed   0             107m    <none>        prod-w2   <none>           <none>
+3456d083-408f-4534-9854-e923fec44d0c.canary-http-probe.5-4n6ph   0/1     Completed   0             107m    <none>        prod-w2   <none>           <none>
+a24a1131-c30f-4302-b064-e514ac4d4ca5.canary-http-probe.1-z7n2h   0/1     Error       0             109m    <none>        prod-w2   <none>           <none>
+catalog-search-service-576cdc9df-4v7hq                           1/1     Running     0             23m     10.40.1.155   prod-w1   <none>           <none>
+catalog-search-service-576cdc9df-8z287                           1/1     Running     0             23m     10.40.0.189   prod-w2   <none>           <none>
+catalog-search-service-576cdc9df-9t972                           1/1     Running     6 (39m ago)   57m     10.40.3.244   prod-w3   <none>           <none>
+edge-gateway-5797d5bb8f-bcqs7                                    3/3     Running     0             57m     10.40.3.56    prod-w3   <none>           <none>
+edge-gateway-5797d5bb8f-h59zt                                    3/3     Running     0             3m14s   10.40.0.158   prod-w2   <none>           <none>
+edge-gateway-5797d5bb8f-n99pn                                    3/3     Running     0             112m    10.40.1.66    prod-w1   <none>           <none>
+edge-gateway-5797d5bb8f-qqlf8                                    3/3     Running     0             3m14s   10.40.3.82    prod-w3   <none>           <none>
+edge-gateway-5797d5bb8f-rrj87                                    3/3     Running     0             112m    10.40.1.190   prod-w1   <none>           <none>
+edge-gateway-5797d5bb8f-zk6lw                                    3/3     Running     0             3m14s   10.40.0.125   prod-w2   <none>           <none>
+inventory-lock-service-7c4d9c45d5-4642h                          1/1     Running     0             112m    10.40.1.178   prod-w1   <none>           <none>
+inventory-lock-service-7c4d9c45d5-7m7rm                          1/1     Running     0             36m     10.40.3.72    prod-w3   <none>           <none>
+inventory-lock-service-7c4d9c45d5-pr77h                          1/1     Running     0             36m     10.40.0.136   prod-w2   <none>           <none>
+notification-audit-worker-7d767df9f8-jlxj7                       1/1     Running     0             112m    10.40.0.109   prod-w2   <none>           <none>
+notification-audit-worker-7d767df9f8-s5t59                       1/1     Running     0             10m     10.40.3.224   prod-w3   <none>           <none>
+order-payment-service-74fb6fb989-n6vl8                           1/1     Running     0             36m     10.40.3.90    prod-w3   <none>           <none>
+order-payment-service-74fb6fb989-shp6z                           1/1     Running     0             112m    10.40.1.219   prod-w1   <none>           <none>
+order-payment-service-74fb6fb989-ws9ps                           1/1     Running     0             112m    10.40.0.204   prod-w2   <none>           <none>
+queue-service-5b6b757bc5-b28j9                                   1/1     Running     0             112m    10.40.1.73    prod-w1   <none>           <none>
+queue-service-5b6b757bc5-r6mqm                                   1/1     Running     0             57m     10.40.3.229   prod-w3   <none>           <none>
+queue-service-5b6b757bc5-xqw4b                                   1/1     Running     0             112m    10.40.0.50    prod-w2   <none>           <none>
+settlement-ledger-service-cdd747df5-csn4m                        1/1     Running     0             112m    10.40.1.145   prod-w1   <none>           <none>
+settlement-ledger-service-cdd747df5-hfgkl                        1/1     Running     6 (39m ago)   57m     10.40.3.184   prod-w3   <none>           <none>

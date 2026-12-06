@@ -1,0 +1,10 @@
+ciliumnetworkpolicy.cilium.io/catalog-canary-probe
+ciliumnetworkpolicy.cilium.io/catalog-search-service
+ciliumnetworkpolicy.cilium.io/default-deny-all
+ciliumnetworkpolicy.cilium.io/edge-gateway
+ciliumnetworkpolicy.cilium.io/inventory-lock-service
+ciliumnetworkpolicy.cilium.io/notification-audit-worker
+ciliumnetworkpolicy.cilium.io/observability-dns-visibility
+ciliumnetworkpolicy.cilium.io/order-payment-service
+ciliumnetworkpolicy.cilium.io/queue-service
+ciliumnetworkpolicy.cilium.io/settlement-ledger-service

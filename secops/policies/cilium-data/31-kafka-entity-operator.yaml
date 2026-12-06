@@ -1,0 +1,38 @@
+# Strimzi Entity Operator(Topic/User Operator) 파드. Ingress/Egress 대칭.
+# 관찰: ->kafka:9091, ->kube-apiserver:6443, host->8080(kubelet 프로브).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kafka-entity-operator
+  namespace: data
+  labels:
+    app.kubernetes.io/name: kafka-entity-operator-netpol
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: network-policy
+spec:
+  endpointSelector:
+    matchLabels:
+      strimzi.io/name: kafka-main-entity-operator
+  ingress:
+    - fromEntities: [host, remote-node]
+      toPorts:
+        - ports:
+            - {port: "8080", protocol: TCP}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": kube-system
+            "k8s-app": kube-dns
+      toPorts:
+        - ports:
+            - {port: "53", protocol: UDP}
+            - {port: "53", protocol: TCP}
+    - toEndpoints:
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": data, "strimzi.io/name": kafka-main-kafka}
+      toPorts:
+        - ports:
+            - {port: "9091", protocol: TCP}
+    - toEntities: [kube-apiserver, remote-node]
+      toPorts:
+        - ports:
+            - {port: "6443", protocol: TCP}

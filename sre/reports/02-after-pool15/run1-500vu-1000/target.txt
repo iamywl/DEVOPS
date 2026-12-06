@@ -1,0 +1,3 @@
+since=2026-12-05T01:08:58Z
+run_load_rc=1
+raw_dir=raw/20261205T100858-02

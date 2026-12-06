@@ -1,0 +1,13 @@
+== 현재 loadgen 파드 IP
+k6-20261205t095758-0-6vj55 10.20.1.156 dev-w1
+k6-20261205t095758-1-cjxzd 10.20.1.250 dev-w1
+k6-20261205t095758-2-ppzmp 10.20.1.6 dev-w1
+k6-20261205t095758-3-jvsxl 10.20.1.202 dev-w1
+== edge-gateway nginx 접근 로그의 remote_addr 분포 (최근 2000줄/파드)
+-- edge-gateway-689cbdc89c-vmxtw
+-- edge-gateway-689cbdc89c-wftgq
+ 515 10.20.1.202 200
+ 503 10.20.1.250 200
+ 496 10.20.1.156 200
+ 486 10.20.1.6 200
+== SCG 레이트리밋 키 (Redis ratelimit:ip:*) — 키가 파드 IP 인지

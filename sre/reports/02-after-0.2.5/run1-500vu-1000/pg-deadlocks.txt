@@ -1,0 +1,2 @@
+before 
+after inventory=0 xact_rollback=71 ledger=0 xact_rollback=0 orders=0 xact_rollback=1 

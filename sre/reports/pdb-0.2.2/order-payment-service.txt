@@ -1,0 +1,6 @@
+== PDB 현황(읽기)
+order-payment-service minAvailable=2 currentHealthy=3 disruptionsAllowed=1
+파드: order-payment-service-7cd5885485-ljpm9 order-payment-service-7cd5885485-n96x2 order-payment-service-7cd5885485-th8wd
+eviction #1 (order-payment-service-7cd5885485-ljpm9) @1796406399083: {"kind":"Status","apiVersion":"v1","metadata":{},"status":"Success","code":201} 
+eviction #2 (order-payment-service-7cd5885485-n96x2) @1796406399197: Error from server (TooManyRequests): Cannot evict pod as it would violate the pod's disruption budget.    (요청 간격 66ms 이내 연속)
+직후 disruptionsAllowed=0 currentHealthy=2

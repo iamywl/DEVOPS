@@ -1,0 +1,3 @@
+NAME     CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+dev-cp   116m         5%       1440Mi          51%         
+dev-w1   384m         9%       5529Mi          56%         

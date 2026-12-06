@@ -14,10 +14,10 @@ spec:
       memory: 1Gi
     limits:
       cpu: "2"
-      memory: 2Gi
+      memory: 3Gi
   postgresql:
     parameters:
-      max_connections: "200"
+      max_connections: "300"   # TS-121: 200→300 (order 풀 6→15)
       shared_buffers: 512MB
       effective_cache_size: 1GB
       work_mem: 8MB

@@ -1,0 +1,5 @@
+# 2026-12-04 LB VIP vs NodePort reachability under tart --net-softnet-allow=0.0.0.0/0
+host -> http://192.168.67.201:5000/v2/ (Cilium LB-IPAM VIP): curl (28) timeout, arp: 192.168.67.201 incomplete on bridge103
+prod-w1 -> http://192.168.67.201:5000/v2/: curl (7) could not connect
+host -> http://192.168.67.{27,28,29}:32689/v2/ (NodePort): 200 200 200
+prod-w1 -> http://192.168.67.28:32689/v2/ (NodePort, cross-cluster): 200

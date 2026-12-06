@@ -1,0 +1,4 @@
+before image (HEAD bd79c25), curl x3 on /api/catalog/events/evt-1001 after FLUSHALL (miss, hit, hit):
+"price":220000.00
+"price":220000.0
+"price":220000.0

@@ -1,0 +1,65 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: 02-flash-sale-contention.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 60 max VUs, 10m30s max duration (incl. graceful stop):
+              * flash_sale: 1 iterations for each of 60 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+
+running (00m01.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m01.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m02.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m02.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m03.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m03.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m04.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m04.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m05.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m05.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m06.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m06.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m07.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m07.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m08.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m08.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m09.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m09.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m10.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m10.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m11.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m11.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m12.0s), 55/60 VUs, 5 complete and 0 interrupted iterations
+flash_sale   [   8% ] 60 VUs  00m12.0s/10m0s  05/60 iters, 1 per VU
+
+== 02-flash-sale-contention ==
+PASS  ord_429  count==0
+PASS  ord_503_gw_fallback  count==0
+PASS  ord_503_other  count==0
+FAIL  ord_201  rate>=500
+PASS  queue_not_admitted_vus  count==0
+PASS  ord_neterr  count==0
+derived: {"client_201_created":600,"client_paid_qty":600,"order_attempts":660,"ord_409_soldout":60,"ord_409_inprogress":0,"ord_402":0,"ord_403":0,"ord_429":0,"ord_503_gw_fallback":0,"ord_503_inventory_unavailable":0,"ord_503_other":0,"ord_neterr":0,"order_window_s":12.12,"tps_window":49.504950495049506,"attempts_per_s_window":54.45544554455446,"queue_wait_p50_ms":834.5,"queue_wait_p95_ms":2065.85,"queue_wait_max_ms":2701,"order_latency_p95_ms":421.9860499999999,"order_latency_p99_ms":593.1439999999999,"vus_admitted":60,"vus_not_admitted":0,"queue_enter_429":0,"queue_status_429":0}
+summary json: /Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261205T014224-02/summary.json
+
+running (00m12.9s), 00/60 VUs, 60 complete and 0 interrupted iterations
+flash_sale ✓ [ 100% ] 60 VUs  00m12.9s/10m0s  60/60 iters, 1 per VU
+time="2026-12-05T01:42:53+09:00" level=error msg="thresholds on metrics 'ord_201' have been crossed"

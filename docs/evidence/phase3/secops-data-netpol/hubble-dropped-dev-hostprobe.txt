@@ -1,0 +1,2 @@
+Dec  4 14:47:46.269: 192.168.67.1:52873 (world) <> data/pg-main-1:5432 (ID:186849) policy-verdict:none INGRESS DENIED (TCP Flags: SYN)
+Dec  4 14:47:46.269: 192.168.67.1:52873 (world) <> data/pg-main-1:5432 (ID:186849) Policy denied DROPPED (TCP Flags: SYN)

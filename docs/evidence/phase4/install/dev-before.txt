@@ -1,0 +1,39 @@
+# dev before (2026-12-04T05:29:16Z)
+## node/dev-cp
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests     Limits
+  --------           --------     ------
+  cpu                1 (50%)      1 (50%)
+  memory             560Mi (20%)  1364Mi (48%)
+  ephemeral-storage  0 (0%)       0 (0%)
+  hugepages-1Gi      0 (0%)       0 (0%)
+  hugepages-2Mi      0 (0%)       0 (0%)
+## node/dev-w1
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests      Limits
+  --------           --------      ------
+  cpu                3350m (83%)   15600m (390%)
+  memory             7080Mi (72%)  12608Mi (128%)
+  ephemeral-storage  0 (0%)        0 (0%)
+  hugepages-1Gi      0 (0%)        0 (0%)
+  hugepages-2Mi      0 (0%)        0 (0%)
+NAME     CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+dev-cp   117m         5%       1386Mi          49%         
+dev-w1   248m         6%       4987Mi          50%         
+data                 kafka-main-dual-0                             19m   848Mi   
+kube-system          kube-apiserver-dev-cp                         37m   736Mi   
+kube-system          cilium-6khhg                                  30m   447Mi   
+ticketing            inventory-lock-service-6dd5655967-vms22       24m   333Mi   
+strimzi-system       strimzi-cluster-operator-848c4cbd7d-wljjr     6m    274Mi   
+ticketing            edge-gateway-7f7768fd9d-wnms2                 2m    260Mi   
+ticketing            order-payment-service-6f655c7b59-7gnlr        4m    255Mi   
+ticketing            settlement-ledger-service-86f7f767fc-cv74q    12m   254Mi   
+ticketing            catalog-search-service-5d8b8f77dc-kbmnj       2m    253Mi   
+ticketing            notification-audit-worker-5b57c89fd8-d49n8    10m   232Mi   
+kube-system          cilium-xwdw6                                  19m   229Mi   
+ticketing            queue-service-559879d44f-bgg8x                3m    218Mi   
+data                 kafka-main-entity-operator-6d4b4478fd-6sd4b   2m    172Mi   
+data                 pg-main-1                                     8m    139Mi   
+data                 pg-main-2                                     3m    128Mi   

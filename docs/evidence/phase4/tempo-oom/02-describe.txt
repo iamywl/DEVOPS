@@ -1,0 +1,12 @@
+      Reason:       CrashLoopBackOff
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Fri, 04 Dec 2026 15:30:35 +0900
+      Finished:     Fri, 04 Dec 2026 15:30:42 +0900
+    Restart Count:  6
+    Limits:
+      memory:  1Gi
+      memory:     384Mi
+  Type     Reason     Age                   From               Message
+  Normal   Started    114s (x7 over 59m)    kubelet            Container started

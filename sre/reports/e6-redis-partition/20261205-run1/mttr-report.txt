@@ -1,0 +1,31 @@
+{
+ "experiment": "redis-partition",
+ "t0_epoch_ms": 1796398778099,
+ "consecutive_ok_required": 5,
+ "gw_catalog_read": {
+  "probes_after_t0": 102,
+  "codes_after_t0": {
+   "200": 102
+  },
+  "user_visible_failure": false
+ },
+ "gw_order_write": {
+  "probes_after_t0": 90,
+  "codes_after_t0": {
+   "201": 90
+  },
+  "user_visible_failure": false
+ },
+ "gw_queue_enter": {
+  "probes_after_t0": 102,
+  "codes_after_t0": {
+   "200": 102
+  },
+  "user_visible_failure": false
+ },
+ "redis": {
+  "old_master": "redis-1",
+  "sentinel_master_changed_after_t0_s": 7.59,
+  "new_master": "redis-2"
+ }
+}

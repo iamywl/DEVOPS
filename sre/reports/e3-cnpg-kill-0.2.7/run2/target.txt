@@ -1,0 +1,4 @@
+target: primary=pg-main-2
+T0_ms=1796533996373
+applied_ms=1796533996494 apply_rc=0
+recovery_condition_met=yes waited_s=34

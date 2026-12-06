@@ -1,0 +1,22 @@
+flowchart TB
+  subgraph ROW1[" "]
+    direction LR
+    A["가설 (메인 세션)<br/>JSON 변환이 CPU → L1 캐시"] -->|"prod 응답 376 B<br/>503 7.04% → 13.84%"| B["가설 기각 (TS-129)<br/>요청당 CPU 약 1.2 ms"]
+    B --> C1["backend<br/>에이전트 2개 약 1 ms (추정)"]
+    B --> C2["observability<br/>텔레메트리 15~35% (추정)"]
+    B --> C3["infra<br/>램프 용량 · 연결 수명<br/>최소 6+6 제안"]
+  end
+  subgraph ROW2[" "]
+    direction LR
+    R2["2라운드 반론<br/>infra 6+6 → 4+4<br/>backend '비중 미측정'<br/>observability '0.3~0.8 ms 추정'"] --> D["결론: dev A/B 로 분해<br/>채택 = 잡음 초과 + 15% 이상"]
+    D --> E["dev 실측<br/>에이전트 끔 catalog −40.5% · gw −25.7%<br/>샘플러·nginx 로그·히스토그램: 효과 없음"]
+    E --> F["prod 적용 → 2,000 RPS<br/>503 37.28% → 0 요청"]
+  end
+  C1 --> R2
+  C2 --> R2
+  C3 --> R2
+  style A fill:#fdebd0,stroke:#b9770e
+  style B fill:#fadbd8,stroke:#c0392b
+  style D fill:#d6eaf8,stroke:#2e86c1
+  style E fill:#d5f5e3,stroke:#1e8449
+  style F fill:#d5f5e3,stroke:#1e8449

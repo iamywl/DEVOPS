@@ -1,0 +1,6 @@
+05:21:27 상태: rollout phase=Degraded abort=true / 템플릿 drill.ticketing/revision 어노테이션=true / message=RolloutAborted: Rollout aborted update to revision 44: Background analysis phase error/failed: Metric "canary-http-probe" assessed Failed due to failed (1) > failureLimit (0)
+05:21:27 계획: 어노테이션 제거 patch 후 Healthy 대기 (abort/Degraded 경로)
+05:21:27 patch: Deployment 템플릿에서 drill.ticketing/revision 제거
+deployment.apps/catalog-search-service patched
+05:21:29 복구 완료: Rollout Healthy (2s)
+restore_rc=0

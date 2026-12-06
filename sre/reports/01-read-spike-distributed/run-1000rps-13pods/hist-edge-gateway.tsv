@@ -1,0 +1,4 @@
+uri	status	count	p50_ms	p95_ms	p99_ms
+/fallback/{service}	503	363	33.5	5326.9	5646.7
+UNKNOWN	200	163673	51.4	424.6	654.8
+UNKNOWN	503	29	4059.5	4688.7	5519.0

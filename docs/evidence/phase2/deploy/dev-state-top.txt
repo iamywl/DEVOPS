@@ -1,0 +1,59 @@
+NAME                                         READY   STATUS    RESTARTS   AGE     IP            NODE     NOMINATED NODE   READINESS GATES
+catalog-search-service-5d8b8f77dc-kbmnj      1/1     Running   0          4m46s   10.20.1.250   dev-w1   <none>           <none>
+edge-gateway-7f7768fd9d-wnms2                2/2     Running   0          4m46s   10.20.1.154   dev-w1   <none>           <none>
+inventory-lock-service-6dd5655967-vms22      1/1     Running   0          4m46s   10.20.1.220   dev-w1   <none>           <none>
+notification-audit-worker-5b57c89fd8-d49n8   1/1     Running   0          4m46s   10.20.1.12    dev-w1   <none>           <none>
+order-payment-service-6f655c7b59-7gnlr       1/1     Running   0          4m46s   10.20.1.150   dev-w1   <none>           <none>
+queue-service-559879d44f-bgg8x               1/1     Running   0          4m46s   10.20.1.186   dev-w1   <none>           <none>
+settlement-ledger-service-86f7f767fc-cv74q   1/1     Running   0          4m46s   10.20.1.13    dev-w1   <none>           <none>
+NAME                        REFERENCE                              TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+catalog-search-service      Deployment/catalog-search-service      cpu: 0%/70%   1         2         1          26m
+edge-gateway                Deployment/edge-gateway                cpu: 2%/70%   1         2         1          26m
+inventory-lock-service      Deployment/inventory-lock-service      cpu: 6%/70%   1         2         1          26m
+notification-audit-worker   Deployment/notification-audit-worker   cpu: 4%/70%   1         2         1          26m
+order-payment-service       Deployment/order-payment-service       cpu: 2%/70%   1         2         1          26m
+queue-service               Deployment/queue-service               cpu: 1%/70%   1         2         1          26m
+settlement-ledger-service   Deployment/settlement-ledger-service   cpu: 6%/70%   1         2         1          26m
+NAME                        MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+catalog-search-service      0               N/A               1                     26m
+edge-gateway                0               N/A               1                     26m
+inventory-lock-service      0               N/A               1                     26m
+notification-audit-worker   0               N/A               1                     26m
+order-payment-service       0               N/A               1                     26m
+queue-service               0               N/A               1                     26m
+settlement-ledger-service   0               N/A               1                     26m
+
+NAME     CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+dev-cp   114m         5%       1289Mi          46%         
+dev-w1   241m         6%       4201Mi          42%         
+NAME                                         CPU(cores)   MEMORY(bytes)   
+catalog-search-service-5d8b8f77dc-kbmnj      2m           228Mi           
+edge-gateway-7f7768fd9d-wnms2                7m           253Mi           
+inventory-lock-service-6dd5655967-vms22      16m          318Mi           
+notification-audit-worker-5b57c89fd8-d49n8   9m           218Mi           
+order-payment-service-6f655c7b59-7gnlr       5m           210Mi           
+queue-service-559879d44f-bgg8x               4m           197Mi           
+settlement-ledger-service-86f7f767fc-cv74q   12m          246Mi           
+NAME                                          CPU(cores)   MEMORY(bytes)   
+kafka-main-dual-0                             23m          701Mi           
+kafka-main-entity-operator-6d4b4478fd-6sd4b   2m           152Mi           
+pg-main-1                                     7m           139Mi           
+pg-main-2                                     3m           113Mi           
+redis-0                                       11m          10Mi            
+redis-1                                       11m          11Mi            
+redis-2                                       11m          9Mi             
+
+  cpu:                4
+  memory:             10049280Ki
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests      Limits
+  --------           --------      ------
+  cpu                3300m (82%)   15100m (377%)
+  memory             6952Mi (70%)  12096Mi (123%)
+  ephemeral-storage  0 (0%)        0 (0%)
+  hugepages-1Gi      0 (0%)        0 (0%)
+  hugepages-2Mi      0 (0%)        0 (0%)
+  hugepages-32Mi     0 (0%)        0 (0%)
+  hugepages-64Ki     0 (0%)        0 (0%)
+Events:              <none>

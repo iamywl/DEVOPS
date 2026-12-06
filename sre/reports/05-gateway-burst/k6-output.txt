@@ -1,0 +1,659 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: 05-gateway-burst.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 30m30s max duration (incl. graceful stop):
+              * burst: 1 iterations for each of 1 VUs (maxDuration: 30m0s, gracefulStop: 30s)
+
+
+Run     [ 100% ] setup()
+burst   [   0% ]
+
+Run     [ 100% ] setup()
+burst   [   0% ]
+
+Run     [ 100% ] setup()
+burst   [   0% ]
+
+Run     [ 100% ] setup()
+burst   [   0% ]
+
+Run     [ 100% ] setup()
+burst   [   0% ]
+
+Run     [ 100% ] setup()
+burst   [   0% ]
+
+Run     [ 100% ] setup()
+burst   [   0% ]
+
+Run     [ 100% ] setup()
+burst   [   0% ]
+
+Run     [ 100% ] setup()
+burst   [   0% ]
+
+Run     [ 100% ] setup()
+burst   [   0% ]
+
+Run     [ 100% ] setup()
+burst   [   0% ]
+
+Run     [ 100% ] setup()
+burst   [   0% ]
+time="2026-12-04T16:37:49+09:00" level=info msg="BURSTLEVEL {\"level\":10,\"rep\":0,\"started_ms\":1796369869347,\"wall_ms\":598,\"status\":{\"201\":10}}" source=console
+
+running (00m13.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m00.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m14.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m01.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m15.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m02.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m16.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m03.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m17.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m04.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m18.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m05.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m19.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m06.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m20.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m07.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m21.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m08.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m22.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m09.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m23.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m10.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m24.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m11.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m25.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m12.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m26.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m13.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m27.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m14.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m28.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m15.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m29.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m16.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m30.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m17.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m31.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m18.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m32.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m19.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m33.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m20.9s/30m0s  0/1 iters, 1 per VU
+time="2026-12-04T16:38:11+09:00" level=info msg="BURSTLEVEL {\"level\":20,\"rep\":0,\"started_ms\":1796369889947,\"wall_ms\":1180,\"status\":{\"201\":20}}" source=console
+
+running (00m34.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m21.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m35.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m22.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m36.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m23.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m37.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m24.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m38.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m25.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m39.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m26.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m40.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m27.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m41.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m28.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m42.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m29.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m43.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m30.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m44.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m31.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m45.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m32.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m46.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m33.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m47.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m34.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m48.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m35.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m49.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m36.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m50.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m37.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m51.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m38.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m52.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m39.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m53.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m40.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m54.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m41.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m55.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m42.9s/30m0s  0/1 iters, 1 per VU
+time="2026-12-04T16:38:32+09:00" level=info msg="BURSTLEVEL {\"level\":25,\"rep\":0,\"started_ms\":1796369911130,\"wall_ms\":1316,\"status\":{\"201\":25}}" source=console
+
+running (00m56.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m43.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m57.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m44.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m58.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m45.9s/30m0s  0/1 iters, 1 per VU
+
+running (00m59.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m46.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m00.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m47.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m01.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m48.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m02.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m49.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m03.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m50.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m04.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m51.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m05.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m52.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m06.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m53.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m07.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m54.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m08.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m55.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m09.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m56.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m10.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m57.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m11.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m58.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m12.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  00m59.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m13.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m00.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m14.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m01.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m15.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m02.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m16.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m03.9s/30m0s  0/1 iters, 1 per VU
+time="2026-12-04T16:38:53+09:00" level=info msg="BURSTLEVEL {\"level\":26,\"rep\":0,\"started_ms\":1796369932448,\"wall_ms\":1255,\"status\":{\"201\":26}}" source=console
+
+running (01m17.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m04.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m18.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m05.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m19.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m06.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m20.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m07.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m21.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m08.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m22.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m09.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m23.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m10.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m24.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m11.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m25.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m12.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m26.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m13.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m27.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m14.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m28.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m15.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m29.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m16.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m30.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m17.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m31.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m18.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m32.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m19.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m33.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m20.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m34.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m21.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m35.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m22.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m36.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m23.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m37.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m24.9s/30m0s  0/1 iters, 1 per VU
+time="2026-12-04T16:39:15+09:00" level=info msg="BURSTLEVEL {\"level\":30,\"rep\":0,\"started_ms\":1796369953706,\"wall_ms\":1414,\"status\":{\"201\":30}}" source=console
+
+running (01m38.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m25.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m39.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m26.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m40.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m27.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m41.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m28.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m42.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m29.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m43.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m30.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m44.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m31.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m45.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m32.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m46.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m33.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m47.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m34.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m48.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m35.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m49.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m36.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m50.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m37.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m51.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m38.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m52.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m39.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m53.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m40.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m54.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m41.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m55.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m42.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m56.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m43.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m57.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m44.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m58.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m45.9s/30m0s  0/1 iters, 1 per VU
+
+running (01m59.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m46.9s/30m0s  0/1 iters, 1 per VU
+time="2026-12-04T16:39:36+09:00" level=info msg="BURSTLEVEL {\"level\":40,\"rep\":0,\"started_ms\":1796369975125,\"wall_ms\":1799,\"status\":{\"201\":40}}" source=console
+
+running (02m00.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m47.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m01.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m48.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m02.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m49.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m03.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m50.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m04.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m51.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m05.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m52.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m06.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m53.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m07.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m54.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m08.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m55.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m09.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m56.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m10.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m57.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m11.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m58.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m12.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  01m59.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m13.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m00.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m14.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m01.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m15.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m02.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m16.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m03.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m17.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m04.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m18.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m05.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m19.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m06.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m20.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m07.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m21.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m08.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m22.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m09.9s/30m0s  0/1 iters, 1 per VU
+time="2026-12-04T16:39:59+09:00" level=info msg="BURSTLEVEL {\"level\":60,\"rep\":0,\"started_ms\":1796369996937,\"wall_ms\":2808,\"status\":{\"201\":58,\"503_gw_fallback\":2}}" source=console
+
+running (02m23.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m10.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m24.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m11.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m25.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m12.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m26.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m13.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m27.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m14.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m28.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m15.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m29.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m16.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m30.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m17.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m31.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m18.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m32.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m19.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m33.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m20.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m34.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m21.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m35.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m22.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m36.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m23.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m37.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m24.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m38.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m25.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m39.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m26.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m40.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m27.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m41.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m28.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m42.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m29.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m43.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m30.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m44.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m31.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m45.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m32.9s/30m0s  0/1 iters, 1 per VU
+time="2026-12-04T16:40:23+09:00" level=info msg="BURSTLEVEL {\"level\":100,\"rep\":0,\"started_ms\":1796370019749,\"wall_ms\":3274,\"status\":{\"201\":68,\"402\":7,\"503_gw_fallback\":25}}" source=console
+
+running (02m46.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m33.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m47.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m34.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m48.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m35.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m49.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m36.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m50.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m37.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m51.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m38.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m52.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m39.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m53.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m40.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m54.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m41.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m55.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m42.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m56.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m43.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m57.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m44.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m58.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m45.9s/30m0s  0/1 iters, 1 per VU
+
+running (02m59.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m46.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m00.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m47.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m01.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m48.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m02.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m49.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m03.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m50.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m04.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m51.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m05.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m52.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m06.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m53.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m07.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m54.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m08.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m55.9s/30m0s  0/1 iters, 1 per VU
+time="2026-12-04T16:40:45+09:00" level=info msg="BURSTLEVEL {\"level\":150,\"rep\":0,\"started_ms\":1796370043029,\"wall_ms\":2621,\"status\":{\"201\":63,\"503_inventory\":12,\"503_gw_fallback\":75}}" source=console
+
+running (03m09.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m56.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m10.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m57.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m11.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m58.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m12.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  02m59.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m13.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  03m00.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m14.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  03m01.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m15.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  03m02.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m16.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  03m03.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m17.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  03m04.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m18.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  03m05.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m19.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  03m06.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m20.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  03m07.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m21.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  03m08.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m22.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  03m09.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m23.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  03m10.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m24.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  03m11.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m25.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  03m12.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m26.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  03m13.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m27.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  03m14.9s/30m0s  0/1 iters, 1 per VU
+
+running (03m28.0s), 1/1 VUs, 0 complete and 0 interrupted iterations
+burst   [   0% ] 1 VUs  03m15.9s/30m0s  0/1 iters, 1 per VU
+
+== 05-gateway-burst ==
+PASS  ord_503_other  count==0
+FAIL  ord_503_gw_fallback  count==0
+PASS  ord_429  count==0
+derived: {"ord_201":340,"ord_429":0,"ord_503_gw_fallback":102,"ord_503_inventory_unavailable":12,"ord_503_other":0,"note":"수준별 분포는 console 의 BURSTLEVEL 줄(burst-levels.jsonl) 참고"}
+summary json: /Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261204T163720-05/summary.json
+
+running (03m28.4s), 0/1 VUs, 1 complete and 0 interrupted iterations
+burst ✓ [ 100% ] 1 VUs  03m16.3s/30m0s  1/1 iters, 1 per VU
+time="2026-12-04T16:41:05+09:00" level=error msg="thresholds on metrics 'ord_503_gw_fallback' have been crossed"

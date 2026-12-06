@@ -1,0 +1,10 @@
+Dec 04 01:34:29 prod-w2 containerd[2867]: time="2026-12-04T01:34:29.793093729Z" level=info msg="loading plugin" id=io.containerd.warning.v1.deprecations type=io.containerd.warning.v1
+Dec 04 01:34:29 prod-w2 containerd[2867]: time="2026-12-04T01:34:29.793993050Z" level=info msg="starting cri plugin" config="{\"containerd\":{\"defaultRuntimeName\":\"runc\",\"runtimes\":{\"runc\":{\"runtimeType\":\"io.containerd.runc.v2\",\"runtimePath\":\"\",\"PodAnnotations\":null,\"ContainerAnno
+Dec 04 01:51:56 prod-w2 containerd[5205]: time="2026-12-04T01:51:56.743685851Z" level=warning msg="Configuration migrated from version 2, use `containerd config migrate` to avoid migration" t="6.75µs"
+Dec 04 01:51:56 prod-w2 containerd[5205]: time="2026-12-04T01:51:56.743867977Z" level=info msg="loading plugin" id=io.containerd.warning.v1.deprecations type=io.containerd.warning.v1
+Dec 04 01:51:56 prod-w2 containerd[5205]: time="2026-12-04T01:51:56.752300399Z" level=info msg="starting cri plugin" config="{\"containerd\":{\"defaultRuntimeName\":\"runc\",\"runtimes\":{\"runc\":{\"runtimeType\":\"io.containerd.runc.v2\",\"runtimePath\":\"\",\"PodAnnotations\":null,\"ContainerAnno
+192.168.67.201:5000
+192.168.67.28:30500
+server = "http://192.168.67.28:30500"
+[host."http://192.168.67.28:30500"]
+  capabilities = ["pull", "resolve"]

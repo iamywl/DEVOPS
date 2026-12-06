@@ -1,0 +1,35 @@
+# Argo Rollouts AnalysisRun 이 만드는 Job 파드(라벨 app.kubernetes.io/name=catalog-canary-probe, component=analysis; infra/cicd 가 정의).
+# default-deny-all 적용 후 DNS 가 막혀 카나리 분석이 전부 실패했던 장애(TS-021)의 수정 — 클라이언트 전용 파드이므로
+#   Ingress: 허용 없음(빈 규칙 = 명시적 전면 차단, 프로브 없음) / Egress: kube-dns :53 + catalog-search-service :8080 만.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: catalog-canary-probe
+  namespace: ticketing
+  labels:
+    app.kubernetes.io/name: catalog-canary-probe-netpol
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: network-policy
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: catalog-canary-probe
+  ingress:
+    - {}
+  egress:
+    # kube-dns :53 (UDP+TCP)
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": kube-system
+            "k8s-app": kube-dns
+      toPorts:
+        - ports:
+            - {port: "53", protocol: UDP}
+            - {port: "53", protocol: TCP}
+    # catalog-search-service (stable/canary Service 모두 같은 앱 라벨 파드로 해석) :8080
+    - toEndpoints:
+        - matchLabels:
+            "app.kubernetes.io/name": catalog-search-service
+      toPorts:
+        - ports:
+            - {port: "8080", protocol: TCP}

@@ -1,0 +1,70 @@
+memberlist:
+  cluster_label: "tempo.observability"
+multitenancy_enabled: false
+usage_report:
+  reporting_enabled: false
+compactor:
+  compaction:
+    block_retention: 24h
+distributor:
+  receivers:
+        jaeger:
+          protocols:
+            grpc:
+              endpoint: 0.0.0.0:14250
+            thrift_binary:
+              endpoint: 0.0.0.0:6832
+            thrift_compact:
+              endpoint: 0.0.0.0:6831
+            thrift_http:
+              endpoint: 0.0.0.0:14268
+        opencensus: null
+        otlp:
+          protocols:
+            grpc:
+              endpoint: 0.0.0.0:4317
+            http:
+              endpoint: 0.0.0.0:4318
+ingester:
+      {}
+server:
+      grpc_listen_port: 9095
+      http_listen_port: 3200
+storage:
+      trace:
+        backend: local
+        local:
+          path: /var/tempo/traces
+        wal:
+          path: /var/tempo/wal
+querier:
+      {}
+query_frontend:
+      {}
+overrides:
+      defaults:
+        metrics_generator:
+          processors:
+          - service-graphs
+          - span-metrics
+      per_tenant_override_config: /conf/overrides.yaml
+metrics_generator:
+  processor:
+        service_graphs:
+          wait: 10s
+        span_metrics:
+          dimensions:
+          - k8s.cluster.name
+          - deployment.environment
+          enable_target_info: false
+  registry:
+        collection_interval: 15s
+        external_labels:
+          cluster: platform-tempo
+  storage:
+    path: "/var/tempo/generator/wal"
+    remote_write:
+          - send_exemplars: true
+            url: http://kube-prometheus-stack-prometheus.monitoring.svc:9090/api/v1/write
+  traces_storage:
+    path: "/var/tempo/generator/traces"

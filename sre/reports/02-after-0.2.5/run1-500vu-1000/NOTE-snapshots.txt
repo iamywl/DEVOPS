@@ -1,0 +1,3 @@
+사전 스냅샷(inv-metrics-before.txt / pg-deadlocks.txt "before" / pods-before.txt)은 zsh 에서 lib.sh 를 source 하려다 실패해 비어 있다(KUBECONFIG 경로 오류, 부하는 bash 스크립트 load02-measure.sh 가 정상 실행).
+대체 근거: (1) metrics-before.txt = load02-measure.sh 가 k6 시작 직전 수집(정상), (2) hpa-before.txt = 정상(HPA min 확인), (3) 직전 E4d run2 단계 c 스냅샷(e4-redis-kill-v5/run2/pg-deadlocks.txt "c", 04:50:22 KST)의 PG deadlocks = inventory=0 ledger=0 orders=0.
+부하 02 는 04:51:00 UTC+9 시작 -> 그 사이 유휴(약 40초). 이 대체는 전후 차이의 "전" 값을 간접 추정한 것이므로 한계로 보고한다.

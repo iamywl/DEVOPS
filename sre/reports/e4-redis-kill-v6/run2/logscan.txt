@@ -1,0 +1,4 @@
+## inventory-lock-service lines=     172  NOREPLICAS=34  'redis refused'=34  INTERNAL_ERROR=0  DEPENDENCY_UNAVAILABLE=0  INVENTORY_UNAVAILABLE=0
+## order-payment-service lines=      66  NOREPLICAS=0  'redis refused'=0  INTERNAL_ERROR=0  DEPENDENCY_UNAVAILABLE=0  INVENTORY_UNAVAILABLE=0
+## edge-gateway lines=     143  NOREPLICAS=134  'redis refused'=0  INTERNAL_ERROR=0  DEPENDENCY_UNAVAILABLE=0  INVENTORY_UNAVAILABLE=0
+write-reject window (NOREPLICAS logs, inventory): first=2026-12-05T02:58:01.330302+00:00 last=2026-12-05T02:58:06.323890+00:00 span=5.0s n=34

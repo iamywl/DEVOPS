@@ -1,0 +1,14 @@
+# chaos-mesh 네임스페이스 (prod 전용 — CONTRACTS.md §3).
+# chaos-daemon 은 privileged + hostPID + hostPath(containerd 소켓) 를 요구한다. 공식 FAQ 에 따르면 PSS enforce 가 baseline/restricted 면
+# 파드 생성이 거부되므로 이 NS 만 privileged 로 둔다(Gatekeeper 제약은 ticketing 만 대상이라 이 NS 와 충돌하지 않는다 — secops/policies/gatekeeper/constraints).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: chaos-mesh
+  labels:
+    app.kubernetes.io/name: chaos-mesh
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: chaos-engineering
+    pod-security.kubernetes.io/enforce: privileged
+    pod-security.kubernetes.io/audit: privileged
+    pod-security.kubernetes.io/warn: privileged

@@ -1,0 +1,16 @@
+== pg-main-3 16:18:13
+{"level":"info","ts":"2026-12-04T07:18:07.728287127Z","logger":"postgres","msg":"record","logging_pod":"pg-main-3","record":{"log_time":"2026-12-04 07:18:07.728 UTC","process_id":"28","session_id":"6b12296f.1c","session_line_num":"223","session_start_time":"20
+{"level":"info","ts":"2026-12-04T07:18:12.642305668Z","logger":"postgres","msg":"record","logging_pod":"pg-main-3","record":{"log_time":"2026-12-04 07:18:12.642 UTC","process_id":"28","session_id":"6b12296f.1c","session_line_num":"224","session_start_time":"20
+{"level":"info","ts":"2026-12-04T07:18:12.665926738Z","logger":"postgres","msg":"record","logging_pod":"pg-main-3","record":{"log_time":"2026-12-04 07:18:12.665 UTC","process_id":"28","session_id":"6b12296f.1c","session_line_num":"225","session_start_time":"20
+{"level":"info","ts":"2026-12-04T07:18:12.665960488Z","logger":"postgres","msg":"record","logging_pod":"pg-main-3","record":{"log_time":"2026-12-04 07:18:12.665 UTC","process_id":"28","session_id":"6b12296f.1c","session_line_num":"226","session_start_time":"20
+{"level":"info","ts":"2026-12-04T07:18:12.684127824Z","logger":"wal-restore","msg":"Refusing to restore future timeline history file","logging_pod":"pg-main-3","walName":"00000004.history","fileTimeline":4,"clusterTimeline":3}
+{"level":"info","ts":"2026-12-04T07:18:12.78579543Z","logger":"postgres","msg":"record","logging_pod":"pg-main-3","record":{"log_time":"2026-12-04 07:18:12.785 UTC","process_id":"28","session_id":"6b12296f.1c","session_line_num":"227","session_start_time":"202
+t|00:48:58.711622|
+== redis roles
+role:slave  master_host:redis-2.redis-headless.data.svc.cluster.local  master_link_status:up  connected_slaves:0   <- redis-0
+role:slave  master_host:redis-2.redis-headless.data.svc.cluster.local  master_link_status:up  connected_slaves:0   <- redis-1
+role:master  connected_slaves:2   <- redis-2
+30
+stock:evt-1001:VIP
+== inventory/catalog logs
+{"@timestamp":"2026-12-04T07:11:39.319367759Z","@version":"1","message":"[Consumer clientId=consumer-inventory-compensation-3, groupId=inventory-compensation] Group coordinator kafka-main-dual-0.kafka-main-kafka-brokers.data.svc:9092 (id: 2147483647 rack: null

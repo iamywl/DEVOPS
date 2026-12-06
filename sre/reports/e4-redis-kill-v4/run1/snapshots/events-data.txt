@@ -1,0 +1,13 @@
+LAST SEEN   TYPE      REASON      OBJECT        MESSAGE
+20s         Normal    Killing     pod/redis-2   Container redis definition changed, will be restarted
+7s          Normal    Created     pod/redis-2   Container created
+7s          Normal    Killing     pod/redis-2   Container sentinel definition changed, will be restarted
+7s          Normal    Pulled      pod/redis-2   Container image "gcr.io/google-containers/pause:latest" already present on machine and can be accessed by the pod
+6s          Normal    Created     pod/redis-2   Container created
+6s          Warning   Failed      pod/redis-2   Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+6s          Normal    Pulled      pod/redis-2   Container image "gcr.io/google-containers/pause:latest" already present on machine and can be accessed by the pod
+6s          Warning   Unhealthy   pod/redis-2   Readiness probe errored and resulted in unknown state: rpc error: code = Unknown desc = failed to exec in container: container is in CONTAINER_EXITED state
+6s          Warning   Failed      pod/redis-2   Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+6s          Warning   Unhealthy   pod/redis-2   Readiness probe errored and resulted in unknown state: rpc error: code = Unknown desc = failed to exec in container: container is in CONTAINER_EXITED state
+1s          Warning   BackOff     pod/redis-2   Back-off restarting failed container redis in pod redis-2_data(4b05f4c2-c6cb-475b-8b96-c6f2377c8745)
+1s          Warning   BackOff     pod/redis-2   Back-off restarting failed container sentinel in pod redis-2_data(4b05f4c2-c6cb-475b-8b96-c6f2377c8745)

@@ -1,0 +1,5 @@
+{"level":100,"rep":0,"started_ms":1796373465573,"wall_ms":2602,"status":{"201":55,"402":45}}
+{"level":100,"rep":1,"started_ms":1796373488178,"wall_ms":3766,"status":{"201":66,"402":26,"503_inventory":8}}
+{"level":150,"rep":0,"started_ms":1796373511948,"wall_ms":4417,"status":{"201":44,"402":94,"503_inventory":12}}
+{"level":150,"rep":1,"started_ms":1796373536369,"wall_ms":3863,"status":{"201":62,"402":78,"503_inventory":10}}
+derived: {"ord_201":227,"ord_429":0,"ord_503_gw_fallback":0,"ord_503_inventory_unavailable":30,"ord_503_other":0,"note":"수준별 분포는 console 의 BURSTLEVEL 줄(burst-levels.jsonl) 참고"}

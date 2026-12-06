@@ -1,0 +1,96 @@
+# opentelemetry-collector chart 0.184.1 / contrib 0.166.0 — observability NS.
+# 수신: OTLP gRPC 4317 / HTTP 4318 (NodePort 30317 / 30318, 크로스 클러스터 접점) -> Tempo.
+mode: deployment
+replicaCount: 1
+image:
+  repository: otel/opentelemetry-collector-contrib
+  tag: "0.166.0"
+command:
+  name: otelcol-contrib
+presets: {}
+resources:
+  requests: {cpu: 50m, memory: 128Mi}
+  limits: {cpu: 500m, memory: 512Mi}
+service:
+  type: NodePort
+ports:
+  otlp:
+    enabled: true
+    containerPort: 4317
+    servicePort: 4317
+    hostPort: 0
+    nodePort: 30317
+    protocol: TCP
+  otlp-http:
+    enabled: true
+    containerPort: 4318
+    servicePort: 4318
+    hostPort: 0
+    nodePort: 30318
+    protocol: TCP
+  jaeger-compact: {enabled: false}
+  jaeger-thrift: {enabled: false}
+  jaeger-grpc: {enabled: false}
+  zipkin: {enabled: false}
+  metrics: {enabled: true}
+config:
+  receivers:
+    otlp:
+      protocols:
+        grpc: {endpoint: "0.0.0.0:4317"}
+        http: {endpoint: "0.0.0.0:4318"}
+    jaeger: null
+    prometheus: null
+    zipkin: null
+  processors:
+    memory_limiter: {check_interval: 2s, limit_mib: 420, spike_limit_mib: 100}
+    batch: {timeout: 2s, send_batch_size: 512}
+    # 소음 스팬 제거 (TS-045): 헬스 프로브/액추에이터 서버 스팬
+    filter/actuator:
+      error_mode: ignore
+      traces:
+        span:
+          - 'IsMatch(name, "^GET /actuator.*")'
+    # 배경 작업(Outbox 릴레이 200ms 폴링·Redis SENTINEL/PING·스케줄러) 트레이스는 버리고,
+    # (1) HTTP 서버 스팬이 있는 트레이스(= 주문 등 요청 트레이스 100%), (2) 메시징(Kafka) 스팬이 있는 트레이스(릴레이 발행/소비), (3) 에러 트레이스만 남긴다.
+    tail_sampling:
+      decision_wait: 10s
+      num_traces: 20000
+      expected_new_traces_per_sec: 100
+      policies:
+        - name: keep-http-server
+          type: ottl_condition
+          ottl_condition:
+            error_mode: ignore
+            span:
+              - 'kind == SPAN_KIND_SERVER'
+        - name: keep-messaging
+          type: ottl_condition
+          ottl_condition:
+            error_mode: ignore
+            span:
+              - 'attributes["messaging.system"] != nil'
+        - name: keep-errors
+          type: status_code
+          status_code: {status_codes: [ERROR]}
+  exporters:
+    otlp_grpc/tempo:
+      endpoint: tempo.observability.svc:4317
+      tls: {insecure: true}
+    debug: {verbosity: basic}
+  service:
+    telemetry:
+      metrics:
+        readers:
+          - pull:
+              exporter:
+                prometheus: {host: "0.0.0.0", port: 8888}
+    pipelines:
+      traces:
+        receivers: [otlp]
+        processors: [memory_limiter, filter/actuator, tail_sampling, batch]
+        exporters: [otlp_grpc/tempo]
+      metrics: null
+      logs: null
+podMonitor: {enabled: false}
+serviceMonitor: {enabled: false}

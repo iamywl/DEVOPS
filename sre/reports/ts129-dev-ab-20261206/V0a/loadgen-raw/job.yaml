@@ -1,0 +1,76 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: k6-20261206t111658
+  namespace: loadgen
+  labels: {app.kubernetes.io/name: loadgen-k6, app.kubernetes.io/part-of: ticketing, app.kubernetes.io/component: load-generator}
+spec:
+  completionMode: Indexed
+  completions: 7
+  parallelism: 7
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 3600
+  template:
+    metadata:
+      labels: {app.kubernetes.io/name: loadgen-k6, app.kubernetes.io/part-of: ticketing, app.kubernetes.io/component: load-generator}
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - weight: 100
+            podAffinityTerm:
+              topologyKey: kubernetes.io/hostname
+              namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: ticketing}}
+              labelSelector: {matchExpressions: [{key: app.kubernetes.io/name, operator: In, values: [edge-gateway, catalog-search-service]}]}
+      topologySpreadConstraints:
+      - {maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway, labelSelector: {matchLabels: {app.kubernetes.io/name: loadgen-k6}}}
+      containers:
+      - name: k6
+        image: 192.168.67.28:30500/loadgen/k6:1.5.0
+        imagePullPolicy: IfNotPresent
+        command: ["/bin/sh", "/scripts/entry.sh"]
+        env:
+        - {name: BASE_URL, value: "http://edge-gateway.ticketing.svc.cluster.local:8080"}
+        - {name: K6_SCRIPT, value: "01-read-spike.js"}
+        - {name: RUN_BASE, value: "20261206T111658"}
+        - {name: START_AT, value: "1796523458"}
+        - {name: POD_NAME, valueFrom: {fieldRef: {fieldPath: metadata.name}}}
+        - {name: POD_IP, valueFrom: {fieldRef: {fieldPath: status.podIP}}}
+        - {name: NODE_NAME, valueFrom: {fieldRef: {fieldPath: spec.nodeName}}}
+        - {name: PEAK_RPS, value: "72"}
+        - {name: START_RPS, value: "72"}
+        - {name: WARM_S, value: "60"}
+        - {name: RAMP_S, value: "1"}
+        - {name: HOLD_S, value: "120"}
+        - {name: DOWN_S, value: "1"}
+        - {name: DETAIL_PCT, value: "0"}
+        resources:
+          requests: {cpu: 50m, memory: 64Mi}
+          limits: {cpu: 300m, memory: 256Mi}
+        securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, runAsNonRoot: true, capabilities: {drop: [ALL]}}
+        volumeMounts:
+        - {name: scripts, mountPath: /scripts, readOnly: true}
+        - {name: tmp, mountPath: /tmp}
+      volumes:
+      - name: scripts
+        configMap:
+          name: k6-scripts
+          defaultMode: 292
+          items:
+          - {key: entry.sh, path: entry.sh, mode: 365}
+          - {key: 01-read-spike.js, path: 01-read-spike.js}
+          - {key: 02-flash-sale-contention.js, path: 02-flash-sale-contention.js}
+          - {key: 03-hpa-cascade.js, path: 03-hpa-cascade.js}
+          - {key: 04-soak-gc.js, path: 04-soak-gc.js}
+          - {key: 05-gateway-burst.js, path: 05-gateway-burst.js}
+          - {key: lib__config.js, path: lib/config.js}
+          - {key: lib__flow.js, path: lib/flow.js}
+          - {key: lib__metrics.js, path: lib/metrics.js}
+          - {key: lib__pool.js, path: lib/pool.js}
+          - {key: lib__summary.js, path: lib/summary.js}
+      - {name: tmp, emptyDir: {sizeLimit: 64Mi}}

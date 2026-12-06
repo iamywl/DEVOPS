@@ -1,0 +1,2 @@
+catalog-search-service-fbc7f64-r6lsq restarts=0 catalog-search-service:-
+edge-gateway-67d7fbfd58-8c6ct restarts=0 edge-gateway:-,nginx:-

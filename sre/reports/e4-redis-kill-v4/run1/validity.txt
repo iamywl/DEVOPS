@@ -1,0 +1,1 @@
+injection_validity=VALID  t0_into_load_s=3.1  load_remaining_s=11.7  (주입은 k6 시작 +3.1s, 종료 11.7s 전)

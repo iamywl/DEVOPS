@@ -1,0 +1,33 @@
+== verify-invariants cluster=prod event=evt-k6-20261204T170240 sku=VIP initial=600
+INFO settle: waited 0s (limit 180s)
+INFO orders by status: PAID=814, PAYMENT_FAILED=45, SOLD_OUT=59
+FAIL I1 oversell: PAID 수량 합(814) <= 초기 재고: 814 <= 600 아님
+PASS I2 redis 잔여 재고 >= 0: 0
+FAIL I3 보존 깨짐: redis(0) + PAID(814) + hold(37) = 851 != 초기(600); 차이 251 (양수=되살아난 재고/사라진 차감, 음수=사라진 재고(미판매))
+FAIL I4a 재고 DB sold_quantity = PAID 수량 합: expected '814' got '826'
+FAIL I4b 재고 DB sold(826) > total(600) — PG 쪽에서도 초과판매가 보임(제약 없음: known-limitations 2)
+FAIL I4c 확정 예약(CONFIRMED) 수량 합 = PAID 수량 합: expected '814' got '826'
+FAIL I4d 확정됐지만 PAID 가 아닌 예약(환불됐는데 좌석은 팔림 — known-limitations 5): expected '0' got '12'
+PASS I4e PAID 인데 확정 기록이 없는 예약: 0
+PASS I5a 결제 SUCCEEDED 수 = PAID 주문 수 (중복/누락 결제 없음): 814
+PASS I5b PAID 가 아닌 주문의 SUCCEEDED 결제(돈은 받았는데 주문 실패): 0
+PASS I5c 주문당 결제 행이 2개 이상인 주문(중복 청구 기록): 0
+PASS I5d 결제 INITIATED 로 남은 이 이벤트의 주문: 0
+PASS I5e 시험 중 늘어난 고아 결제(주문 행 없는 payments; known-limitations 4): 0
+PASS I5f 시험 중 늘어난 IN_PROGRESS 로 남은 멱등키: 0
+PASS I6a 분개(journal_entry) 수 = PAID 주문 수: 814
+PASS I6b 투영(order_paid_projection) 수 = PAID 주문 수: 814
+PASS I6c 차변 합 = PAID 금액 합: 179080000.00
+PASS I6d 대변 합 = PAID 금액 합: 179080000.00
+PASS I6e 분개 total_amount 합 = PAID 금액 합 (Ledger Diff): 179080000.00
+INFO ledger diff (차변합 - PAID금액합) = 0.00
+PASS I6f 감사 로그(order.paid) 수 = PAID 주문 수: 814
+INFO reconciliation API(UTC 2026-12-04, 게이트웨이 경유): {"orderCount":5471,"projectionTotal":1152187000,"ledgerDebitTotal":1152187000,"ledgerCreditTotal":1152187000,"difference":0,"consistent":true}  — 대사는 장부 DB 내부 두 표만 비교(known-limitations 1)하므로 I6a~e 가 더 강한 증거
+PASS I7 outbox 미발송(orders+inventory+ledger): 0
+PASS I8 컨슈머 lag 합(settlement-ledger, notification-audit, inventory-compensation): 0
+INFO DLQ payment.failed.dlq 증분 1
+FAIL I9 DLQ 증분 1 (O1: 실제 실패 수의 배수일 수 있음)
+PASS I10 클라이언트 201 수(814) = DB PAID 수(814)
+
+SUMMARY oversell=214 duplicate_charge_rows=0 ledger_diff=0.00 redis_conservation_delta=251
+RESULT FAIL

@@ -7,14 +7,16 @@ metadata:
     app.kubernetes.io/part-of: ticketing
     app.kubernetes.io/component: gateway
 spec:
-  type: LoadBalancer
+  # Fixed NodePorts (not LoadBalancer): Softnet blocks LB-IPAM VIPs on this host (TS-011). Host k6 targets <node-ip>:30843 / :30880.
+  # 30443 is deliberately avoided (ArgoCD on platform) to prevent confusion.
+  type: NodePort
   selector:
     app.kubernetes.io/name: edge-gateway
   ports:
-  - {name: https, port: 8443, targetPort: https, protocol: TCP}
-  - {name: http, port: 8080, targetPort: http-edge, protocol: TCP}
+  - {name: https, port: 8443, targetPort: https, protocol: TCP, nodePort: 30843}
+  - {name: http, port: 8080, targetPort: http-edge, protocol: TCP, nodePort: 30880}
 ---
-# Internal-only (ClusterIP): SCG actuator/prometheus (9090) and nginx stub_status (8082). Never exposed via the LoadBalancer.
+# Internal-only (ClusterIP): SCG actuator/prometheus (9090) and nginx stub_status (8082). Never exposed via the NodePort.
 apiVersion: v1
 kind: Service
 metadata:

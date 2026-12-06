@@ -1,0 +1,28 @@
+# OPA Gatekeeper v3.23.1 (chart gatekeeper/gatekeeper 3.23.1) — prod 클러스터, NS gatekeeper-system
+# replicas 를 3 -> 2 로 줄인 이유: prod 워커 requests 가 이미 메모리 58~60% 라 컨트롤러 1개(256Mi)를 아낀다.
+replicas: 2
+auditInterval: 60
+constraintViolationsLimit: 50
+logLevel: INFO
+
+# fail-open(Ignore): Gatekeeper 가 죽어도 클러스터 파드 생성이 막히지 않는다.
+# 트레이드오프: 장애 중에는 정책이 우회된다. 전 NS 에 걸린 webhook 을 Fail 로 두면 Gatekeeper 장애가 클러스터 전체 장애가 된다.
+validatingWebhookFailurePolicy: Ignore
+
+controllerManager:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+audit:
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi

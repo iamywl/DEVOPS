@@ -1,0 +1,43 @@
+== measure-mttr plan: was-kill
+  manifest   sre/chaos/01-pod-kill-was.yaml  (CR podchaos/was-kill-order-payment in ns chaos-mesh)
+  cluster    prod   gateway http://192.168.67.33:30880   out /Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261205T003650-02/chaos-was-kill
+  순서       preflight -> 프로브 이벤트 재고 적재/티켓 입장 -> 프로브 시작(게이트웨이 3종 + 상태) -> 20s 정상 구간
+             -> T0 기록 -> kubectl apply(주입) -> 복구 조건 대기(최대 180s) -> 30s 추가 관측 -> CR 삭제(원상복구) -> mttr_analyze.py
+  판정       사용자 체감 중단 = T0 이후 첫 실패 ~ 연속 5회 성공 시작 (outage_s). 구간별 시각은 mttr.json 참조.
+target: n/a
+00:37:09 baseline 20s (정상 구간 프로브)
+00:37:29 INJECT was-kill (podchaos/was-kill-order-payment) T0=1796398649748
+00:37:33 복구 조건 대기 (최대 180s)
+00:37:39 recovery_condition_met=yes (waited 6s)
+{
+ "experiment": "was-kill",
+ "t0_epoch_ms": 1796398649748,
+ "consecutive_ok_required": 5,
+ "gw_catalog_read": {
+  "probes_after_t0": 38,
+  "codes_after_t0": {
+   "200": 38
+  },
+  "user_visible_failure": false
+ },
+ "gw_order_write": {
+  "probes_after_t0": 26,
+  "codes_after_t0": {
+   "201": 26
+  },
+  "user_visible_failure": false
+ },
+ "gw_queue_enter": {
+  "probes_after_t0": 38,
+  "codes_after_t0": {
+   "200": 38
+  },
+  "user_visible_failure": false
+ },
+ "deploy": {
+  "ready_dropped_after_t0_s": 1.69,
+  "ready_restored_after_t0_s": 8.18,
+  "note": "ready 가 한 번도 떨어지지 않았다면 null(폴링 1초보다 빨리 복구되었거나 영향 없음)"
+ }
+}
+결과 디렉토리: /Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261205T003650-02/chaos-was-kill  (사후 정합성은 verify-invariants.sh 로 별도 확인)

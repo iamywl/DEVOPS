@@ -1,0 +1,2 @@
+NAME                                                REPOSITORY                            TAG                    SCANNER   AGE     CRITICAL   HIGH   MEDIUM   LOW   UNKNOWN
+replicaset-edge-gateway-69d4b4b488-nginx            ticketing/nginx-edge                  1.31.7-alpine3.24-b1   Trivy     4m18s   0          10     1        1     91

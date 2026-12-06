@@ -1,0 +1,16 @@
+{
+ "tag": "mttr-20261205T015219-restore",
+ "mode": "restore",
+ "T0": "01:57:57.099",
+ "first_canary_ready": "01:58:13.074",
+ "gateway_total_in_window": 97,
+ "gateway_non200_in_window": 3,
+ "codes": {
+  "200": 94,
+  "000": 3
+ },
+ "gateway_total_all": 107,
+ "gateway_non200_all": 3,
+ "promoted_healthy": "01:59:44.720",
+ "sec_total": 107.6
+}

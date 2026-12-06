@@ -16,19 +16,26 @@ replicas:
 - {name: notification-audit-worker, count: 1}
 images:
 - name: registry.local:5000/ticketing/edge-gateway
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/edge-gateway
+  newTag: 0.2.7
 - name: registry.local:5000/ticketing/queue-service
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/queue-service
+  newTag: 0.2.7
 - name: registry.local:5000/ticketing/catalog-search-service
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/catalog-search-service
+  newTag: 0.2.7
 - name: registry.local:5000/ticketing/inventory-lock-service
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/inventory-lock-service
+  newTag: 0.2.7
 - name: registry.local:5000/ticketing/order-payment-service
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/order-payment-service
+  newTag: 0.2.7
 - name: registry.local:5000/ticketing/settlement-ledger-service
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/settlement-ledger-service
+  newTag: 0.2.7
 - name: registry.local:5000/ticketing/notification-audit-worker
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/notification-audit-worker
+  newTag: 0.2.7
 configMapGenerator:
 - name: app-jvm
   behavior: merge
@@ -42,3 +49,8 @@ patches:
 - target: {kind: PodDisruptionBudget}
   patch: |-
     - {op: replace, path: /spec/minAvailable, value: 0}
+# TS-070: dev-w1(allocatable 4000m) CPU requests 84% -> 80% 미만. 서비스 컨테이너 requests 250m -> 150m (limits 는 그대로).
+# 실사용은 idle 에서 requests 의 1~6% 이고 dev 는 HPA max 2 라 스로틀 위험이 작다. HPA(70% of requests)는 그만큼 일찍 반응한다.
+- target: {kind: Deployment, name: "edge-gateway|queue-service|order-payment-service|inventory-lock-service|catalog-search-service"}
+  patch: |-
+    - {op: replace, path: /spec/template/spec/containers/0/resources/requests/cpu, value: 150m}

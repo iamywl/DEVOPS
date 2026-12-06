@@ -1,0 +1,15 @@
+{
+ "tag": "normal-run2-restore-to-git",
+ "mode": "restore",
+ "T0": "13:25:15.203",
+ "first_canary_ready": "13:25:26.266",
+ "gateway_total_in_window": 90,
+ "gateway_non200_in_window": 0,
+ "codes": {
+  "200": 90
+ },
+ "gateway_total_all": 103,
+ "gateway_non200_all": 0,
+ "promoted_healthy": "13:26:49.014",
+ "sec_total": 93.8
+}

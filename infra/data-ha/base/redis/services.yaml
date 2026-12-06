@@ -5,7 +5,7 @@ metadata:
   name: redis-headless
   labels:
     app.kubernetes.io/name: redis
-    app.kubernetes.io/part-of: ticketing-platform
+    app.kubernetes.io/part-of: ticketing
 spec:
   clusterIP: None
   publishNotReadyAddresses: true
@@ -26,7 +26,7 @@ metadata:
   name: redis-sentinel
   labels:
     app.kubernetes.io/name: redis
-    app.kubernetes.io/part-of: ticketing-platform
+    app.kubernetes.io/part-of: ticketing
 spec:
   type: ClusterIP
   selector:

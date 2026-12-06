@@ -1,0 +1,18 @@
+15:30:51 | 16:26:51 | KafkaDLQNotEmpty | warning | 
+15:30:51 | 16:26:51 | KafkaDLQNotEmpty | warning | 
+15:30:51 | 16:26:51 | Watchdog | none | 
+15:33:51 | 15:34:51 | ObsStackContainerOOMKilled | critical | observability
+15:33:51 | 15:45:21 | ObsStackContainerRestarting | warning | observability
+15:34:51 | 15:34:51 | ObsStackPodCrashLoop | critical | observability
+15:49:21 | 15:56:21 | ScrapeTargetDown | warning | monitoring
+16:03:21 | 16:06:21 | CollectorSilent | critical | ticketing-actuator
+16:09:21 | 16:15:21 | OutboxPublishFailures | warning | 
+16:11:21 | 16:24:21 | PodRestarting | warning | ticketing
+16:11:21 | 16:24:21 | PodRestarting | warning | ticketing
+16:11:21 | 16:24:21 | PodRestarting | warning | ticketing
+16:11:51 | 16:24:51 | PodRestarting | warning | ticketing
+16:13:21 | 16:15:21 | OutboxPublishFailures | warning | 
+16:13:21 | 16:15:21 | OutboxPublishFailures | warning | 
+16:18:21 | 16:19:51 | CNPGReplicationLagHigh | warning | pg-main-3
+16:24:51 | 16:26:51 | SLOCatalogLatencyBurnRateFast | critical | 
+17 series; prometheus data range check below

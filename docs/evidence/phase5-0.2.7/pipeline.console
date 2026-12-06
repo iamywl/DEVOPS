@@ -1,0 +1,731 @@
+pipeline start: tag=0.2.7 services=[edge-gateway queue-service catalog-search-service inventory-lock-service order-payment-service settlement-ledger-service notification-audit-worker] dry-run=1 skip-tests=0 trivy-severity=CRITICAL report-dir=docs/evidence/phase5-0.2.7/pipeline
+java: openjdk version "21.0.13.1" 2026-11-17  trivy: Version: 0.71.1  docker: 27.5.1
+
+================ [lint] 2026-12-06 10:49:37 ================
+policy violations: 0
+---- [lint] PASS (1s)
+
+================ [build] 2026-12-06 10:49:38 ================
+Starting a Gradle Daemon, 1 incompatible Daemon could not be reused, use --status for details
+> Task :inventory-lock-service:cleanTest
+> Task :notification-audit-worker:cleanTest
+> Task :settlement-ledger-service:cleanTest
+> Task :catalog-search-service:cleanTest
+> Task :queue-service:cleanTest
+> Task :edge-gateway:cleanTest
+> Task :order-payment-service:cleanTest
+> Task :common:cleanTest
+> Task :inventory-lock-service:processResources UP-TO-DATE
+> Task :edge-gateway:processResources UP-TO-DATE
+> Task :catalog-search-service:processResources UP-TO-DATE
+> Task :order-payment-service:processResources UP-TO-DATE
+> Task :notification-audit-worker:processResources UP-TO-DATE
+> Task :queue-service:processResources UP-TO-DATE
+> Task :settlement-ledger-service:processResources UP-TO-DATE
+> Task :inventory-lock-service:processTestResources NO-SOURCE
+> Task :queue-service:processTestResources NO-SOURCE
+> Task :catalog-search-service:processTestResources NO-SOURCE
+> Task :edge-gateway:processTestResources NO-SOURCE
+> Task :settlement-ledger-service:processTestResources NO-SOURCE
+> Task :notification-audit-worker:processTestResources NO-SOURCE
+> Task :order-payment-service:processTestResources NO-SOURCE
+> Task :common:compileJava UP-TO-DATE
+> Task :common:processResources UP-TO-DATE
+> Task :common:classes UP-TO-DATE
+> Task :common:jar UP-TO-DATE
+> Task :common:assemble UP-TO-DATE
+> Task :settlement-ledger-service:compileJava UP-TO-DATE
+> Task :settlement-ledger-service:classes UP-TO-DATE
+> Task :notification-audit-worker:compileJava UP-TO-DATE
+> Task :notification-audit-worker:classes UP-TO-DATE
+> Task :order-payment-service:compileJava UP-TO-DATE
+> Task :order-payment-service:classes UP-TO-DATE
+> Task :settlement-ledger-service:resolveMainClassName UP-TO-DATE
+> Task :notification-audit-worker:resolveMainClassName UP-TO-DATE
+> Task :order-payment-service:resolveMainClassName UP-TO-DATE
+> Task :queue-service:compileJava UP-TO-DATE
+> Task :catalog-search-service:compileJava UP-TO-DATE
+> Task :catalog-search-service:classes UP-TO-DATE
+> Task :queue-service:classes UP-TO-DATE
+> Task :inventory-lock-service:compileJava UP-TO-DATE
+> Task :inventory-lock-service:classes UP-TO-DATE
+> Task :catalog-search-service:resolveMainClassName UP-TO-DATE
+> Task :queue-service:resolveMainClassName UP-TO-DATE
+> Task :inventory-lock-service:resolveMainClassName UP-TO-DATE
+> Task :edge-gateway:compileJava UP-TO-DATE
+> Task :edge-gateway:classes UP-TO-DATE
+> Task :edge-gateway:resolveMainClassName UP-TO-DATE
+> Task :common:compileTestJava UP-TO-DATE
+> Task :common:processTestResources NO-SOURCE
+> Task :common:testClasses UP-TO-DATE
+> Task :catalog-search-service:bootJar UP-TO-DATE
+> Task :catalog-search-service:jar UP-TO-DATE
+> Task :catalog-search-service:assemble UP-TO-DATE
+> Task :catalog-search-service:compileTestJava UP-TO-DATE
+> Task :catalog-search-service:testClasses UP-TO-DATE
+> Task :queue-service:bootJar
+> Task :queue-service:jar UP-TO-DATE
+> Task :queue-service:assemble
+> Task :queue-service:compileTestJava UP-TO-DATE
+> Task :queue-service:testClasses UP-TO-DATE
+> Task :settlement-ledger-service:bootJar
+> Task :notification-audit-worker:bootJar
+> Task :settlement-ledger-service:jar UP-TO-DATE
+> Task :settlement-ledger-service:assemble
+> Task :notification-audit-worker:jar UP-TO-DATE
+> Task :notification-audit-worker:assemble
+> Task :order-payment-service:bootJar
+> Task :order-payment-service:jar UP-TO-DATE
+> Task :order-payment-service:assemble
+> Task :settlement-ledger-service:compileTestJava UP-TO-DATE
+> Task :settlement-ledger-service:testClasses UP-TO-DATE
+> Task :notification-audit-worker:compileTestJava UP-TO-DATE
+> Task :notification-audit-worker:testClasses UP-TO-DATE
+> Task :order-payment-service:compileTestJava UP-TO-DATE
+> Task :order-payment-service:testClasses UP-TO-DATE
+
+> Task :catalog-search-service:test
+
+L1CacheTest > zeroTtlDisablesTheCache() PASSED
+
+L1CacheTest > entryBoundRejectsNewKeysButAllowsOverwrite() PASSED
+
+L1CacheTest > negativeEntryIsDistinguishableFromMiss() PASSED
+
+L1CacheTest > servesUntilTtlThenExpires() PASSED
+
+L1CacheTest > jitterKeepsExpiryWithinRatio() PASSED
+
+L1CacheTest > fullCacheSweepsExpiredEntriesToMakeRoom() PASSED
+
+L1CacheTest > byteBoundIsEnforced() PASSED
+
+XFetchTest > neverRefreshesFarFromExpiryWithCheapRecompute() PASSED
+
+XFetchTest > refreshProbabilityRisesAsExpiryApproaches() PASSED
+
+XFetchTest > zeroRandomIsSafe() PASSED
+
+XFetchTest > alwaysRefreshesAtOrAfterExpiry() PASSED
+
+XFetchTest > largerBetaRefreshesEarlier() PASSED
+
+> Task :catalog-search-service:check
+> Task :catalog-search-service:build
+> Task :inventory-lock-service:bootJar
+> Task :inventory-lock-service:jar UP-TO-DATE
+> Task :inventory-lock-service:assemble
+> Task :edge-gateway:bootJar
+> Task :edge-gateway:jar UP-TO-DATE
+> Task :edge-gateway:assemble
+> Task :inventory-lock-service:compileTestJava UP-TO-DATE
+> Task :inventory-lock-service:testClasses UP-TO-DATE
+> Task :edge-gateway:compileTestJava UP-TO-DATE
+> Task :edge-gateway:testClasses UP-TO-DATE
+
+> Task :common:test
+
+AdmissionTokenTest > rejectsWrongSecretAndTamperedPayload() PASSED
+
+AdmissionTokenTest > rejectsExpiredAndEventMismatch() PASSED
+
+AdmissionTokenTest > rejectsMalformed() PASSED
+
+AdmissionTokenTest > roundTrip() PASSED
+
+AdmissionTokenTest > refusesToIssueWithInjectionCharacters() PASSED
+
+RetryDlqSupportTest > routesMainToRetryThenDlq() PASSED
+
+RetryDlqSupportTest > topicsWithoutContractRetryAreDroppedUnlessDlqOnly() PASSED
+
+RetryDlqSupportTest > envelopeRoundTrip() PASSED
+
+StructuredLogTraceIdTest > everyLineIsWrittenExactlyOnceWithOneTraceIdForEveryMdcCombination() PASSED
+
+TraceRestoreJavaagentTest > withAgentAndAMicrometerTracerTheRestoredTraceIsWhatTheAgentInjects() SKIPPED
+
+TraceRestoreTest > parsesValidTraceparent() PASSED
+
+TraceRestoreTest > invalidTraceparentIsANoop() PASSED
+
+TraceRestoreTest > rejectsMalformedOrZeroTraceparents() PASSED
+
+TraceRestoreTest > javaagentPathRestoresTheOriginalTraceIdAsCurrentContext() PASSED
+
+StartupWarmupTest > failingWarmupStillEndsAccepting() PASSED
+
+StartupWarmupTest > readinessIsRefusedDuringWarmupAndAcceptingAfter() PASSED
+
+> Task :queue-service:test
+
+QueuePropertiesTest > admitPerTickScalesWithInterval() PASSED
+
+> Task :queue-service:check
+> Task :queue-service:build
+
+> Task :common:test
+
+StartupWarmupTest > hangingRequestsAreBoundedByMaxDuration() PASSED
+
+RedisWriteRefusalTest > doesNotMistakeOrdinaryBugsForOutages() PASSED
+
+RedisWriteRefusalTest > findsRedisRefusalsAnywhereInTheCauseChain() PASSED
+
+> Task :common:check
+> Task :common:build
+
+> Task :order-payment-service:test
+
+InventoryClientClassifyTest > mapsInventoryErrorCodesToDistinctReasons() PASSED
+
+InventoryClientClassifyTest > failureReasonsAreStableStrings() PASSED
+
+InventoryClientClassifyTest > unknownBodiesFallBackByHttpStatus() PASSED
+
+MockPaymentGatewayTest > chargingTheSameOrderTwiceReturnsTheFirstOutcome() PASSED
+
+MockPaymentGatewayTest > failureRateOneAlwaysDeclinesAndZeroNeverDoes() PASSED
+
+OrderRequestTest > orderIdIsDeterministicPerKey() PASSED
+
+OrderRequestTest > hashIsSha256Hex() PASSED
+
+OrderRequestTest > anyRealDifferenceChangesTheHash() PASSED
+
+OrderRequestTest > numericFormattingDoesNotChangeTheHash() PASSED
+
+> Task :order-payment-service:check
+> Task :order-payment-service:build
+
+> Task :settlement-ledger-service:test
+
+JournalTest > debitAlwaysEqualsCreditForArbitraryAmountsIncludingRoundingEdges() PASSED
+
+JournalTest > rejectsNonPositiveAndSubCentAmounts() PASSED
+
+JournalTest > tinyAmountWithZeroFeeStillHasTwoBalancedLegs() PASSED
+
+JournalTest > assertBalancedCatchesTamperedLines() PASSED
+
+JournalTest > splitsRevenueAndFeeAndBalances() PASSED
+
+> Task :settlement-ledger-service:check
+> Task :settlement-ledger-service:build
+
+> Task :notification-audit-worker:test
+
+NotificationSenderTest > failureRateOneAlwaysThrows() PASSED
+
+NotificationSenderTest > failureRateZeroNeverThrows() PASSED
+
+> Task :notification-audit-worker:check
+> Task :notification-audit-worker:build
+> Task :inventory-lock-service:test
+> Task :inventory-lock-service:check
+> Task :inventory-lock-service:build
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :edge-gateway:test
+
+AdmissionTokenFilterTest > getOrderDoesNotRequireAdmissionToken() PASSED
+
+AdmissionTokenFilterTest > otherRoutesPassThroughButClientTicketHeaderIsStripped() PASSED
+
+AdmissionTokenFilterTest > bodyWithoutEventIdOrGarbageIs403() PASSED
+
+AdmissionTokenFilterTest > forgedSignatureIs403() PASSED
+
+AdmissionTokenFilterTest > validTokenBoundToBodyEventIsForwardedWithTicketHeader() PASSED
+
+AdmissionTokenFilterTest > missingTokenIs403() PASSED
+
+AdmissionTokenFilterTest > expiredTokenIs403() PASSED
+
+AdmissionTokenFilterTest > tokenBoundToAnotherEventIs403() PASSED
+
+CircuitBreakerBulkheadTest > badGatewayAndGatewayTimeoutDoOpenTheCircuit() PASSED
+
+CircuitBreakerBulkheadTest > businessStatusesDoNotOpenTheCircuit() PASSED
+
+CircuitBreakerBulkheadTest > bulkheadRejectionsDoNotOpenTheCircuit() PASSED
+
+CircuitBreakerBulkheadTest > connectionFailureOpensTheCircuit() PASSED
+
+CircuitBreakerBulkheadTest > bulkheadDefaultIsConfiguredNotSpringsHiddenTwentyFive() PASSED
+
+> Task :edge-gateway:check
+> Task :edge-gateway:build
+
+BUILD SUCCESSFUL in 20s
+62 actionable tasks: 22 executed, 40 up-to-date
+---- [build] PASS (21s)
+
+================ [test] 2026-12-06 10:49:59 ================
+> Task :catalog-search-service:cleanIntegrationTest
+> Task :settlement-ledger-service:cleanIntegrationTest
+> Task :catalog-search-service:processResources UP-TO-DATE
+> Task :catalog-search-service:processTestResources NO-SOURCE
+> Task :inventory-lock-service:cleanIntegrationTest
+> Task :order-payment-service:cleanIntegrationTest
+> Task :edge-gateway:cleanIntegrationTest
+> Task :queue-service:cleanIntegrationTest
+> Task :settlement-ledger-service:processResources UP-TO-DATE
+> Task :notification-audit-worker:cleanIntegrationTest
+> Task :inventory-lock-service:processResources UP-TO-DATE
+> Task :common:cleanIntegrationTest
+> Task :edge-gateway:processResources UP-TO-DATE
+> Task :order-payment-service:processResources UP-TO-DATE
+> Task :queue-service:processResources UP-TO-DATE
+> Task :edge-gateway:processTestResources NO-SOURCE
+> Task :queue-service:processTestResources NO-SOURCE
+> Task :settlement-ledger-service:processTestResources NO-SOURCE
+> Task :order-payment-service:processTestResources NO-SOURCE
+> Task :inventory-lock-service:processTestResources NO-SOURCE
+> Task :notification-audit-worker:processResources UP-TO-DATE
+> Task :notification-audit-worker:processTestResources NO-SOURCE
+> Task :common:compileJava UP-TO-DATE
+> Task :common:processResources UP-TO-DATE
+> Task :common:classes UP-TO-DATE
+> Task :common:jar UP-TO-DATE
+> Task :notification-audit-worker:compileJava UP-TO-DATE
+> Task :notification-audit-worker:classes UP-TO-DATE
+> Task :inventory-lock-service:compileJava UP-TO-DATE
+> Task :inventory-lock-service:classes UP-TO-DATE
+> Task :queue-service:compileJava UP-TO-DATE
+> Task :queue-service:classes UP-TO-DATE
+> Task :settlement-ledger-service:compileJava UP-TO-DATE
+> Task :edge-gateway:compileJava UP-TO-DATE
+> Task :settlement-ledger-service:classes UP-TO-DATE
+> Task :common:compileTestJava UP-TO-DATE
+> Task :common:processTestResources NO-SOURCE
+> Task :common:testClasses UP-TO-DATE
+> Task :catalog-search-service:compileJava UP-TO-DATE
+> Task :catalog-search-service:classes UP-TO-DATE
+> Task :queue-service:compileTestJava UP-TO-DATE
+> Task :edge-gateway:classes UP-TO-DATE
+> Task :order-payment-service:compileJava UP-TO-DATE
+> Task :queue-service:testClasses UP-TO-DATE
+> Task :inventory-lock-service:compileTestJava UP-TO-DATE
+> Task :inventory-lock-service:testClasses UP-TO-DATE
+> Task :order-payment-service:classes UP-TO-DATE
+> Task :notification-audit-worker:compileTestJava UP-TO-DATE
+> Task :settlement-ledger-service:compileTestJava UP-TO-DATE
+> Task :settlement-ledger-service:testClasses UP-TO-DATE
+> Task :notification-audit-worker:testClasses UP-TO-DATE
+> Task :catalog-search-service:compileTestJava UP-TO-DATE
+> Task :edge-gateway:compileTestJava UP-TO-DATE
+> Task :edge-gateway:testClasses UP-TO-DATE
+> Task :catalog-search-service:testClasses UP-TO-DATE
+> Task :order-payment-service:compileTestJava UP-TO-DATE
+> Task :order-payment-service:testClasses UP-TO-DATE
+
+> Task :catalog-search-service:integrationTest
+
+CacheStampedeIT > corruptRedisEntryBehavesLikeAMiss() PASSED
+
+CacheStampedeIT > redisHitIsSlicedAsRawJsonAndPopulatesL1() PASSED
+
+CacheStampedeIT > l1CachesNegativeEntries() PASSED
+
+CacheStampedeIT > notFoundIsCachedNegativelySoMissesDoNotHammerTheDb() PASSED
+
+CacheStampedeIT > coldKeyHammeredByManyThreadsLoadsFromDbExactlyOnce() PASSED
+
+CacheStampedeIT > l1ServesRepeatedReadsWithoutRedisOrLoaderAndKeepsJsonShape() PASSED
+
+> Task :queue-service:integrationTest
+
+QueueRedisIT > ranksFollowArrivalOrderAndUserReentryKeepsTheTicket() PASSED
+
+QueueRedisIT > admissionMovesTopNAndIssuesVerifiableToken() PASSED
+
+> Task :common:integrationTest
+
+OutboxRelayJavaagentIT > withoutAMicrometerTracerBean() SKIPPED
+
+OutboxRelayJavaagentIT > withAMicrometerTracerBeanPresent() SKIPPED
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :edge-gateway:integrationTest
+
+GatewayBootSmokeIT > proxiesThroughRateLimiterAndCircuitBreaker_andExposesMetrics() PASSED
+
+{"@timestamp":"2026-12-06T10:50:22.900774+09:00","@version":"1","message":"Commencing graceful shutdown. Waiting for active requests to complete","logger_name":"org.springframework.boot.reactor.netty.GracefulShutdown","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"],"service":"edge-gateway"}
+{"@timestamp":"2026-12-06T10:50:22.902342+09:00","@version":"1","message":"Graceful shutdown complete","logger_name":"org.springframework.boot.reactor.netty.GracefulShutdown","thread_name":"netty-shutdown","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"],"service":"edge-gateway"}
+{"@timestamp":"2026-12-06T10:50:22.902858+09:00","@version":"1","message":"Commencing graceful shutdown. Waiting for active requests to complete","logger_name":"org.springframework.boot.reactor.netty.GracefulShutdown","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"],"service":"edge-gateway"}
+{"@timestamp":"2026-12-06T10:50:22.903299+09:00","@version":"1","message":"Graceful shutdown complete","logger_name":"org.springframework.boot.reactor.netty.GracefulShutdown","thread_name":"netty-shutdown","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"],"service":"edge-gateway"}
+
+> Task :settlement-ledger-service:integrationTest
+
+LedgerPostingIT > reconciliationDetectsTampering() PASSED
+
+LedgerPostingIT > databaseRefusesAnUnbalancedJournalAtCommit() PASSED
+
+LedgerPostingIT > flywayPrecreatedCurrentAndFuturePartitions() PASSED
+
+LedgerPostingIT > sameEventDeliveredConcurrentlyPostsExactlyOneJournal() PASSED
+
+{"@timestamp":"2026-12-06T10:50:23.486102+09:00","@version":"1","message":"Failed to submit a listener notification task. Event loop shut down?","logger_name":"io.netty.util.concurrent.DefaultPromise.rejectedExecution","thread_name":"lettuce-eventExecutorLoop-3-11","level":"ERROR","level_value":40000,"stack_trace":"java.util.concurrent.RejectedExecutionException: event executor terminated\n\tat io.netty.util.concurrent.SingleThreadEventExecutor.reject(SingleThreadEventExecutor.java:1137)\n\tat io.netty.util.concurrent.SingleThreadEventExecutor.offerTask(SingleThreadEventExecutor.java:413)\n\tat io.netty.util.concurrent.SingleThreadEventExecutor.addTask(SingleThreadEventExecutor.java:406)\n\tat io.netty.util.concurrent.SingleThreadEventExecutor.execute(SingleThreadEventExecutor.java:1039)\n\tat io.netty.util.concurrent.SingleThreadEventExecutor.execute0(SingleThreadEventExecutor.java:1002)\n\tat io.netty.util.concurrent.SingleThreadEventExecutor.execute(SingleThreadEventExecutor.java:992)\n\tat io.netty.util.concurrent.DefaultPromise.safeExecute(DefaultPromise.java:879)\n\tat io.netty.util.concurrent.DefaultPromise.notifyListeners(DefaultPromise.java:514)\n\tat io.netty.util.concurrent.DefaultPromise.addListener(DefaultPromise.java:199)\n\tat io.netty.channel.DefaultChannelPromise.addListener(DefaultChannelPromise.java:95)\n\tat io.netty.channel.DefaultChannelPromise.addListener(DefaultChannelPromise.java:30)\n\tat io.lettuce.core.protocol.RedisHandshakeHandler.fail(RedisHandshakeHandler.java:123)\n\tat io.lettuce.core.protocol.RedisHandshakeHandler.lambda$channelRegistered$0(RedisHandshakeHandler.java:51)\n\tat io.netty.util.concurrent.PromiseTask.runTask(PromiseTask.java:98)\n\tat io.netty.util.concurrent.PromiseTask.run(PromiseTask.java:106)\n\tat io.netty.util.concurrent.AbstractEventExecutor.runTask(AbstractEventExecutor.java:148)\n\tat io.netty.util.concurrent.DefaultEventExecutor.run(DefaultEventExecutor.java:66)\n\tat io.netty.util.concurrent.SingleThreadEventExecutor$5.run(SingleThreadEventExecutor.java:1214)\n\tat io.netty.util.internal.ThreadExecutorMap$2.run(ThreadExecutorMap.java:74)\n\tat io.netty.util.concurrent.FastThreadLocalRunnable.run(FastThreadLocalRunnable.java:30)\n\tat java.base/java.lang.Thread.run(Thread.java:1583)\n","service":"edge-gateway"}
+
+> Task :order-payment-service:integrationTest
+
+OrderIdempotencyIT > confirmReallyFailed_refundsMarksPaymentRefundedAndEmitsCompensation() PASSED
+
+OrderIdempotencyIT > inventory503OnReserveIsTransient_noChargeNoOrder_keyCanBeRetried() PASSED
+
+OrderIdempotencyIT > sameKeyWithDifferentBodyIsRejectedWith422() PASSED
+
+OrderIdempotencyIT > twentyConcurrentRequestsWithTheSameKeyExecuteExactlyOnce() PASSED
+
+OrderIdempotencyIT > paymentFailureWritesPaymentFailedOutboxAndReplayDoesNotRecharge() PASSED
+
+{"@timestamp":"2026-12-06T10:50:24.107225+09:00","@version":"1","message":"ledger-read - Shutdown initiated...","logger_name":"com.zaxxer.hikari.HikariDataSource","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"settlement-ledger-service"}
+{"@timestamp":"2026-12-06T10:50:24.110345+09:00","@version":"1","message":"ledger-read - Shutdown completed.","logger_name":"com.zaxxer.hikari.HikariDataSource","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"settlement-ledger-service"}
+{"@timestamp":"2026-12-06T10:50:24.11214+09:00","@version":"1","message":"ledger-write - Shutdown initiated...","logger_name":"com.zaxxer.hikari.HikariDataSource","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"settlement-ledger-service"}
+{"@timestamp":"2026-12-06T10:50:24.11369+09:00","@version":"1","message":"ledger-write - Shutdown completed.","logger_name":"com.zaxxer.hikari.HikariDataSource","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"settlement-ledger-service"}
+
+> Task :settlement-ledger-service:integrationTest
+
+LedgerPostingIT > hundredOrdersReconcileWithZeroDifference() PASSED
+
+LedgerPostingIT > postingIntoAMonthWithoutAPartitionCreatesIt() PASSED
+
+LedgerPostingIT > postedLinesAreAppendOnly() PASSED
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :notification-audit-worker:integrationTest
+
+AuditPipelineIT > duplicateEventIsAuditedOnce() PASSED
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :order-payment-service:integrationTest
+
+OrderIdempotencyIT > hundredThreadsAgainstStock30_exactly30Paid_oversellZero() PASSED
+
+OrderIdempotencyIT > paymentDeclineIsFailedNotRefunded() PASSED
+
+OrderIdempotencyIT > inventory503OnConfirm_refundsAndEmitsCompensation_neverPaid() PASSED
+
+OrderIdempotencyIT > capacityRejectionAtInventoryRefundsWithItsOwnReason() PASSED
+
+OrderIdempotencyIT > lostConfirmResponseButReservationConfirmed_orderStaysPaid_noRefund() PASSED
+
+OrderIdempotencyIT > inventoryOutageReturns503AndTheKeyCanBeRetried() PASSED
+
+{"@timestamp":"2026-12-06T10:50:29.230246+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-5, groupId=notification-audit] Resetting generation and member id due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-1-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.230289+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-3, groupId=notification-audit] Resetting generation and member id due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-2-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.230401+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-5, groupId=notification-audit] Request joining group due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-1-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.230461+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-5, groupId=notification-audit] Unsubscribed all topics or patterns and assigned partitions","logger_name":"org.apache.kafka.clients.consumer.internals.ClassicKafkaConsumer","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-1-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.230465+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-3, groupId=notification-audit] Request joining group due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-2-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.230572+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-3, groupId=notification-audit] Unsubscribed all topics or patterns and assigned partitions","logger_name":"org.apache.kafka.clients.consumer.internals.ClassicKafkaConsumer","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-2-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.230299+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-6, groupId=notification-audit] Resetting generation and member id due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-2-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.230931+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-6, groupId=notification-audit] Request joining group due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-2-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.231128+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-6, groupId=notification-audit] Unsubscribed all topics or patterns and assigned partitions","logger_name":"org.apache.kafka.clients.consumer.internals.ClassicKafkaConsumer","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-2-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.231425+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-4, groupId=notification-audit] Revoke previously assigned partitions [ledger.posted.retry-0, order.paid.retry-0, payment.failed.retry-0]","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.231628+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-3, groupId=notification-audit] Resetting generation and member id due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-2-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.231732+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-3, groupId=notification-audit] Request joining group due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-2-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.231827+09:00","@version":"1","message":"notification-audit: partitions revoked: [ledger.posted.retry-0, order.paid.retry-0, payment.failed.retry-0]","logger_name":"org.springframework.kafka.listener.KafkaMessageListenerContainer","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-0-C-1","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"],"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.232352+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-4, groupId=notification-audit] Resetting generation and member id due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.232476+09:00","@version":"1","message":"Metrics scheduler closed","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-2-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.232535+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-4, groupId=notification-audit] Request joining group due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.232569+09:00","@version":"1","message":"Closing reporter org.apache.kafka.common.metrics.JmxReporter","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-2-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.232591+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-4, groupId=notification-audit] Unsubscribed all topics or patterns and assigned partitions","logger_name":"org.apache.kafka.clients.consumer.internals.ClassicKafkaConsumer","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.232687+09:00","@version":"1","message":"Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-2-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.232796+09:00","@version":"1","message":"Metrics reporters closed","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-2-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.235172+09:00","@version":"1","message":"App info kafka.consumer for consumer-notification-audit-3 unregistered","logger_name":"org.apache.kafka.common.utils.AppInfoParser","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-2-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.235926+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-5, groupId=notification-audit] Resetting generation and member id due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-1-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.236021+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-5, groupId=notification-audit] Request joining group due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-1-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.236231+09:00","@version":"1","message":"Metrics scheduler closed","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-1-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.236267+09:00","@version":"1","message":"Closing reporter org.apache.kafka.common.metrics.JmxReporter","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-1-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.23631+09:00","@version":"1","message":"Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-1-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.236353+09:00","@version":"1","message":"Metrics reporters closed","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-1-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.236267+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-2, groupId=notification-audit] Resetting generation and member id due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-1-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.236407+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-2, groupId=notification-audit] Request joining group due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-1-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.236389+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-1, groupId=notification-audit] Revoke previously assigned partitions [inventory.released-0, ledger.posted-0, order.created-0, order.paid-0, payment.failed-0]","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerRebalanceListenerInvoker","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.236699+09:00","@version":"1","message":"notification-audit: partitions revoked: [inventory.released-0, ledger.posted-0, order.created-0, order.paid-0, payment.failed-0]","logger_name":"org.springframework.kafka.listener.KafkaMessageListenerContainer","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-0-C-1","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"],"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.236848+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-1, groupId=notification-audit] Resetting generation and member id due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.236913+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-1, groupId=notification-audit] Request joining group due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.23697+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-1, groupId=notification-audit] Unsubscribed all topics or patterns and assigned partitions","logger_name":"org.apache.kafka.clients.consumer.internals.ClassicKafkaConsumer","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.237276+09:00","@version":"1","message":"App info kafka.consumer for consumer-notification-audit-5 unregistered","logger_name":"org.apache.kafka.common.utils.AppInfoParser","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-1-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.237567+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-6, groupId=notification-audit] Resetting generation and member id due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-2-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.236495+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-2, groupId=notification-audit] Unsubscribed all topics or patterns and assigned partitions","logger_name":"org.apache.kafka.clients.consumer.internals.ClassicKafkaConsumer","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-1-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.237699+09:00","@version":"1","message":"notification-audit: Consumer stopped","logger_name":"org.springframework.kafka.listener.KafkaMessageListenerContainer","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-2-C-1","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"],"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.237744+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-6, groupId=notification-audit] Request joining group due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-2-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.238031+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-4, groupId=notification-audit] Resetting generation and member id due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.238042+09:00","@version":"1","message":"Metrics scheduler closed","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-2-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.238083+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-4, groupId=notification-audit] Request joining group due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.238094+09:00","@version":"1","message":"Closing reporter org.apache.kafka.common.metrics.JmxReporter","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-2-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.238148+09:00","@version":"1","message":"Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-2-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.238184+09:00","@version":"1","message":"Metrics reporters closed","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-2-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.238236+09:00","@version":"1","message":"Metrics scheduler closed","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.237673+09:00","@version":"1","message":"notification-audit: Consumer stopped","logger_name":"org.springframework.kafka.listener.KafkaMessageListenerContainer","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-1-C-1","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"],"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.238429+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-1, groupId=notification-audit] Resetting generation and member id due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.238598+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-1, groupId=notification-audit] Request joining group due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.23827+09:00","@version":"1","message":"Closing reporter org.apache.kafka.common.metrics.JmxReporter","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.238691+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-2, groupId=notification-audit] Resetting generation and member id due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-1-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.238761+09:00","@version":"1","message":"Metrics scheduler closed","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.238799+09:00","@version":"1","message":"Closing reporter org.apache.kafka.common.metrics.JmxReporter","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.23887+09:00","@version":"1","message":"Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.238902+09:00","@version":"1","message":"Metrics reporters closed","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.238751+09:00","@version":"1","message":"[Consumer clientId=consumer-notification-audit-2, groupId=notification-audit] Request joining group due to: consumer pro-actively leaving the group","logger_name":"org.apache.kafka.clients.consumer.internals.ConsumerCoordinator","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-1-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.23899+09:00","@version":"1","message":"Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.239127+09:00","@version":"1","message":"Metrics reporters closed","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.239179+09:00","@version":"1","message":"Metrics scheduler closed","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-1-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.23922+09:00","@version":"1","message":"Closing reporter org.apache.kafka.common.metrics.JmxReporter","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-1-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.239895+09:00","@version":"1","message":"App info kafka.consumer for consumer-notification-audit-4 unregistered","logger_name":"org.apache.kafka.common.utils.AppInfoParser","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.240261+09:00","@version":"1","message":"Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-1-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.240319+09:00","@version":"1","message":"Metrics reporters closed","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-1-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.240456+09:00","@version":"1","message":"notification-audit: Consumer stopped","logger_name":"org.springframework.kafka.listener.KafkaMessageListenerContainer","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-0-C-1","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"],"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.241394+09:00","@version":"1","message":"App info kafka.consumer for consumer-notification-audit-6 unregistered","logger_name":"org.apache.kafka.common.utils.AppInfoParser","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-2-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.242192+09:00","@version":"1","message":"notification-audit: Consumer stopped","logger_name":"org.springframework.kafka.listener.KafkaMessageListenerContainer","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#1-2-C-1","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"],"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.244791+09:00","@version":"1","message":"App info kafka.consumer for consumer-notification-audit-2 unregistered","logger_name":"org.apache.kafka.common.utils.AppInfoParser","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-1-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.245094+09:00","@version":"1","message":"notification-audit: Consumer stopped","logger_name":"org.springframework.kafka.listener.KafkaMessageListenerContainer","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-1-C-1","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"],"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.24519+09:00","@version":"1","message":"App info kafka.consumer for consumer-notification-audit-1 unregistered","logger_name":"org.apache.kafka.common.utils.AppInfoParser","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-0-C-1","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.245873+09:00","@version":"1","message":"notification-audit: Consumer stopped","logger_name":"org.springframework.kafka.listener.KafkaMessageListenerContainer","thread_name":"org.springframework.kafka.KafkaListenerEndpointContainer#0-0-C-1","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"],"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.246139+09:00","@version":"1","message":"[Producer clientId=notification-audit-worker-producer-1] Closing the Kafka producer with timeoutMillis = 30000 ms.","logger_name":"org.apache.kafka.clients.producer.KafkaProducer","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.247103+09:00","@version":"1","message":"Metrics scheduler closed","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.247172+09:00","@version":"1","message":"Closing reporter org.apache.kafka.common.metrics.JmxReporter","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.247209+09:00","@version":"1","message":"Closing reporter org.apache.kafka.common.telemetry.internals.ClientTelemetryReporter","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.247233+09:00","@version":"1","message":"Metrics reporters closed","logger_name":"org.apache.kafka.common.metrics.Metrics","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.247302+09:00","@version":"1","message":"App info kafka.producer for notification-audit-worker-producer-1 unregistered","logger_name":"org.apache.kafka.common.utils.AppInfoParser","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+
+> Task :common:integrationTest
+
+OutboxTraceContinuityIT > withoutAnyTracerTheStoredTraceparentIsStillPutOnTheRecord() PASSED
+
+OutboxTraceContinuityIT > relayRestoresTheRequestTraceSoTheKafkaHeaderCarriesTheOriginalTraceId() PASSED
+
+{"@timestamp":"2026-12-06T10:50:29.269774+09:00","@version":"1","message":"audit-write - Shutdown initiated...","logger_name":"com.zaxxer.hikari.HikariDataSource","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+{"@timestamp":"2026-12-06T10:50:29.271549+09:00","@version":"1","message":"audit-write - Shutdown completed.","logger_name":"com.zaxxer.hikari.HikariDataSource","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"notification-audit-worker"}
+
+> Task :notification-audit-worker:integrationTest
+
+AuditPipelineIT > failingNotificationIsRetriedThenLandsInDlq() PASSED
+
+> Task :inventory-lock-service:integrationTest
+
+ActuatorAndApiSmokeIT > probesPrometheusAndJsonApiWork() PASSED
+
+{"@timestamp":"2026-12-06T10:50:32.020733+09:00","@version":"1","message":"orders-write - Shutdown initiated...","logger_name":"com.zaxxer.hikari.HikariDataSource","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"order-payment-service"}
+{"@timestamp":"2026-12-06T10:50:32.022179+09:00","@version":"1","message":"orders-write - Shutdown completed.","logger_name":"com.zaxxer.hikari.HikariDataSource","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"order-payment-service"}
+
+> Task :order-payment-service:integrationTest
+
+OutboxTraceUnderAgentIT > producerSpanJoinsTheTraceStoredInTheOutboxRow() SKIPPED
+
+> Task :inventory-lock-service:integrationTest
+
+InventoryConcurrencyIT > whenSomeBucketsAreFullTheConfirmSpillsToOthers_andOverflowIsRefused() PASSED
+
+InventoryConcurrencyIT > bucketsBeatTheSingleHotRowWhenTheCommitIsSlow_referenceNumbers() PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterAfterFailover_pgCapStopsOversell_andRejectedHoldsAreNotRestored() PASSED
+
+InventoryConcurrencyIT > statusReportsConfirmedSoTheOrderServiceCanSkipTheRefund() PASSED
+
+InventoryConcurrencyIT > holdWhoseConfirmTransitionWasLostInFailoverIsSettledNotRestored() PASSED
+
+InventoryConcurrencyIT > redisConfirmedButPgNotRecorded_reportsConfirmingAndCompensationRestoresTheSeat() PASSED
+
+InventoryConcurrencyIT > cancelRestoresTheBucketTheReservationUsed() PASSED
+
+InventoryConcurrencyIT > sameOrderReservedTwiceHoldsStockOnce() PASSED
+
+InventoryConcurrencyIT > explicitReleaseNeverUndoesAConfirmedSale() PASSED
+
+InventoryConcurrencyIT > rebuildRestoresCounterFromTotalMinusSoldMinusLiveHolds() PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 1 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 2 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 3 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 4 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 5 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 6 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 7 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 8 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 9 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 10 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 11 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 12 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 13 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 14 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 15 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 16 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 17 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 18 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 19 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 20 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 21 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 22 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 23 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 24 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 25 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 26 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 27 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 28 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 29 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 30 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 31 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 32 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 33 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 34 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 35 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 36 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 37 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 38 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 39 of 40 PASSED
+
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 40 of 40 PASSED
+
+InventoryConcurrencyIT > confirmRacingReleaseHasExactlyOneWinnerAndStockStaysConsistent() PASSED
+
+InventoryConcurrencyIT > paymentFailedForAnAlreadyConfirmedReservationRestoresTheSeat() PASSED
+
+InventoryConcurrencyIT > manyThreadsConfirmConcurrently_sumSoldEqualsTotalExactly_andLoadIsSpreadOverBuckets() PASSED
+
+InventoryConcurrencyIT > raiseDoesNotCreateSeatsWhenLiveHoldsOrRealSalesAccountForThem_noOversellUnderConcurrency() PASSED
+
+InventoryConcurrencyIT > duplicatePaymentFailedEventReleasesOnceAndEmitsOneInventoryReleased() PASSED
+
+InventoryConcurrencyIT > confirmWithoutAuthoritativeRowIsRefused() PASSED
+
+InventoryConcurrencyIT > releaseOfAConfirmedReservationCancelsTheSale_pgAndRedis_exactlyOnce() PASSED
+
+InventoryConcurrencyIT > bucketsSplitTheTotalExactly_sumOfCapacityEqualsTotal() PASSED
+
+InventoryConcurrencyIT > confirmRefusalsCarryDistinctCodes_notFound_notActive_expired() PASSED
+
+InventoryConcurrencyIT > hundredThreadsAgainstStock40_exactly40Succeed_oversellZero() PASSED
+
+InventoryConcurrencyIT > dbConstraintIsTheLastDefence_soldCannotExceedTotalEvenWithDirectSql() PASSED
+
+InventoryConcurrencyIT > counterThatEndedBelowPgFreeSeatsIsRaisedOnlyAfterTheSameTargetIsSeenTwice_andNeverAboveIt() PASSED
+
+InventoryConcurrencyIT > raiseIsSkippedWhileTheTargetKeepsMoving_andAHoldTakenInBetweenIsNotOverwritten() PASSED
+
+InventoryConcurrencyIT > lostConfirmHoldAppearingAtAnyPhaseOfTheSweepTickIsSettledNeverRestored() PASSED
+
+InventoryConcurrencyIT > oldPodsUpdateOfTheCompatibilityViewIsRoutedToBucketsAndStillCapped() PASSED
+
+InventoryConcurrencyIT > expiredReservationsAreReclaimedExactlyOnce() PASSED
+
+InventoryConcurrencyIT > quantityLargerThanAnyBucketIsSplitAcrossBuckets_andCancelGivesBackToTheSameBuckets() PASSED
+
+InventoryConcurrencyIT > rebuildDoesNotCountALostConfirmHoldTwice_itIsAlreadyInSold() PASSED
+
+RedisFailoverFollowIT > afterSentinelSwitchTheServiceWritesToTheNewMaster_notToTheOldOneThatIsStillAlive() PASSED
+
+RedisNoReplicasIT > writesRefusedWithNoreplicasAre503DependencyUnavailable_notInternalError() PASSED
+
+{"@timestamp":"2026-12-06T10:52:32.889055+09:00","@version":"1","message":"Commencing graceful shutdown. Waiting for active requests to complete","logger_name":"org.springframework.boot.tomcat.GracefulShutdown","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"],"service":"inventory-lock-service"}
+{"@timestamp":"2026-12-06T10:52:32.891273+09:00","@version":"1","message":"Graceful shutdown complete","logger_name":"org.springframework.boot.tomcat.GracefulShutdown","thread_name":"tomcat-shutdown","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"],"service":"inventory-lock-service"}
+{"@timestamp":"2026-12-06T10:52:32.895256+09:00","@version":"1","message":"inventory-write - Shutdown initiated...","logger_name":"com.zaxxer.hikari.HikariDataSource","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"inventory-lock-service"}
+{"@timestamp":"2026-12-06T10:52:35.902392+09:00","@version":"1","message":"Timed-out waiting for add connection executor to shutdown","logger_name":"com.zaxxer.hikari.pool.HikariPool","thread_name":"SpringApplicationShutdownHook","level":"WARN","level_value":30000,"service":"inventory-lock-service"}
+{"@timestamp":"2026-12-06T10:52:35.902774+09:00","@version":"1","message":"inventory-write - Shutdown completed.","logger_name":"com.zaxxer.hikari.HikariDataSource","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"inventory-lock-service"}
+{"@timestamp":"2026-12-06T10:52:35.909146+09:00","@version":"1","message":"inventory-write - Shutdown initiated...","logger_name":"com.zaxxer.hikari.HikariDataSource","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"inventory-lock-service"}
+{"@timestamp":"2026-12-06T10:52:37.249342+09:00","@version":"1","message":"inventory-write - Shutdown completed.","logger_name":"com.zaxxer.hikari.HikariDataSource","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"inventory-lock-service"}
+{"@timestamp":"2026-12-06T10:52:37.255723+09:00","@version":"1","message":"inventory-write - Shutdown initiated...","logger_name":"com.zaxxer.hikari.HikariDataSource","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"inventory-lock-service"}
+{"@timestamp":"2026-12-06T10:52:37.256172+09:00","@version":"1","message":"inventory-write - Shutdown completed.","logger_name":"com.zaxxer.hikari.HikariDataSource","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"inventory-lock-service"}
+{"@timestamp":"2026-12-06T10:52:37.257844+09:00","@version":"1","message":"Commencing graceful shutdown. Waiting for active requests to complete","logger_name":"org.springframework.boot.tomcat.GracefulShutdown","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"],"service":"inventory-lock-service"}
+{"@timestamp":"2026-12-06T10:52:37.260078+09:00","@version":"1","message":"Graceful shutdown complete","logger_name":"org.springframework.boot.tomcat.GracefulShutdown","thread_name":"tomcat-shutdown","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"],"service":"inventory-lock-service"}
+{"@timestamp":"2026-12-06T10:52:37.260438+09:00","@version":"1","message":"Commencing graceful shutdown. Waiting for active requests to complete","logger_name":"org.springframework.boot.tomcat.GracefulShutdown","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"],"service":"inventory-lock-service"}
+{"@timestamp":"2026-12-06T10:52:37.2625+09:00","@version":"1","message":"Graceful shutdown complete","logger_name":"org.springframework.boot.tomcat.GracefulShutdown","thread_name":"tomcat-shutdown","level":"INFO","level_value":20000,"tags":["COMMONS-LOGGING"],"service":"inventory-lock-service"}
+{"@timestamp":"2026-12-06T10:52:37.267356+09:00","@version":"1","message":"inventory-write - Shutdown initiated...","logger_name":"com.zaxxer.hikari.HikariDataSource","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"inventory-lock-service"}
+{"@timestamp":"2026-12-06T10:52:37.267821+09:00","@version":"1","message":"inventory-write - Shutdown completed.","logger_name":"com.zaxxer.hikari.HikariDataSource","thread_name":"SpringApplicationShutdownHook","level":"INFO","level_value":20000,"service":"inventory-lock-service"}
+
+BUILD SUCCESSFUL in 2m 37s
+41 actionable tasks: 16 executed, 25 up-to-date
+---- [test] PASS (158s)
+
+================ [image] 2026-12-06 10:52:37 ================
+== docker build edge-gateway -> 192.168.67.28:30500/ticketing/edge-gateway:0.2.7
+sha256:aead2b031a69ee1df92fb1fd14951cae56d842bac3e2b0fe069a53a8f9daeba4
+== docker build queue-service -> 192.168.67.28:30500/ticketing/queue-service:0.2.7
+sha256:f1de6f021530a380ca31a5eaec454fc6a3fc8bbbeafb2d19ee0cd4a98c62aa1f
+== docker build catalog-search-service -> 192.168.67.28:30500/ticketing/catalog-search-service:0.2.7
+sha256:ed2e0d71433bbff01a5ddd37f2b02e6599d2a43b111d2682f1ac84e70ef0707a
+== docker build inventory-lock-service -> 192.168.67.28:30500/ticketing/inventory-lock-service:0.2.7
+sha256:28812d895e6f89d1a263e0ea57fdc231245f76dd29b48cd6f34ce4ce4e7e0703
+== docker build order-payment-service -> 192.168.67.28:30500/ticketing/order-payment-service:0.2.7
+sha256:cb90f2875e01ecf0854f59d43f004feaa728be0217b89d9cbfc68beae24e1e32
+== docker build settlement-ledger-service -> 192.168.67.28:30500/ticketing/settlement-ledger-service:0.2.7
+sha256:db51bd8403f23ac19535bf15026290430013f2654a0b973c2da6493f52dbb286
+== docker build notification-audit-worker -> 192.168.67.28:30500/ticketing/notification-audit-worker:0.2.7
+sha256:dbb4c2e637f826217917d31653e70c191f8db69f72e295e0c50c859d5ce50551
+---- [image] PASS (54s)
+
+================ [trivy] 2026-12-06 10:53:31 ================
+PASS edge-gateway: CRITICAL 0건
+PASS queue-service: CRITICAL 0건
+PASS catalog-search-service: CRITICAL 0건
+PASS inventory-lock-service: CRITICAL 0건
+PASS order-payment-service: CRITICAL 0건
+PASS settlement-ledger-service: CRITICAL 0건
+PASS notification-audit-worker: CRITICAL 0건
+---- [trivy] PASS (67s)
+
+================ [push] 2026-12-06 10:54:38 ================
+(--dry-run) push 건너뜀. 실행 시: infra/cicd/push-images.sh 0.2.7 edge-gateway queue-service catalog-search-service inventory-lock-service order-payment-service settlement-ledger-service notification-audit-worker
+
+================ [propose] 2026-12-06 10:54:38 ================
+overlay 이미지 태그 갱신 제안 (파일은 수정하지 않음 — 검토 후 커밋):
+  infra/k8s/overlays/dev/kustomization.yaml: images[*].newTag -> 0.2.7
+  infra/k8s/overlays/staging/kustomization.yaml: images[*].newTag -> 0.2.7
+  infra/k8s/overlays/prod/kustomization.yaml: images[*].newTag -> 0.2.7
+  예) sed -i '' -E 's/(newTag: ).*/\10.2.7/' infra/k8s/overlays/prod/kustomization.yaml   # 7개 서비스 모두 같은 태그일 때
+  그 후 ArgoCD 수동 Sync -> prod catalog 는 Argo Rollouts 카나리가 단계 승격/자동 롤백을 수행
+---- [propose] PASS (0s)
+
+================ SUMMARY (tag=0.2.7 dry-run=1 total=301s) ================
+
+  PASS  lint (1s)
+  PASS  build (21s)
+  PASS  test (158s)
+  PASS  image (54s)
+  PASS  trivy (67s)
+  SKIP  push (--dry-run)
+  PASS  propose (0s)
+RESULT PASS

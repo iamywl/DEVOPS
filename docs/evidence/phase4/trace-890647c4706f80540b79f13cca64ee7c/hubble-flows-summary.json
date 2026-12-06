@@ -1,0 +1,726 @@
+{
+ "window_flows_total": 1317,
+ "l7_flows": 0,
+ "flows": [
+  {
+   "src": "ticketing/inventory-lock-service",
+   "dst": "data/redis",
+   "port": 6379,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 131,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/notification-audit-worker",
+   "dst": "data/kafka",
+   "port": 9092,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 65,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/inventory-lock-service",
+   "dst": "data/kafka",
+   "port": 9092,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 52,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/settlement-ledger-service",
+   "dst": "data/kafka",
+   "port": 9092,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 47,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/order-payment-service",
+   "dst": "data/kafka",
+   "port": 9092,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 42,
+   "new_connections_syn": 16
+  },
+  {
+   "src": "reserved/world",
+   "dst": "ticketing/edge-gateway",
+   "port": 8443,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 25,
+   "new_connections_syn": 5
+  },
+  {
+   "src": "ticketing/order-payment-service",
+   "dst": "kube-system/coredns-7d764666f9-h7wgg",
+   "port": 53,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 24,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "reserved/world",
+   "dst": "ticketing/edge-gateway",
+   "port": 8443,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 22,
+   "new_connections_syn": 6
+  },
+  {
+   "src": "reserved/host",
+   "dst": "ticketing/edge-gateway",
+   "port": 8082,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 21,
+   "new_connections_syn": 5
+  },
+  {
+   "src": "ticketing/inventory-lock-service",
+   "dst": "data/redis",
+   "port": 26379,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 20,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "reserved/host",
+   "dst": "ticketing/edge-gateway",
+   "port": 9090,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 20,
+   "new_connections_syn": 4
+  },
+  {
+   "src": "reserved/host",
+   "dst": "ticketing/catalog-search-service",
+   "port": 8081,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 20,
+   "new_connections_syn": 4
+  },
+  {
+   "src": "reserved/host",
+   "dst": "ticketing/order-payment-service",
+   "port": 8081,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 19,
+   "new_connections_syn": 4
+  },
+  {
+   "src": "reserved/host",
+   "dst": "ticketing/queue-service",
+   "port": 8081,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 15,
+   "new_connections_syn": 3
+  },
+  {
+   "src": "reserved/host",
+   "dst": "ticketing/inventory-lock-service",
+   "port": 8081,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 15,
+   "new_connections_syn": 3
+  },
+  {
+   "src": "ticketing/order-payment-service",
+   "dst": "kube-system/coredns-7d764666f9-rmgxk",
+   "port": 53,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 15,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/order-payment-service",
+   "dst": "data/postgresql",
+   "port": 5432,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 13,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/order-payment-service",
+   "dst": "ticketing/inventory-lock-service",
+   "port": 8080,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 9,
+   "new_connections_syn": 3
+  },
+  {
+   "src": "reserved/host",
+   "dst": "ticketing/edge-gateway",
+   "port": 9113,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 9,
+   "new_connections_syn": 2
+  },
+  {
+   "src": "ticketing/queue-service",
+   "dst": "data/redis",
+   "port": 6379,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 8,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/queue-service",
+   "dst": "reserved/world",
+   "port": 30610,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 6,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/order-payment-service",
+   "dst": "reserved/world",
+   "port": 30610,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 6,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/inventory-lock-service",
+   "dst": "data/postgresql",
+   "port": 5432,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 6,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/catalog-search-service",
+   "dst": "reserved/world",
+   "port": 30610,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 6,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/edge-gateway",
+   "dst": "reserved/world",
+   "port": 30610,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 6,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/catalog-search-service",
+   "dst": "data/postgresql",
+   "port": 5432,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 6,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/inventory-lock-service",
+   "dst": "reserved/world",
+   "port": 30610,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 6,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/order-payment-service",
+   "dst": "data/kafka",
+   "port": 9092,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 6,
+   "new_connections_syn": 6
+  },
+  {
+   "src": "reserved/host",
+   "dst": "ticketing/settlement-ledger-service",
+   "port": 8081,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 5,
+   "new_connections_syn": 1
+  },
+  {
+   "src": "reserved/host",
+   "dst": "ticketing/notification-audit-worker",
+   "port": 8081,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 5,
+   "new_connections_syn": 1
+  },
+  {
+   "src": "reserved/host",
+   "dst": "ticketing/edge-gateway",
+   "port": 8082,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 5,
+   "new_connections_syn": 5
+  },
+  {
+   "src": "ticketing/settlement-ledger-service",
+   "dst": "data/postgresql",
+   "port": 5432,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 5,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "reserved/host",
+   "dst": "ticketing/order-payment-service",
+   "port": 8081,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 4,
+   "new_connections_syn": 4
+  },
+  {
+   "src": "ticketing/notification-audit-worker",
+   "dst": "reserved/world",
+   "port": 30610,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 4,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/edge-gateway",
+   "dst": "ticketing/queue-service",
+   "port": 8080,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 4,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "reserved/host",
+   "dst": "ticketing/edge-gateway",
+   "port": 9090,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 4,
+   "new_connections_syn": 4
+  },
+  {
+   "src": "reserved/host",
+   "dst": "ticketing/catalog-search-service",
+   "port": 8081,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 4,
+   "new_connections_syn": 4
+  },
+  {
+   "src": "ticketing/edge-gateway",
+   "dst": "reserved/host",
+   "port": 45730,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 4,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/order-payment-service",
+   "dst": "reserved/host",
+   "port": 35634,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 4,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/settlement-ledger-service",
+   "dst": "reserved/world",
+   "port": 30610,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 4,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/edge-gateway",
+   "dst": "reserved/world",
+   "port": 64989,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 4,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/edge-gateway",
+   "dst": "reserved/world",
+   "port": 64990,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 4,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "monitoring/alloy",
+   "dst": "ticketing/edge-gateway",
+   "port": 9113,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 4,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/edge-gateway",
+   "dst": "reserved/host",
+   "port": 41084,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 4,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/edge-gateway",
+   "dst": "reserved/host",
+   "port": 53678,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 4,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/edge-gateway",
+   "dst": "reserved/host",
+   "port": 46908,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 4,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/edge-gateway",
+   "dst": "reserved/host",
+   "port": 45902,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 4,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/order-payment-service",
+   "dst": "reserved/host",
+   "port": 40952,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 4,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/inventory-lock-service",
+   "dst": "kube-system/coredns-7d764666f9-h7wgg",
+   "port": 53,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 4,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/edge-gateway",
+   "dst": "reserved/host",
+   "port": 43670,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 4,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/inventory-lock-service",
+   "dst": "kube-system/coredns-7d764666f9-rmgxk",
+   "port": 53,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 4,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "reserved/host",
+   "dst": "ticketing/queue-service",
+   "port": 8081,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 3
+  },
+  {
+   "src": "ticketing/queue-service",
+   "dst": "reserved/host",
+   "port": 52868,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/order-payment-service",
+   "dst": "reserved/host",
+   "port": 43338,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/edge-gateway",
+   "dst": "reserved/world",
+   "port": 64987,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/edge-gateway",
+   "dst": "data/redis",
+   "port": 6379,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "monitoring/alloy",
+   "dst": "ticketing/order-payment-service",
+   "port": 8081,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/edge-gateway",
+   "dst": "reserved/remote-node",
+   "port": 64988,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/settlement-ledger-service",
+   "dst": "reserved/host",
+   "port": 48388,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/notification-audit-worker",
+   "dst": "reserved/host",
+   "port": 34936,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/edge-gateway",
+   "dst": "reserved/host",
+   "port": 56384,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/catalog-search-service",
+   "dst": "reserved/host",
+   "port": 43900,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "reserved/host",
+   "dst": "ticketing/inventory-lock-service",
+   "port": 8081,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 3
+  },
+  {
+   "src": "ticketing/inventory-lock-service",
+   "dst": "reserved/host",
+   "port": 45976,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/catalog-search-service",
+   "dst": "reserved/host",
+   "port": 37598,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/catalog-search-service",
+   "dst": "reserved/host",
+   "port": 54408,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/inventory-lock-service",
+   "dst": "reserved/host",
+   "port": 45986,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/queue-service",
+   "dst": "reserved/host",
+   "port": 35316,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/edge-gateway",
+   "dst": "reserved/host",
+   "port": 46894,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/edge-gateway",
+   "dst": "reserved/host",
+   "port": 57920,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/edge-gateway",
+   "dst": "reserved/world",
+   "port": 64991,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "data/kafka",
+   "dst": "ticketing/order-payment-service",
+   "port": 33790,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "data/kafka",
+   "dst": "ticketing/order-payment-service",
+   "port": 33790,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/inventory-lock-service",
+   "dst": "reserved/host",
+   "port": 32886,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/catalog-search-service",
+   "dst": "reserved/world",
+   "port": 30317,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "monitoring/alloy",
+   "dst": "ticketing/queue-service",
+   "port": 8081,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "data/kafka",
+   "dst": "ticketing/order-payment-service",
+   "port": 57198,
+   "verdict": "FORWARDED",
+   "dir": "EGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/order-payment-service",
+   "dst": "reserved/host",
+   "port": 52250,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/edge-gateway",
+   "dst": "reserved/host",
+   "port": 39184,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  },
+  {
+   "src": "ticketing/edge-gateway",
+   "dst": "reserved/host",
+   "port": 55834,
+   "verdict": "FORWARDED",
+   "dir": "INGRESS",
+   "n": 3,
+   "new_connections_syn": 0
+  }
+ ]
+}

@@ -1,0 +1,24 @@
+{
+  "event": "evt-k6-20261204T173717",
+  "sku": "VIP",
+  "initial": 100000,
+  "paid_orders": 227,
+  "paid_qty": 227,
+  "paid_amount": "49940000.00",
+  "redis_stock": 99582,
+  "redis_holds": 0,
+  "redis_conservation_delta": -191,
+  "inventory_db": {
+    "sold": 418,
+    "total": 100000
+  },
+  "ledger": {
+    "journals": 227,
+    "debit": "49940000.00",
+    "credit": "49940000.00"
+  },
+  "outbox_unsent": 0,
+  "consumer_lag": 0,
+  "dlq_delta": 0,
+  "any_fail": true
+}

@@ -1,0 +1,6 @@
+HTTP/1.1 200 
+Set-Cookie: SCOUTER=z25kr1jht42r8c; Expires=Fri, 24 Dec 2094 04:46:15 GMT; Max-Age=2147483647; Path=/
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Sun, 06 Dec 2026 01:32:08 GMT
+

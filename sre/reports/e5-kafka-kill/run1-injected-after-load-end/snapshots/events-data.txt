@@ -1,0 +1,57 @@
+LAST SEEN   TYPE      REASON      OBJECT                  MESSAGE
+59m         Normal    Pulled      pod/kafka-main-dual-1   Container image "quay.io/strimzi/kafka:1.3.1-kafka-4.3.2" already present on machine and can be accessed by the pod
+59m         Normal    Created     pod/kafka-main-dual-1   Container created
+59m         Normal    Started     pod/kafka-main-dual-1   Container started
+9m36s       Warning   Unhealthy   pod/redis-2             Readiness probe errored and resulted in unknown state: rpc error: code = Unknown desc = failed to exec in container: container is in CONTAINER_EXITED state
+9m36s       Warning   Unhealthy   pod/redis-2             Liveness probe errored and resulted in unknown state: rpc error: code = Unknown desc = failed to exec in container: container is in CONTAINER_EXITED state
+9m36s       Warning   Unhealthy   pod/redis-2             Liveness probe errored and resulted in unknown state: rpc error: code = Unknown desc = failed to exec in container: container is in CONTAINER_EXITED state
+9m36s       Warning   Failed      pod/redis-2             Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+9m31s       Warning   BackOff     pod/redis-2             Back-off restarting failed container sentinel in pod redis-2_data(4b05f4c2-c6cb-475b-8b96-c6f2377c8745)
+9m31s       Warning   BackOff     pod/redis-2             Back-off restarting failed container redis in pod redis-2_data(4b05f4c2-c6cb-475b-8b96-c6f2377c8745)
+9m4s        Normal    Pulled      pod/redis-2             Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+9m4s        Normal    Created     pod/redis-2             Container created
+9m4s        Normal    Started     pod/redis-2             Container started
+9m4s        Normal    Pulled      pod/redis-2             Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+9m4s        Normal    Started     pod/redis-2             Container started
+7m31s       Normal    Killing     pod/redis-1             Container sentinel definition changed, will be restarted
+7m30s       Normal    Killing     pod/redis-1             Container redis definition changed, will be restarted
+7m16s       Warning   Unhealthy   pod/redis-1             Liveness probe errored and resulted in unknown state: rpc error: code = Unknown desc = failed to exec in container: container is in CONTAINER_EXITED state
+7m14s       Warning   Unhealthy   pod/redis-1             Readiness probe errored and resulted in unknown state: rpc error: code = Unknown desc = failed to exec in container: container is in CONTAINER_EXITED state
+7m6s        Warning   BackOff     pod/redis-1             Back-off restarting failed container sentinel in pod redis-1_data(151e4769-928b-4746-997e-220aad135a32)
+7m          Normal    Pulled      pod/redis-1             Container image "gcr.io/google-containers/pause:latest" already present on machine and can be accessed by the pod
+6m59s       Warning   Failed      pod/redis-1             Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+6m59s       Normal    Pulled      pod/redis-1             Container image "gcr.io/google-containers/pause:latest" already present on machine and can be accessed by the pod
+6m58s       Warning   Failed      pod/redis-1             Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+6m58s       Warning   BackOff     pod/redis-1             Back-off restarting failed container redis in pod redis-1_data(151e4769-928b-4746-997e-220aad135a32)
+6m46s       Normal    Created     pod/redis-1             Container created
+6m46s       Normal    Started     pod/redis-1             Container started
+6m46s       Normal    Pulled      pod/redis-1             Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+6m46s       Normal    Started     pod/redis-1             Container started
+6m46s       Normal    Created     pod/redis-1             Container created
+6m46s       Normal    Pulled      pod/redis-1             Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+5m11s       Normal    Killing     pod/redis-2             Container redis definition changed, will be restarted
+4m58s       Normal    Pulled      pod/redis-2             Container image "gcr.io/google-containers/pause:latest" already present on machine and can be accessed by the pod
+4m58s       Warning   Failed      pod/redis-2             Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+4m58s       Normal    Pulled      pod/redis-2             Container image "gcr.io/google-containers/pause:latest" already present on machine and can be accessed by the pod
+4m58s       Normal    Killing     pod/redis-2             Container sentinel definition changed, will be restarted
+4m58s       Normal    Created     pod/redis-2             Container created
+3m9s        Normal    Killing     pod/redis-0             Container redis definition changed, will be restarted
+2m57s       Warning   Failed      pod/redis-0             Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+2m57s       Normal    Killing     pod/redis-0             Container sentinel definition changed, will be restarted
+2m56s       Warning   Failed      pod/redis-0             Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+2m56s       Warning   Unhealthy   pod/redis-0             Readiness probe errored and resulted in unknown state: rpc error: code = Unknown desc = failed to exec in container: container is in CONTAINER_EXITED state
+2m50s       Warning   BackOff     pod/redis-0             Back-off restarting failed container sentinel in pod redis-0_data(ebb7e526-48b1-424a-88ca-36e079193d5e)
+2m50s       Warning   BackOff     pod/redis-0             Back-off restarting failed container redis in pod redis-0_data(ebb7e526-48b1-424a-88ca-36e079193d5e)
+2m45s       Normal    Pulled      pod/redis-0             Container image "gcr.io/google-containers/pause:latest" already present on machine and can be accessed by the pod
+2m45s       Normal    Pulled      pod/redis-0             Container image "gcr.io/google-containers/pause:latest" already present on machine and can be accessed by the pod
+2m24s       Normal    Started     pod/redis-0             Container started
+2m24s       Normal    Started     pod/redis-0             Container started
+2m24s       Normal    Pulled      pod/redis-0             Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+2m24s       Normal    Created     pod/redis-0             Container created
+2m24s       Normal    Created     pod/redis-0             Container created
+2m24s       Normal    Pulled      pod/redis-0             Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+9s          Normal    Killing     pod/kafka-main-dual-0   Stopping container kafka
+9s          Normal    Scheduled   pod/kafka-main-dual-0   Successfully assigned data/kafka-main-dual-0 to prod-w2
+8s          Normal    Started     pod/kafka-main-dual-0   Container started
+8s          Normal    Created     pod/kafka-main-dual-0   Container created
+8s          Normal    Pulled      pod/kafka-main-dual-0   Container image "quay.io/strimzi/kafka:1.3.1-kafka-4.3.2" already present on machine and can be accessed by the pod

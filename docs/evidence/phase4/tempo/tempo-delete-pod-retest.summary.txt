@@ -1,0 +1,11 @@
+Tempo tempo-0 (platform/observability) 파드 delete 재시험 — 부하 없음(prod 부하는 메인 세션 통제), 2026-12-04 18:01~18:06 UTC
+limit 2Gi / request 768Mi, PVC storage-tempo-0 10Gi(local-path)
+삭제 직전: tempo-0 Running restarts=0, kubectl top 829Mi
+복구: delete 18:01:51 -> 새 파드 생성 18:02:22Z(+31s, 이전 파드 종료 대기 포함) -> Ready 18:03:04Z(+73s). 새 파드 생성->Ready 42s. restartCount 0
+  (이전 실측 idle 32s 는 delete->새 파드 오브젝트 생성 시점에 해당; Ready 까지는 이번 +73s. 본 시험은 delete 후 Ready 대기까지를 측정)
+복구 후 조회: 삭제 전에 확인한 trace 3건(103c2e2b..., 751db28b..., 778d4f91...) GET /api/traces/<id> 전부 HTTP 200 (PVC 의 블록·WAL 보존)
+  search 최근 30분/2h/12h 각각 limit 1000 도달(traces=1000), totalBlocks 2/5/14. 재기동 직후 메모리 24Mi.
+한계/미확인:
+ - 삭제 전 trace-id 캡처 스크립트가 빈 결과(2분 창 무트래픽)라 ID 는 직전 수동 검색 출력에서 가져왔다(로그에 기록).
+ - Ready 이후 신규 trace 수신은 확인하지 못했다: Ready 이후 2회(18:04, 18:05) 검색에서 0건. otel-collector 는 Tempo 다운 동안 4317 연결 실패 경고를 내다가 18:02:53 이후 경고가 멈췄다(재연결 추정). 다만 부하가 없어 트래픽 자체가 거의 없었고(삭제 전 마지막 trace 17:5x UTC), 메트릭(otelcol_*)은 Prometheus 에 수집되지 않아 수신 스팬 수로 교차 확인 못 함. -> "복구 후 ingest 재개"는 미검증.
+원본: tempo-delete-pod-retest.log, tempo-delete-pod-retest.startup.log

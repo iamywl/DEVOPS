@@ -1,0 +1,24 @@
+## inventory-lock-service-6dbf48755-6849x
+0
+## inventory-lock-service-6dbf48755-6m95s
+0
+## inventory-lock-service-6dbf48755-7zkp4
+0
+## inventory-lock-service-6dbf48755-kz5hf
+0
+## inventory-lock-service-6dbf48755-lsn5d
+0
+## inventory-lock-service-6dbf48755-lz5j9
+0
+## order-payment-service-5f6f9d566d-nr64k
+0
+## order-payment-service-5f6f9d566d-sd9rv
+0
+## order-payment-service-5f6f9d566d-sggjg
+0
+## order-payment-service-5f6f9d566d-v4c6s
+0
+## order-payment-service-5f6f9d566d-ww489
+0
+## order-payment-service-5f6f9d566d-xnqj7
+0

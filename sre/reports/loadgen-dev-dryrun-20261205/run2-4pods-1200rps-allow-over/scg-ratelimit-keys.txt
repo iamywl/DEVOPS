@@ -1,0 +1,8 @@
+  24 request_rate_limiter.{catalog.ratelimit:ip:10.20.1.174}.timestamp
+  24 request_rate_limiter.{catalog.ratelimit:ip:10.20.1.174}.tokens
+  24 request_rate_limiter.{catalog.ratelimit:ip:10.20.1.223}.timestamp
+  24 request_rate_limiter.{catalog.ratelimit:ip:10.20.1.223}.tokens
+  24 request_rate_limiter.{catalog.ratelimit:ip:10.20.1.25}.timestamp
+  24 request_rate_limiter.{catalog.ratelimit:ip:10.20.1.25}.tokens
+  24 request_rate_limiter.{catalog.ratelimit:ip:10.20.1.86}.timestamp
+  24 request_rate_limiter.{catalog.ratelimit:ip:10.20.1.86}.tokens

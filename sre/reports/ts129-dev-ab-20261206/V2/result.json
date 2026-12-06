@@ -1,0 +1,35 @@
+{
+ "window_s": 119.4,
+ "catalog": {
+  "cpu_ms_per_req": 0.357,
+  "cores": 0.18,
+  "rps": 504.1,
+  "reqs": 60208.0,
+  "err_pct": 0.0,
+  "p95_ms_server": 1.0,
+  "nr_throttled": 1,
+  "nr_periods": 1194,
+  "throttled_ms": 17,
+  "user_ms_per_req": 0.261,
+  "sys_ms_per_req": 0.096
+ },
+ "gateway": {
+  "cpu_ms_per_req": 1.098,
+  "cores": 0.553,
+  "rps": 504.1,
+  "reqs": 60201.0,
+  "err_pct": 0.0,
+  "p95_ms_server": 3.1,
+  "nr_throttled": 0,
+  "nr_periods": 1194,
+  "throttled_ms": 0,
+  "user_ms_per_req": 0.902,
+  "sys_ms_per_req": 0.196
+ },
+ "nginx": {
+  "cpu_ms_per_req": 0.168,
+  "cores": 0.085,
+  "nr_throttled": 0,
+  "nr_periods": 1194
+ }
+}

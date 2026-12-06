@@ -1,0 +1,305 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: 02-flash-sale-contention.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 60 max VUs, 10m30s max duration (incl. graceful stop):
+              * flash_sale: 1 iterations for each of 60 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+
+running (00m01.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m01.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m02.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m02.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m03.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m03.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m04.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m04.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m05.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m05.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m06.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m06.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m07.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m07.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m08.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m08.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m09.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m09.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m10.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m10.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m11.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m11.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m12.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m12.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m13.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m13.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m14.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m14.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m15.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m15.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m16.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m16.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m17.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m17.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m18.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m18.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m19.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m19.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m20.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m20.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m21.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m21.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m22.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m22.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m23.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m23.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m24.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m24.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m25.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m25.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m26.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m26.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m27.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m27.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m28.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m28.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m29.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m29.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m30.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m30.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m31.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m31.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m32.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m32.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m33.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m33.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m34.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m34.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m35.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m35.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m36.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m36.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m37.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m37.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m38.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m38.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m39.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m39.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m40.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m40.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m41.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m41.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m42.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m42.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m43.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m43.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m44.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m44.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m45.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m45.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m46.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m46.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m47.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m47.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m48.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m48.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m49.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m49.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m50.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m50.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m51.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m51.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m52.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m52.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m53.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m53.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m54.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m54.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m55.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m55.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m56.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m56.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m57.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m57.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m58.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m58.0s/10m0s  00/60 iters, 1 per VU
+
+running (00m59.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  00m59.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m00.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m00.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m01.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m01.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m02.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m02.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m03.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m03.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m04.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m04.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m05.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m05.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m06.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m06.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m07.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m07.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m08.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m08.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m09.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m09.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m10.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m10.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m11.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m11.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m12.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m12.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m13.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m13.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m14.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m14.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m15.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m15.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m16.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m16.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m17.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m17.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m18.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m18.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m19.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m19.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m20.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m20.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m21.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m21.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m22.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m22.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m23.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m23.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m24.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m24.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m25.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m25.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m26.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m26.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m27.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m27.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m28.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m28.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m29.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m29.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m30.0s), 60/60 VUs, 0 complete and 0 interrupted iterations
+flash_sale   [   0% ] 60 VUs  01m30.0s/10m0s  00/60 iters, 1 per VU
+
+running (01m31.0s), 47/60 VUs, 13 complete and 0 interrupted iterations
+flash_sale   [  22% ] 60 VUs  01m31.0s/10m0s  13/60 iters, 1 per VU
+
+running (01m32.0s), 12/60 VUs, 48 complete and 0 interrupted iterations
+flash_sale   [  80% ] 60 VUs  01m32.0s/10m0s  48/60 iters, 1 per VU
+
+== 02-flash-sale-contention ==
+PASS  ord_503_other  count==0
+FAIL  ord_201  rate>=500
+PASS  ord_429  count==0
+PASS  queue_not_admitted_vus  count==0
+PASS  ord_503_gw_fallback  count==0
+PASS  ord_neterr  count==0
+derived: {"client_201_created":4800,"client_paid_qty":4800,"order_attempts":4800,"ord_409_soldout":0,"ord_409_inprogress":0,"ord_402":0,"ord_403":0,"ord_429":0,"ord_503_gw_fallback":0,"ord_503_inventory_unavailable":0,"ord_503_other":0,"ord_neterr":0,"order_window_s":90.576,"tps_window":52.994170641229466,"attempts_per_s_window":52.994170641229466,"queue_wait_p50_ms":1373.5,"queue_wait_p95_ms":2140.1,"queue_wait_max_ms":2340,"order_latency_p95_ms":645.7857999999999,"order_latency_p99_ms":1119.31848,"vus_admitted":60,"vus_not_admitted":0,"queue_enter_429":0,"queue_status_429":0}
+summary json: /Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261205T014910-02/summary.json
+
+running (01m32.8s), 00/60 VUs, 60 complete and 0 interrupted iterations
+flash_sale ✓ [ 100% ] 60 VUs  01m32.8s/10m0s  60/60 iters, 1 per VU
+time="2026-12-05T01:50:59+09:00" level=error msg="thresholds on metrics 'ord_201' have been crossed"

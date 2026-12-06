@@ -1,0 +1,18 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+# prod 전용 (Argo Rollouts 컨트롤러는 prod 에만 설치 — CONTRACTS §3). catalog-search-service 를 Rollout(workloadRef)으로 전환한다.
+# 전제: argo-rollouts 컨트롤러/CRD 가 먼저 설치되어 있어야 한다 (infra/cicd/argo-rollouts/values.yaml).
+resources:
+- rollout.yaml
+- services.yaml
+- analysis-template.yaml
+patches:
+# 원본 Deployment 는 파드 템플릿의 "원천"으로만 남기고 replicas 는 0 (Rollout 이 workloadRef 로 템플릿을 읽어 파드를 만든다).
+- target: {kind: Deployment, name: catalog-search-service}
+  patch: |-
+    - {op: replace, path: /spec/replicas, value: 0}
+# HPA 는 이제 Rollout 의 replicas 를 조절한다.
+- target: {kind: HorizontalPodAutoscaler, name: catalog-search-service}
+  patch: |-
+    - {op: replace, path: /spec/scaleTargetRef/apiVersion, value: argoproj.io/v1alpha1}
+    - {op: replace, path: /spec/scaleTargetRef/kind, value: Rollout}

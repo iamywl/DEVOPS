@@ -1,0 +1,15 @@
+== loadgen aggregate  (/Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261206T125617-loadgen-03)
+파드 6 (summary 수거 0), 서로 다른 소스 IP 6, 시작 시각 편차 0s
+합계: 요청 0  200(조회) 0  429 0 (0.00%)  5xx/503 0 (0.00%)  기타/neterr 0  dropped_iterations 0
+생성기 CPU: 표본 파드 6, 파드 평균의 평균 9m, 파드 평균 합 52m, 어느 파드든 최대 36m, CPU limit 90% 이상 파드 0
+  노드 prod-w2: 생성기 파드 6, 생성기 평균 mCPU 합 52, 노드 전체 최대 5431 m (90%)
+
+idx	pod	ip	node	reqs	rps	429	429%	5xx	p95_ms	p95_list_ms	dropped	cpu_avg_m	cpu_max_m	k6_exit
+9	5617-9-6jl4n	10.40.0.61	prod-w2	-	-	-	-	-	-	-	-	10	29	None
+14	617-14-59hbs	10.40.0.39	prod-w2	-	-	-	-	-	-	-	-	10	29	None
+17	617-17-bskcl	10.40.0.14	prod-w2	-	-	-	-	-	-	-	-	12	36	None
+18	617-18-7d4ll	10.40.0.69	prod-w2	-	-	-	-	-	-	-	-	0	0	None
+20	617-20-hk9hq	10.40.0.151	prod-w2	-	-	-	-	-	-	-	-	10	28	None
+23	617-23-wczf9	10.40.0.137	prod-w2	-	-	-	-	-	-	-	-	10	31	None
+
+WARN: summary 가 없는 파드 6 개 — 로그 끝부분을 확인(OOMKilled/스케줄 실패/스크립트 오류)

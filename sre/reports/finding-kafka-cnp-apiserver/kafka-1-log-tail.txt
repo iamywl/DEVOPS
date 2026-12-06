@@ -1,0 +1,60 @@
+num.partitions=3
+offsets.topic.replication.factor=3
+transaction.state.log.min.isr=2
+transaction.state.log.replication.factor=3
+unclean.leader.election.enable=false
+Making sure the Kraft storage is formatted with cluster ID wTIIegIsQaeBQDVq8rq8sg and metadata version 4.3-IV0
+2026-12-04 15:40:39 INFO  [main] Log4jControllerRegistration$:34 - Registered `kafka:type=kafka.Log4jController` MBean
+2026-12-04 15:40:39 INFO  [main] AbstractKubernetesConfigProvider:67 - Configuring Kubernetes Secret config provider with configuration {}
+2026-12-04 15:40:39 INFO  [main] AbstractKubernetesConfigProvider:122 - Retrieving configuration from Secret kafka-main-trustbundle in namespace data
+2026-12-04 15:42:48 ERROR [main] AbstractKubernetesConfigProvider:133 - Failed to retrieve Secret kafka-main-trustbundle from Kubernetes namespace data
+io.fabric8.kubernetes.client.KubernetesClientException: Operation: [get]  for kind: [Secret]  with name: [kafka-main-trustbundle]  in namespace: [data]  failed.
+	at io.fabric8.kubernetes.client.KubernetesClientException.launderThrowable(KubernetesClientException.java:139)
+	at io.fabric8.kubernetes.client.dsl.internal.BaseOperation.requireFromServer(BaseOperation.java:195)
+	at io.fabric8.kubernetes.client.dsl.internal.BaseOperation.get(BaseOperation.java:149)
+	at io.fabric8.kubernetes.client.dsl.internal.BaseOperation.get(BaseOperation.java:98)
+	at io.strimzi.kafka.AbstractKubernetesConfigProvider.getResource(AbstractKubernetesConfigProvider.java:125)
+	at io.strimzi.kafka.AbstractKubernetesConfigProvider.getValues(AbstractKubernetesConfigProvider.java:95)
+	at io.strimzi.kafka.AbstractKubernetesConfigProvider.get(AbstractKubernetesConfigProvider.java:83)
+	at io.strimzi.kafka.KubernetesSecretConfigProvider.get(KubernetesSecretConfigProvider.java:20)
+	at org.apache.kafka.common.config.ConfigTransformer.transform(ConfigTransformer.java:103)
+	at org.apache.kafka.common.config.AbstractConfig.resolveConfigVariables(AbstractConfig.java:557)
+	at org.apache.kafka.common.config.AbstractConfig.<init>(AbstractConfig.java:117)
+	at org.apache.kafka.server.config.AbstractKafkaConfig.<init>(AbstractKafkaConfig.java:89)
+	at kafka.server.KafkaConfig.<init>(KafkaConfig.scala:155)
+	at kafka.server.KafkaConfig.<init>(KafkaConfig.scala:158)
+	at kafka.tools.StorageTool$.$anonfun$execute$1(StorageTool.scala:79)
+	at scala.Option.flatMap(Option.scala:283)
+	at kafka.tools.StorageTool$.execute(StorageTool.scala:79)
+	at kafka.tools.StorageTool$.main(StorageTool.scala:46)
+	at kafka.tools.StorageTool.main(StorageTool.scala)
+Caused by: java.io.IOException: HTTP connect timed out
+	at io.fabric8.kubernetes.client.dsl.internal.OperationSupport.waitForResult(OperationSupport.java:504)
+	at io.fabric8.kubernetes.client.dsl.internal.OperationSupport.handleResponse(OperationSupport.java:524)
+	at io.fabric8.kubernetes.client.dsl.internal.OperationSupport.handleGet(OperationSupport.java:467)
+	at io.fabric8.kubernetes.client.dsl.internal.BaseOperation.handleGet(BaseOperation.java:792)
+	at io.fabric8.kubernetes.client.dsl.internal.BaseOperation.requireFromServer(BaseOperation.java:193)
+	... 17 more
+Caused by: java.net.http.HttpConnectTimeoutException: HTTP connect timed out
+	at java.net.http/jdk.internal.net.http.ResponseTimerEvent.handle(ResponseTimerEvent.java:68)
+	at java.net.http/jdk.internal.net.http.HttpClientImpl.purgeTimeoutsAndReturnNextDeadline(HttpClientImpl.java:1788)
+	at java.net.http/jdk.internal.net.http.HttpClientImpl$SelectorManager.run(HttpClientImpl.java:1386)
+Caused by: java.net.ConnectException: HTTP connect timed out
+	at java.net.http/jdk.internal.net.http.ResponseTimerEvent.handle(ResponseTimerEvent.java:69)
+	... 2 more
+Exception in thread "main" org.apache.kafka.common.config.ConfigException: Failed to retrieve Secret kafka-main-trustbundle from Kubernetes namespace data
+	at io.strimzi.kafka.AbstractKubernetesConfigProvider.getResource(AbstractKubernetesConfigProvider.java:134)
+	at io.strimzi.kafka.AbstractKubernetesConfigProvider.getValues(AbstractKubernetesConfigProvider.java:95)
+	at io.strimzi.kafka.AbstractKubernetesConfigProvider.get(AbstractKubernetesConfigProvider.java:83)
+	at io.strimzi.kafka.KubernetesSecretConfigProvider.get(KubernetesSecretConfigProvider.java:20)
+	at org.apache.kafka.common.config.ConfigTransformer.transform(ConfigTransformer.java:103)
+	at org.apache.kafka.common.config.AbstractConfig.resolveConfigVariables(AbstractConfig.java:557)
+	at org.apache.kafka.common.config.AbstractConfig.<init>(AbstractConfig.java:117)
+	at org.apache.kafka.server.config.AbstractKafkaConfig.<init>(AbstractKafkaConfig.java:89)
+	at kafka.server.KafkaConfig.<init>(KafkaConfig.scala:155)
+	at kafka.server.KafkaConfig.<init>(KafkaConfig.scala:158)
+	at kafka.tools.StorageTool$.$anonfun$execute$1(StorageTool.scala:79)
+	at scala.Option.flatMap(Option.scala:283)
+	at kafka.tools.StorageTool$.execute(StorageTool.scala:79)
+	at kafka.tools.StorageTool$.main(StorageTool.scala:46)
+	at kafka.tools.StorageTool.main(StorageTool.scala)

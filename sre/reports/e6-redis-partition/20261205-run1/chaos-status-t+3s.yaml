@@ -1,0 +1,82 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"chaos-mesh.org/v1alpha1","kind":"NetworkChaos","metadata":{"annotations":{},"labels":{"app.kubernetes.io/component":"chaos-experiment","app.kubernetes.io/name":"sre-chaos","app.kubernetes.io/part-of":"ticketing"},"name":"redis-master-partition","namespace":"chaos-mesh"},"spec":{"action":"partition","direction":"both","duration":"60s","mode":"all","selector":{"pods":{"data":["redis-1"]}},"target":{"mode":"all","selector":{"pods":{"data":["redis-0","redis-2"]}}}}}
+  creationTimestamp: "2026-12-04T15:39:42Z"
+  finalizers:
+  - chaos-mesh/records
+  generation: 9
+  labels:
+    app.kubernetes.io/component: chaos-experiment
+    app.kubernetes.io/name: sre-chaos
+    app.kubernetes.io/part-of: ticketing
+  name: redis-master-partition
+  namespace: chaos-mesh
+  resourceVersion: "171185"
+  uid: 7a1b35b7-5f36-4df4-9d62-6b66eef1c785
+spec:
+  action: partition
+  direction: both
+  duration: 60s
+  mode: all
+  selector:
+    namespaces:
+    - chaos-mesh
+    pods:
+      data:
+      - redis-1
+  target:
+    mode: all
+    selector:
+      namespaces:
+      - chaos-mesh
+      pods:
+        data:
+        - redis-0
+        - redis-2
+status:
+  conditions:
+  - status: "True"
+    type: Selected
+  - status: "True"
+    type: AllInjected
+  - status: "False"
+    type: AllRecovered
+  - status: "False"
+    type: Paused
+  experiment:
+    containerRecords:
+    - events:
+      - operation: Apply
+        timestamp: "2026-12-04T15:39:42Z"
+        type: Succeeded
+      id: data/redis-1
+      injectedCount: 1
+      phase: Injected
+      recoveredCount: 0
+      selectorKey: .
+    - events:
+      - operation: Apply
+        timestamp: "2026-12-04T15:39:43Z"
+        type: Succeeded
+      id: data/redis-0
+      injectedCount: 1
+      phase: Injected
+      recoveredCount: 0
+      selectorKey: .Target
+    - events:
+      - operation: Apply
+        timestamp: "2026-12-04T15:39:43Z"
+        type: Succeeded
+      id: data/redis-2
+      injectedCount: 1
+      phase: Injected
+      recoveredCount: 0
+      selectorKey: .Target
+    desiredPhase: Run
+  instances:
+    data/redis-0: 1
+    data/redis-1: 1
+    data/redis-2: 1

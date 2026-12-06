@@ -90,7 +90,7 @@ class AdmissionTokenFilterTest {
     void otherRoutesPassThroughButClientTicketHeaderIsStripped() {
         var r = call(MockServerHttpRequest.get("/api/catalog/events").header("X-Ticket-Id", "spoofed"), null);
         assertThat(r.forwarded().get()).isNotNull();
-        assertThat(r.forwarded().get().getRequest().getHeaders().containsKey("X-Ticket-Id")).isFalse();
+        assertThat(r.forwarded().get().getRequest().getHeaders().containsHeader("X-Ticket-Id")).isFalse();
     }
 
     @Test

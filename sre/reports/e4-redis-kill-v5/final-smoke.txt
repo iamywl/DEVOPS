@@ -1,0 +1,59 @@
+== smoke prod  node=192.168.67.33  event=evt-1001 sku=VIP  run=1796414001-73583
+PASS deploy.ready: 7/7 workloads Ready (Deployment 또는 Rollout)
+PASS catalog.list.first.status: 200
+PASS catalog.list.events-in-body: 3 (>= 1)
+PASS catalog.list.contains-evt-1001: true
+PASS catalog.cache.key-populated-after-miss: 1
+PASS catalog.cache.miss-counter-delta: 1 (>= 1)
+PASS catalog.list.second.status: 200
+PASS catalog.cache.hit-counter-delta: 1 (>= 1)
+PASS catalog.cache.same-body-miss-vs-hit
+INFO catalog latency miss=0.028768s hit=0.839681s
+PASS catalog.http-nodeport.status: 200
+PASS gateway.internal-api-not-exposed: 404
+PASS inventory.stock.load.status: 200
+PASS inventory.stock.available: 100
+PASS queue.enter.status: 200
+PASS queue.enter.ticketId: 8af8bf54-565f-4a34-8449-c0d73f0a1aed rank=1
+PASS queue.status.admitted-with-token: after 1s (token 163 chars)
+PASS order.without-token.status: 403
+PASS order.invalid-token.status: 403
+PASS order.create.status: 201
+PASS order.create.body-status: PAID
+PASS order.replay.status: 201
+PASS order.replay.header-Idempotent-Replay: true
+PASS order.replay.same-orderId: 457deb03-2de0-3cff-932f-649b1c5ef72c
+PASS order.reuse-key-different-body.status: 422
+PASS order.get.status: 200
+PASS inventory.stock.after-order: 98
+PASS outbox.order-events-sent: 2/2
+PASS outbox.global-unsent-backlog: 0
+PASS db.orders.row-for-order: 1
+PASS db.orders.rows-for-idempotency-key: 1
+PASS db.payments.succeeded: 1
+PASS db.ledger.journal_entry-for-order: 1
+PASS db.ledger.balanced-postings: 2
+INFO ledger paid_date=2026-12-05
+PASS ledger.reconciliation.status: 200
+PASS ledger.reconciliation.orderCount: 37698 (>= 1)
+PASS ledger.reconciliation.consistent: true
+INFO reconciliation: {"date":"2026-12-05","orderCount":37698,"projectionTotal":8081146000,"ledgerDebitTotal":8081146000,"ledgerCreditTotal":8081146000,"difference":0,"consistent":true}
+PASS db.audit.audit_log-rows-for-order: 3 (>= 2)
+INFO audit event types: OrderPaid,OrderCreated,LedgerPosted
+INFO row counts: orders=53109 outbox(orders-db)=100934 journal_entry=44241 audit_log=151400
+PASS kafka.consumer-lag.total: 0
+INFO lag settlement-ledger order.paid partitions=12 lag=0
+INFO lag settlement-ledger order.paid.retry partitions=3 lag=0
+INFO lag notification-audit inventory.released partitions=12 lag=0
+INFO lag notification-audit ledger.posted partitions=12 lag=0
+INFO lag notification-audit ledger.posted.retry partitions=3 lag=0
+INFO lag notification-audit order.created partitions=12 lag=0
+INFO lag notification-audit order.paid partitions=12 lag=0
+INFO lag notification-audit order.paid.retry partitions=3 lag=0
+INFO lag notification-audit payment.failed partitions=12 lag=0
+INFO lag notification-audit payment.failed.retry partitions=3 lag=0
+INFO lag inventory-compensation payment.failed partitions=12 lag=0
+INFO lag inventory-compensation payment.failed.retry partitions=3 lag=0
+INFO settlement-ledger group state line: settlement-ledger kafka-main-dual-2.kafka-main-kafka-brokers.data.svc:9092 (2) range Stable 12
+
+RESULT PASS (prod)

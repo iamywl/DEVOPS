@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # Reusable multi-stage pattern for every service. Build context = services/ :
-#   docker build -f order-payment-service/Dockerfile -t ${REGISTRY:-registry.local:5000}/ticketing/order-payment-service:0.1.0 .
+#   docker build -f order-payment-service/Dockerfile -t ${REGISTRY:-192.168.67.28:30500}/ticketing/order-payment-service:0.1.3 .
 # Stages: agents (verified OTel + Scouter javaagents) | build (Gradle bootJar + layer extraction) | runtime (JRE, USER 10001)
 ARG JDK_IMAGE=eclipse-temurin:21.0.13_9-jdk-noble
 ARG JRE_IMAGE=eclipse-temurin:21.0.13_9-jre-noble
@@ -41,7 +41,7 @@ RUN --mount=type=cache,target=/root/.gradle \
 # ---------------------------------------------------------------- runtime
 FROM ${JRE_IMAGE} AS runtime
 ARG MODULE=order-payment-service
-LABEL org.opencontainers.image.title="${MODULE}" org.opencontainers.image.version="0.1.0"
+LABEL org.opencontainers.image.title="${MODULE}" org.opencontainers.image.version="0.1.3"
 RUN groupadd --gid 10001 app && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin app
 WORKDIR /app
 COPY --from=agents --chown=10001:10001 /opt/agents /opt/agents
@@ -50,11 +50,15 @@ COPY --from=build --chown=10001:10001 /extracted/spring-boot-loader/ ./
 COPY --from=build --chown=10001:10001 /extracted/snapshot-dependencies/ ./
 COPY --from=build --chown=10001:10001 /extracted/application/ ./
 
-# JVM tuning for containers (read by the `java` launcher, so it composes with JAVA_TOOL_OPTIONS).
+# JVM tuning defaults live in JAVA_TOOL_OPTIONS so a manifest that sets JAVA_TOOL_OPTIONS replaces them as a whole.
+# TS-126: they used to be in JDK_JAVA_OPTIONS, which the `java` launcher appends AFTER JAVA_TOOL_OPTIONS, so the
+# image's MaxRAMPercentage=75 silently beat whatever the manifest asked for. JDK_JAVA_OPTIONS now carries only
+# flags no deployment needs to tune.
 # Agents are opt-in via JAVA_TOOL_OPTIONS, e.g.
 #   -javaagent:/opt/agents/opentelemetry-javaagent.jar
 #   -javaagent:/opt/agents/scouter/agent.java/scouter.agent.jar -Dscouter.config=/opt/agents/scouter/agent.java/conf/scouter.conf -Dobj_name=order-payment-service
-ENV JDK_JAVA_OPTIONS="-XX:+UseG1GC -XX:MaxRAMPercentage=75.0 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/urandom -Djdk.attach.allowAttachSelf=true"
+ENV JAVA_TOOL_OPTIONS="-XX:+UseG1GC -XX:MaxRAMPercentage=75.0 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp -XX:+ExitOnOutOfMemoryError"
+ENV JDK_JAVA_OPTIONS="-Djava.security.egd=file:/dev/urandom -Djdk.attach.allowAttachSelf=true"
 ENV SERVER_PORT=8080 MANAGEMENT_SERVER_PORT=8081
 
 USER 10001:10001

@@ -1,0 +1,29 @@
+Name:            catalog-search-service
+Namespace:       ticketing
+Status:          ✔ Healthy
+Strategy:        Canary
+  Step:          4/4
+  SetWeight:     100
+  ActualWeight:  100
+Images:          192.168.67.28:30500/ticketing/catalog-search-service:0.1.3 (stable)
+Replicas:
+  Desired:       3
+  Current:       3
+  Updated:       3
+  Ready:         3
+  Available:     3
+
+NAME                                                                 KIND         STATUS          AGE    INFO
+⟳ catalog-search-service                                             Rollout      ✔ Healthy       3m14s  
+├──# revision:2                                                                                          
+│  ├──⧉ catalog-search-service-c5ff7894                              ReplicaSet   ✔ Healthy       97s    stable
+│  │  ├──□ catalog-search-service-c5ff7894-n44sh                     Pod          ✔ Running       97s    ready:1/1
+│  │  ├──□ catalog-search-service-c5ff7894-2759d                     Pod          ✔ Running       61s    ready:1/1
+│  │  └──□ catalog-search-service-c5ff7894-kcx4d                     Pod          ✔ Running       21s    ready:1/1
+│  └──α catalog-search-service-c5ff7894-2                            AnalysisRun  ? Inconclusive  91s    ✔ 3,? 1
+│     ├──⊞ 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1  Job          ✔ Successful    91s    
+│     ├──⊞ 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.2  Job          ✔ Successful    63s    
+│     ├──⊞ 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3  Job          ✔ Successful    44s    
+│     └──⊞ 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.4  Job          ? Inconclusive  16s    
+└──# revision:1                                                                                          
+   └──⧉ catalog-search-service-f7ccbcbc5                             ReplicaSet   • ScaledDown    3m14s  

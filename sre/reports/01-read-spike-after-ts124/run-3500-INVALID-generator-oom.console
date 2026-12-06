@@ -1,0 +1,21 @@
+== loadgen plan
+  cluster    prod      image 192.168.67.28:30500/loadgen/k6:1.5.0
+  script     01-read-spike.js       pods 44 (Indexed Job, 파드마다 소스 IP 1개)   RUN_BASE 20261206T014439
+  대상       http://edge-gateway.ticketing.svc.cluster.local:8080  (ClusterIP 직접 — NodePort SNAT 을 거치지 않아 소스 IP 가 파드 IP 로 보존된다; 검증은 'loadgen.sh ips')
+  파드당 환경변수:
+    PEAK_RPS: 전체 3500 -> 파드당 80 (파드 44 개 합계 최대 3520)
+    START_RPS: 전체 100 -> 파드당 3 (파드 44 개 합계 최대 132)
+    공통: 
+  파드당 상한 80 RPS  최대 파드당 RPS(계획) 80
+  파드 리소스 requests cpu 50m mem 64Mi / limits cpu 300m mem 256Mi   배치 edge-gateway/catalog-search 파드가 없는 노드 선호(강제 아님)
+  재고 적재  0 (03 만 의미)    시작 동기화 +45s
+  산출       /Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261206T014439-loadgen-01
+  단계       apply -k sre/k8s/loadgen -> ConfigMap -> [재고] -> collect-snapshot(+loadgen top) -> Job -> 로그 수거 -> aggregate
+namespace/loadgen unchanged
+resourcequota/loadgen unchanged
+ciliumnetworkpolicy.cilium.io/loadgen-default-deny unchanged
+ciliumnetworkpolicy.cilium.io/loadgen-k6 unchanged
+ciliumnetworkpolicy.cilium.io/edge-gateway-from-loadgen unchanged
+01:44:40 job k6-20261206t014439 apply (START_AT=1796489124, +45s)
+
+# 무효 실행 (메인 세션 기록 2026-12-06 01:55:05): k6 생성기 파드 2개(index 13 외 1)가 limit 256Mi 에서 OOMKilled -> Job BackoffLimitExceeded(0/44), 나머지 파드 중단. 서버 측 결과로 쓰지 않는다.

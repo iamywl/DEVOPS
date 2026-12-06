@@ -16,6 +16,9 @@ INVENTORY="${CLUSTER_DIR}/ansible/inventory/hosts.ini"
 
 BASE_IMAGE="${BASE_IMAGE:-ghcr.io/cirruslabs/ubuntu:24.04}"
 SSH_USER="${SSH_USER:-admin}"
+# Default shared NAT isolated VM<->VM traffic on this host (workers got "no route to host" to the
+# control plane, ARP INCOMPLETE; found 2026-12-04). Softnet with allow-all removes the bridge isolation.
+TART_NET_ARGS="${TART_NET_ARGS---net-softnet-allow=0.0.0.0/0}"
 HOST_RESERVE_GB="${HOST_RESERVE_GB:-24}"
 CILIUM_VERSION="1.20.5"
 LOCAL_PATH_VERSION="v0.0.38"

@@ -1,0 +1,25 @@
+# NS ticketing 에 추가하는 "받는 쪽" 허용 규칙 — loadgen NS 의 k6 파드가 edge-gateway:8080 으로 들어오게 한다.
+# 기존 11-edge-gateway.yaml 은 world/host/remote-node 만 허용하므로(같은 클러스터의 다른 NS 파드는 해당 없음) 이 규칙이 없으면 생성기는 차단된다.
+# 기존 정책을 수정하지 않고 additive 로만 얹는다. 부하 시험이 끝나면 삭제한다(loadgen.sh clean 이 삭제).
+# 포트는 HTTP 8080 만 연다(HTTPS 8443/관리 포트 9090·8082 는 열지 않는다).
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: edge-gateway-from-loadgen
+  namespace: ticketing
+  labels:
+    app.kubernetes.io/name: edge-gateway-from-loadgen
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: network-policy
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: edge-gateway
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": loadgen
+            "app.kubernetes.io/name": loadgen-k6
+      toPorts:
+        - ports:
+            - {port: "8080", protocol: TCP}

@@ -1,0 +1,8 @@
+pod/order-payment-service-66446455d7-46n5r
+pod/order-payment-service-66446455d7-cmggt
+pod/order-payment-service-66446455d7-g6wrp
+pod/order-payment-service-66446455d7-hbgrn
+pod/order-payment-service-66446455d7-nxrk7
+pod/order-payment-service-66446455d7-pl7qp
+pod/order-payment-service-66446455d7-q8lph
+pod/order-payment-service-66446455d7-qszpr

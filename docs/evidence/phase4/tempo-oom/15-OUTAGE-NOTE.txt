@@ -1,0 +1,7 @@
+2026-12-04 06:46:32Z (15:46 KST) 이후 platform/dev/prod 의 모든 노드(192.168.67.27~35)가 호스트에서 도달 불가:
+  - ping: Host is down, arp: incomplete, kubectl: dial tcp 192.168.67.27:6443 i/o timeout
+  - tart list: 전 VM State=running, 그러나 `tart ip platform-w1` = "no IP address found", `tart run` 프로세스 없음,
+    infra/cluster/.state/logs/*.log 의 마지막 줄이 전부 "Stopping VM..."
+  - 이 시점 직전 마지막 내 작업: helm upgrade(kps) 완료 후 collector 메트릭 포트포워드. VM 을 멈추는 명령은 실행하지 않았다.
+원인 미확정(호스트/Tart 쪽). 사용자 승인 없이 VM 을 재기동하지 않았다 -> 이후 단계(15분 관측 완료, 수동 재시작, 주문 재조회, 회귀, 스팬 레이트 조치 후 측정)는 미수행.
+09-tempo-stability-15min.csv 의 06:55 이후 n/a 행은 이 정지 때문이다.

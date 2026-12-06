@@ -1,0 +1,2 @@
+uri	status	count	p50_ms	p95_ms	p99_ms
+/api/catalog/events	200	823461	16.9	86.2	140.1

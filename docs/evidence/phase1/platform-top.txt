@@ -1,0 +1,4 @@
+NAME          CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+platform-cp   85m          4%       1185Mi          42%         
+platform-w1   42m          1%       862Mi           11%         
+platform-w2   28m          0%       855Mi           10%         

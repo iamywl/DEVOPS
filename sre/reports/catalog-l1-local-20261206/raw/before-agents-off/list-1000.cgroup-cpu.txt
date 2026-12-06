@@ -1,0 +1,1 @@
+cpu_usec_delta=7487982 wall_s=23.843761000

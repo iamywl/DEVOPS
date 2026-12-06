@@ -1,0 +1,16 @@
+{
+  "test": "05",
+  "run_id": "20261204T173717",
+  "event": "evt-k6-20261204T173717",
+  "base_url": "http://192.168.67.33:30880",
+  "cluster": "prod",
+  "stock": 100000,
+  "k6_start_ms": 1796373453804,
+  "k6_end_ms": 1796373560257,
+  "k6_exit": "0",
+  "verify_exit": "1",
+  "chaos": "none",
+  "git_head": "9191b32",
+  "k6_version": "k6 v2.4.0 (commit/devel, go1.27.4, darwin/arm64)",
+  "k6_env": "-e BASE_URL=http://192.168.67.33:30880 -e RUN_ID=20261204T173717 -e EVENT_ID=evt-k6-20261204T173717 -e SKU=VIP -e SUMMARY_PATH=/Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261204T173717-05/summary.json -e STOCK=100000 -e REPEAT=2 -e BURST_LEVELS=100,150"
+}

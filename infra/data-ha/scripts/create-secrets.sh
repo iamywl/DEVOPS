@@ -35,7 +35,7 @@ apply_secret() {
   local ns="$1" name="$2" type="$3" label="$4"
   shift 4
   {
-    printf 'apiVersion: v1\nkind: Secret\nmetadata:\n  name: %s\n  namespace: %s\n  labels:\n    app.kubernetes.io/part-of: ticketing-platform\n' "$name" "$ns"
+    printf 'apiVersion: v1\nkind: Secret\nmetadata:\n  name: %s\n  namespace: %s\n  labels:\n    app.kubernetes.io/part-of: ticketing\n' "$name" "$ns"
     if [ "$label" != "-" ]; then printf '    %s\n' "$label"; fi
     printf 'type: %s\nstringData:\n' "$type"
     while [ "$#" -ge 2 ]; do

@@ -1,0 +1,15 @@
+### M3 platform (after label fixes)
+NAME PART-OF
+backup ticketing
+registry ticketing
+NAME PART-OF
+statefulset.apps/minio ticketing
+ 
+NAME PART-OF
+pod/minio-0 ticketing
+pod/minio-init-9ljmx ticketing
+NAME PART-OF
+deployment.apps/registry ticketing
+ 
+NAME PART-OF
+pod/registry-788854bc54-ztw7s ticketing

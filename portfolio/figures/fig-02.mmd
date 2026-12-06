@@ -1,0 +1,38 @@
+flowchart TB
+    CLIENT["호스트 / k6 / 브라우저"] -->|"HTTPS 30843"| EDGE
+    subgraph PROD["prod 클러스터 (cp 1 + worker 3)"]
+        EDGE["edge-gateway<br/>NGINX 사이드카 + Spring Cloud Gateway"] --> Q["queue-service"]
+        EDGE --> CAT["catalog-search-service"]
+        EDGE --> ORD["order-payment-service"]
+        ORD --> INV["inventory-lock-service"]
+        LED["settlement-ledger-service"]
+        AUD["notification-audit-worker"]
+        subgraph DATA["data NS"]
+            PG[("PostgreSQL 3<br/>quorum 동기 2")]
+            RD[("Redis 1+2 · Sentinel 3")]
+            KF[("Kafka 3 브로커 KRaft")]
+        end
+        ORD -. "Outbox 릴레이" .-> KF
+        KF -. "order.paid 등" .-> LED
+        KF -. "order.paid 등" .-> AUD
+        CAT --> PG
+        INV --> RD
+        ORD --> PG
+        LED --> PG
+    end
+    subgraph DEVC["dev 클러스터 (cp 1 + worker 1)"]
+        DEVS["동일 서비스 7개 · replicas 1<br/>+ 경량 data"]
+    end
+    subgraph PLAT["platform 클러스터 (cp 1 + worker 2)"]
+        REG["이미지 레지스트리 30500"]
+        BAK["S3 백업 스토어 30900"]
+        OBS["Prometheus · Grafana 30300 · Loki<br/>Tempo · OTel Collector 30317 · Scouter 30610"]
+        GITOPS["ArgoCD 30443 · Vault 30820"]
+    end
+    PROD -. "메트릭·로그·스팬 (NodePort)" .-> OBS
+    DEVC -. "메트릭·로그·스팬 (NodePort)" .-> OBS
+    PG -. "WAL · base backup" .-> BAK
+    REG -. "이미지 pull" .-> PROD
+    GITOPS -. "Sync · 동적 DB 계정" .-> PROD
+    style PROD fill:#eaf2f8,stroke:#2e5c8a
+    style PLAT fill:#f4f6f6,stroke:#7f8c8d

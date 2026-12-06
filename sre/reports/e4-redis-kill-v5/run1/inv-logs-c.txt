@@ -1,0 +1,5 @@
+## inventory-lock-service-6dbf48755-6849x
+{"@timestamp":"2026-12-04T19:31:13.324791648Z","@version":"1","message":"Redis master switched redis-2.redis-headless.data.svc.cluster.local:6379 -> redis-0.redis-headless.data.svc.cluster.local:6379: cutting client connections to the old master so no write is acknowledged on it","logger_name":"com.devops.ticketing.inventory.SentinelSwitchGuard","thread_name":"sentinel-switch-guard","level":"WARN","level_value":30000,"service":"inventory-lock-service"}
+## inventory-lock-service-6dbf48755-kz5hf
+{"@timestamp":"2026-12-04T19:31:13.313050494Z","@version":"1","message":"Redis master switched redis-2.redis-headless.data.svc.cluster.local:6379 -> redis-0.redis-headless.data.svc.cluster.local:6379: cutting client connections to the old master so no write is acknowledged on it","logger_name":"com.devops.ticketing.inventory.SentinelSwitchGuard","thread_name":"sentinel-switch-guard","level":"WARN","level_value":30000,"service":"inventory-lock-service"}
+## inventory-lock-service-6dbf48755-lz5j9

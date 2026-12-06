@@ -1,0 +1,63 @@
+# Strimzi Kafka(KRaft dual 노드) 브로커 파드. Ingress/Egress 대칭. (Strimzi 가 만든 K8s NetworkPolicy kafka-main-network-policy-kafka 와 합집합으로 동작.)
+# 관찰된 흐름: ticketing{inventory,order-payment,settlement,notification}->9092, broker<->broker 9090(KRaft 컨트롤러)+9091(복제),
+#             entity-operator->9091, alloy->9092, strimzi-cluster-operator->9091/8443(관리·agent), kafka->kube-dns:53.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: kafka
+  namespace: data
+  labels:
+    app.kubernetes.io/name: kafka-netpol
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: network-policy
+spec:
+  endpointSelector:
+    matchLabels:
+      strimzi.io/kind: Kafka
+      strimzi.io/name: kafka-main-kafka
+  ingress:
+    - fromEndpoints:
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": ticketing, "app.kubernetes.io/name": inventory-lock-service}
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": ticketing, "app.kubernetes.io/name": order-payment-service}
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": ticketing, "app.kubernetes.io/name": settlement-ledger-service}
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": ticketing, "app.kubernetes.io/name": notification-audit-worker}
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": monitoring, "app.kubernetes.io/name": alloy}
+      toPorts:
+        - ports:
+            - {port: "9092", protocol: TCP}
+    - fromEndpoints:
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": data, "strimzi.io/name": kafka-main-kafka}
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": data, "strimzi.io/name": kafka-main-entity-operator}
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": strimzi-system}
+      toPorts:
+        - ports:
+            - {port: "9090", protocol: TCP}
+            - {port: "9091", protocol: TCP}
+            - {port: "9092", protocol: TCP}
+    - fromEndpoints:
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": strimzi-system}
+      toPorts:
+        - ports:
+            - {port: "8443", protocol: TCP}
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            "k8s:io.kubernetes.pod.namespace": kube-system
+            "k8s-app": kube-dns
+      toPorts:
+        - ports:
+            - {port: "53", protocol: UDP}
+            - {port: "53", protocol: TCP}
+    - toEndpoints:
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": data, "strimzi.io/name": kafka-main-kafka}
+      toPorts:
+        - ports:
+            - {port: "9090", protocol: TCP}
+            - {port: "9091", protocol: TCP}
+            - {port: "9092", protocol: TCP}
+    # kube-apiserver:6443 — 브로커 기동 시 Strimzi KubernetesSecretConfigProvider 가 Secret(kafka-main-trustbundle 등)을 조회한다.
+    # 정상 실행 중에는 호출이 없어 Hubble 관찰에 안 잡혔다(TS-094). pg(20-postgres) 와 같은 규칙.
+    - toEntities: [kube-apiserver, remote-node]
+      toPorts:
+        - ports:
+            - {port: "6443", protocol: TCP}

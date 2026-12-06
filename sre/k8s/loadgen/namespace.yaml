@@ -1,0 +1,12 @@
+# 클러스터 내부 분산 k6 부하 발생기 전용 네임스페이스.
+# part-of=ticketing 라벨은 Gatekeeper 의 K8sRequiredLabelsTicketing 규칙과 같은 기준을 따르기 위함이다(이 NS 는 match.namespaces 대상은 아님).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: loadgen
+  labels:
+    app.kubernetes.io/name: loadgen
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: load-generator
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/warn: restricted

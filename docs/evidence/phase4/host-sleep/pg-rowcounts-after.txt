@@ -1,0 +1,29 @@
+== AFTER
+## orders
+public.flyway_schema_history count=1 max_created_at=
+public.idempotency_keys count=28 max_created_at=2026-12-04 07:21:37.94124+00
+public.orders count=28 max_created_at=2026-12-04 07:21:39.757866+00
+public.outbox count=56 max_created_at=2026-12-04 07:21:39.757866+00
+public.payments count=28 max_created_at=2026-12-04 07:21:39.482395+00
+## ledger
+public.account count=3 max_created_at=
+public.flyway_schema_history count=2 max_created_at=
+public.journal_entry count=28 max_created_at=2026-12-04 07:21:39.837391+00
+public.ledger_posting count=84 max_created_at=2026-12-04 07:21:39.837391+00
+public.ledger_posting_202612 count=84 max_created_at=2026-12-04 07:21:39.837391+00
+public.order_paid_projection count=28 max_created_at=2026-12-04 07:21:39.837391+00
+public.outbox count=28 max_created_at=2026-12-04 07:21:39.837391+00
+public.processed_events count=28 max_created_at=
+## inventory
+public.flyway_schema_history count=1 max_created_at=
+public.inventory_item count=1 max_created_at=
+public.reservation count=28 max_created_at=2026-12-04 07:21:39.654355+00
+## catalog
+public.event count=3 max_created_at=
+public.flyway_schema_history count=2 max_created_at=
+public.product count=3 max_created_at=
+public.seat_section count=7 max_created_at=
+## audit
+public.audit_log count=84 max_created_at=
+public.flyway_schema_history count=1 max_created_at=
+public.notification_log count=28 max_created_at=2026-12-04 07:21:39.840435+00

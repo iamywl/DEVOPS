@@ -1,0 +1,8 @@
+# ssh (디버깅 전용) admin@prod-w1/prod-w2 "sudo dmesg -T | grep -iE 'oom-kill|out of memory|Killed process'"  — 노드 시계 UTC
+[Sat Dec  5 16:18:39 2026] prod-w1 reactor-http-ni invoked oom-killer ... CONSTRAINT_MEMCG
+[Sat Dec  5 16:18:39 2026] prod-w1 Memory cgroup out of memory: Killed process 98663 (java) total-vm:5460596kB, anon-rss:1037576kB, file-rss:34656kB UID:10001
+[Sat Dec  5 16:18:51 2026] prod-w2 lettuce-eventEx invoked oom-killer ... CONSTRAINT_MEMCG
+[Sat Dec  5 16:18:51 2026] prod-w2 Memory cgroup out of memory: Killed process 126848 (java) total-vm:5456492kB, anon-rss:1039052kB, file-rss:31036kB UID:10001
+# 실효 JVM 플래그 (같은 컨테이너 환경에서 java -XX:+PrintFlagsFinal -version):
+#   MaxHeapSize = 805306368 (768Mi = 1Gi x 75%)  MaxDirectMemorySize = 134217728
+#   PID1 cmdline: java -jar /app/app.jar ; JAVA_TOOL_OPTIONS 에 MaxRAMPercentage=55 가 있으나 이미지 ENV JDK_JAVA_OPTIONS(MaxRAMPercentage=75.0)가 우선 (TS-126)

@@ -1,0 +1,111 @@
+[
+  {
+    "name": "catalog-search-service",
+    "env": [
+      {
+        "name": "SPRING_PROFILES_ACTIVE",
+        "value": "k8s"
+      },
+      {
+        "name": "SERVER_PORT",
+        "value": "8080"
+      },
+      {
+        "name": "MANAGEMENT_SERVER_PORT",
+        "value": "8081"
+      },
+      {
+        "name": "OBJ_NAME",
+        "valueFrom": {
+          "fieldRef": {
+            "apiVersion": "v1",
+            "fieldPath": "metadata.labels['app.kubernetes.io/name']"
+          }
+        }
+      },
+      {
+        "name": "JVM_BASE_OPTS",
+        "valueFrom": {
+          "configMapKeyRef": {
+            "key": "JVM_BASE_OPTS",
+            "name": "app-jvm-24cfmh66kb"
+          }
+        }
+      },
+      {
+        "name": "JVM_AGENT_OPTS",
+        "valueFrom": {
+          "configMapKeyRef": {
+            "key": "JVM_AGENT_OPTS",
+            "name": "app-jvm-24cfmh66kb"
+          }
+        }
+      },
+      {
+        "name": "JAVA_TOOL_OPTIONS",
+        "value": "$(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)"
+      },
+      {
+        "name": "DB_WRITE_POOL_MAX",
+        "value": "2"
+      },
+      {
+        "name": "DB_READ_POOL_MAX",
+        "value": "6"
+      },
+      {
+        "name": "DB_URL",
+        "value": "jdbc:postgresql://pg-main-rw.data.svc:5432/catalog"
+      },
+      {
+        "name": "DB_READ_URL",
+        "value": "jdbc:postgresql://pg-main-ro.data.svc:5432/catalog"
+      },
+      {
+        "name": "DB_USERNAME",
+        "valueFrom": {
+          "secretKeyRef": {
+            "key": "username",
+            "name": "pg-catalog-app"
+          }
+        }
+      },
+      {
+        "name": "DB_PASSWORD",
+        "valueFrom": {
+          "secretKeyRef": {
+            "key": "password",
+            "name": "pg-catalog-app"
+          }
+        }
+      },
+      {
+        "name": "REDIS_SENTINEL_NODES",
+        "value": "redis-sentinel.data.svc:26379"
+      },
+      {
+        "name": "REDIS_SENTINEL_MASTER",
+        "value": "mymaster"
+      },
+      {
+        "name": "REDIS_PASSWORD",
+        "valueFrom": {
+          "secretKeyRef": {
+            "key": "password",
+            "name": "redis-auth"
+          }
+        }
+      }
+    ],
+    "resources": {
+      "limits": {
+        "cpu": "1",
+        "memory": "1Gi"
+      },
+      "requests": {
+        "cpu": "150m",
+        "memory": "512Mi"
+      }
+    }
+  }
+]

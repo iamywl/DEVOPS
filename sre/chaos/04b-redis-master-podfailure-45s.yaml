@@ -1,0 +1,27 @@
+# 04 의 변형: pod-kill 대신 pod-failure 45s (컨테이너 이미지 교체로 45초간 불능). E4d(Phase 5 첫 실측)와 같은 주입 방식. pod-kill 은 7초 만에 파드가 돌아와 Sentinel 승격이 일어나지 않았다(TS-057).
+# Experiment 4 (known-limitations 2 재현) — 부하 중 Redis master 강제 종료 -> Sentinel 승격.
+# 가설: 복제가 비동기(appendfsync everysec, min-replicas-to-write 없음)이므로 master 가 죽는 순간 "응답을 이미 준" 재고 차감 일부가 새 master 에 없다.
+#       -> 사후 Redis 잔여 + PAID + hold != 초기 (verify-invariants I3 의 차이 > 0), 심하면 PAID 수량 > 초기 (I1 FAIL = 실제 초과판매).
+#       반증되면(차이 0, 초과판매 0) 그 부하 수준/타이밍에서는 손실이 관찰되지 않았다고만 보고한다(손실이 "불가능" 하다는 증거는 아님).
+# 설정 근거: redis sentinel down-after 5s, quorum 2, failover-timeout 30s, parallel-syncs 1 (infra/data-ha/base/redis/scripts/init.sh)
+# 실행: measure-mttr.sh redis-kill 이 sentinel 에게 현재 master 를 물어 __REDIS_MASTER_POD__ 를 치환한다(02 부하가 진행 중일 때 주입).
+# MTTR 정의:
+#   T0 = apply 직전.  T_switch = sentinel get-master-addr-by-name 이 다른 파드를 가리키는 첫 시각(1s 폴링)
+#   T_write = 1초 간격 대기열 입장(POST /api/queue/{probe}/enter; Redis 쓰기) 이 T0 이후 첫 실패 뒤 연속 5회 성공하는 첫 시각 (사용자 체감)
+#   데이터 손실 = 시험 전/후 재고 보존식(verify-invariants I3)의 차이 — 시간이 아니라 "개수" 로 보고
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  name: redis-master-failure
+  namespace: chaos-mesh
+  labels:
+    app.kubernetes.io/name: sre-chaos
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: chaos-experiment
+spec:
+  action: pod-failure
+  duration: "45s"
+  mode: all
+  selector:
+    pods:
+      data: ["__REDIS_MASTER_POD__"]

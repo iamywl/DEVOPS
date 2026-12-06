@@ -43,3 +43,7 @@ infra/cluster/ansible/inventory/hosts.ini
 # services/ local artifacts (self-signed certs, heap dumps)
 services/edge-gateway/nginx/certs/
 services/**/hs_err_pid*.log
+
+# Python
+__pycache__/
+*.pyc

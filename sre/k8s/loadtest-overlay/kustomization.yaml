@@ -1,0 +1,25 @@
+# 부하 시험 전용 오버레이 (prod 위에 얹음) — 적용에는 사용자 승인이 필요하다(prod 게이트웨이 설정 변경).
+# 목적: 단일 호스트 k6 가 게이트웨이의 속도 제한(Nginx IP 당 100 r/s·burst 200, SCG catalog 500/1000·queue 50/100 rps)에 막혀
+#       서비스 자체의 처리 한계를 못 재는 문제(sre/README.md 사전 분석 P1)를 푼다. 변경 범위는 edge-gateway 의 제한 값뿐이다:
+#   - Nginx: limit_req 값 상향 (nginx.loadtest.conf, make-nginx.sh 로 생성)
+#   - SCG:   RATE_CATALOG_*, RATE_QUEUE_* 상향. 주문(RATE_ORDER_*: 티켓당 20/40)과 ledger 는 그대로 둔다(티켓당 제한은 실제 사용자 행동에 가깝고 이를 올리면 의미가 달라진다).
+# 적용:  kubectl --kubeconfig infra/cluster/kubeconfig/prod.yaml apply -k sre/k8s/loadtest-overlay
+# 원복:  kubectl --kubeconfig infra/cluster/kubeconfig/prod.yaml apply -k infra/k8s/overlays/prod   (ConfigMap 해시가 바뀌므로 게이트웨이가 롤링 재시작된다)
+# 주의:  ArgoCD(수동 Sync)는 이 변경을 drift 로 본다. 시험 후 반드시 원복한다. 이 오버레이를 쓴 결과는 보고서에 "제한 해제 조건" 으로 명시한다.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ticketing
+resources:
+- ../../../infra/k8s/overlays/prod
+configMapGenerator:
+- name: edge-gateway-nginx
+  behavior: replace
+  files:
+  - nginx.conf=nginx.loadtest.conf
+patches:
+- target: {kind: Deployment, name: edge-gateway}
+  patch: |-
+    - {op: add, path: /spec/template/spec/containers/0/env/-, value: {name: RATE_CATALOG_RPS, value: "100000"}}
+    - {op: add, path: /spec/template/spec/containers/0/env/-, value: {name: RATE_CATALOG_BURST, value: "200000"}}
+    - {op: add, path: /spec/template/spec/containers/0/env/-, value: {name: RATE_QUEUE_RPS, value: "20000"}}
+    - {op: add, path: /spec/template/spec/containers/0/env/-, value: {name: RATE_QUEUE_BURST, value: "40000"}}

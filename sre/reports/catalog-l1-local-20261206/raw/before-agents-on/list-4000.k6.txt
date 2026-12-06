@@ -1,0 +1,49 @@
+time="2026-12-06T10:13:50+09:00" level=warning msg="Insufficient VUs, reached 4000 active VUs and cannot initialize more" executor=constant-arrival-rate scenario=step
+
+
+  █ THRESHOLDS 
+
+    dropped_iterations{phase:step}
+    ✓ 'count>=0' count=0
+
+    http_req_duration{phase:step}
+    ✓ 'max<1e9' max=3.08s
+
+    http_req_failed{phase:step}
+    ✓ 'rate<=1' rate=0.00%
+
+    http_reqs{phase:step}
+    ✓ 'count>=0' count=91535
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 94536   2257.485389/s
+    checks_succeeded...: 100.00% 94536 out of 94536
+    checks_failed......: 0.00%   0 out of 94536
+
+    ✓ status 200
+
+    HTTP
+    http_req_duration..............: avg=1.17s med=1.19s p(90)=1.47s p(95)=1.85s p(99)=2.79s max=3.08s
+      { expected_response:true }...: avg=1.17s med=1.19s p(90)=1.47s p(95)=1.85s p(99)=2.79s max=3.08s
+      { phase:step }...............: avg=1.21s med=1.2s  p(90)=1.47s p(95)=1.89s p(99)=2.79s max=3.08s
+    http_req_failed................: 0.00%  0 out of 94537
+      { phase:step }...............: 0.00%  0 out of 91535
+    http_reqs......................: 94537  2257.509268/s
+      { phase:step }...............: 91535  2185.822597/s
+
+    EXECUTION
+    dropped_iterations.............: 28466  679.757754/s
+      { phase:step }...............: 0      0/s
+    iteration_duration.............: avg=1.17s med=1.19s p(90)=1.47s p(95)=1.85s p(99)=2.79s max=3.08s
+    iterations.....................: 94536  2257.485389/s
+    vus............................: 1660   min=0          max=4000
+    vus_max........................: 4100   min=1100       max=4100
+
+    NETWORK
+    data_received..................: 1.5 GB 36 MB/s
+    data_sent......................: 11 MB  260 kB/s
+
+
+

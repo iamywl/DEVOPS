@@ -6,7 +6,9 @@ metadata:
   name: kafka-main
   labels:
     app.kubernetes.io/name: kafka-main
-    app.kubernetes.io/part-of: ticketing-platform
+    app.kubernetes.io/part-of: ticketing
+# 주의(M3): Strimzi 는 파드의 app.kubernetes.io/* 라벨(part-of 포함)을 CR 의 metadata.labels 와 template.*.metadata.labels 로
+# 덮어쓰지 못하게 한다. 파드의 part-of 는 항상 strimzi-kafka-main (TS-016). 이 CR 자체의 라벨만 ticketing 이다.
 spec:
   kafka:
     version: 4.3.2            # Strimzi 1.3.1 지원 목록(4.2.0~4.3.2) 중 default

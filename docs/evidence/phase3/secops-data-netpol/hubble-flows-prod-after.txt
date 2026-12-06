@@ -1,0 +1,36 @@
+17 FORWARDED data/entity-operator data/kafka TCP 9091 
+16 FORWARDED data/entity-operator kube-apiserver,remote-node TCP 6443 
+383 FORWARDED data/kafka data/kafka TCP 9090 
+374 FORWARDED data/kafka data/kafka TCP 9091 
+60 FORWARDED data/kafka kube-system/kube-dns UDP 53 
+134 FORWARDED data/postgresql data/postgresql TCP 8000 
+301 FORWARDED data/postgresql data/postgresql TCP 5432 
+116 FORWARDED data/postgresql kube-apiserver,remote-node TCP 6443 
+75 FORWARDED data/postgresql kube-system/kube-dns UDP 53 
+18 FORWARDED data/postgresql world TCP 30900 192.168.67.28
+1 TRACED data/postgresql world UDP 53 10.140.0.10
+833 FORWARDED data/redis data/redis TCP 6379 
+287 FORWARDED data/redis data/redis TCP 26379 
+7191 FORWARDED data/redis kube-system/kube-dns UDP 53 
+114 TRACED data/redis world UDP 53 10.140.0.10
+200 FORWARDED host data/entity-operator TCP 8080 
+527 FORWARDED host data/postgresql TCP 8000 
+243 FORWARDED monitoring/alloy data/kafka TCP 9092 
+189 FORWARDED monitoring/alloy data/postgresql TCP 9187 
+190 FORWARDED monitoring/alloy data/redis TCP 6379 
+13 FORWARDED strimzi-system/strimzi-cluster-operat data/kafka TCP 9090 
+123 FORWARDED strimzi-system/strimzi-cluster-operat data/kafka TCP 9091 
+136 FORWARDED ticketing/catalog-search-service data/postgresql TCP 5432 
+20 FORWARDED ticketing/catalog-search-service data/redis TCP 6379 
+20 FORWARDED ticketing/edge-gateway data/redis TCP 6379 
+1781 FORWARDED ticketing/inventory-lock-service data/kafka TCP 9092 
+225 FORWARDED ticketing/inventory-lock-service data/postgresql TCP 5432 
+360 FORWARDED ticketing/inventory-lock-service data/redis TCP 26379 
+2261 FORWARDED ticketing/inventory-lock-service data/redis TCP 6379 
+1489 FORWARDED ticketing/notification-audit-worker data/kafka TCP 9092 
+109 FORWARDED ticketing/notification-audit-worker data/postgresql TCP 5432 
+16 FORWARDED ticketing/order-payment-service data/kafka TCP 9092 
+301 FORWARDED ticketing/order-payment-service data/postgresql TCP 5432 
+189 FORWARDED ticketing/queue-service data/redis TCP 6379 
+1395 FORWARDED ticketing/settlement-ledger-service data/kafka TCP 9092 
+208 FORWARDED ticketing/settlement-ledger-service data/postgresql TCP 5432 

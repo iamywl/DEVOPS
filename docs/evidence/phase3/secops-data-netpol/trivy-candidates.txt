@@ -1,0 +1,26 @@
+== nginxinc/nginx-unprivileged:1.28.0-alpine
+CRITICAL 3 HIGH 66
+== nginxinc/nginx-unprivileged:1.31.7-alpine3.24
+CRITICAL 1 HIGH 26
+== curlimages/curl:8.11.1
+CRITICAL 5 HIGH 35
+== curlimages/curl:8.23.0
+CRITICAL 0 HIGH 39
+ recent call last):
+  File "<string>", line 3, in <module>
+  File "/opt/anaconda3/lib/python3.12/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/anaconda3/lib/python3.12/json/decoder.py", line 340, in decode
+    raise JSONDecodeError("Extra data", s, end)
+json.decoder.JSONDecodeError: Extra data: line 1 column 5 (char 4)
+== nginxinc/nginx-unprivileged:1.31.7-alpine3.24
+CRITICAL brotli-libs 1.2.0-r1 CVE-2026-111497 fixed= 1.2.1-r0
+CRITICAL brotli-libs 1.2.0-r1 CVE-2026-111497 fixed= 1.2.1-r0
+CRITICAL nginx 1.30.6-r1 CVE-2026-113425 fixed= 1.30.7-r0
+CRITICAL nginx 1.30.6-r1 CVE-2026-121810 fixed= 1.30.7-r0
+CRITICAL nginx 1.30.6-r1 CVE-2026-123007 fixed= 1.30.7-r0
+CRITICAL nginx 1.30.6-r1 CVE-2026-123633 fixed= 1.30.7-r0

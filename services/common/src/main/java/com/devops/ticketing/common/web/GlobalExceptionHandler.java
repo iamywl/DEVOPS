@@ -39,8 +39,33 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem(HttpStatus.SERVICE_UNAVAILABLE, "DEPENDENCY_UNAVAILABLE", "a backing service is temporarily unavailable");
     }
 
+    /**
+     * Redis refuses writes but is reachable: {@code NOREPLICAS} (min-replicas-to-write not satisfied), {@code READONLY}
+     * (writing to a demoted master/replica during failover), {@code MASTERDOWN}, {@code LOADING}. Lettuce wraps these in
+     * RedisSystemException and Redisson in its own RedisException, none of which are DataAccessResourceFailure/Transient,
+     * so they used to surface as 500 INTERNAL_ERROR (TS-123). They are retryable dependency outages: answer 503.
+     */
+    static final java.util.List<String> REDIS_WRITE_REFUSED = java.util.List.of("NOREPLICAS", "READONLY", "MASTERDOWN", "LOADING");
+
+    static String redisWriteRefusal(Throwable e) {
+        int depth = 0;
+        for (Throwable t = e; t != null && depth < 10; t = t.getCause() == t ? null : t.getCause(), depth++) {
+            String m = t.getMessage();
+            if (m == null) continue;
+            for (String marker : REDIS_WRITE_REFUSED) {
+                if (m.contains(marker + " ") || m.endsWith(marker)) return marker;
+            }
+        }
+        return null;
+    }
+
     @ExceptionHandler(Exception.class)
     ResponseEntity<ProblemDetail> unexpected(Exception e) {
+        String refusal = redisWriteRefusal(e);
+        if (refusal != null) {
+            log.warn("redis refused the write ({}): {}", refusal, e.getClass().getSimpleName());
+            return problem(HttpStatus.SERVICE_UNAVAILABLE, "DEPENDENCY_UNAVAILABLE", "a backing service is temporarily unavailable");
+        }
         log.error("unhandled error", e);
         return problem(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "unexpected error");
     }

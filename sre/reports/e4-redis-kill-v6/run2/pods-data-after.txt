@@ -1,0 +1,11 @@
+NAME                                          READY   STATUS    RESTARTS      AGE    IP            NODE      NOMINATED NODE   READINESS GATES
+kafka-main-dual-0                             1/1     Running   0             163m   10.40.0.158   prod-w2   <none>           <none>
+kafka-main-dual-1                             1/1     Running   0             163m   10.40.3.241   prod-w3   <none>           <none>
+kafka-main-dual-2                             1/1     Running   0             163m   10.40.1.224   prod-w1   <none>           <none>
+kafka-main-entity-operator-78f5d59cb6-x8tpc   1/1     Running   0             141m   10.40.0.157   prod-w2   <none>           <none>
+pg-main-1                                     2/2     Running   0             120m   10.40.1.136   prod-w1   <none>           <none>
+pg-main-2                                     2/2     Running   0             120m   10.40.3.10    prod-w3   <none>           <none>
+pg-main-3                                     2/2     Running   0             123m   10.40.0.214   prod-w2   <none>           <none>
+redis-0                                       2/2     Running   0             14m    10.40.1.109   prod-w1   <none>           <none>
+redis-1                                       2/2     Running   8 (51s ago)   15m    10.40.3.76    prod-w3   <none>           <none>
+redis-2                                       2/2     Running   8 (10m ago)   15m    10.40.0.72    prod-w2   <none>           <none>

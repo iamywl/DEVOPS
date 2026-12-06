@@ -6,7 +6,7 @@ set -euo pipefail
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/_common.sh"
 
 require_cluster "${1:-}"
-need_cmd kubectl
+need_cmd kubectl curl
 
 FAILED=0
 pass() { printf 'PASS %s\n' "$*"; }
@@ -23,16 +23,16 @@ verify_platform() {
   local ok
   ok=$(kc -n backup get job minio-init -o 'jsonpath={.status.succeeded}')
   check_eq minio.bucket-job.succeeded 1 "${ok:-0}"
-  local ip
-  ip=$(kc -n backup get svc minio -o 'jsonpath={.status.loadBalancer.ingress[0].ip}')
-  check_eq minio.lb.ip 192.168.64.200 "$ip"
-  if command -v curl >/dev/null; then
-    if curl -fsS --max-time 5 http://192.168.64.200:9000/minio/health/ready >/dev/null; then
-      pass "minio.health.from-host: http://192.168.64.200:9000 ready"
-    else
-      warn "minio.health.from-host: LB IP not reachable from this host (check Cilium L2 announcement / route)"
-    fi
-  fi
+  local np
+  np=$(kc -n backup get svc minio -o 'jsonpath={.spec.ports[?(@.name=="api")].nodePort}')
+  check_eq minio.svc.nodeport 30900 "${np:-}"
+  # S3 게이트웨이 실제 응답: 백업 계정으로 cnpg-backups 목록 조회 (SigV4, 자격증명은 argv 에 노출하지 않고 stdin 으로 전달)
+  local ak sk code
+  ak=$(kc -n backup get secret minio-backup-user -o 'jsonpath={.data.ACCESS_KEY_ID}' | base64 -d)
+  sk=$(kc -n backup get secret minio-backup-user -o 'jsonpath={.data.ACCESS_SECRET_KEY}' | base64 -d)
+  code=$(printf 'user = "%s:%s"\n' "$ak" "$sk" | curl -s -o /dev/null -w '%{http_code}' --max-time 10 -K - \
+    --aws-sigv4 "aws:amz:us-east-1:s3" "http://192.168.67.28:30900/cnpg-backups?list-type=2" || true)
+  check_eq minio.s3.list-bucket.from-host-nodeport "200" "$code"
 }
 
 verify_pods_ready() {
@@ -128,37 +128,65 @@ BOOT=localhost:9092
 kafka_exec() { kc -n data exec kafka-main-dual-0 -c kafka -- "$@"; }
 
 verify_kafka() {
-  local topics t missing
-  topics=$(kafka_exec "$KBIN/kafka-topics.sh" --bootstrap-server "$BOOT" --list)
-  missing=""
-  for t in order.created order.paid payment.failed inventory.released ledger.posted \
-           order.paid.retry order.paid.dlq payment.failed.retry payment.failed.dlq ledger.posted.retry ledger.posted.dlq; do
-    if ! echo "$topics" | grep -qx "$t"; then missing="$missing $t"; fi
+  # 계약 §5 의 13개 토픽 전부(메인 5 + retry 3 + dlq 3 + retry 없이 DLQ 직행 2)의 존재 + partitions/RF 를 토픽별로 검사한다.
+  local main_topics="order.created order.paid payment.failed inventory.released ledger.posted"
+  local aux_topics="order.paid.retry order.paid.dlq payment.failed.retry payment.failed.dlq ledger.posted.retry ledger.posted.dlq order.created.dlq inventory.released.dlq"
+  local main_p main_rf aux_p aux_rf
+  if [ "$CLUSTER" = "prod" ]; then main_p=12; main_rf=3; aux_p=3; aux_rf=3; else main_p=3; main_rf=1; aux_p=1; aux_rf=1; fi
+  local all_desc t line p rf want_p want_rf ok=0 n=0
+  all_desc=$(kafka_exec "$KBIN/kafka-topics.sh" --bootstrap-server "$BOOT" --describe)
+  for t in $main_topics $aux_topics; do
+    n=$((n + 1))
+    case " $main_topics " in
+      *" $t "*) want_p=$main_p; want_rf=$main_rf ;;
+      *)        want_p=$aux_p;  want_rf=$aux_rf ;;
+    esac
+    line=$(echo "$all_desc" | grep -F "Topic: $t	" | grep -F "PartitionCount" | head -n 1 || true)
+    if [ -z "$line" ]; then fail "kafka.topic.$t: missing"; continue; fi
+    p=$(echo "$line" | tr '\t' '\n' | awk -F: '$1=="PartitionCount"{gsub(/ /,"",$2);print $2}')
+    rf=$(echo "$line" | tr '\t' '\n' | awk -F: '$1=="ReplicationFactor"{gsub(/ /,"",$2);print $2}')
+    if [ "$p" = "$want_p" ] && [ "$rf" = "$want_rf" ]; then
+      ok=$((ok + 1))
+    else
+      fail "kafka.topic.$t: partitions/RF expected $want_p/$want_rf got ${p:-?}/${rf:-?}"
+    fi
   done
-  if [ -z "$missing" ]; then pass "kafka.topics: 11/11 present (incl. 3 retry + 3 dlq)"; else fail "kafka.topics: missing$missing"; fi
-
-  local want_p want_rf desc
-  if [ "$CLUSTER" = "prod" ]; then want_p=12; want_rf=3; else want_p=3; want_rf=1; fi
-  desc=$(kafka_exec "$KBIN/kafka-topics.sh" --bootstrap-server "$BOOT" --describe --topic order.paid)
-  desc=$(echo "$desc" | head -n 1)
-  check_eq kafka.order.paid.partitions "$want_p" "$(echo "$desc" | tr '\t' '\n' | awk -F: '$1=="PartitionCount"{gsub(/ /,"",$2);print $2}')"
-  check_eq kafka.order.paid.replication-factor "$want_rf" "$(echo "$desc" | tr '\t' '\n' | awk -F: '$1=="ReplicationFactor"{gsub(/ /,"",$2);print $2}')"
+  if [ "$ok" -eq 13 ] && [ "$n" -eq 13 ]; then
+    pass "kafka.topics: 13/13 present with expected partitions/RF (main ${main_p}/${main_rf}, retry+dlq ${aux_p}/${aux_rf})"
+  else
+    fail "kafka.topics: $ok/13 correct"
+  fi
 
   local notready
   notready=$(kc -n data get kafkatopic -o 'jsonpath={range .items[*]}{.metadata.name}{"="}{.status.conditions[?(@.type=="Ready")].status}{"\n"}{end}' | grep -v '=True$' || true)
   if [ -z "$notready" ]; then pass "kafka.kafkatopic-cr.ready: all Ready"; else fail "kafka.kafkatopic-cr.ready: $(echo "$notready" | tr '\n' ' ')"; fi
 
-  # 라운드트립: order.paid 에 마커 메시지 1건 produce -> from-beginning consume 으로 확인 (소비자 그룹 미사용)
-  local marker out rc=0
+  # 라운드트립: 전용 프로브 토픽 ops.verify.probe 에 마커 1건 produce -> "produce 직전 끝 오프셋"부터만 읽어 확인한다 (TS-056).
+  # 옛 방식(--from-beginning --timeout-ms 20000)은 토픽에 수천 건이 쌓이면(부하 시험 뒤 5,479건) 20s 안에 마커에 못 닿아 오탐 FAIL 이었다.
+  # 이제 읽는 양은 토픽 크기와 무관하다: 파티션별 끝 오프셋 스냅샷 -> produce -> 끝 오프셋이 늘어난 파티션만 그 오프셋부터 소비.
+  # (옛 구현은 order.paid 에 비-envelope 마커를 넣어 서비스 컨슈머가 order.paid.dlq 로 보냈다 -> TS-122)
+  local PROBE_TOPIC=ops.verify.probe
+  local marker out before after p1 o0 o1 found="" cands="" tried=""
   marker="verify-gate1-$(date +%s)-$$"
+  before=$(kafka_exec "$KBIN/kafka-get-offsets.sh" --bootstrap-server "$BOOT" --topic "$PROBE_TOPIC" --time -1)
   echo "$marker" | kc -n data exec -i kafka-main-dual-0 -c kafka -- \
-    "$KBIN/kafka-console-producer.sh" --bootstrap-server "$BOOT" --topic order.paid
-  out=$(kafka_exec "$KBIN/kafka-console-consumer.sh" --bootstrap-server "$BOOT" --topic order.paid \
-    --from-beginning --timeout-ms 20000) || rc=$?
-  if echo "$out" | grep -qx "$marker"; then
-    pass "kafka.roundtrip.order.paid: produced and consumed $marker"
+    "$KBIN/kafka-console-producer.sh" --bootstrap-server "$BOOT" --topic "$PROBE_TOPIC"
+  after=$(kafka_exec "$KBIN/kafka-get-offsets.sh" --bootstrap-server "$BOOT" --topic "$PROBE_TOPIC" --time -1)
+  # 끝 오프셋이 늘어난 모든 파티션이 후보 (다른 프로듀서의 동시 기록 대비). 마커가 나올 때까지 후보를 돈다.
+  while IFS=: read -r _ p1 o1; do
+    o0=$(echo "$before" | awk -F: -v p="$p1" '$2==p{print $3}')
+    if [ -n "$o0" ] && [ "$o1" -gt "$o0" ]; then cands="$cands $p1:$o0"; fi
+  done <<< "$after"
+  for c in $cands; do
+    tried="$tried $c"
+    out=$(kafka_exec "$KBIN/kafka-console-consumer.sh" --bootstrap-server "$BOOT" --topic "$PROBE_TOPIC" \
+      --partition "${c%%:*}" --offset "${c##*:}" --timeout-ms 5000 2>/dev/null || true)
+    if echo "$out" | grep -qx "$marker"; then found="$c"; break; fi
+  done
+  if [ -n "$found" ]; then
+    pass "kafka.roundtrip.probe: produced and consumed $marker (partition ${found%%:*} from offset ${found##*:})"
   else
-    fail "kafka.roundtrip.order.paid: marker not consumed (consumer rc=$rc)"
+    fail "kafka.roundtrip.probe: marker not consumed (candidates:${cands:- none}, tried:${tried:- none})"
   fi
 
   local isr

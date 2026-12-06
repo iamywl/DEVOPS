@@ -1,0 +1,22 @@
+PASS nodes: 4 대 모두 Ready
+PASS ticketing: 7개 워크로드 Ready
+INFO ticketing 파드 재시작 누계(시험 전 기준선): 0
+PASS cnpg: Cluster in healthy state ready=3/3 primary=pg-main-1
+PASS redis: master=redis-1 connected_slaves=2
+PASS kafka: under-replicated partitions 0
+PASS gateway http://192.168.67.33:30880 GET /api/catalog/events = 200
+INFO nginx 속도 제한: limit_req zone=api_per_ip burst=200 nodelay;;limit_req_zone $binary_remote_addr zone=api_per_ip:10m rate=100r/s;;
+INFO SCG RATE_* env: (없음 -> 코드 기본값: catalog 500/1000, queue 50/100, orders 20/40, ledger 10/20 rps/burst)
+WARN Nginx 가 클라이언트 IP 당 100 r/s(burst 200) 로 제한 중 -> 단일 호스트 k6 의 처리량 시험은 429 가 지배한다(sre/README 사전 분석 P1). 의도한 것인지 확인.
+INFO 호스트: 16코어, load1=3.92, CPU idle=79.52%, VM 프로세스 CPU 합=219%(코어 1개=100%)
+PASS 호스트 CPU idle 79.52% >= 40% (부하 발생기 여유)
+INFO cpu-top: 39.8 /System/Library/Frameworks/Virtualization.framework/Versions/A/XPCServices/com.apple.Virtualization.VirtualMachine.xpc/Contents/MacOS/com.apple.Virtualization.VirtualMachine
+INFO cpu-top: 36.1 /System/Library/Frameworks/Virtualization.framework/Versions/A/XPCServices/com.apple.Virtualization.VirtualMachine.xpc/Contents/MacOS/com.apple.Virtualization.VirtualMachine
+INFO cpu-top: 35.4 /System/Library/Frameworks/Virtualization.framework/Versions/A/XPCServices/com.apple.Virtualization.VirtualMachine.xpc/Contents/MacOS/com.apple.Virtualization.VirtualMachine
+INFO cpu-top: 35.0 /System/Library/Frameworks/Virtualization.framework/Versions/A/XPCServices/com.apple.Virtualization.VirtualMachine.xpc/Contents/MacOS/com.apple.Virtualization.VirtualMachine
+INFO cpu-top: 21.8 /System/Library/Frameworks/Virtualization.framework/Versions/A/XPCServices/com.apple.Virtualization.VirtualMachine.xpc/Contents/MacOS/com.apple.Virtualization.VirtualMachine
+WARN dev 클러스터가 가동 중(노드 2 대) — vCPU 를 나눠 쓴다. 정지: tart stop dev-cp dev-w1 (시험 후 tart run 으로 복구, 사용자 승인 필요)
+PASS ulimit -n=1048576
+INFO k6: k6 v2.4.0 (commit/devel, go1.27.4, darwin/arm64)
+
+RESULT PASS (preflight)

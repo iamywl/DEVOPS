@@ -1,0 +1,14 @@
+06:32:55
+otelcol_exporter_queue_capacity 1000
+otelcol_exporter_queue_size 245
+otelcol_exporter_send_failed_spans 2343
+otelcol_exporter_sent_spans 217125
+otelcol_receiver_accepted_spans 277159
+otelcol_receiver_refused_spans 0
+06:33:55
+otelcol_exporter_queue_capacity 1000
+otelcol_exporter_queue_size 275
+otelcol_exporter_send_failed_spans 2343
+otelcol_exporter_sent_spans 217125
+otelcol_receiver_accepted_spans 284207
+otelcol_receiver_refused_spans 0

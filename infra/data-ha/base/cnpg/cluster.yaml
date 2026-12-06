@@ -7,7 +7,7 @@ metadata:
   labels:
     app.kubernetes.io/name: pg-main
     app.kubernetes.io/component: postgres
-    app.kubernetes.io/part-of: ticketing-platform
+    app.kubernetes.io/part-of: ticketing
 spec:
   description: "Ticketing platform main PostgreSQL (primary + hot standby)"
   instances: 2
@@ -15,6 +15,11 @@ spec:
   imagePullPolicy: IfNotPresent
   primaryUpdateStrategy: unsupervised
   primaryUpdateMethod: switchover
+  # 오퍼레이터가 만드는 파드/PVC/Service 에도 계약 라벨을 전파 (M3). Cluster 자체 라벨은 파드에 상속되지 않는다.
+  inheritedMetadata:
+    labels:
+      app.kubernetes.io/part-of: ticketing
+      app.kubernetes.io/component: postgres
   enablePDB: true            # 오퍼레이터가 PDB(primary / replicas)를 관리
   enableSuperuserAccess: false
 

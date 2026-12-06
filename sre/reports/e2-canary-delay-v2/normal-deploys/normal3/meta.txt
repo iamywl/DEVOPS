@@ -1,0 +1,2 @@
+trigger_ms=1796415176364 tag=normal3-20261205T051256
+end_ms=1796415283098 result=HEALTHY duration_s=106

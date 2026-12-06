@@ -1,0 +1,14 @@
+NAME                          READY   STATUS      RESTARTS   AGE     IP            NODE      NOMINATED NODE   READINESS GATES
+k6-20261205t105313-0-556gs    0/1     Completed   0          4m39s   10.40.0.132   prod-w2   <none>           <none>
+k6-20261205t105313-1-xqvps    0/1     Completed   0          4m39s   10.40.1.25    prod-w1   <none>           <none>
+k6-20261205t105313-10-crcsq   0/1     Completed   0          4m39s   10.40.3.208   prod-w3   <none>           <none>
+k6-20261205t105313-11-qs6ns   0/1     Completed   0          4m39s   10.40.0.1     prod-w2   <none>           <none>
+k6-20261205t105313-12-zhw9s   0/1     Completed   0          4m39s   10.40.0.117   prod-w2   <none>           <none>
+k6-20261205t105313-2-kkrct    0/1     Completed   0          4m39s   10.40.3.60    prod-w3   <none>           <none>
+k6-20261205t105313-3-4rkdq    0/1     Completed   0          4m39s   10.40.0.179   prod-w2   <none>           <none>
+k6-20261205t105313-4-wjrgk    0/1     Completed   0          4m39s   10.40.3.196   prod-w3   <none>           <none>
+k6-20261205t105313-5-9ntv7    0/1     Completed   0          4m39s   10.40.1.219   prod-w1   <none>           <none>
+k6-20261205t105313-6-zdj2n    0/1     Completed   0          4m39s   10.40.0.126   prod-w2   <none>           <none>
+k6-20261205t105313-7-fjljw    0/1     Completed   0          4m39s   10.40.1.192   prod-w1   <none>           <none>
+k6-20261205t105313-8-kgg9s    0/1     Completed   0          4m39s   10.40.1.242   prod-w1   <none>           <none>
+k6-20261205t105313-9-82fzj    0/1     Completed   0          4m39s   10.40.3.234   prod-w3   <none>           <none>

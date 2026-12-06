@@ -1,0 +1,693 @@
+NAMESPACE      LAST SEEN   TYPE      REASON              OBJECT                                           MESSAGE
+loadgen        38m         Normal    SuccessfulCreate    job/k6-20261206t133907                           Created pod: k6-20261206t133907-0-c8f62
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-0-c8f62                   Successfully assigned loadgen/k6-20261206t133907-0-c8f62 to prod-w2
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-23-5zz47                  Successfully assigned loadgen/k6-20261206t133907-23-5zz47 to prod-w2
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-12-2kqss                  Successfully assigned loadgen/k6-20261206t133907-12-2kqss to prod-w2
+loadgen        38m         Normal    SuccessfulCreate    job/k6-20261206t133907                           Created pod: k6-20261206t133907-3-pkvcz
+loadgen        38m         Normal    SuccessfulCreate    job/k6-20261206t133907                           Created pod: k6-20261206t133907-5-fjpfm
+loadgen        38m         Normal    SuccessfulCreate    job/k6-20261206t133907                           Created pod: k6-20261206t133907-4-rbqqm
+loadgen        38m         Normal    SuccessfulCreate    job/k6-20261206t133907                           Created pod: k6-20261206t133907-6-5lnv6
+loadgen        38m         Normal    SuccessfulCreate    job/k6-20261206t133907                           Created pod: k6-20261206t133907-2-9l28k
+loadgen        38m         Normal    SuccessfulCreate    job/k6-20261206t133907                           Created pod: k6-20261206t133907-1-j5x77
+loadgen        38m         Normal    SuccessfulCreate    job/k6-20261206t133907                           Created pod: k6-20261206t133907-8-wnd6j
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-9-2wkdw                   Successfully assigned loadgen/k6-20261206t133907-9-2wkdw to prod-w2
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-8-wnd6j                   Successfully assigned loadgen/k6-20261206t133907-8-wnd6j to prod-w2
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-10-4pwfr                  Successfully assigned loadgen/k6-20261206t133907-10-4pwfr to prod-w2
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-7-rnq8t                   Successfully assigned loadgen/k6-20261206t133907-7-rnq8t to prod-w2
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-11-ws6f2                  Successfully assigned loadgen/k6-20261206t133907-11-ws6f2 to prod-w2
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-6-5lnv6                   Successfully assigned loadgen/k6-20261206t133907-6-5lnv6 to prod-w2
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-22-k6bjv                  Successfully assigned loadgen/k6-20261206t133907-22-k6bjv to prod-w2
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-5-fjpfm                   Successfully assigned loadgen/k6-20261206t133907-5-fjpfm to prod-w2
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-13-g5c94                  Successfully assigned loadgen/k6-20261206t133907-13-g5c94 to prod-w2
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-4-rbqqm                   Successfully assigned loadgen/k6-20261206t133907-4-rbqqm to prod-w2
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-14-bjnns                  Successfully assigned loadgen/k6-20261206t133907-14-bjnns to prod-w2
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-3-pkvcz                   Successfully assigned loadgen/k6-20261206t133907-3-pkvcz to prod-w2
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-24-5fs8f                  Successfully assigned loadgen/k6-20261206t133907-24-5fs8f to prod-w2
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-1-j5x77                   Successfully assigned loadgen/k6-20261206t133907-1-j5x77 to prod-w2
+loadgen        38m         Normal    SuccessfulCreate    job/k6-20261206t133907                           Created pod: k6-20261206t133907-14-bjnns
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-21-gbf9g                  Successfully assigned loadgen/k6-20261206t133907-21-gbf9g to prod-w1
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-15-s6gdv                  Successfully assigned loadgen/k6-20261206t133907-15-s6gdv to prod-w2
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-16-lk55r                  Successfully assigned loadgen/k6-20261206t133907-16-lk55r to prod-w2
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-17-lp4sz                  Successfully assigned loadgen/k6-20261206t133907-17-lp4sz to prod-w2
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-20-9kcv5                  Successfully assigned loadgen/k6-20261206t133907-20-9kcv5 to prod-w2
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-18-mdcwg                  Successfully assigned loadgen/k6-20261206t133907-18-mdcwg to prod-w2
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-19-rfktm                  Successfully assigned loadgen/k6-20261206t133907-19-rfktm to prod-w2
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-2-9l28k                   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Scheduled           pod/k6-20261206t133907-2-9l28k                   Successfully assigned loadgen/k6-20261206t133907-2-9l28k to prod-w1
+loadgen        38m         Normal    Started             pod/k6-20261206t133907-2-9l28k                   Container started
+loadgen        38m         Normal    Started             pod/k6-20261206t133907-21-gbf9g                  Container started
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-21-gbf9g                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Created             pod/k6-20261206t133907-21-gbf9g                  Container created
+loadgen        38m         Normal    Created             pod/k6-20261206t133907-2-9l28k                   Container created
+loadgen        38m         Normal    SuccessfulCreate    job/k6-20261206t133907                           (combined from similar events): Created pod: k6-20261206t133907-17-lp4sz
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-1-j5x77                   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-0-c8f62                   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-4-rbqqm                   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-6-5lnv6                   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-7-rnq8t                   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-5-fjpfm                   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-14-bjnns                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-3-pkvcz                   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-16-lk55r                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Started             pod/k6-20261206t133907-0-c8f62                   Container started
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-12-2kqss                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-10-4pwfr                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-9-2wkdw                   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-13-g5c94                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Started             pod/k6-20261206t133907-1-j5x77                   Container started
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-8-wnd6j                   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Created             pod/k6-20261206t133907-1-j5x77                   Container created
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-22-k6bjv                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Started             pod/k6-20261206t133907-6-5lnv6                   Container started
+loadgen        38m         Normal    Created             pod/k6-20261206t133907-6-5lnv6                   Container created
+loadgen        38m         Normal    Created             pod/k6-20261206t133907-0-c8f62                   Container created
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-15-s6gdv                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-17-lp4sz                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-18-mdcwg                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-19-rfktm                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-11-ws6f2                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-24-5fs8f                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-20-9kcv5                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Created             pod/k6-20261206t133907-3-pkvcz                   Container created
+loadgen        38m         Normal    Pulled              pod/k6-20261206t133907-23-5zz47                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        38m         Normal    Started             pod/k6-20261206t133907-3-pkvcz                   Container started
+loadgen        38m         Normal    Created             pod/k6-20261206t133907-4-rbqqm                   Container created
+loadgen        38m         Normal    Started             pod/k6-20261206t133907-4-rbqqm                   Container started
+loadgen        38m         Normal    Created             pod/k6-20261206t133907-16-lk55r                  Container created
+loadgen        38m         Normal    Created             pod/k6-20261206t133907-5-fjpfm                   Container created
+loadgen        38m         Normal    Started             pod/k6-20261206t133907-5-fjpfm                   Container started
+loadgen        38m         Normal    Created             pod/k6-20261206t133907-7-rnq8t                   Container created
+loadgen        38m         Normal    Started             pod/k6-20261206t133907-14-bjnns                  Container started
+loadgen        38m         Normal    Created             pod/k6-20261206t133907-14-bjnns                  Container created
+loadgen        38m         Normal    Started             pod/k6-20261206t133907-7-rnq8t                   Container started
+loadgen        38m         Normal    Created             pod/k6-20261206t133907-8-wnd6j                   Container created
+loadgen        38m         Normal    Started             pod/k6-20261206t133907-8-wnd6j                   Container started
+loadgen        38m         Normal    Created             pod/k6-20261206t133907-9-2wkdw                   Container created
+loadgen        38m         Normal    Started             pod/k6-20261206t133907-9-2wkdw                   Container started
+loadgen        37m         Normal    Created             pod/k6-20261206t133907-12-2kqss                  Container created
+loadgen        37m         Normal    Started             pod/k6-20261206t133907-17-lp4sz                  Container started
+loadgen        37m         Normal    Started             pod/k6-20261206t133907-10-4pwfr                  Container started
+loadgen        37m         Normal    Created             pod/k6-20261206t133907-11-ws6f2                  Container created
+loadgen        37m         Normal    Started             pod/k6-20261206t133907-11-ws6f2                  Container started
+loadgen        37m         Normal    Started             pod/k6-20261206t133907-20-9kcv5                  Container started
+loadgen        37m         Normal    Created             pod/k6-20261206t133907-10-4pwfr                  Container created
+loadgen        37m         Normal    Started             pod/k6-20261206t133907-19-rfktm                  Container started
+loadgen        37m         Normal    Started             pod/k6-20261206t133907-12-2kqss                  Container started
+loadgen        37m         Normal    Created             pod/k6-20261206t133907-19-rfktm                  Container created
+loadgen        37m         Normal    Created             pod/k6-20261206t133907-22-k6bjv                  Container created
+loadgen        37m         Normal    Created             pod/k6-20261206t133907-13-g5c94                  Container created
+loadgen        37m         Normal    Started             pod/k6-20261206t133907-13-g5c94                  Container started
+loadgen        37m         Normal    Started             pod/k6-20261206t133907-18-mdcwg                  Container started
+loadgen        37m         Normal    Created             pod/k6-20261206t133907-18-mdcwg                  Container created
+loadgen        37m         Normal    Started             pod/k6-20261206t133907-22-k6bjv                  Container started
+loadgen        37m         Normal    Created             pod/k6-20261206t133907-20-9kcv5                  Container created
+loadgen        37m         Normal    Created             pod/k6-20261206t133907-17-lp4sz                  Container created
+loadgen        37m         Normal    Created             pod/k6-20261206t133907-23-5zz47                  Container created
+loadgen        37m         Normal    Created             pod/k6-20261206t133907-15-s6gdv                  Container created
+loadgen        37m         Normal    Started             pod/k6-20261206t133907-15-s6gdv                  Container started
+loadgen        37m         Normal    Started             pod/k6-20261206t133907-24-5fs8f                  Container started
+loadgen        37m         Normal    Created             pod/k6-20261206t133907-24-5fs8f                  Container created
+loadgen        37m         Normal    Started             pod/k6-20261206t133907-23-5zz47                  Container started
+loadgen        37m         Normal    Started             pod/k6-20261206t133907-16-lk55r                  Container started
+ticketing      36m         Normal    SuccessfulCreate    replicaset/edge-gateway-6dcbc7d8f7               Created pod: edge-gateway-6dcbc7d8f7-n9b92
+ticketing      36m         Normal    Scheduled           pod/edge-gateway-6dcbc7d8f7-nrg9z                Successfully assigned ticketing/edge-gateway-6dcbc7d8f7-nrg9z to prod-w1
+trivy-system   36m         Normal    Scheduled           pod/scan-vulnerabilityreport-694c5467b-jbcpw     Successfully assigned trivy-system/scan-vulnerabilityreport-694c5467b-jbcpw to prod-w2
+ticketing      36m         Normal    SuccessfulCreate    replicaset/edge-gateway-6dcbc7d8f7               Created pod: edge-gateway-6dcbc7d8f7-nrg9z
+trivy-system   36m         Normal    SuccessfulCreate    job/scan-vulnerabilityreport-694c5467b           Created pod: scan-vulnerabilityreport-694c5467b-jbcpw
+ticketing      36m         Normal    Scheduled           pod/edge-gateway-6dcbc7d8f7-n9b92                Successfully assigned ticketing/edge-gateway-6dcbc7d8f7-n9b92 to prod-w3
+ticketing      36m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-n9b92                Container image "192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1" already present on machine and can be accessed by the pod
+ticketing      36m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-n9b92                Container started
+ticketing      36m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-n9b92                Container created
+ticketing      36m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-nrg9z                Container created
+ticketing      36m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-n9b92                Container image "192.168.67.28:30500/ticketing/edge-gateway:0.2.7" already present on machine and can be accessed by the pod
+ticketing      36m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-nrg9z                Container image "192.168.67.28:30500/ticketing/edge-gateway:0.2.7" already present on machine and can be accessed by the pod
+trivy-system   36m         Normal    Pulled              pod/scan-vulnerabilityreport-694c5467b-jbcpw     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+ticketing      36m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-nrg9z                Container created
+ticketing      36m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-nrg9z                Container created
+ticketing      36m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-nrg9z                Container started
+ticketing      36m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-nrg9z                Container started
+ticketing      36m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-nrg9z                Container started
+trivy-system   36m         Normal    Created             pod/scan-vulnerabilityreport-694c5467b-jbcpw     Container created
+ticketing      36m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-n9b92                Container created
+ticketing      36m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-n9b92                Container started
+ticketing      36m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-n9b92                Container image "nginx/nginx-prometheus-exporter:1.5.3" already present on machine and can be accessed by the pod
+ticketing      36m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-n9b92                Container created
+ticketing      36m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-n9b92                Container started
+trivy-system   36m         Normal    Started             pod/scan-vulnerabilityreport-694c5467b-jbcpw     Container started
+ticketing      36m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-nrg9z                Container image "192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1" already present on machine and can be accessed by the pod
+ticketing      36m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-nrg9z                Container image "nginx/nginx-prometheus-exporter:1.5.3" already present on machine and can be accessed by the pod
+ticketing      35m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-n9b92                Startup probe failed: Get "http://10.40.3.184:9090/actuator/health/liveness": dial tcp 10.40.3.184:9090: connect: connection refused
+ticketing      35m         Normal    ScalingReplicaSet   deployment/edge-gateway                          Scaled up replica set edge-gateway-6dcbc7d8f7 from 6 to 8
+ticketing      35m         Normal    Scheduled           pod/edge-gateway-6dcbc7d8f7-r6trf                Successfully assigned ticketing/edge-gateway-6dcbc7d8f7-r6trf to prod-w3
+trivy-system   35m         Normal    SuccessfulCreate    job/scan-vulnerabilityreport-694c5467b           Created pod: scan-vulnerabilityreport-694c5467b-jghvb
+trivy-system   35m         Normal    Scheduled           pod/scan-vulnerabilityreport-694c5467b-jghvb     Successfully assigned trivy-system/scan-vulnerabilityreport-694c5467b-jghvb to prod-w2
+ticketing      35m         Normal    SuccessfulCreate    replicaset/edge-gateway-6dcbc7d8f7               Created pod: edge-gateway-6dcbc7d8f7-jn6t6
+ticketing      35m         Normal    SuccessfulCreate    replicaset/edge-gateway-6dcbc7d8f7               Created pod: edge-gateway-6dcbc7d8f7-r6trf
+ticketing      35m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-nrg9z                Startup probe failed: Get "http://10.40.1.234:9090/actuator/health/liveness": dial tcp 10.40.1.234:9090: connect: connection refused
+ticketing      35m         Normal    Scheduled           pod/edge-gateway-6dcbc7d8f7-jn6t6                Successfully assigned ticketing/edge-gateway-6dcbc7d8f7-jn6t6 to prod-w1
+ticketing      35m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-r6trf                Container image "192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1" already present on machine and can be accessed by the pod
+ticketing      35m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-r6trf                Container created
+trivy-system   35m         Normal    Created             pod/scan-vulnerabilityreport-694c5467b-jghvb     Container created
+ticketing      35m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-r6trf                Container image "192.168.67.28:30500/ticketing/edge-gateway:0.2.7" already present on machine and can be accessed by the pod
+trivy-system   35m         Normal    Pulled              pod/scan-vulnerabilityreport-694c5467b-jghvb     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+ticketing      35m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-r6trf                Container created
+ticketing      35m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-r6trf                Container started
+ticketing      35m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-r6trf                Container created
+ticketing      35m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-r6trf                Container image "nginx/nginx-prometheus-exporter:1.5.3" already present on machine and can be accessed by the pod
+ticketing      35m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-r6trf                Container started
+ticketing      35m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-jn6t6                Container image "192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1" already present on machine and can be accessed by the pod
+ticketing      35m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-jn6t6                Container started
+trivy-system   35m         Normal    Started             pod/scan-vulnerabilityreport-694c5467b-jghvb     Container started
+ticketing      35m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-jn6t6                Container created
+ticketing      35m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-jn6t6                Container image "192.168.67.28:30500/ticketing/edge-gateway:0.2.7" already present on machine and can be accessed by the pod
+ticketing      35m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-r6trf                Container started
+ticketing      35m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-jn6t6                Container started
+ticketing      35m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-jn6t6                Container started
+ticketing      35m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-jn6t6                Container created
+ticketing      35m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-jn6t6                Container image "nginx/nginx-prometheus-exporter:1.5.3" already present on machine and can be accessed by the pod
+ticketing      35m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-jn6t6                Container created
+ticketing      35m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-r6trf                Startup probe failed: Get "http://10.40.3.123:9090/actuator/health/liveness": dial tcp 10.40.3.123:9090: connect: connection refused
+ticketing      35m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-jn6t6                Startup probe failed: Get "http://10.40.1.22:9090/actuator/health/liveness": dial tcp 10.40.1.22:9090: connect: connection refused
+trivy-system   35m         Normal    SuccessfulCreate    job/scan-vulnerabilityreport-694c5467b           Created pod: scan-vulnerabilityreport-694c5467b-5dzqr
+trivy-system   35m         Normal    Scheduled           pod/scan-vulnerabilityreport-694c5467b-5dzqr     Successfully assigned trivy-system/scan-vulnerabilityreport-694c5467b-5dzqr to prod-w2
+trivy-system   35m         Normal    Pulled              pod/scan-vulnerabilityreport-694c5467b-5dzqr     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   35m         Normal    Created             pod/scan-vulnerabilityreport-694c5467b-5dzqr     Container created
+trivy-system   35m         Normal    Started             pod/scan-vulnerabilityreport-694c5467b-5dzqr     Container started
+ticketing      28m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-jn6t6                Stopping container nginx-exporter
+ticketing      28m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-jn6t6                Stopping container nginx
+ticketing      28m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-jn6t6                Stopping container edge-gateway
+ticketing      28m         Normal    SuccessfulDelete    replicaset/edge-gateway-6dcbc7d8f7               Deleted pod: edge-gateway-6dcbc7d8f7-jn6t6
+trivy-system   28m         Normal    Created             pod/scan-vulnerabilityreport-694c5467b-vxpv9     Container created
+trivy-system   28m         Normal    Started             pod/scan-vulnerabilityreport-694c5467b-vxpv9     Container started
+trivy-system   28m         Normal    Pulled              pod/scan-vulnerabilityreport-694c5467b-vxpv9     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   28m         Normal    SuccessfulCreate    job/scan-vulnerabilityreport-694c5467b           Created pod: scan-vulnerabilityreport-694c5467b-vxpv9
+ticketing      28m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-jn6t6                Readiness probe failed: Get "http://10.40.1.22:9090/actuator/health/readiness": dial tcp 10.40.1.22:9090: connect: connection refused
+trivy-system   28m         Normal    Scheduled           pod/scan-vulnerabilityreport-694c5467b-vxpv9     Successfully assigned trivy-system/scan-vulnerabilityreport-694c5467b-vxpv9 to prod-w2
+ticketing      28m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-jn6t6                Readiness probe failed: Get "http://10.40.1.22:8082/healthz": dial tcp 10.40.1.22:8082: connect: connection refused
+ticketing      27m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-n9b92                Stopping container nginx
+ticketing      27m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-n9b92                Stopping container edge-gateway
+ticketing      27m         Normal    SuccessfulDelete    replicaset/edge-gateway-6dcbc7d8f7               Deleted pod: edge-gateway-6dcbc7d8f7-n9b92
+ticketing      27m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-n9b92                Stopping container nginx-exporter
+trivy-system   27m         Normal    Pulled              pod/scan-vulnerabilityreport-694c5467b-2x6sg     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   27m         Normal    Scheduled           pod/scan-vulnerabilityreport-694c5467b-2x6sg     Successfully assigned trivy-system/scan-vulnerabilityreport-694c5467b-2x6sg to prod-w2
+trivy-system   27m         Normal    SuccessfulCreate    job/scan-vulnerabilityreport-694c5467b           Created pod: scan-vulnerabilityreport-694c5467b-2x6sg
+trivy-system   27m         Normal    Started             pod/scan-vulnerabilityreport-694c5467b-2x6sg     Container started
+trivy-system   27m         Normal    Created             pod/scan-vulnerabilityreport-694c5467b-2x6sg     Container created
+ticketing      27m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-n9b92                Readiness probe failed: Get "http://10.40.3.184:9090/actuator/health/readiness": dial tcp 10.40.3.184:9090: connect: connection refused
+trivy-system   26m         Normal    SuccessfulCreate    job/scan-vulnerabilityreport-694c5467b           Created pod: scan-vulnerabilityreport-694c5467b-4xfrb
+ticketing      26m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-nrg9z                Stopping container edge-gateway
+trivy-system   26m         Normal    Created             pod/scan-vulnerabilityreport-694c5467b-4xfrb     Container created
+trivy-system   26m         Normal    Pulled              pod/scan-vulnerabilityreport-694c5467b-4xfrb     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+ticketing      26m         Normal    SuccessfulDelete    replicaset/edge-gateway-6dcbc7d8f7               Deleted pod: edge-gateway-6dcbc7d8f7-nrg9z
+trivy-system   26m         Normal    Scheduled           pod/scan-vulnerabilityreport-694c5467b-4xfrb     Successfully assigned trivy-system/scan-vulnerabilityreport-694c5467b-4xfrb to prod-w2
+ticketing      26m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-nrg9z                Stopping container nginx
+ticketing      26m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-nrg9z                Stopping container nginx-exporter
+trivy-system   26m         Normal    Started             pod/scan-vulnerabilityreport-694c5467b-4xfrb     Container started
+ticketing      25m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-r6trf                Stopping container nginx-exporter
+ticketing      25m         Normal    SuccessfulDelete    replicaset/edge-gateway-6dcbc7d8f7               Deleted pod: edge-gateway-6dcbc7d8f7-r6trf
+trivy-system   25m         Normal    Scheduled           pod/scan-vulnerabilityreport-694c5467b-2rfb2     Successfully assigned trivy-system/scan-vulnerabilityreport-694c5467b-2rfb2 to prod-w2
+ticketing      25m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-r6trf                Stopping container nginx
+trivy-system   25m         Normal    Pulled              pod/scan-vulnerabilityreport-694c5467b-2rfb2     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   25m         Normal    SuccessfulCreate    job/scan-vulnerabilityreport-694c5467b           Created pod: scan-vulnerabilityreport-694c5467b-2rfb2
+ticketing      25m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-r6trf                Stopping container edge-gateway
+trivy-system   25m         Normal    Started             pod/scan-vulnerabilityreport-694c5467b-2rfb2     Container started
+ticketing      25m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-r6trf                Readiness probe failed: Get "http://10.40.3.123:9113/metrics": dial tcp 10.40.3.123:9113: connect: connection refused
+trivy-system   25m         Normal    Created             pod/scan-vulnerabilityreport-694c5467b-2rfb2     Container created
+loadgen        24m         Normal    SuccessfulCreate    job/k6-20261206t135217                           Created pod: k6-20261206t135217-0-58jt5
+loadgen        24m         Normal    SuccessfulCreate    job/k6-20261206t135217                           Created pod: k6-20261206t135217-1-x4csh
+loadgen        24m         Normal    SuccessfulCreate    job/k6-20261206t135217                           Created pod: k6-20261206t135217-14-9qlx7
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-39-phj26                  Successfully assigned loadgen/k6-20261206t135217-39-phj26 to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-33-m82td                  Successfully assigned loadgen/k6-20261206t135217-33-m82td to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-4-98j7j                   Successfully assigned loadgen/k6-20261206t135217-4-98j7j to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-17-cvqq8                  Successfully assigned loadgen/k6-20261206t135217-17-cvqq8 to prod-w1
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-5-kftww                   Successfully assigned loadgen/k6-20261206t135217-5-kftww to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-32-sfmwt                  Successfully assigned loadgen/k6-20261206t135217-32-sfmwt to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-31-lfrl5                  Successfully assigned loadgen/k6-20261206t135217-31-lfrl5 to prod-w3
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-18-6vrqt                  Successfully assigned loadgen/k6-20261206t135217-18-6vrqt to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-1-x4csh                   Successfully assigned loadgen/k6-20261206t135217-1-x4csh to prod-w1
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-1-x4csh                   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-6-lqpxw                   Successfully assigned loadgen/k6-20261206t135217-6-lqpxw to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-19-zl85m                  Successfully assigned loadgen/k6-20261206t135217-19-zl85m to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-30-995dt                  Successfully assigned loadgen/k6-20261206t135217-30-995dt to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-7-d29wc                   Successfully assigned loadgen/k6-20261206t135217-7-d29wc to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-10-6tkt9                  Successfully assigned loadgen/k6-20261206t135217-10-6tkt9 to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-2-jwwxv                   Successfully assigned loadgen/k6-20261206t135217-2-jwwxv to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-3-zn9m9                   Successfully assigned loadgen/k6-20261206t135217-3-zn9m9 to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-8-b9mpt                   Successfully assigned loadgen/k6-20261206t135217-8-b9mpt to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-9-nbz44                   Successfully assigned loadgen/k6-20261206t135217-9-nbz44 to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-20-nz865                  Successfully assigned loadgen/k6-20261206t135217-20-nz865 to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-29-5drz5                  Successfully assigned loadgen/k6-20261206t135217-29-5drz5 to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-11-6tx4t                  Successfully assigned loadgen/k6-20261206t135217-11-6tx4t to prod-w2
+loadgen        24m         Normal    SuccessfulCreate    job/k6-20261206t135217                           Created pod: k6-20261206t135217-2-jwwxv
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-21-gxhsb                  Successfully assigned loadgen/k6-20261206t135217-21-gxhsb to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-12-srz6p                  Successfully assigned loadgen/k6-20261206t135217-12-srz6p to prod-w2
+loadgen        24m         Normal    SuccessfulCreate    job/k6-20261206t135217                           Created pod: k6-20261206t135217-5-kftww
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-13-qmts7                  Successfully assigned loadgen/k6-20261206t135217-13-qmts7 to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-22-df25p                  Successfully assigned loadgen/k6-20261206t135217-22-df25p to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-28-9j7lw                  Successfully assigned loadgen/k6-20261206t135217-28-9j7lw to prod-w2
+loadgen        24m         Normal    SuccessfulCreate    job/k6-20261206t135217                           Created pod: k6-20261206t135217-6-lqpxw
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-14-9qlx7                  Successfully assigned loadgen/k6-20261206t135217-14-9qlx7 to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-23-k4xcm                  Successfully assigned loadgen/k6-20261206t135217-23-k4xcm to prod-w2
+loadgen        24m         Normal    SuccessfulCreate    job/k6-20261206t135217                           Created pod: k6-20261206t135217-3-zn9m9
+loadgen        24m         Normal    SuccessfulCreate    job/k6-20261206t135217                           Created pod: k6-20261206t135217-4-98j7j
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-15-kdkfs                  Successfully assigned loadgen/k6-20261206t135217-15-kdkfs to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-24-ggfsp                  Successfully assigned loadgen/k6-20261206t135217-24-ggfsp to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-27-p44vg                  Successfully assigned loadgen/k6-20261206t135217-27-p44vg to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-0-58jt5                   Successfully assigned loadgen/k6-20261206t135217-0-58jt5 to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-16-wwhr4                  Successfully assigned loadgen/k6-20261206t135217-16-wwhr4 to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-25-zwbpr                  Successfully assigned loadgen/k6-20261206t135217-25-zwbpr to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-26-54qdq                  Successfully assigned loadgen/k6-20261206t135217-26-54qdq to prod-w1
+loadgen        24m         Normal    SuccessfulCreate    job/k6-20261206t135217                           Created pod: k6-20261206t135217-9-nbz44
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-17-cvqq8                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-31-lfrl5                  Container started
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-26-54qdq                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-35-k25t8                  Successfully assigned loadgen/k6-20261206t135217-35-k25t8 to prod-w1
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-31-lfrl5                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-1-x4csh                   Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-1-x4csh                   Container created
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-36-cf7qk                  Successfully assigned loadgen/k6-20261206t135217-36-cf7qk to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-37-k2fnh                  Successfully assigned loadgen/k6-20261206t135217-37-k2fnh to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-34-v5vrx                  Successfully assigned loadgen/k6-20261206t135217-34-v5vrx to prod-w2
+loadgen        24m         Normal    Scheduled           pod/k6-20261206t135217-38-r5nvc                  Successfully assigned loadgen/k6-20261206t135217-38-r5nvc to prod-w2
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-31-lfrl5                  Container created
+loadgen        24m         Normal    SuccessfulCreate    job/k6-20261206t135217                           (combined from similar events): Created pod: k6-20261206t135217-22-df25p
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-35-k25t8                  Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-17-cvqq8                  Container created
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-35-k25t8                  Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-26-54qdq                  Container started
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-17-cvqq8                  Container started
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-35-k25t8                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-26-54qdq                  Container created
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-0-58jt5                   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-2-jwwxv                   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-4-98j7j                   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-6-lqpxw                   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-5-kftww                   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-14-9qlx7                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-3-zn9m9                   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-0-58jt5                   Container created
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-16-wwhr4                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-2-jwwxv                   Container started
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-10-6tkt9                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-9-nbz44                   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-0-58jt5                   Container started
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-8-b9mpt                   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-2-jwwxv                   Container created
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-11-6tx4t                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-12-srz6p                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-22-df25p                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-13-qmts7                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-23-k4xcm                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-7-d29wc                   Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-24-ggfsp                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-19-zl85m                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-38-r5nvc                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-32-sfmwt                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-18-6vrqt                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-36-cf7qk                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-20-nz865                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-21-gxhsb                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-34-v5vrx                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-37-k2fnh                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-15-kdkfs                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-25-zwbpr                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-27-p44vg                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-28-9j7lw                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-29-5drz5                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-6-lqpxw                   Container started
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-33-m82td                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-39-phj26                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-6-lqpxw                   Container created
+loadgen        24m         Normal    Pulled              pod/k6-20261206t135217-30-995dt                  Container image "192.168.67.28:30500/loadgen/k6:1.5.0" already present on machine and can be accessed by the pod
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-5-kftww                   Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-5-kftww                   Container created
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-4-98j7j                   Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-4-98j7j                   Container started
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-23-k4xcm                  Container started
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-14-9qlx7                  Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-19-zl85m                  Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-19-zl85m                  Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-10-6tkt9                  Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-10-6tkt9                  Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-11-6tx4t                  Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-11-6tx4t                  Container started
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-3-zn9m9                   Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-3-zn9m9                   Container created
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-7-d29wc                   Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-7-d29wc                   Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-12-srz6p                  Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-12-srz6p                  Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-8-b9mpt                   Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-8-b9mpt                   Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-13-qmts7                  Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-13-qmts7                  Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-9-nbz44                   Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-9-nbz44                   Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-23-k4xcm                  Container created
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-14-9qlx7                  Container created
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-33-m82td                  Container created
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-37-k2fnh                  Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-27-p44vg                  Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-27-p44vg                  Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-33-m82td                  Container started
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-25-zwbpr                  Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-25-zwbpr                  Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-37-k2fnh                  Container started
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-36-cf7qk                  Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-21-gxhsb                  Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-29-5drz5                  Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-29-5drz5                  Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-21-gxhsb                  Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-22-df25p                  Container created
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-16-wwhr4                  Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-16-wwhr4                  Container started
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-30-995dt                  Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-38-r5nvc                  Container created
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-34-v5vrx                  Container created
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-18-6vrqt                  Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-18-6vrqt                  Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-32-sfmwt                  Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-32-sfmwt                  Container started
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-24-ggfsp                  Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-36-cf7qk                  Container created
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-30-995dt                  Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-28-9j7lw                  Container started
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-39-phj26                  Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-20-nz865                  Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-22-df25p                  Container started
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-15-kdkfs                  Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-28-9j7lw                  Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-34-v5vrx                  Container started
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-20-nz865                  Container started
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-39-phj26                  Container created
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-24-ggfsp                  Container created
+loadgen        24m         Normal    Created             pod/k6-20261206t135217-15-kdkfs                  Container created
+loadgen        24m         Normal    Started             pod/k6-20261206t135217-38-r5nvc                  Container started
+ticketing      23m         Normal    SuccessfulCreate    replicaset/queue-service-7c55668c96              Created pod: queue-service-7c55668c96-8vr7z
+ticketing      23m         Normal    Pulled              pod/queue-service-7c55668c96-8vr7z               Container image "192.168.67.28:30500/ticketing/queue-service:0.2.7" already present on machine and can be accessed by the pod
+trivy-system   23m         Normal    Scheduled           pod/scan-vulnerabilityreport-d98c8477-btwzl      Successfully assigned trivy-system/scan-vulnerabilityreport-d98c8477-btwzl to prod-w2
+trivy-system   23m         Normal    SuccessfulCreate    job/scan-vulnerabilityreport-d98c8477            Created pod: scan-vulnerabilityreport-d98c8477-btwzl
+ticketing      23m         Normal    ScalingReplicaSet   deployment/queue-service                         Scaled up replica set queue-service-7c55668c96 from 3 to 4
+ticketing      23m         Normal    SuccessfulRescale   horizontalpodautoscaler/queue-service            New size: 4; reason: cpu resource utilization (percentage of request) above target
+ticketing      23m         Normal    Scheduled           pod/queue-service-7c55668c96-8vr7z               Successfully assigned ticketing/queue-service-7c55668c96-8vr7z to prod-w1
+trivy-system   23m         Normal    Created             pod/scan-vulnerabilityreport-d98c8477-btwzl      Container created
+trivy-system   23m         Normal    Pulled              pod/scan-vulnerabilityreport-d98c8477-btwzl      Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+ticketing      23m         Normal    Created             pod/queue-service-7c55668c96-8vr7z               Container created
+trivy-system   23m         Normal    Started             pod/scan-vulnerabilityreport-d98c8477-btwzl      Container started
+ticketing      23m         Normal    Started             pod/queue-service-7c55668c96-8vr7z               Container started
+ticketing      23m         Warning   Unhealthy           pod/queue-service-7c55668c96-8vr7z               Startup probe failed: Get "http://10.40.1.46:8081/actuator/health/liveness": dial tcp 10.40.1.46:8081: connect: connection refused
+trivy-system   23m         Normal    SuccessfulCreate    job/scan-vulnerabilityreport-d98c8477            Created pod: scan-vulnerabilityreport-d98c8477-t9g99
+trivy-system   23m         Normal    Scheduled           pod/scan-vulnerabilityreport-d98c8477-t9g99      Successfully assigned trivy-system/scan-vulnerabilityreport-d98c8477-t9g99 to prod-w2
+trivy-system   23m         Normal    Pulled              pod/scan-vulnerabilityreport-d98c8477-t9g99      Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   23m         Normal    Started             pod/scan-vulnerabilityreport-d98c8477-t9g99      Container started
+trivy-system   23m         Normal    Created             pod/scan-vulnerabilityreport-d98c8477-t9g99      Container created
+ticketing      21m         Normal    SuccessfulCreate    replicaset/edge-gateway-6dcbc7d8f7               Created pod: edge-gateway-6dcbc7d8f7-xmht2
+ticketing      21m         Normal    Scheduled           pod/edge-gateway-6dcbc7d8f7-xmht2                Successfully assigned ticketing/edge-gateway-6dcbc7d8f7-xmht2 to prod-w3
+ticketing      21m         Normal    SuccessfulCreate    replicaset/edge-gateway-6dcbc7d8f7               Created pod: edge-gateway-6dcbc7d8f7-fpmtb
+ticketing      21m         Normal    Scheduled           pod/edge-gateway-6dcbc7d8f7-fpmtb                Successfully assigned ticketing/edge-gateway-6dcbc7d8f7-fpmtb to prod-w1
+ticketing      21m         Normal    SuccessfulRescale   horizontalpodautoscaler/edge-gateway             New size: 6; reason: cpu resource utilization (percentage of request) above target
+ticketing      21m         Normal    ScalingReplicaSet   deployment/edge-gateway                          Scaled up replica set edge-gateway-6dcbc7d8f7 from 4 to 6
+ticketing      21m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-xmht2                Container image "192.168.67.28:30500/ticketing/edge-gateway:0.2.7" already present on machine and can be accessed by the pod
+trivy-system   21m         Normal    Scheduled           pod/scan-vulnerabilityreport-694c5467b-sfckz     Successfully assigned trivy-system/scan-vulnerabilityreport-694c5467b-sfckz to prod-w2
+trivy-system   21m         Normal    SuccessfulCreate    job/scan-vulnerabilityreport-694c5467b           Created pod: scan-vulnerabilityreport-694c5467b-sfckz
+ticketing      20m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-fpmtb                Container started
+ticketing      20m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-xmht2                Container created
+ticketing      20m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-xmht2                Container image "nginx/nginx-prometheus-exporter:1.5.3" already present on machine and can be accessed by the pod
+ticketing      20m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-xmht2                Container started
+ticketing      20m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-xmht2                Container image "192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1" already present on machine and can be accessed by the pod
+ticketing      20m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-fpmtb                Container image "192.168.67.28:30500/ticketing/edge-gateway:0.2.7" already present on machine and can be accessed by the pod
+ticketing      20m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-fpmtb                Container created
+ticketing      20m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-fpmtb                Container started
+ticketing      20m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-xmht2                Container created
+ticketing      20m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-fpmtb                Container image "192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1" already present on machine and can be accessed by the pod
+ticketing      20m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-xmht2                Container started
+trivy-system   20m         Normal    Started             pod/scan-vulnerabilityreport-694c5467b-sfckz     Container started
+ticketing      20m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-fpmtb                Container created
+trivy-system   20m         Normal    Created             pod/scan-vulnerabilityreport-694c5467b-sfckz     Container created
+trivy-system   20m         Normal    Pulled              pod/scan-vulnerabilityreport-694c5467b-sfckz     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+ticketing      20m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-fpmtb                Container image "nginx/nginx-prometheus-exporter:1.5.3" already present on machine and can be accessed by the pod
+ticketing      20m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-xmht2                Container created
+ticketing      20m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-xmht2                Container started
+ticketing      20m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-fpmtb                Container started
+ticketing      20m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-fpmtb                Container created
+ticketing      20m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-xmht2                Startup probe failed: Get "http://10.40.3.193:9090/actuator/health/liveness": dial tcp 10.40.3.193:9090: connect: connection refused
+ticketing      20m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-fpmtb                Startup probe failed: Get "http://10.40.1.253:9090/actuator/health/liveness": dial tcp 10.40.1.253:9090: connect: connection refused
+trivy-system   20m         Normal    Scheduled           pod/scan-vulnerabilityreport-694c5467b-842cg     Successfully assigned trivy-system/scan-vulnerabilityreport-694c5467b-842cg to prod-w2
+trivy-system   20m         Normal    SuccessfulCreate    job/scan-vulnerabilityreport-694c5467b           Created pod: scan-vulnerabilityreport-694c5467b-842cg
+trivy-system   20m         Normal    Pulled              pod/scan-vulnerabilityreport-694c5467b-842cg     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   20m         Normal    Created             pod/scan-vulnerabilityreport-694c5467b-842cg     Container created
+trivy-system   20m         Normal    Started             pod/scan-vulnerabilityreport-694c5467b-842cg     Container started
+ticketing      20m         Normal    Scheduled           pod/edge-gateway-6dcbc7d8f7-q7hvc                Successfully assigned ticketing/edge-gateway-6dcbc7d8f7-q7hvc to prod-w3
+ticketing      20m         Normal    SuccessfulRescale   horizontalpodautoscaler/edge-gateway             New size: 7; reason: cpu resource utilization (percentage of request) above target
+ticketing      20m         Normal    SuccessfulCreate    replicaset/edge-gateway-6dcbc7d8f7               Created pod: edge-gateway-6dcbc7d8f7-q7hvc
+ticketing      20m         Normal    ScalingReplicaSet   deployment/edge-gateway                          Scaled up replica set edge-gateway-6dcbc7d8f7 from 6 to 7
+ticketing      20m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-q7hvc                Container created
+ticketing      20m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-q7hvc                Container image "192.168.67.28:30500/ticketing/edge-gateway:0.2.7" already present on machine and can be accessed by the pod
+trivy-system   20m         Normal    Scheduled           pod/scan-vulnerabilityreport-694c5467b-7j4mb     Successfully assigned trivy-system/scan-vulnerabilityreport-694c5467b-7j4mb to prod-w2
+trivy-system   20m         Normal    SuccessfulCreate    job/scan-vulnerabilityreport-694c5467b           Created pod: scan-vulnerabilityreport-694c5467b-7j4mb
+trivy-system   20m         Normal    Created             pod/scan-vulnerabilityreport-694c5467b-7j4mb     Container created
+ticketing      20m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-q7hvc                Container image "nginx/nginx-prometheus-exporter:1.5.3" already present on machine and can be accessed by the pod
+ticketing      20m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-q7hvc                Container started
+ticketing      20m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-q7hvc                Container created
+ticketing      20m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-q7hvc                Container image "192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1" already present on machine and can be accessed by the pod
+ticketing      20m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-q7hvc                Container started
+trivy-system   20m         Normal    Pulled              pod/scan-vulnerabilityreport-694c5467b-7j4mb     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+ticketing      20m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-q7hvc                Container started
+ticketing      20m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-q7hvc                Container created
+trivy-system   20m         Normal    Started             pod/scan-vulnerabilityreport-694c5467b-7j4mb     Container started
+ticketing      20m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-q7hvc                Startup probe failed: Get "http://10.40.3.243:9090/actuator/health/liveness": dial tcp 10.40.3.243:9090: connect: connection refused
+ticketing      19m         Normal    SuccessfulRescale   horizontalpodautoscaler/edge-gateway             New size: 8; reason: cpu resource utilization (percentage of request) above target
+ticketing      19m         Normal    SuccessfulCreate    replicaset/edge-gateway-6dcbc7d8f7               Created pod: edge-gateway-6dcbc7d8f7-zbdpp
+ticketing      19m         Normal    ScalingReplicaSet   deployment/edge-gateway                          Scaled up replica set edge-gateway-6dcbc7d8f7 from 7 to 8
+ticketing      19m         Normal    Scheduled           pod/edge-gateway-6dcbc7d8f7-zbdpp                Successfully assigned ticketing/edge-gateway-6dcbc7d8f7-zbdpp to prod-w1
+trivy-system   19m         Normal    Scheduled           pod/scan-vulnerabilityreport-694c5467b-df7kl     Successfully assigned trivy-system/scan-vulnerabilityreport-694c5467b-df7kl to prod-w2
+trivy-system   19m         Normal    SuccessfulCreate    job/scan-vulnerabilityreport-694c5467b           Created pod: scan-vulnerabilityreport-694c5467b-df7kl
+ticketing      18m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-zbdpp                Container image "192.168.67.28:30500/ticketing/edge-gateway:0.2.7" already present on machine and can be accessed by the pod
+trivy-system   18m         Normal    Created             pod/scan-vulnerabilityreport-694c5467b-df7kl     Container created
+trivy-system   18m         Normal    Started             pod/scan-vulnerabilityreport-694c5467b-df7kl     Container started
+ticketing      18m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-zbdpp                Container started
+ticketing      18m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-zbdpp                Container created
+trivy-system   18m         Normal    Pulled              pod/scan-vulnerabilityreport-694c5467b-df7kl     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+ticketing      18m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-zbdpp                Container image "nginx/nginx-prometheus-exporter:1.5.3" already present on machine and can be accessed by the pod
+ticketing      18m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-zbdpp                Container image "192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1" already present on machine and can be accessed by the pod
+ticketing      18m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-zbdpp                Container started
+ticketing      18m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-zbdpp                Container created
+ticketing      18m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-zbdpp                Container created
+ticketing      18m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-zbdpp                Container started
+ticketing      18m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-zbdpp                Startup probe failed: Get "http://10.40.1.134:9090/actuator/health/liveness": dial tcp 10.40.1.134:9090: connect: connection refused
+trivy-system   18m         Normal    SuccessfulCreate    job/scan-vulnerabilityreport-694c5467b           Created pod: scan-vulnerabilityreport-694c5467b-44dd5
+trivy-system   18m         Normal    Scheduled           pod/scan-vulnerabilityreport-694c5467b-44dd5     Successfully assigned trivy-system/scan-vulnerabilityreport-694c5467b-44dd5 to prod-w2
+trivy-system   18m         Normal    Pulled              pod/scan-vulnerabilityreport-694c5467b-44dd5     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   18m         Normal    Created             pod/scan-vulnerabilityreport-694c5467b-44dd5     Container created
+trivy-system   18m         Normal    Started             pod/scan-vulnerabilityreport-694c5467b-44dd5     Container started
+ticketing      18m         Normal    ScalingReplicaSet   deployment/queue-service                         Scaled down replica set queue-service-7c55668c96 from 4 to 3
+ticketing      18m         Normal    Killing             pod/queue-service-7c55668c96-8vr7z               Stopping container queue-service
+ticketing      18m         Normal    SuccessfulDelete    replicaset/queue-service-7c55668c96              Deleted pod: queue-service-7c55668c96-8vr7z
+ticketing      18m         Normal    SuccessfulRescale   horizontalpodautoscaler/queue-service            New size: 3; reason: All metrics below target
+trivy-system   18m         Normal    SuccessfulCreate    job/scan-vulnerabilityreport-d98c8477            Created pod: scan-vulnerabilityreport-d98c8477-swgs9
+trivy-system   18m         Normal    Scheduled           pod/scan-vulnerabilityreport-d98c8477-swgs9      Successfully assigned trivy-system/scan-vulnerabilityreport-d98c8477-swgs9 to prod-w2
+trivy-system   18m         Normal    Pulled              pod/scan-vulnerabilityreport-d98c8477-swgs9      Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   18m         Normal    Started             pod/scan-vulnerabilityreport-d98c8477-swgs9      Container started
+trivy-system   18m         Normal    Created             pod/scan-vulnerabilityreport-d98c8477-swgs9      Container created
+monitoring     13m         Warning   Unhealthy           pod/alloy-logs-nqd9k                             Readiness probe failed: Get "http://10.40.0.20:12345/-/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+monitoring     11m         Warning   Unhealthy           pod/alloy-metrics-774d748bd6-75q7s               Readiness probe failed: Get "http://10.40.0.72:12345/-/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+loadgen        8m31s       Normal    Completed           job/k6-20261206t135217                           Job completed
+ticketing      8m28s       Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-fpmtb                Readiness probe failed: Get "http://10.40.1.253:9113/metrics": dial tcp 10.40.1.253:9113: connect: connection refused
+ticketing      8m28s       Normal    Killing             pod/edge-gateway-6dcbc7d8f7-fpmtb                Stopping container nginx
+ticketing      8m28s       Normal    Killing             pod/edge-gateway-6dcbc7d8f7-fpmtb                Stopping container nginx-exporter
+ticketing      8m28s       Normal    SuccessfulRescale   horizontalpodautoscaler/edge-gateway             New size: 7; reason: All metrics below target
+ticketing      8m28s       Normal    ScalingReplicaSet   deployment/edge-gateway                          Scaled down replica set edge-gateway-6dcbc7d8f7 from 8 to 7
+trivy-system   8m28s       Normal    SuccessfulCreate    job/scan-vulnerabilityreport-694c5467b           Created pod: scan-vulnerabilityreport-694c5467b-lzjb2
+trivy-system   8m28s       Normal    Scheduled           pod/scan-vulnerabilityreport-694c5467b-lzjb2     Successfully assigned trivy-system/scan-vulnerabilityreport-694c5467b-lzjb2 to prod-w2
+ticketing      8m28s       Normal    Killing             pod/edge-gateway-6dcbc7d8f7-fpmtb                Stopping container edge-gateway
+ticketing      8m28s       Normal    SuccessfulDelete    replicaset/edge-gateway-6dcbc7d8f7               Deleted pod: edge-gateway-6dcbc7d8f7-fpmtb
+trivy-system   8m27s       Normal    Pulled              pod/scan-vulnerabilityreport-694c5467b-lzjb2     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   8m27s       Normal    Created             pod/scan-vulnerabilityreport-694c5467b-lzjb2     Container created
+trivy-system   8m27s       Normal    Started             pod/scan-vulnerabilityreport-694c5467b-lzjb2     Container started
+ticketing      8m26s       Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-fpmtb                Readiness probe failed: Get "http://10.40.1.253:8082/healthz": dial tcp 10.40.1.253:8082: connect: connection refused
+monitoring     8m4s        Normal    Created             pod/alloy-metrics-774d748bd6-75q7s               Container created
+monitoring     8m4s        Normal    Pulled              pod/alloy-metrics-774d748bd6-75q7s               Container image "docker.io/grafana/alloy:v1.22.0" already present on machine and can be accessed by the pod
+monitoring     8m4s        Normal    Started             pod/alloy-metrics-774d748bd6-75q7s               Container started
+ticketing      7m28s       Normal    Killing             pod/edge-gateway-6dcbc7d8f7-q7hvc                Stopping container nginx-exporter
+ticketing      7m28s       Normal    SuccessfulRescale   horizontalpodautoscaler/edge-gateway             New size: 6; reason: All metrics below target
+ticketing      7m28s       Normal    SuccessfulDelete    replicaset/edge-gateway-6dcbc7d8f7               Deleted pod: edge-gateway-6dcbc7d8f7-q7hvc
+ticketing      7m28s       Normal    ScalingReplicaSet   deployment/edge-gateway                          Scaled down replica set edge-gateway-6dcbc7d8f7 from 7 to 6
+ticketing      7m28s       Normal    Killing             pod/edge-gateway-6dcbc7d8f7-q7hvc                Stopping container nginx
+trivy-system   7m28s       Normal    Scheduled           pod/scan-vulnerabilityreport-694c5467b-fggzv     Successfully assigned trivy-system/scan-vulnerabilityreport-694c5467b-fggzv to prod-w2
+ticketing      7m28s       Normal    Killing             pod/edge-gateway-6dcbc7d8f7-q7hvc                Stopping container edge-gateway
+trivy-system   7m28s       Normal    SuccessfulCreate    job/scan-vulnerabilityreport-694c5467b           Created pod: scan-vulnerabilityreport-694c5467b-fggzv
+trivy-system   7m27s       Normal    Created             pod/scan-vulnerabilityreport-694c5467b-fggzv     Container created
+trivy-system   7m27s       Normal    Pulled              pod/scan-vulnerabilityreport-694c5467b-fggzv     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   7m27s       Normal    Started             pod/scan-vulnerabilityreport-694c5467b-fggzv     Container started
+ticketing      7m26s       Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-q7hvc                Readiness probe failed: Get "http://10.40.3.243:9113/metrics": dial tcp 10.40.3.243:9113: connect: connection refused
+ticketing      7m26s       Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-q7hvc                Readiness probe failed: Get "http://10.40.3.243:8082/healthz": dial tcp 10.40.3.243:8082: connect: connection refused
+data           6m48s       Normal    Killing             pod/pg-main-1                                    Stopping container postgres
+data           6m48s       Normal    Killing             pod/pg-main-1                                    Stopping container plugin-barman-cloud
+chaos-mesh     6m48s       Normal    Updated             podchaos/cnpg-primary-kill                       Successfully update desiredPhase of resource
+chaos-mesh     6m48s       Normal    Updated             podchaos/cnpg-primary-kill                       Successfully update finalizer of resource
+chaos-mesh     6m48s       Normal    FinalizerInited     podchaos/cnpg-primary-kill                       Finalizer has been inited
+chaos-mesh     6m47s       Normal    Updated             podchaos/cnpg-primary-kill                       Successfully update records of resource
+chaos-mesh     6m47s       Normal    Applied             podchaos/cnpg-primary-kill                       Successfully apply chaos for data/pg-main-1
+monitoring     6m42s       Warning   Unhealthy           pod/alloy-logs-9ht4c                             Readiness probe failed: Get "http://10.40.1.230:12345/-/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+trivy-system   6m28s       Normal    Scheduled           pod/scan-vulnerabilityreport-694c5467b-4qtd9     Successfully assigned trivy-system/scan-vulnerabilityreport-694c5467b-4qtd9 to prod-w2
+ticketing      6m28s       Normal    ScalingReplicaSet   deployment/edge-gateway                          Scaled down replica set edge-gateway-6dcbc7d8f7 from 6 to 5
+ticketing      6m28s       Normal    SuccessfulRescale   horizontalpodautoscaler/edge-gateway             New size: 5; reason: All metrics below target
+trivy-system   6m28s       Normal    SuccessfulCreate    job/scan-vulnerabilityreport-694c5467b           Created pod: scan-vulnerabilityreport-694c5467b-4qtd9
+ticketing      6m28s       Normal    Killing             pod/edge-gateway-6dcbc7d8f7-zbdpp                Stopping container edge-gateway
+ticketing      6m28s       Normal    Killing             pod/edge-gateway-6dcbc7d8f7-zbdpp                Stopping container nginx-exporter
+ticketing      6m28s       Normal    Killing             pod/edge-gateway-6dcbc7d8f7-zbdpp                Stopping container nginx
+ticketing      6m28s       Normal    SuccessfulDelete    replicaset/edge-gateway-6dcbc7d8f7               Deleted pod: edge-gateway-6dcbc7d8f7-zbdpp
+trivy-system   6m27s       Normal    Pulled              pod/scan-vulnerabilityreport-694c5467b-4qtd9     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   6m27s       Normal    Created             pod/scan-vulnerabilityreport-694c5467b-4qtd9     Container created
+trivy-system   6m27s       Normal    Started             pod/scan-vulnerabilityreport-694c5467b-4qtd9     Container started
+ticketing      6m26s       Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-zbdpp                Readiness probe failed: Get "http://10.40.1.134:9113/metrics": dial tcp 10.40.1.134:9113: connect: connection refused
+data           6m22s       Normal    Scheduled           pod/pg-main-1                                    Successfully assigned data/pg-main-1 to prod-w1
+data           6m21s       Normal    Pulled              pod/pg-main-1                                    Container image "ghcr.io/cloudnative-pg/plugin-barman-cloud-sidecar:v0.16.0" already present on machine and can be accessed by the pod
+data           6m21s       Normal    Created             pod/pg-main-1                                    Container created
+data           6m21s       Normal    Started             pod/pg-main-1                                    Container started
+data           6m21s       Normal    Started             pod/pg-main-1                                    Container started
+data           6m21s       Normal    Created             pod/pg-main-1                                    Container created
+data           6m21s       Normal    Pulled              pod/pg-main-1                                    Container image "ghcr.io/cloudnative-pg/cloudnative-pg:1.30.2" already present on machine and can be accessed by the pod
+data           6m19s       Normal    Pulled              pod/pg-main-1                                    Container image "ghcr.io/cloudnative-pg/postgresql:17.11" already present on machine and can be accessed by the pod
+data           6m19s       Normal    Started             pod/pg-main-1                                    Container started
+data           6m19s       Normal    Created             pod/pg-main-1                                    Container created
+trivy-system   6m13s       Normal    Scheduled           pod/scan-vulnerabilityreport-6757779f4f-pckh8    Successfully assigned trivy-system/scan-vulnerabilityreport-6757779f4f-pckh8 to prod-w2
+trivy-system   6m13s       Normal    Pulled              pod/scan-vulnerabilityreport-6757779f4f-pckh8    Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   6m13s       Normal    SuccessfulCreate    job/scan-vulnerabilityreport-6757779f4f          Created pod: scan-vulnerabilityreport-6757779f4f-pckh8
+trivy-system   6m12s       Normal    Created             pod/scan-vulnerabilityreport-6757779f4f-pckh8    Container created
+trivy-system   6m12s       Normal    Started             pod/scan-vulnerabilityreport-6757779f4f-pckh8    Container started
+trivy-system   5m50s       Normal    SuccessfulCreate    job/scan-vulnerabilityreport-c99988866           Created pod: scan-vulnerabilityreport-c99988866-wt54r
+trivy-system   5m50s       Normal    Scheduled           pod/scan-vulnerabilityreport-c99988866-wt54r     Successfully assigned trivy-system/scan-vulnerabilityreport-c99988866-wt54r to prod-w2
+trivy-system   5m49s       Normal    Started             pod/scan-vulnerabilityreport-c99988866-wt54r     Container started
+trivy-system   5m49s       Normal    Pulled              pod/scan-vulnerabilityreport-c99988866-wt54r     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   5m49s       Normal    Created             pod/scan-vulnerabilityreport-c99988866-wt54r     Container created
+chaos-mesh     5m40s       Normal    Updated             podchaos/cnpg-primary-kill                       Successfully update desiredPhase of resource
+chaos-mesh     5m40s       Normal    Updated             podchaos/cnpg-primary-kill                       Successfully update records of resource
+chaos-mesh     5m40s       Normal    Recovered           podchaos/cnpg-primary-kill                       Successfully recover chaos for data/pg-main-1
+chaos-mesh     5m40s       Normal    FinalizerInited     podchaos/cnpg-primary-kill                       Finalizer has been removed
+chaos-mesh     5m40s       Normal    Updated             podchaos/cnpg-primary-kill                       Successfully update finalizer of resource
+chaos-mesh     5m40s       Normal    Deleted             podchaos/cnpg-primary-kill                       Experiment has been deleted
+monitoring     5m39s       Warning   Unhealthy           pod/alloy-logs-r8fst                             Readiness probe failed: Get "http://10.40.3.4:12345/-/ready": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+ticketing      5m28s       Normal    SuccessfulRescale   horizontalpodautoscaler/edge-gateway             New size: 4; reason: All metrics below target
+ticketing      5m28s       Normal    ScalingReplicaSet   deployment/edge-gateway                          Scaled down replica set edge-gateway-6dcbc7d8f7 from 5 to 4
+ticketing      5m28s       Normal    SuccessfulDelete    replicaset/edge-gateway-6dcbc7d8f7               Deleted pod: edge-gateway-6dcbc7d8f7-xmht2
+ticketing      5m28s       Normal    Killing             pod/edge-gateway-6dcbc7d8f7-xmht2                Stopping container nginx
+ticketing      5m28s       Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-xmht2                Readiness probe failed: Get "http://10.40.3.193:9113/metrics": dial tcp 10.40.3.193:9113: connect: connection refused
+ticketing      5m28s       Normal    Killing             pod/edge-gateway-6dcbc7d8f7-xmht2                Stopping container edge-gateway
+ticketing      5m28s       Normal    Killing             pod/edge-gateway-6dcbc7d8f7-xmht2                Stopping container nginx-exporter
+trivy-system   5m27s       Normal    Pulled              pod/scan-vulnerabilityreport-694c5467b-2zkqw     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   5m27s       Normal    Started             pod/scan-vulnerabilityreport-694c5467b-2zkqw     Container started
+trivy-system   5m27s       Normal    Created             pod/scan-vulnerabilityreport-694c5467b-2zkqw     Container created
+trivy-system   5m27s       Normal    Scheduled           pod/scan-vulnerabilityreport-694c5467b-2zkqw     Successfully assigned trivy-system/scan-vulnerabilityreport-694c5467b-2zkqw to prod-w2
+trivy-system   5m27s       Normal    SuccessfulCreate    job/scan-vulnerabilityreport-694c5467b           Created pod: scan-vulnerabilityreport-694c5467b-2zkqw
+ticketing      5m26s       Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-xmht2                Readiness probe failed: Get "http://10.40.3.193:8082/healthz": dial tcp 10.40.3.193:8082: connect: connection refused
+trivy-system   5m13s       Normal    SuccessfulCreate    job/scan-vulnerabilityreport-65f68fb8bd          Created pod: scan-vulnerabilityreport-65f68fb8bd-ldb48
+trivy-system   5m13s       Normal    Scheduled           pod/scan-vulnerabilityreport-65f68fb8bd-ldb48    Successfully assigned trivy-system/scan-vulnerabilityreport-65f68fb8bd-ldb48 to prod-w2
+trivy-system   5m13s       Normal    Pulled              pod/scan-vulnerabilityreport-65f68fb8bd-ldb48    Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   5m12s       Normal    Started             pod/scan-vulnerabilityreport-65f68fb8bd-ldb48    Container started
+trivy-system   5m12s       Normal    Created             pod/scan-vulnerabilityreport-65f68fb8bd-ldb48    Container created
+trivy-system   4m50s       Normal    SuccessfulCreate    job/scan-vulnerabilityreport-746fdbc7f           Created pod: scan-vulnerabilityreport-746fdbc7f-vmprv
+trivy-system   4m50s       Normal    Scheduled           pod/scan-vulnerabilityreport-746fdbc7f-vmprv     Successfully assigned trivy-system/scan-vulnerabilityreport-746fdbc7f-vmprv to prod-w2
+trivy-system   4m49s       Normal    Started             pod/scan-vulnerabilityreport-746fdbc7f-vmprv     Container started
+trivy-system   4m49s       Normal    Pulled              pod/scan-vulnerabilityreport-746fdbc7f-vmprv     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   4m49s       Normal    Created             pod/scan-vulnerabilityreport-746fdbc7f-vmprv     Container created
+trivy-system   4m20s       Normal    SuccessfulCreate    job/scan-vulnerabilityreport-69955c4f4b          Created pod: scan-vulnerabilityreport-69955c4f4b-cv7jg
+trivy-system   4m20s       Normal    Scheduled           pod/scan-vulnerabilityreport-69955c4f4b-cv7jg    Successfully assigned trivy-system/scan-vulnerabilityreport-69955c4f4b-cv7jg to prod-w2
+trivy-system   4m19s       Normal    Pulled              pod/scan-vulnerabilityreport-69955c4f4b-cv7jg    Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   4m19s       Normal    Created             pod/scan-vulnerabilityreport-69955c4f4b-cv7jg    Container created
+trivy-system   4m19s       Normal    Started             pod/scan-vulnerabilityreport-69955c4f4b-cv7jg    Container started
+data           3m59s       Normal    Killing             pod/pg-main-2                                    Stopping container plugin-barman-cloud
+chaos-mesh     3m59s       Normal    Updated             podchaos/cnpg-primary-kill                       Successfully update records of resource
+chaos-mesh     3m59s       Normal    FinalizerInited     podchaos/cnpg-primary-kill                       Finalizer has been inited
+data           3m59s       Normal    Killing             pod/pg-main-2                                    Stopping container postgres
+chaos-mesh     3m59s       Normal    Updated             podchaos/cnpg-primary-kill                       Successfully update finalizer of resource
+chaos-mesh     3m59s       Normal    Updated             podchaos/cnpg-primary-kill                       Successfully update desiredPhase of resource
+chaos-mesh     3m59s       Normal    Applied             podchaos/cnpg-primary-kill                       Successfully apply chaos for data/pg-main-2
+data           3m59s       Normal    FailingOver         cluster/pg-main                                  Current primary isn't healthy, initiating a failover from pg-main-2
+data           3m53s       Normal    FailoverTarget      cluster/pg-main                                  Failing over from pg-main-2 to pg-main-1
+trivy-system   3m35s       Normal    SuccessfulCreate    job/scan-vulnerabilityreport-746fdbc7f           Created pod: scan-vulnerabilityreport-746fdbc7f-rsnst
+trivy-system   3m35s       Normal    Scheduled           pod/scan-vulnerabilityreport-746fdbc7f-rsnst     Successfully assigned trivy-system/scan-vulnerabilityreport-746fdbc7f-rsnst to prod-w2
+trivy-system   3m35s       Normal    Pulled              pod/scan-vulnerabilityreport-746fdbc7f-rsnst     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+data           3m34s       Normal    Scheduled           pod/pg-main-2                                    Successfully assigned data/pg-main-2 to prod-w3
+trivy-system   3m34s       Normal    Started             pod/scan-vulnerabilityreport-746fdbc7f-rsnst     Container started
+trivy-system   3m34s       Normal    Created             pod/scan-vulnerabilityreport-746fdbc7f-rsnst     Container created
+data           3m33s       Normal    Created             pod/pg-main-2                                    Container created
+data           3m33s       Normal    Started             pod/pg-main-2                                    Container started
+data           3m33s       Normal    Pulled              pod/pg-main-2                                    Container image "ghcr.io/cloudnative-pg/cloudnative-pg:1.30.2" already present on machine and can be accessed by the pod
+data           3m32s       Normal    Created             pod/pg-main-2                                    Container created
+data           3m32s       Normal    Pulled              pod/pg-main-2                                    Container image "ghcr.io/cloudnative-pg/plugin-barman-cloud-sidecar:v0.16.0" already present on machine and can be accessed by the pod
+data           3m32s       Normal    Started             pod/pg-main-2                                    Container started
+data           3m30s       Normal    Started             pod/pg-main-2                                    Container started
+data           3m30s       Normal    Pulled              pod/pg-main-2                                    Container image "ghcr.io/cloudnative-pg/postgresql:17.11" already present on machine and can be accessed by the pod
+data           3m30s       Normal    Created             pod/pg-main-2                                    Container created
+trivy-system   3m25s       Normal    SuccessfulCreate    job/scan-vulnerabilityreport-746fdbc7f           Created pod: scan-vulnerabilityreport-746fdbc7f-4hhld
+trivy-system   3m25s       Normal    Scheduled           pod/scan-vulnerabilityreport-746fdbc7f-4hhld     Successfully assigned trivy-system/scan-vulnerabilityreport-746fdbc7f-4hhld to prod-w2
+trivy-system   3m25s       Normal    Pulled              pod/scan-vulnerabilityreport-746fdbc7f-4hhld     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   3m24s       Normal    Created             pod/scan-vulnerabilityreport-746fdbc7f-4hhld     Container created
+trivy-system   3m24s       Normal    Started             pod/scan-vulnerabilityreport-746fdbc7f-4hhld     Container started
+trivy-system   2m55s       Normal    Scheduled           pod/scan-vulnerabilityreport-6757779f4f-fxl89    Successfully assigned trivy-system/scan-vulnerabilityreport-6757779f4f-fxl89 to prod-w2
+trivy-system   2m55s       Normal    SuccessfulCreate    job/scan-vulnerabilityreport-6757779f4f          Created pod: scan-vulnerabilityreport-6757779f4f-fxl89
+trivy-system   2m54s       Normal    Started             pod/scan-vulnerabilityreport-6757779f4f-fxl89    Container started
+trivy-system   2m54s       Normal    Created             pod/scan-vulnerabilityreport-6757779f4f-fxl89    Container created
+trivy-system   2m54s       Normal    Pulled              pod/scan-vulnerabilityreport-6757779f4f-fxl89    Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+chaos-mesh     2m51s       Normal    Updated             podchaos/cnpg-primary-kill                       Successfully update desiredPhase of resource
+chaos-mesh     2m51s       Normal    Recovered           podchaos/cnpg-primary-kill                       Successfully recover chaos for data/pg-main-2
+chaos-mesh     2m51s       Normal    Updated             podchaos/cnpg-primary-kill                       Successfully update records of resource
+chaos-mesh     2m51s       Normal    Deleted             podchaos/cnpg-primary-kill                       Experiment has been deleted
+chaos-mesh     2m51s       Normal    Updated             podchaos/cnpg-primary-kill                       Successfully update finalizer of resource
+chaos-mesh     2m51s       Normal    FinalizerInited     podchaos/cnpg-primary-kill                       Finalizer has been removed
+data           70s         Normal    Killing             pod/pg-main-1                                    Stopping container postgres
+data           70s         Normal    Killing             pod/pg-main-1                                    Stopping container plugin-barman-cloud
+chaos-mesh     70s         Normal    FinalizerInited     podchaos/cnpg-primary-kill                       Finalizer has been inited
+chaos-mesh     70s         Normal    Updated             podchaos/cnpg-primary-kill                       Successfully update finalizer of resource
+chaos-mesh     70s         Normal    Updated             podchaos/cnpg-primary-kill                       Successfully update desiredPhase of resource
+chaos-mesh     70s         Normal    Applied             podchaos/cnpg-primary-kill                       Successfully apply chaos for data/pg-main-1
+chaos-mesh     70s         Normal    Updated             podchaos/cnpg-primary-kill                       Successfully update records of resource
+data           70s         Normal    NoPods              poddisruptionbudget/pg-main-primary              No matching pods found
+data           69s         Normal    FailingOver         cluster/pg-main                                  Current primary isn't healthy, initiating a failover from pg-main-1
+data           64s         Normal    FailoverTarget      cluster/pg-main                                  Failing over from pg-main-1 to pg-main-2
+ticketing      50s         Warning   Unhealthy           pod/notification-audit-worker-56bddffc96-wff2d   Readiness probe failed: Get "http://10.40.0.77:8081/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+ticketing      50s         Warning   Unhealthy           pod/inventory-lock-service-6b79c57645-st49t      Readiness probe failed: Get "http://10.40.3.22:8081/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+ticketing      49s         Warning   Unhealthy           pod/order-payment-service-7fd7b8df9b-8t2kg       Readiness probe failed: Get "http://10.40.0.204:8081/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+ticketing      49s         Warning   Unhealthy           pod/catalog-search-service-65768f64bd-44999      Readiness probe failed: Get "http://10.40.0.125:8081/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+ticketing      49s         Warning   Unhealthy           pod/settlement-ledger-service-68f74cdc7f-mczml   Readiness probe failed: Get "http://10.40.3.205:8081/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+ticketing      49s         Warning   Unhealthy           pod/inventory-lock-service-6b79c57645-8bbrw      Readiness probe failed: Get "http://10.40.0.171:8081/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+ticketing      49s         Warning   Unhealthy           pod/inventory-lock-service-6b79c57645-btzr2      Readiness probe failed: Get "http://10.40.1.165:8081/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+ticketing      47s         Warning   Unhealthy           pod/order-payment-service-7fd7b8df9b-jqnn8       Readiness probe failed: Get "http://10.40.1.23:8081/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+ticketing      47s         Warning   Unhealthy           pod/order-payment-service-7fd7b8df9b-zvgwj       Readiness probe failed: Get "http://10.40.3.108:8081/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+ticketing      47s         Warning   Unhealthy           pod/catalog-search-service-65768f64bd-m87p2      Readiness probe failed: Get "http://10.40.3.59:8081/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+ticketing      47s         Warning   Unhealthy           pod/catalog-search-service-65768f64bd-n9k89      Readiness probe failed: Get "http://10.40.1.163:8081/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+trivy-system   46s         Normal    SuccessfulCreate    job/scan-vulnerabilityreport-69955c4f4b          Created pod: scan-vulnerabilityreport-69955c4f4b-x7fn4
+trivy-system   46s         Normal    Scheduled           pod/scan-vulnerabilityreport-69955c4f4b-x7fn4    Successfully assigned trivy-system/scan-vulnerabilityreport-69955c4f4b-x7fn4 to prod-w2
+trivy-system   45s         Normal    Started             pod/scan-vulnerabilityreport-69955c4f4b-x7fn4    Container started
+trivy-system   45s         Normal    Pulled              pod/scan-vulnerabilityreport-69955c4f4b-x7fn4    Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   45s         Normal    Created             pod/scan-vulnerabilityreport-69955c4f4b-x7fn4    Container created
+data           44s         Normal    Scheduled           pod/pg-main-1                                    Successfully assigned data/pg-main-1 to prod-w1
+ticketing      43s         Warning   Unhealthy           pod/catalog-search-service-65768f64bd-xvfz8      Readiness probe failed: Get "http://10.40.3.42:8081/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+data           43s         Normal    Started             pod/pg-main-1                                    Container started
+data           43s         Normal    Pulled              pod/pg-main-1                                    Container image "ghcr.io/cloudnative-pg/cloudnative-pg:1.30.2" already present on machine and can be accessed by the pod
+data           43s         Normal    Created             pod/pg-main-1                                    Container created
+data           43s         Normal    Started             pod/pg-main-1                                    Container started
+data           43s         Normal    Pulled              pod/pg-main-1                                    Container image "ghcr.io/cloudnative-pg/plugin-barman-cloud-sidecar:v0.16.0" already present on machine and can be accessed by the pod
+data           43s         Normal    Created             pod/pg-main-1                                    Container created
+ticketing      42s         Warning   Unhealthy           pod/settlement-ledger-service-68f74cdc7f-tmvs8   Readiness probe failed: Get "http://10.40.0.187:8081/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+ticketing      42s         Warning   Unhealthy           pod/notification-audit-worker-56bddffc96-th8xg   Readiness probe failed: Get "http://10.40.3.209:8081/actuator/health/readiness": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+data           41s         Normal    Pulled              pod/pg-main-1                                    Container image "ghcr.io/cloudnative-pg/postgresql:17.11" already present on machine and can be accessed by the pod
+data           41s         Normal    Started             pod/pg-main-1                                    Container started
+data           41s         Normal    Created             pod/pg-main-1                                    Container created
+trivy-system   36s         Normal    SuccessfulCreate    job/scan-vulnerabilityreport-69955c4f4b          Created pod: scan-vulnerabilityreport-69955c4f4b-7s7m7
+trivy-system   36s         Normal    Scheduled           pod/scan-vulnerabilityreport-69955c4f4b-7s7m7    Successfully assigned trivy-system/scan-vulnerabilityreport-69955c4f4b-7s7m7 to prod-w2
+trivy-system   35s         Normal    Started             pod/scan-vulnerabilityreport-69955c4f4b-7s7m7    Container started
+trivy-system   35s         Normal    Pulled              pod/scan-vulnerabilityreport-69955c4f4b-7s7m7    Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   35s         Normal    Created             pod/scan-vulnerabilityreport-69955c4f4b-7s7m7    Container created
+trivy-system   10s         Normal    SuccessfulCreate    job/scan-vulnerabilityreport-746fdbc7f           Created pod: scan-vulnerabilityreport-746fdbc7f-kpnt5
+trivy-system   10s         Normal    Scheduled           pod/scan-vulnerabilityreport-746fdbc7f-kpnt5     Successfully assigned trivy-system/scan-vulnerabilityreport-746fdbc7f-kpnt5 to prod-w2
+trivy-system   10s         Normal    Pulled              pod/scan-vulnerabilityreport-746fdbc7f-kpnt5     Container image "mirror.gcr.io/aquasec/trivy:0.76.1" already present on machine and can be accessed by the pod
+trivy-system   9s          Normal    Started             pod/scan-vulnerabilityreport-746fdbc7f-kpnt5     Container started
+trivy-system   9s          Normal    Created             pod/scan-vulnerabilityreport-746fdbc7f-kpnt5     Container created
+chaos-mesh     0s          Normal    Deleted             podchaos/cnpg-primary-kill                       Experiment has been deleted
+chaos-mesh     0s          Normal    Updated             podchaos/cnpg-primary-kill                       Successfully update desiredPhase of resource
+chaos-mesh     0s          Normal    Recovered           podchaos/cnpg-primary-kill                       Successfully recover chaos for data/pg-main-1
+chaos-mesh     0s          Normal    Updated             podchaos/cnpg-primary-kill                       Successfully update records of resource
+chaos-mesh     0s          Normal    FinalizerInited     podchaos/cnpg-primary-kill                       Finalizer has been removed
+chaos-mesh     0s          Normal    Updated             podchaos/cnpg-primary-kill                       Successfully update finalizer of resource

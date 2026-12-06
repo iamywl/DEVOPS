@@ -1,0 +1,4 @@
+## 2b6ns
+## 5cmjw
+## wwsmc
+2026-12-05T03:07:43.356092414Z stock counter evt-k6-20261205T120715/VIP rebuilt: 412 -> 35 (total=600, sold=564, live holds=1, lost-confirm holds ignored=12, mode=clamp)

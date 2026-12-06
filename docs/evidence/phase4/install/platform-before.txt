@@ -1,0 +1,50 @@
+# platform before (2026-12-04T05:29:15Z)
+## node/platform-cp
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests     Limits
+  --------           --------     ------
+  cpu                1 (50%)      1 (50%)
+  memory             560Mi (20%)  1364Mi (48%)
+  ephemeral-storage  0 (0%)       0 (0%)
+  hugepages-1Gi      0 (0%)       0 (0%)
+  hugepages-2Mi      0 (0%)       0 (0%)
+## node/platform-w1
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests     Limits
+  --------           --------     ------
+  cpu                430m (10%)   3300m (82%)
+  memory             880Mi (11%)  2752Mi (35%)
+  ephemeral-storage  0 (0%)       0 (0%)
+  hugepages-1Gi      0 (0%)       0 (0%)
+  hugepages-2Mi      0 (0%)       0 (0%)
+## node/platform-w2
+Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests      Limits
+  --------           --------      ------
+  cpu                590m (14%)    3 (75%)
+  memory             1160Mi (14%)  2816Mi (36%)
+  ephemeral-storage  0 (0%)        0 (0%)
+  hugepages-1Gi      0 (0%)        0 (0%)
+  hugepages-2Mi      0 (0%)        0 (0%)
+NAME          CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+platform-cp   100m         5%       1454Mi          52%         
+platform-w1   54m          1%       1065Mi          13%         
+platform-w2   55m          1%       972Mi           12%         
+kube-system          kube-apiserver-platform-cp                25m   596Mi   
+kube-system          cilium-vf7jg                              19m   201Mi   
+kube-system          cilium-lqggp                              20m   199Mi   
+kube-system          cilium-9cbq9                              16m   188Mi   
+argocd               argocd-application-controller-0           4m    105Mi   
+backup               minio-0                                   2m    87Mi    
+kube-system          kube-controller-manager-platform-cp       7m    61Mi    
+kube-system          etcd-platform-cp                          13m   50Mi    
+kube-system          cilium-operator-76ff84d574-xkwh5          4m    38Mi    
+vault                vault-0                                   13m   33Mi    
+argocd               argocd-server-6c45bb6b4b-pmvm9            1m    30Mi    
+argocd               argocd-repo-server-fb6fbdd4d-f94hq        1m    28Mi    
+kube-system          kube-scheduler-platform-cp                4m    26Mi    
+kube-system          metrics-server-6b4dd889d7-tlt4z           2m    21Mi    
+registry             registry-788854bc54-ztw7s                 1m    18Mi    

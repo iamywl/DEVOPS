@@ -1,0 +1,7 @@
+flowchart LR
+    A["1차: k6 파드 limit 256Mi<br/>2개 OOMKilled → Job BackoffLimitExceeded (무효)"] --> B["2차(실수): 44파드 × limit 448Mi<br/>합 19.25Gi — NS quota 20Gi 이내"]
+    B --> C["노드 limit 합 이미 156~165%<br/>quota 는 노드 여유가 아님"]
+    C --> D["SystemOOM 13건 (w1 5 · w2 4 · w3 4, victim 전부 k6)<br/>prod-w3 NotReady → NodeReady"]
+    D --> E["집계 요청 0 · 게이트웨이·주문 파드 1개씩 재시작<br/>3,500 RPS 결과 없음"]
+    style B fill:#fadbd8,stroke:#c0392b
+    style E fill:#fdebd0,stroke:#b9770e

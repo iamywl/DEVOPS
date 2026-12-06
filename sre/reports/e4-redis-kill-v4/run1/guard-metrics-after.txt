@@ -1,0 +1,14 @@
+## inventory-lock-service-64b75f9df8-2hkc6
+inventory_redis_master_switch_total{application="inventory-lock-service"} 0.0
+## inventory-lock-service-64b75f9df8-2z75f
+inventory_redis_master_switch_total{application="inventory-lock-service"} 0.0
+## inventory-lock-service-64b75f9df8-jt4mv
+inventory_redis_master_switch_total{application="inventory-lock-service"} 1.0
+inventory_stock_rebuilt_total{application="inventory-lock-service",mode="clamp"} 7.0
+## inventory-lock-service-64b75f9df8-k8wn8
+inventory_redis_master_switch_total{application="inventory-lock-service"} 1.0
+## inventory-lock-service-64b75f9df8-rbzqw
+inventory_redis_master_switch_total{application="inventory-lock-service"} 1.0
+inventory_stock_rebuilt_total{application="inventory-lock-service",mode="clamp"} 3.0
+## inventory-lock-service-64b75f9df8-tnd67
+inventory_redis_master_switch_total{application="inventory-lock-service"} 0.0

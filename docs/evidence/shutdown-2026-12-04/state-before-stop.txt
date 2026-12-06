@@ -1,0 +1,46 @@
+2026-12-04 17:58:54 KST
+NODE           RUNNING  RECORDED_IP      CURRENT_IP       DRIFT
+platform-cp    yes      192.168.67.27    192.168.67.27    -
+platform-w1    yes      192.168.67.28    192.168.67.28    -
+platform-w2    yes      192.168.67.29    192.168.67.29    -
+dev-cp         yes      192.168.67.30    192.168.67.30    -
+dev-w1         yes      192.168.67.31    192.168.67.31    -
+prod-cp        yes      192.168.67.32    192.168.67.32    -
+prod-w1        yes      192.168.67.33    192.168.67.33    -
+prod-w2        yes      192.168.67.34    192.168.67.34    -
+prod-w3        yes      192.168.67.35    192.168.67.35    -
+
+NODE           HOST-VM CLOCK SKEW (s)
+platform-cp    0
+platform-w1    0
+platform-w2    0
+dev-cp         0
+dev-w1         0
+prod-cp        0
+prod-w1        0
+prod-w2        0
+prod-w3        0
+
+--- platform ---
+NAME          STATUS   ROLES           AGE     VERSION    INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION     CONTAINER-RUNTIME
+platform-cp   Ready    control-plane   7h36m   v1.35.11   192.168.67.27   <none>        Ubuntu 24.04.5 LTS   7.0.0-44-generic   containerd://2.2.1
+platform-w1   Ready    <none>          7h28m   v1.35.11   192.168.67.28   <none>        Ubuntu 24.04.5 LTS   7.0.0-44-generic   containerd://2.2.1
+platform-w2   Ready    <none>          7h28m   v1.35.11   192.168.67.29   <none>        Ubuntu 24.04.5 LTS   7.0.0-44-generic   containerd://2.2.1
+
+--- dev ---
+NAME     STATUS   ROLES           AGE     VERSION    INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION     CONTAINER-RUNTIME
+dev-cp   Ready    control-plane   7h26m   v1.35.11   192.168.67.30   <none>        Ubuntu 24.04.5 LTS   7.0.0-44-generic   containerd://2.2.1
+dev-w1   Ready    <none>          7h26m   v1.35.11   192.168.67.31   <none>        Ubuntu 24.04.5 LTS   7.0.0-44-generic   containerd://2.2.1
+
+--- prod ---
+NAME      STATUS   ROLES           AGE     VERSION    INTERNAL-IP     EXTERNAL-IP   OS-IMAGE             KERNEL-VERSION     CONTAINER-RUNTIME
+prod-cp   Ready    control-plane   7h23m   v1.35.11   192.168.67.32   <none>        Ubuntu 24.04.5 LTS   7.0.0-44-generic   containerd://2.2.1
+prod-w1   Ready    <none>          7h23m   v1.35.11   192.168.67.33   <none>        Ubuntu 24.04.5 LTS   7.0.0-44-generic   containerd://2.2.1
+prod-w2   Ready    <none>          7h23m   v1.35.11   192.168.67.34   <none>        Ubuntu 24.04.5 LTS   7.0.0-44-generic   containerd://2.2.1
+prod-w3   Ready    <none>          7h23m   v1.35.11   192.168.67.35   <none>        Ubuntu 24.04.5 LTS   7.0.0-44-generic   containerd://2.2.1
+== platform not-running pods
+== dev not-running pods
+== prod not-running pods
+ticketing a24a1131-c30f-4302-b064-e514ac4d4ca5.canary-http-probe.1-z7n2h Error
+ticketing-dev Synced Healthy
+ticketing-prod Synced Healthy

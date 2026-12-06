@@ -3,41 +3,81 @@ kind: Kustomization
 namespace: ticketing
 resources:
 - ../../base
-# Optional APM agents (OTel + Scouter); uncomment once images bundle them and observability stack is up:
-#components:
-#- ../../components/apm-agents
+components:
+- ../../components/rollouts-canary   # Argo Rollouts 카나리 (catalog-search-service). 컨트롤러가 먼저 있어야 함
+- ../../components/apm-agents        # Phase 4: OTel + Scouter 에이전트 -> platform NodePort (30317 / 30610). CLUSTER_NAME 은 아래 app-jvm
+- ../../components/nginx-exporter    # Phase 4: edge-gateway nginx stub_status -> Prometheus 사이드카
 replicas:
 - {name: edge-gateway, count: 3}
 - {name: queue-service, count: 3}
-- {name: catalog-search-service, count: 3}
 - {name: inventory-lock-service, count: 3}
 - {name: order-payment-service, count: 3}
 - {name: settlement-ledger-service, count: 2}
 - {name: notification-audit-worker, count: 2}
 images:
 - name: registry.local:5000/ticketing/edge-gateway
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/edge-gateway
+  newTag: 0.2.7
 - name: registry.local:5000/ticketing/queue-service
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/queue-service
+  newTag: 0.2.7
 - name: registry.local:5000/ticketing/catalog-search-service
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/catalog-search-service
+  newTag: 0.2.7
 - name: registry.local:5000/ticketing/inventory-lock-service
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/inventory-lock-service
+  newTag: 0.2.7
 - name: registry.local:5000/ticketing/order-payment-service
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/order-payment-service
+  newTag: 0.2.7
 - name: registry.local:5000/ticketing/settlement-ledger-service
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/settlement-ledger-service
+  newTag: 0.2.7
 - name: registry.local:5000/ticketing/notification-audit-worker
-  newTag: 0.1.0
+  newName: 192.168.67.28:30500/ticketing/notification-audit-worker
+  newTag: 0.2.7
 configMapGenerator:
 - name: app-jvm
   behavior: merge
   literals:
   - JVM_BASE_OPTS=-XX:MaxRAMPercentage=75 -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp
+  - CLUSTER_NAME=prod
 patches:
 - target: {kind: HorizontalPodAutoscaler, name: edge-gateway}
   patch: |-
-    - {op: replace, path: /spec/minReplicas, value: 3}
+    # TS-129: 램프 시작 용량 공백 — min 3→4, scaleUp 은 15초마다 최대 4파드 (기존 30초마다 100% 와 함께, 큰 쪽 적용)
+    - {op: replace, path: /spec/minReplicas, value: 4}
+    - {op: replace, path: /spec/maxReplicas, value: 8}
+    - {op: add, path: /spec/behavior/scaleUp/policies/-, value: {type: Pods, value: 4, periodSeconds: 15}}
+# TS-124: 768Mi 에서 MaxRAMPercentage=75(힙 576Mi) + javaagent 2개 + Netty direct → cgroup OOMKilled, CPU limit 1 포화.
+# 게이트웨이만 힙 비율을 낮추고 direct 상한을 두며 limit 을 올린다 (공유 app-jvm 은 그대로).
+# 0.2.7 부터 이미지가 튜닝 플래그를 JDK_JAVA_OPTIONS 에 두지 않으므로(TS-126) JVM_BASE_OPTS 만으로 적용된다.
+- target: {kind: Deployment, name: edge-gateway}
+  patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata: {name: edge-gateway}
+    spec:
+      template:
+        spec:
+          containers:
+          - name: edge-gateway
+            env:
+            # TS-129 (dev A/B): 에이전트 2개가 요청당 CPU 의 26~41%, catalog 에서는 대부분 Scouter. 엣지·읽기 경로(gateway, catalog)는 OTel 만 남긴다.
+            - name: JVM_AGENT_OPTS
+              valueFrom: null
+              value: "-javaagent:/opt/agents/opentelemetry-javaagent.jar"
+            # TS-129: 풀 연결 수명 제한 — 새 catalog 파드로 연결이 재분배되게 한다 (기본값은 무제한)
+            - name: SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_HTTPCLIENT_POOL_MAX_LIFE_TIME
+              value: "60s"
+            - name: SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_HTTPCLIENT_POOL_MAX_IDLE_TIME
+              value: "20s"
+            - name: JVM_BASE_OPTS
+              valueFrom: null
+              value: "-XX:MaxRAMPercentage=55 -XX:MaxDirectMemorySize=128m -XX:ReservedCodeCacheSize=96m -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp"
+            resources:
+              requests: {cpu: 300m, memory: 768Mi}
+              limits: {cpu: "2", memory: 1Gi}
 - target: {kind: PodDisruptionBudget, name: edge-gateway}
   patch: |-
     - {op: replace, path: /spec/minAvailable, value: 2}
@@ -85,7 +125,27 @@ patches:
               labelSelector: {matchLabels: {app.kubernetes.io/name: queue-service}}
 - target: {kind: HorizontalPodAutoscaler, name: catalog-search-service}
   patch: |-
-    - {op: replace, path: /spec/minReplicas, value: 3}
+    # TS-129: min 3→4, requests 250m→500m 에 맞춰 목표 70%→50% (파드당 250m 에서 확장), scaleUp 가속
+    - {op: replace, path: /spec/minReplicas, value: 4}
+    - {op: replace, path: /spec/metrics/0/resource/target/averageUtilization, value: 50}
+    - {op: add, path: /spec/behavior/scaleUp/policies/-, value: {type: Pods, value: 4, periodSeconds: 15}}
+- target: {kind: Deployment, name: catalog-search-service}
+  patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata: {name: catalog-search-service}
+    spec:
+      template:
+        spec:
+          containers:
+          - name: catalog-search-service
+            env:
+            - name: JVM_AGENT_OPTS      # TS-129: OTel 만 (Scouter 제외)
+              valueFrom: null
+              value: "-javaagent:/opt/agents/opentelemetry-javaagent.jar"
+            resources:
+              requests: {cpu: 500m, memory: 512Mi}
+              limits: {cpu: "1", memory: 1Gi}
 - target: {kind: PodDisruptionBudget, name: catalog-search-service}
   patch: |-
     - {op: replace, path: /spec/minAvailable, value: 2}
@@ -139,6 +199,10 @@ patches:
     - {op: replace, path: /spec/minAvailable, value: 2}
 - target: {kind: Deployment, name: order-payment-service}
   patch: |-
+    # TS-121: prod 만 풀 6→15 (max_connections 300, 롤 connectionLimit 135 = 9×15). base(6) 는 dev(max_connections 100) 와 공유.
+    - op: replace
+      path: /spec/template/spec/containers/0/env/7/value
+      value: "15"
     - op: add
       path: /spec/template/spec/topologySpreadConstraints
       value:
@@ -197,3 +261,10 @@ patches:
             podAffinityTerm:
               topologyKey: kubernetes.io/hostname
               labelSelector: {matchLabels: {app.kubernetes.io/name: notification-audit-worker}}
+# TS-101 후속: Sentinel 페일오버 후 옛 master 유실 쓰기로 부풀려진 Redis 재고 카운터를 내린다(내리기만 함, PG 버킷이 최종 방어선).
+# SentinelSwitchGuard 의 RedisMasterSwitched 이벤트에 즉시 반응하고, 평시에는 30s 주기로 점검한다.
+- target: {kind: Deployment, name: inventory-lock-service}
+  patch: |-
+    - op: add
+      path: /spec/template/spec/containers/0/env/-
+      value: {name: INVENTORY_WATCHDOG_ENABLED, value: "true"}

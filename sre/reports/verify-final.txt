@@ -1,0 +1,27 @@
+PASS data.pods.ready: 10/10 Ready
+PASS cnpg.ready-instances: 3
+PASS cnpg.phase: Cluster in healthy state
+PASS cnpg.primary: pg-main-2
+PASS cnpg.replication.streaming: 2
+PASS cnpg.replication.synchronous: 2
+PASS cnpg.databases: 5
+PASS cnpg.roles: 5
+Warning: v1 Endpoints is deprecated in v1.33+; use discovery.k8s.io/v1 EndpointSlice
+PASS cnpg.ro-endpoints: 2
+PASS cnpg.continuous-archiving: True
+PASS redis.sentinel.master: redis-1.redis-headless.data.svc.cluster.local
+PASS redis.sentinel.flags: master
+PASS redis.sentinel.known-replicas: 2
+PASS redis.sentinel.other-sentinels: 2
+PASS redis.master.connected-replicas: 2
+PASS redis.maxmemory-policy: noeviction
+PASS redis.write-read: ok
+PASS kafka.topics: 13/13 present with expected partitions/RF (main 12/3, retry+dlq 3/3)
+PASS kafka.kafkatopic-cr.ready: all Ready
+The consumer rebalance protocol (KIP-848) is production-ready! Set group.protocol=consumer to try it out. See https://kafka.apache.org/documentation/#consumer_rebalance_protocol
+[2026-12-04 08:05:57,485] ERROR Error processing message, terminating consumer process:  (org.apache.kafka.tools.consumer.ConsoleConsumer)
+org.apache.kafka.common.errors.TimeoutException
+Processed a total of 5479 messages
+FAIL kafka.roundtrip.order.paid: marker not consumed (consumer rc=0)
+PASS kafka.under-replicated-partitions: 0
+RESULT FAIL (prod)

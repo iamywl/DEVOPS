@@ -1,0 +1,312 @@
+// Grafana Alloy (metrics) — 워크로드 클러스터 -> platform Prometheus remote-write (192.168.67.28:30909)
+// 선택 근거: Prometheus agent 모드는 CRD/Operator 가 없는 환경에서 scrape config 를 YAML 로 직접 써야 하고 Redis/Kafka exporter 를 따로 배포해야 한다.
+// Alloy 는 (1) k8s 디스커버리 (2) 내장 redis/kafka exporter (3) 로그 수집(DaemonSet, 같은 바이너리) 을 한 제품으로 해결하고 Promtail(EOL) 의 후속이다.
+logging {
+  level = "info"
+}
+
+prometheus.remote_write "platform" {
+  endpoint {
+    url = "http://192.168.67.28:30909/api/v1/write"
+    queue_config {
+      capacity          = 20000
+      max_samples_per_send = 5000
+    }
+    metadata_config {
+      send = false
+    }
+  }
+  external_labels = {
+    cluster = sys.env("CLUSTER_NAME"),
+  }
+}
+
+// ---------------------------------------------------------------- 시계열 정리 (카디널리티 보호)
+prometheus.relabel "apps" {
+  forward_to = [prometheus.remote_write.platform.receiver]
+  // Kafka 클라이언트 메트릭은 서비스당 1000+ 시리즈 -> lag/할당/발행 결과만 남긴다
+  rule {
+    source_labels = ["__name__"]
+    regex         = "kafka_(consumer_fetch_manager_records_(lag|lag_max|lag_avg|consumed_total)|consumer_coordinator_assigned_partitions|producer_record_(send|error|retry)_total)"
+    target_label  = "__keep_kafka"
+    replacement   = "1"
+  }
+  rule {
+    source_labels = ["__name__", "__keep_kafka"]
+    regex         = "kafka_(consumer|producer)_.*;"
+    action        = "drop"
+  }
+  rule {
+    regex  = "__keep_kafka"
+    action = "labeldrop"
+  }
+  rule {
+    source_labels = ["__name__"]
+    regex         = "http_server_requests_active_seconds_.*|tomcat_.*|jvm_buffer_.*|spring_kafka_(template|listener)_active_seconds.*"
+    action        = "drop"
+  }
+}
+
+// ---------------------------------------------------------------- 1) ticketing 서비스 (/actuator/prometheus, 관리 포트)
+discovery.kubernetes "pods" {
+  role = "pod"
+  namespaces {
+    names = ["ticketing", "data", "monitoring"]
+  }
+}
+
+discovery.relabel "ticketing_actuator" {
+  targets = discovery.kubernetes.pods.targets
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    regex         = "ticketing"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_phase"]
+    regex         = "Running"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_container_port_name"]
+    regex         = "http-mgmt"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    target_label  = "namespace"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label  = "pod"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_node_name"]
+    target_label  = "node"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+    target_label  = "service"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_component"]
+    target_label  = "component"
+  }
+}
+
+prometheus.scrape "ticketing_actuator" {
+  targets         = discovery.relabel.ticketing_actuator.output
+  metrics_path    = "/actuator/prometheus"
+  job_name        = "ticketing-actuator"
+  scrape_interval = "30s"
+  scrape_timeout  = "10s"
+  forward_to      = [prometheus.relabel.apps.receiver]
+}
+
+// ---------------------------------------------------------------- 2) edge nginx (sidecar nginx-prometheus-exporter :9113 <- /stub_status)
+discovery.relabel "edge_nginx" {
+  targets = discovery.kubernetes.pods.targets
+  rule {
+    source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_phase", "__meta_kubernetes_pod_container_port_name"]
+    regex         = "ticketing;Running;metrics-nginx"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label  = "pod"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    target_label  = "namespace"
+  }
+  rule {
+    replacement  = "edge-nginx"
+    target_label = "service"
+  }
+}
+
+prometheus.scrape "edge_nginx" {
+  targets         = discovery.relabel.edge_nginx.output
+  job_name        = "edge-nginx"
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.platform.receiver]
+}
+
+// ---------------------------------------------------------------- 3) CNPG PostgreSQL (instance manager 내장 exporter :9187)
+discovery.relabel "cnpg" {
+  targets = discovery.kubernetes.pods.targets
+  rule {
+    source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_phase", "__meta_kubernetes_pod_container_port_name"]
+    regex         = "data;Running;metrics"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_cnpg_io_cluster"]
+    regex         = ".+"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_name"]
+    target_label  = "pod"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_namespace"]
+    target_label  = "namespace"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_pod_label_cnpg_io_cluster"]
+    target_label  = "cnpg_cluster"
+  }
+  rule {
+    replacement  = "cnpg"
+    target_label = "service"
+  }
+}
+
+prometheus.scrape "cnpg" {
+  targets         = discovery.relabel.cnpg.output
+  job_name        = "cnpg"
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.platform.receiver]
+}
+
+// ---------------------------------------------------------------- 4) Redis / Kafka (Alloy 내장 exporter)
+prometheus.exporter.redis "redis0" {
+  redis_addr     = "redis-0.redis-headless.data.svc:6379"
+  redis_password = sys.env("REDIS_PASSWORD")
+}
+prometheus.exporter.redis "redis1" {
+  redis_addr     = "redis-1.redis-headless.data.svc:6379"
+  redis_password = sys.env("REDIS_PASSWORD")
+}
+prometheus.exporter.redis "redis2" {
+  redis_addr     = "redis-2.redis-headless.data.svc:6379"
+  redis_password = sys.env("REDIS_PASSWORD")
+}
+
+discovery.relabel "redis" {
+  targets = array.concat(
+    prometheus.exporter.redis.redis0.targets,
+    prometheus.exporter.redis.redis1.targets,
+    prometheus.exporter.redis.redis2.targets,
+  )
+  rule {
+    replacement  = "redis"
+    target_label = "service"
+  }
+}
+
+prometheus.scrape "redis" {
+  targets         = discovery.relabel.redis.output
+  job_name        = "redis"
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.platform.receiver]
+}
+
+prometheus.exporter.kafka "main" {
+  kafka_uris = ["kafka-main-kafka-bootstrap.data.svc:9092"]
+}
+
+discovery.relabel "kafka" {
+  targets = prometheus.exporter.kafka.main.targets
+  rule {
+    replacement  = "kafka"
+    target_label = "service"
+  }
+}
+
+prometheus.scrape "kafka" {
+  targets         = discovery.relabel.kafka.output
+  job_name        = "kafka"
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.platform.receiver]
+}
+
+// ---------------------------------------------------------------- 5) kubelet cAdvisor (API server node proxy) + kube-state-metrics
+discovery.kubernetes "nodes" {
+  role = "node"
+}
+
+discovery.relabel "cadvisor" {
+  targets = discovery.kubernetes.nodes.targets
+  rule {
+    replacement  = "kubernetes.default.svc:443"
+    target_label = "__address__"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_node_name"]
+    replacement   = "/api/v1/nodes/$1/proxy/metrics/cadvisor"
+    target_label  = "__metrics_path__"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_node_name"]
+    target_label  = "node"
+  }
+}
+
+prometheus.scrape "cadvisor" {
+  targets           = discovery.relabel.cadvisor.output
+  job_name          = "kubelet-cadvisor"
+  scheme            = "https"
+  bearer_token_file = "/var/run/secrets/kubernetes.io/serviceaccount/token"
+  tls_config {
+    ca_file = "/var/run/secrets/kubernetes.io/serviceaccount/ca.crt"
+  }
+  scrape_interval = "30s"
+  forward_to      = [prometheus.relabel.cadvisor.receiver]
+}
+
+prometheus.relabel "cadvisor" {
+  forward_to = [prometheus.remote_write.platform.receiver]
+  // 앱/노드 분석에 필요한 컨테이너 지표만 (pause 컨테이너·빈 컨테이너명 제외)
+  rule {
+    source_labels = ["__name__"]
+    regex         = "container_(cpu_usage_seconds_total|cpu_cfs_throttled_periods_total|cpu_cfs_periods_total|memory_working_set_bytes|memory_rss|network_(receive|transmit)_bytes_total|spec_memory_limit_bytes)|machine_(cpu_cores|memory_bytes)"
+    action        = "keep"
+  }
+}
+
+discovery.relabel "ksm" {
+  targets = discovery.kubernetes.pods.targets
+  rule {
+    source_labels = ["__meta_kubernetes_namespace", "__meta_kubernetes_pod_label_app_kubernetes_io_name", "__meta_kubernetes_pod_container_port_number"]
+    regex         = "monitoring;kube-state-metrics;8080"
+    action        = "keep"
+  }
+}
+
+prometheus.scrape "ksm" {
+  targets         = discovery.relabel.ksm.output
+  job_name        = "kube-state-metrics"
+  honor_labels    = true
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.platform.receiver]
+}
+
+// ---------------------------------------------------------------- 6) Hubble 메트릭 (cilium-agent :9965, Service hubble-metrics 의 endpoints)
+discovery.kubernetes "hubble" {
+  role = "endpoints"
+  namespaces {
+    names = ["kube-system"]
+  }
+}
+
+discovery.relabel "hubble" {
+  targets = discovery.kubernetes.hubble.targets
+  rule {
+    source_labels = ["__meta_kubernetes_service_name", "__meta_kubernetes_endpoint_port_name"]
+    regex         = "hubble-metrics;hubble-metrics"
+    action        = "keep"
+  }
+  rule {
+    source_labels = ["__meta_kubernetes_endpoint_node_name"]
+    target_label  = "node"
+  }
+}
+
+prometheus.scrape "hubble" {
+  targets         = discovery.relabel.hubble.output
+  job_name        = "hubble"
+  scrape_interval = "30s"
+  forward_to      = [prometheus.remote_write.platform.receiver]
+}

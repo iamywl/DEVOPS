@@ -53,7 +53,11 @@ class OrderIdempotencyIT {
     static final AtomicInteger stock = new AtomicInteger();
     static final AtomicInteger reserveCalls = new AtomicInteger();
     static final AtomicBoolean inventoryDown = new AtomicBoolean();
+    static volatile int downCode = 500;
     static final Map<String, String> reservations = new ConcurrentHashMap<>();
+    /** OK | ERROR_APPLIED (500 but the confirm took effect) | ERROR_NOT_APPLIED (500, nothing happened) | CAPACITY (409 CAPACITY_EXCEEDED) */
+    static volatile String confirmMode = "OK";
+    static final Map<String, String> holdStatus = new ConcurrentHashMap<>();
     static final ObjectMapper MAPPER = new ObjectMapper();
     static HttpServer server;
 
@@ -67,9 +71,21 @@ class OrderIdempotencyIT {
                 int code;
                 String body = "{}";
                 if (inventoryDown.get()) {
-                    code = 500;
-                } else if (path.endsWith("/confirm")) {
+                    code = downCode;
+                    if (code == 503) body = "{\"code\":\"DEPENDENCY_UNAVAILABLE\"}";
+                } else if (ex.getRequestMethod().equals("GET")) {
+                    String st = holdStatus.getOrDefault(path.substring(path.lastIndexOf('/') + 1), "RESERVED");
                     code = 200;
+                    body = "{\"reservationId\":\"x\",\"status\":\"" + st + "\"}";
+                } else if (path.endsWith("/confirm")) {
+                    String id = path.substring(path.indexOf("reservations/") + 13, path.lastIndexOf("/confirm"));
+                    switch (confirmMode) {
+                        case "ERROR_APPLIED" -> { holdStatus.put(id, "CONFIRMED"); code = 500; }
+                        case "ERROR_NOT_APPLIED" -> code = 500;
+                        case "UNAVAILABLE_503" -> { code = 503; body = "{\"code\":\"DEPENDENCY_UNAVAILABLE\"}"; }
+                        case "CAPACITY" -> { code = 409; body = "{\"code\":\"CAPACITY_EXCEEDED\"}"; }
+                        default -> { holdStatus.put(id, "CONFIRMED"); code = 200; }
+                    }
                 } else {
                     reserveCalls.incrementAndGet();
                     JsonNode n = MAPPER.readTree(in);
@@ -109,6 +125,7 @@ class OrderIdempotencyIT {
     // ---- controllable payment gateway -------------------------------------------------------------------------
     static final AtomicBoolean declineAll = new AtomicBoolean();
     static final AtomicInteger charges = new AtomicInteger();
+    static final AtomicInteger refunds = new AtomicInteger();
 
     @TestConfiguration
     static class TestGateway {
@@ -123,7 +140,7 @@ class OrderIdempotencyIT {
                         return declineAll.get() ? new Result(false, null, "DECLINED_TEST") : new Result(true, "ref-" + id, null);
                     });
                 }
-                @Override public void refund(String ref) {}
+                @Override public void refund(String ref) { refunds.incrementAndGet(); }
             };
         }
     }
@@ -138,16 +155,21 @@ class OrderIdempotencyIT {
 
     @Autowired OrderService service;
     @Autowired JdbcTemplate jdbc;
+    @Autowired io.github.resilience4j.circuitbreaker.CircuitBreaker inventoryBreaker;
 
     @BeforeEach
     void reset() {
         jdbc.execute("TRUNCATE orders, payments, idempotency_keys, outbox");
+        inventoryBreaker.reset(); // outage tests deliberately trip the breaker; do not let that leak into the next test
         stock.set(0);
         reserveCalls.set(0);
         charges.set(0);
         inventoryDown.set(false);
         declineAll.set(false);
         reservations.clear();
+        holdStatus.clear();
+        confirmMode = "OK";
+        refunds.set(0);
     }
 
     private static OrderRequest req(String user) {
@@ -220,6 +242,90 @@ class OrderIdempotencyIT {
         inventoryDown.set(false);
         assertThat(service.place("k-down", req("u1")).status()).isEqualTo(201);
         assertThat(count("orders")).isEqualTo(1);
+    }
+
+    /** TS-123: inventory answers 503 DEPENDENCY_UNAVAILABLE (Redis NOREPLICAS) on reserve: no charge, no order row, key reusable. */
+    @Test
+    void inventory503OnReserveIsTransient_noChargeNoOrder_keyCanBeRetried() {
+        stock.set(3);
+        inventoryDown.set(true);
+        downCode = 503;
+        try {
+            var o = service.place("k-503", req("u1"));
+            assertThat(o.status()).isEqualTo(503);
+            assertThat(o.body()).contains("INVENTORY_UNAVAILABLE");
+        } finally {
+            downCode = 500;
+            inventoryDown.set(false);
+        }
+        assertThat(charges.get()).as("nothing charged before a hold exists").isZero();
+        assertThat(count("orders")).isZero();
+        assertThat(count("idempotency_keys")).isZero();
+        assertThat(service.place("k-503", req("u1")).status()).isEqualTo(201);
+        assertThat(charges.get()).isEqualTo(1);
+    }
+
+    /** TS-123: confirm refused with 503 after the charge: status says RESERVED (not confirmed) => refund, one payment.failed, no PAID. */
+    @Test
+    void inventory503OnConfirm_refundsAndEmitsCompensation_neverPaid() {
+        stock.set(3);
+        confirmMode = "UNAVAILABLE_503";
+        var o = service.place("k-503c", req("u1"));
+        assertThat(o.status()).isEqualTo(402);
+        assertThat(refunds.get()).isEqualTo(1);
+        assertThat(charges.get()).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT status FROM orders", String.class)).isEqualTo("PAYMENT_FAILED");
+        assertThat(jdbc.queryForObject("SELECT status FROM payments", String.class)).isEqualTo("REFUNDED");
+        assertThat(jdbc.queryForList("SELECT topic FROM outbox ORDER BY id", String.class)).containsExactly("order.created", "payment.failed");
+        // replay with the same key returns the stored outcome: no second charge
+        assertThat(service.place("k-503c", req("u1")).replay()).isTrue();
+        assertThat(charges.get()).isEqualTo(1);
+    }
+
+    // ---- TS-053: uncertain confirm must not leave "refunded but seat sold" ------------------------------------
+
+    @Test
+    void lostConfirmResponseButReservationConfirmed_orderStaysPaid_noRefund() {
+        stock.set(3);
+        confirmMode = "ERROR_APPLIED";
+        var o = service.place("k-lost-ok", req("u1"));
+        assertThat(o.status()).as("the confirm took effect at inventory, only the answer was lost").isEqualTo(201);
+        assertThat(jdbc.queryForObject("SELECT status FROM orders", String.class)).isEqualTo("PAID");
+        assertThat(jdbc.queryForObject("SELECT status FROM payments", String.class)).isEqualTo("SUCCEEDED");
+        assertThat(refunds.get()).isZero();
+        assertThat(jdbc.queryForList("SELECT topic FROM outbox ORDER BY id", String.class)).containsExactly("order.created", "order.paid");
+    }
+
+    @Test
+    void confirmReallyFailed_refundsMarksPaymentRefundedAndEmitsCompensation() {
+        stock.set(3);
+        confirmMode = "ERROR_NOT_APPLIED";
+        var o = service.place("k-lost-fail", req("u1"));
+        assertThat(o.status()).isEqualTo(402);
+        assertThat(refunds.get()).isEqualTo(1);
+        assertThat(jdbc.queryForObject("SELECT status FROM payments", String.class)).as("money returned => REFUNDED, not FAILED").isEqualTo("REFUNDED");
+        assertThat(jdbc.queryForObject("SELECT failure_reason FROM orders", String.class)).isEqualTo("INVENTORY_CONFIRM_FAILED");
+        assertThat(jdbc.queryForList("SELECT topic FROM outbox ORDER BY id", String.class)).containsExactly("order.created", "payment.failed");
+    }
+
+    @Test
+    void capacityRejectionAtInventoryRefundsWithItsOwnReason() {
+        stock.set(3);
+        confirmMode = "CAPACITY";
+        var o = service.place("k-cap", req("u1"));
+        assertThat(o.status()).isEqualTo(402);
+        assertThat(jdbc.queryForObject("SELECT failure_reason FROM orders", String.class)).isEqualTo("INVENTORY_CAPACITY_EXCEEDED");
+        assertThat(jdbc.queryForObject("SELECT status FROM payments", String.class)).isEqualTo("REFUNDED");
+        assertThat(refunds.get()).isEqualTo(1);
+    }
+
+    @Test
+    void paymentDeclineIsFailedNotRefunded() {
+        stock.set(3);
+        declineAll.set(true);
+        service.place("k-decl", req("u1"));
+        assertThat(jdbc.queryForObject("SELECT status FROM payments", String.class)).isEqualTo("FAILED");
+        assertThat(refunds.get()).isZero();
     }
 
     private int count(String table) {

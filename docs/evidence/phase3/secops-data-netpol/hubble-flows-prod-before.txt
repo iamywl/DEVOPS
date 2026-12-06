@@ -1,0 +1,39 @@
+24 FORWARDED cnpg-system/cloudnative-pg data/postgresql TCP 8000 
+23 FORWARDED data/entity-operator data/kafka TCP 9091 
+25 FORWARDED data/entity-operator kube-apiserver,remote-node TCP 6443 
+418 FORWARDED data/kafka data/kafka TCP 9090 
+618 FORWARDED data/kafka data/kafka TCP 9091 
+440 FORWARDED data/kafka data/kafka TCP 9092 
+372 FORWARDED data/kafka kube-system/kube-dns UDP 53 
+1 TRACED data/kafka world UDP 53 10.140.0.10
+492 FORWARDED data/postgresql data/postgresql TCP 5432 
+640 FORWARDED data/postgresql data/postgresql TCP 8000 
+147 FORWARDED data/postgresql kube-apiserver,remote-node TCP 6443 
+96 FORWARDED data/postgresql kube-system/kube-dns UDP 53 
+5 FORWARDED data/postgresql world TCP 30900 192.168.67.28
+1429 FORWARDED data/redis data/redis TCP 6379 
+612 FORWARDED data/redis data/redis TCP 26379 
+9499 FORWARDED data/redis kube-system/kube-dns UDP 53 
+175 TRACED data/redis world UDP 53 10.140.0.10
+319 FORWARDED host data/entity-operator TCP 8080 
+939 FORWARDED host data/postgresql TCP 8000 
+398 FORWARDED monitoring/alloy data/kafka TCP 9092 
+265 FORWARDED monitoring/alloy data/postgresql TCP 9187 
+260 FORWARDED monitoring/alloy data/redis TCP 6379 
+32 FORWARDED strimzi-system/strimzi-cluster-operat data/kafka TCP 9090 
+406 FORWARDED strimzi-system/strimzi-cluster-operat data/kafka TCP 9091 
+406 FORWARDED ticketing/catalog-search-service data/postgresql TCP 5432 
+23 FORWARDED ticketing/catalog-search-service data/redis TCP 6379 
+11 FORWARDED ticketing/catalog-search-service data/redis TCP 26379 
+32 FORWARDED ticketing/edge-gateway data/redis TCP 6379 
+3619 FORWARDED ticketing/inventory-lock-service data/kafka TCP 9092 
+491 FORWARDED ticketing/inventory-lock-service data/postgresql TCP 5432 
+6416 FORWARDED ticketing/inventory-lock-service data/redis TCP 6379 
+1093 FORWARDED ticketing/inventory-lock-service data/redis TCP 26379 
+3751 FORWARDED ticketing/notification-audit-worker data/kafka TCP 9092 
+173 FORWARDED ticketing/notification-audit-worker data/postgresql TCP 5432 
+87 FORWARDED ticketing/order-payment-service data/kafka TCP 9092 
+526 FORWARDED ticketing/order-payment-service data/postgresql TCP 5432 
+414 FORWARDED ticketing/queue-service data/redis TCP 6379 
+2925 FORWARDED ticketing/settlement-ledger-service data/kafka TCP 9092 
+459 FORWARDED ticketing/settlement-ledger-service data/postgresql TCP 5432 

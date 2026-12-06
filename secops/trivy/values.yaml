@@ -1,0 +1,49 @@
+# Trivy Operator (chart aqua/trivy-operator 0.38.1, app 0.36.1, scanner aquasec/trivy 0.76.1) — dev, prod 공통. NS trivy-system.
+# 스캔 대상은 ticketing 한 곳(우리 서비스 이미지). data NS 는 서드파티 이미지(Strimzi/CNPG/Redis)라 범위 밖.
+targetNamespaces: "ticketing"
+
+operator:
+  scanJobsConcurrentLimit: 1        # dev 워커는 requests 가 이미 CPU 82% — 스캔을 직렬화해 순간 requests 를 1잡으로 제한
+  scanJobTimeout: 10m
+  # 이번 범위는 이미지 취약점(VulnerabilityReport). 아래는 워커 리소스 절약을 위해 끈다 (명시적으로 미수행)
+  sbomGenerationEnabled: false
+  infraAssessmentScannerEnabled: false
+  clusterComplianceEnabled: false
+  rbacAssessmentScannerEnabled: false
+  configAuditScannerEnabled: false
+  exposedSecretScannerEnabled: true
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 512Mi
+
+trivyOperator:
+  # DB 캐시 PVC(cache-pvc.yaml)를 스캔 Job 의 trivy 캐시 경로에 마운트 (TS-022)
+  scanJobCustomVolumes:
+    - name: trivy-cache
+      persistentVolumeClaim:
+        claimName: trivy-cache
+  scanJobCustomVolumesMount:
+    - name: trivy-cache
+      mountPath: /tmp/trivy/.cache
+
+trivy:
+  timeout: 20m0s
+  # 스캔 Job 컨테이너 (Standalone 모드: Job 마다 trivy 가 취약점 DB 를 내려받아 이미지를 스캔)
+  resources:
+    requests:
+      cpu: 50m
+      memory: 256M
+    limits:
+      cpu: "1"
+      memory: 1G
+  # 노드는 플랫폼 레지스트리를 plain HTTP 로 쓴다(TS-008/TS-011). 스캔 Job 도 같은 주소를 HTTP 로 읽어야 한다.
+  nonSslRegistries:
+    platform: "192.168.67.28:30500"
+  insecureRegistries:
+    platform: "192.168.67.28:30500"
+  severity: UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL

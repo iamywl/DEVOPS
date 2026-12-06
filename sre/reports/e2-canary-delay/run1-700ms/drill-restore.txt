@@ -1,0 +1,26 @@
+[mttr-20261205T015219-restore] mode=restore T0(patch)=01:57:57.099 initial stableRS=d9cd87f
+[mttr-20261205T015219-restore] patch applied at 01:57:59.708 (+2609 ms)
+[mttr-20261205T015219-restore] 01:57:59.829 phase=Progressing abort=False step=0 analysis=- stable_ready=3/3 canary_pods=1(ready 0)
+[mttr-20261205T015219-restore] 01:58:13.074 phase=Progressing abort=False step=0 analysis=- stable_ready=3/3 canary_pods=1(ready 1)
+[mttr-20261205T015219-restore] 01:58:13.710 phase=Paused abort=False step=1 analysis=Running stable_ready=3/3 canary_pods=1(ready 1)
+[mttr-20261205T015219-restore] 01:58:43.484 phase=Progressing abort=False step=2 analysis=Running stable_ready=2/3 canary_pods=2(ready 1)
+[mttr-20261205T015219-restore] 01:58:59.251 phase=Paused abort=False step=3 analysis=Running stable_ready=2/3 canary_pods=2(ready 2)
+[mttr-20261205T015219-restore] 01:59:28.325 phase=Progressing abort=False step=4 analysis=Running stable_ready=1/3 canary_pods=3(ready 2)
+[mttr-20261205T015219-restore] 01:59:44.091 phase=Healthy abort=False step=4 analysis=Successful stable_ready=3/3 canary_pods=1(ready 0)
+[mttr-20261205T015219-restore] 01:59:44.720 phase=Healthy abort=False step=4 analysis=Successful stable_ready=3/3 canary_pods=0(ready 0)
+{
+ "tag": "mttr-20261205T015219-restore",
+ "mode": "restore",
+ "T0": "01:57:57.099",
+ "first_canary_ready": "01:58:13.074",
+ "gateway_total_in_window": 97,
+ "gateway_non200_in_window": 3,
+ "codes": {
+  "200": 94,
+  "000": 3
+ },
+ "gateway_total_all": 107,
+ "gateway_non200_all": 3,
+ "promoted_healthy": "01:59:44.720",
+ "sec_total": 107.6
+}

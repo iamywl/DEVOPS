@@ -16,7 +16,7 @@ flowchart TB
         STATE[".state/ (ssh key, ips.env, logs)"]
         KC["kubeconfig/&lt;cluster&gt;.yaml"]
     end
-    subgraph NAT["Tart NAT 192.168.64.0/24 (vmnet shared)"]
+    subgraph NAT["Tart NAT 192.168.67.0/24 (vmnet shared)"]
         subgraph P["platform (id 1) pod 10.10/16 · LB .200-209"]
             pcp["platform-cp"] --- pw["platform-w1..2"]
         end
@@ -121,7 +121,7 @@ flowchart LR
 완화책: (1) VM을 정지/재기동할 때 `01-vms-up.sh`의 파일 순서(cp → worker)를 유지하고 오래 방치하지 않는다.
 (2) 재기동 후 반드시 `scripts/status.sh`로 `DRIFT` 열을 확인한다. (3) 드리프트가 났으면 해당 클러스터는 재구축이 가장 확실하다
 (`destroy.sh --yes <cluster>` 후 01→05). 데이터 보존이 필요하면 IP가 원복될 때까지 VM을 유지한다.
-(4) LB-IPAM 풀(`192.168.64.200-249`)은 DHCP 범위와 겹치지 않도록 확인한다(겹치면 `/etc/bootpd.plist` 계열 설정에서 범위를 조정하는 것이 필요하며, 이 레포에서는 검증하지 않았다).
+(4) LB-IPAM 풀(`192.168.67.200-249`)은 DHCP 범위와 겹치지 않도록 확인한다(겹치면 `/etc/bootpd.plist` 계열 설정에서 범위를 조정하는 것이 필요하며, 이 레포에서는 검증하지 않았다).
 
 ## 트러블슈팅
 

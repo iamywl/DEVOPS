@@ -1,0 +1,15 @@
+{
+  "run_id": "20261206T125617",
+  "test": "03",
+  "script": "03-hpa-cascade.js",
+  "cluster": "prod",
+  "pods": 40,
+  "per_pod_env": " STEPS=10,20,40,60,80 EVENT_ID=evt-lg-20261206T125617 SKU=VIP STOCK=100000",
+  "image": "192.168.67.28:30500/loadgen/k6:1.5.0",
+  "apply_ms": 1796529389054,
+  "done_ms": 1796531789131,
+  "start_at_epoch": 1796529433,
+  "job_wait_rc": 1,
+  "stock": 100000,
+  "event": "evt-lg-20261206T125617"
+}

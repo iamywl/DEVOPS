@@ -1,0 +1,28 @@
+flowchart LR
+  subgraph T["Gate 5 미달 항목 (목표 유지)"]
+    W["쓰기 49~87 TPS<br/>목표 500~1,000"]
+    R["읽기 2,000 RPS<br/>503 0건 · p95 81~105 ms<br/>목표 p95 < 50 ms 미달"]
+    H["3,500 RPS 503 7.71% (1회)<br/>5,000 RPS 미측정"]
+    P["HPA 연쇄<br/>부분 입증"]
+  end
+  subgraph C["원인 (측정으로 좁힌 것)"]
+    W1["PG 커밋 경로<br/>WAL + 동기복제 ACK<br/>(동기복제 유지 결정)"]
+    W2["호스트 k6 단일 IP<br/>429 523건"]
+    R1["요청당 CPU (에이전트 등) · 게이트웨이<br/>HPA max 8 · 노드 메모리 84%"]
+    H1["생성기와 서버가 한 호스트<br/>메모리 공유"]
+    H2["작업자 실수 TS-127 · TS-130<br/>노드 SystemOOM 13 · 9"]
+    P1["catalog 는 4파드로 버텨 미확장<br/>쓰기 서비스는 주문 비율 1% 로 미확장"]
+  end
+  W --> W1
+  W --> W2
+  R --> R1
+  R --> H1
+  H --> H1
+  H --> H2
+  P --> P1
+  style W1 fill:#e8daef,stroke:#7d3c98
+  style R1 fill:#d6eaf8,stroke:#2e86c1
+  style W2 fill:#fdebd0,stroke:#b9770e
+  style H1 fill:#fdebd0,stroke:#b9770e
+  style H2 fill:#fadbd8,stroke:#c0392b
+  style P1 fill:#d6eaf8,stroke:#2e86c1

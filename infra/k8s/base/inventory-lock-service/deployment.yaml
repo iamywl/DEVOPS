@@ -35,7 +35,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: inventory-lock-service
-        image: registry.local:5000/ticketing/inventory-lock-service:0.1.0
+        image: registry.local:5000/ticketing/inventory-lock-service:0.1.3
         imagePullPolicy: IfNotPresent
         ports:
         - {name: http, containerPort: 8080}
@@ -63,6 +63,11 @@ spec:
                 key: JVM_AGENT_OPTS
           - name: JAVA_TOOL_OPTIONS
             value: "$(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)"
+          # TS-060/070: Σ(풀×(HPA max+surge 1)) ≤ CNPG 롤 connectionLimit (infra/data-ha/README.md 정합표)
+          - name: DB_POOL_MAX
+            value: "7"
+          - name: DB_POOL_MIN_IDLE
+            value: "2"
           - name: DB_URL
             value: "jdbc:postgresql://pg-main-rw.data.svc:5432/inventory"
           - name: DB_USERNAME

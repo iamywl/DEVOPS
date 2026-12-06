@@ -1,0 +1,4 @@
+hit=186920
+miss=9
+pods=catalog-search-service-97999559c-5znkl,catalog-search-service-97999559c-9j285,catalog-search-service-97999559c-d72b5,catalog-search-service-97999559c-kkltc,catalog-search-service-97999559c-lhgg5,catalog-search-service-97999559c-qgfpq,catalog-search-service-97999559c-sg8lw,catalog-search-service-97999559c-sm6w5
+ts_ms=1796434996574

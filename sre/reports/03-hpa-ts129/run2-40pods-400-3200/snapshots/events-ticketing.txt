@@ -1,0 +1,150 @@
+LAST SEEN   TYPE      REASON              OBJECT                                  MESSAGE
+27m         Normal    SuccessfulCreate    replicaset/edge-gateway-6dcbc7d8f7      Created pod: edge-gateway-6dcbc7d8f7-nrg9z
+27m         Normal    SuccessfulCreate    replicaset/edge-gateway-6dcbc7d8f7      Created pod: edge-gateway-6dcbc7d8f7-n9b92
+27m         Normal    Scheduled           pod/edge-gateway-6dcbc7d8f7-n9b92       Successfully assigned ticketing/edge-gateway-6dcbc7d8f7-n9b92 to prod-w3
+27m         Normal    Scheduled           pod/edge-gateway-6dcbc7d8f7-nrg9z       Successfully assigned ticketing/edge-gateway-6dcbc7d8f7-nrg9z to prod-w1
+27m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-nrg9z       Container created
+27m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-n9b92       Container image "192.168.67.28:30500/ticketing/edge-gateway:0.2.7" already present on machine and can be accessed by the pod
+27m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-n9b92       Container created
+27m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-n9b92       Container started
+27m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-n9b92       Container image "192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1" already present on machine and can be accessed by the pod
+27m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-nrg9z       Container image "192.168.67.28:30500/ticketing/edge-gateway:0.2.7" already present on machine and can be accessed by the pod
+27m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-nrg9z       Container image "nginx/nginx-prometheus-exporter:1.5.3" already present on machine and can be accessed by the pod
+27m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-nrg9z       Container started
+27m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-nrg9z       Container image "192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1" already present on machine and can be accessed by the pod
+27m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-n9b92       Container started
+27m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-n9b92       Container created
+27m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-n9b92       Container image "nginx/nginx-prometheus-exporter:1.5.3" already present on machine and can be accessed by the pod
+27m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-n9b92       Container started
+27m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-n9b92       Container created
+27m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-nrg9z       Container created
+27m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-nrg9z       Container started
+27m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-nrg9z       Container created
+27m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-nrg9z       Container started
+27m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-n9b92       Startup probe failed: Get "http://10.40.3.184:9090/actuator/health/liveness": dial tcp 10.40.3.184:9090: connect: connection refused
+27m         Normal    SuccessfulCreate    replicaset/edge-gateway-6dcbc7d8f7      Created pod: edge-gateway-6dcbc7d8f7-r6trf
+27m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-nrg9z       Startup probe failed: Get "http://10.40.1.234:9090/actuator/health/liveness": dial tcp 10.40.1.234:9090: connect: connection refused
+27m         Normal    ScalingReplicaSet   deployment/edge-gateway                 Scaled up replica set edge-gateway-6dcbc7d8f7 from 6 to 8
+27m         Normal    SuccessfulCreate    replicaset/edge-gateway-6dcbc7d8f7      Created pod: edge-gateway-6dcbc7d8f7-jn6t6
+27m         Normal    Scheduled           pod/edge-gateway-6dcbc7d8f7-r6trf       Successfully assigned ticketing/edge-gateway-6dcbc7d8f7-r6trf to prod-w3
+27m         Normal    Scheduled           pod/edge-gateway-6dcbc7d8f7-jn6t6       Successfully assigned ticketing/edge-gateway-6dcbc7d8f7-jn6t6 to prod-w1
+27m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-r6trf       Container image "192.168.67.28:30500/ticketing/edge-gateway:0.2.7" already present on machine and can be accessed by the pod
+27m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-r6trf       Container created
+27m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-r6trf       Container started
+27m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-r6trf       Container image "192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1" already present on machine and can be accessed by the pod
+27m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-r6trf       Container created
+27m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-jn6t6       Container image "192.168.67.28:30500/ticketing/edge-gateway:0.2.7" already present on machine and can be accessed by the pod
+27m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-jn6t6       Container started
+27m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-jn6t6       Container created
+27m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-jn6t6       Container image "192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1" already present on machine and can be accessed by the pod
+27m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-r6trf       Container started
+27m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-r6trf       Container created
+27m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-r6trf       Container image "nginx/nginx-prometheus-exporter:1.5.3" already present on machine and can be accessed by the pod
+27m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-r6trf       Container started
+27m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-jn6t6       Container started
+27m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-jn6t6       Container created
+27m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-jn6t6       Container started
+27m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-jn6t6       Container image "nginx/nginx-prometheus-exporter:1.5.3" already present on machine and can be accessed by the pod
+27m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-jn6t6       Container created
+27m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-r6trf       Startup probe failed: Get "http://10.40.3.123:9090/actuator/health/liveness": dial tcp 10.40.3.123:9090: connect: connection refused
+27m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-jn6t6       Startup probe failed: Get "http://10.40.1.22:9090/actuator/health/liveness": dial tcp 10.40.1.22:9090: connect: connection refused
+20m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-jn6t6       Stopping container edge-gateway
+20m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-jn6t6       Stopping container nginx
+20m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-jn6t6       Stopping container nginx-exporter
+20m         Normal    SuccessfulDelete    replicaset/edge-gateway-6dcbc7d8f7      Deleted pod: edge-gateway-6dcbc7d8f7-jn6t6
+20m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-jn6t6       Readiness probe failed: Get "http://10.40.1.22:9090/actuator/health/readiness": dial tcp 10.40.1.22:9090: connect: connection refused
+20m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-jn6t6       Readiness probe failed: Get "http://10.40.1.22:8082/healthz": dial tcp 10.40.1.22:8082: connect: connection refused
+19m         Normal    SuccessfulDelete    replicaset/edge-gateway-6dcbc7d8f7      Deleted pod: edge-gateway-6dcbc7d8f7-n9b92
+19m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-n9b92       Stopping container edge-gateway
+19m         Normal    ScalingReplicaSet   deployment/edge-gateway                 Scaled down replica set edge-gateway-6dcbc7d8f7 from 7 to 6
+19m         Normal    SuccessfulRescale   horizontalpodautoscaler/edge-gateway    New size: 6; reason: All metrics below target
+19m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-n9b92       Stopping container nginx-exporter
+19m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-n9b92       Stopping container nginx
+19m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-n9b92       Readiness probe failed: Get "http://10.40.3.184:9090/actuator/health/readiness": dial tcp 10.40.3.184:9090: connect: connection refused
+18m         Normal    SuccessfulRescale   horizontalpodautoscaler/edge-gateway    New size: 5; reason: All metrics below target
+18m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-nrg9z       Stopping container edge-gateway
+18m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-nrg9z       Stopping container nginx
+18m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-nrg9z       Stopping container nginx-exporter
+18m         Normal    ScalingReplicaSet   deployment/edge-gateway                 Scaled down replica set edge-gateway-6dcbc7d8f7 from 6 to 5
+18m         Normal    SuccessfulDelete    replicaset/edge-gateway-6dcbc7d8f7      Deleted pod: edge-gateway-6dcbc7d8f7-nrg9z
+17m         Normal    SuccessfulDelete    replicaset/edge-gateway-6dcbc7d8f7      Deleted pod: edge-gateway-6dcbc7d8f7-r6trf
+17m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-r6trf       Stopping container nginx-exporter
+17m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-r6trf       Stopping container nginx
+17m         Normal    SuccessfulRescale   horizontalpodautoscaler/edge-gateway    New size: 4; reason: All metrics below target
+17m         Normal    ScalingReplicaSet   deployment/edge-gateway                 Scaled down replica set edge-gateway-6dcbc7d8f7 from 5 to 4
+17m         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-r6trf       Stopping container edge-gateway
+17m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-r6trf       Readiness probe failed: Get "http://10.40.3.123:9113/metrics": dial tcp 10.40.3.123:9113: connect: connection refused
+15m         Normal    Scheduled           pod/queue-service-7c55668c96-8vr7z      Successfully assigned ticketing/queue-service-7c55668c96-8vr7z to prod-w1
+15m         Normal    Pulled              pod/queue-service-7c55668c96-8vr7z      Container image "192.168.67.28:30500/ticketing/queue-service:0.2.7" already present on machine and can be accessed by the pod
+15m         Normal    SuccessfulCreate    replicaset/queue-service-7c55668c96     Created pod: queue-service-7c55668c96-8vr7z
+15m         Normal    SuccessfulRescale   horizontalpodautoscaler/queue-service   New size: 4; reason: cpu resource utilization (percentage of request) above target
+15m         Normal    ScalingReplicaSet   deployment/queue-service                Scaled up replica set queue-service-7c55668c96 from 3 to 4
+15m         Normal    Started             pod/queue-service-7c55668c96-8vr7z      Container started
+15m         Normal    Created             pod/queue-service-7c55668c96-8vr7z      Container created
+15m         Warning   Unhealthy           pod/queue-service-7c55668c96-8vr7z      Startup probe failed: Get "http://10.40.1.46:8081/actuator/health/liveness": dial tcp 10.40.1.46:8081: connect: connection refused
+12m         Normal    SuccessfulCreate    replicaset/edge-gateway-6dcbc7d8f7      Created pod: edge-gateway-6dcbc7d8f7-xmht2
+12m         Normal    ScalingReplicaSet   deployment/edge-gateway                 Scaled up replica set edge-gateway-6dcbc7d8f7 from 4 to 6
+12m         Normal    SuccessfulCreate    replicaset/edge-gateway-6dcbc7d8f7      Created pod: edge-gateway-6dcbc7d8f7-fpmtb
+12m         Normal    SuccessfulRescale   horizontalpodautoscaler/edge-gateway    New size: 6; reason: cpu resource utilization (percentage of request) above target
+12m         Normal    Scheduled           pod/edge-gateway-6dcbc7d8f7-xmht2       Successfully assigned ticketing/edge-gateway-6dcbc7d8f7-xmht2 to prod-w3
+12m         Normal    Scheduled           pod/edge-gateway-6dcbc7d8f7-fpmtb       Successfully assigned ticketing/edge-gateway-6dcbc7d8f7-fpmtb to prod-w1
+12m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-xmht2       Container image "192.168.67.28:30500/ticketing/edge-gateway:0.2.7" already present on machine and can be accessed by the pod
+12m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-fpmtb       Container image "192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1" already present on machine and can be accessed by the pod
+12m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-fpmtb       Container created
+12m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-xmht2       Container created
+12m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-xmht2       Container started
+12m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-xmht2       Container image "nginx/nginx-prometheus-exporter:1.5.3" already present on machine and can be accessed by the pod
+12m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-xmht2       Container created
+12m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-xmht2       Container started
+12m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-xmht2       Container created
+12m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-fpmtb       Container image "192.168.67.28:30500/ticketing/edge-gateway:0.2.7" already present on machine and can be accessed by the pod
+12m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-xmht2       Container image "192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1" already present on machine and can be accessed by the pod
+12m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-fpmtb       Container started
+12m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-fpmtb       Container image "nginx/nginx-prometheus-exporter:1.5.3" already present on machine and can be accessed by the pod
+12m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-xmht2       Container started
+12m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-fpmtb       Container started
+12m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-fpmtb       Container created
+12m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-fpmtb       Container created
+12m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-fpmtb       Container started
+12m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-xmht2       Startup probe failed: Get "http://10.40.3.193:9090/actuator/health/liveness": dial tcp 10.40.3.193:9090: connect: connection refused
+12m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-fpmtb       Startup probe failed: Get "http://10.40.1.253:9090/actuator/health/liveness": dial tcp 10.40.1.253:9090: connect: connection refused
+12m         Normal    SuccessfulRescale   horizontalpodautoscaler/edge-gateway    New size: 7; reason: cpu resource utilization (percentage of request) above target
+12m         Normal    Scheduled           pod/edge-gateway-6dcbc7d8f7-q7hvc       Successfully assigned ticketing/edge-gateway-6dcbc7d8f7-q7hvc to prod-w3
+12m         Normal    ScalingReplicaSet   deployment/edge-gateway                 Scaled up replica set edge-gateway-6dcbc7d8f7 from 6 to 7
+12m         Normal    SuccessfulCreate    replicaset/edge-gateway-6dcbc7d8f7      Created pod: edge-gateway-6dcbc7d8f7-q7hvc
+12m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-q7hvc       Container created
+12m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-q7hvc       Container image "192.168.67.28:30500/ticketing/edge-gateway:0.2.7" already present on machine and can be accessed by the pod
+12m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-q7hvc       Container image "192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1" already present on machine and can be accessed by the pod
+12m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-q7hvc       Container started
+12m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-q7hvc       Container created
+12m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-q7hvc       Container started
+12m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-q7hvc       Container image "nginx/nginx-prometheus-exporter:1.5.3" already present on machine and can be accessed by the pod
+12m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-q7hvc       Container started
+12m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-q7hvc       Container created
+12m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-q7hvc       Startup probe failed: Get "http://10.40.3.243:9090/actuator/health/liveness": dial tcp 10.40.3.243:9090: connect: connection refused
+10m         Normal    SuccessfulRescale   horizontalpodautoscaler/edge-gateway    New size: 8; reason: cpu resource utilization (percentage of request) above target
+10m         Normal    SuccessfulCreate    replicaset/edge-gateway-6dcbc7d8f7      Created pod: edge-gateway-6dcbc7d8f7-zbdpp
+10m         Normal    Scheduled           pod/edge-gateway-6dcbc7d8f7-zbdpp       Successfully assigned ticketing/edge-gateway-6dcbc7d8f7-zbdpp to prod-w1
+10m         Normal    ScalingReplicaSet   deployment/edge-gateway                 Scaled up replica set edge-gateway-6dcbc7d8f7 from 7 to 8
+10m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-zbdpp       Container image "192.168.67.28:30500/ticketing/edge-gateway:0.2.7" already present on machine and can be accessed by the pod
+10m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-zbdpp       Container image "192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1" already present on machine and can be accessed by the pod
+10m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-zbdpp       Container created
+10m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-zbdpp       Container started
+10m         Normal    Pulled              pod/edge-gateway-6dcbc7d8f7-zbdpp       Container image "nginx/nginx-prometheus-exporter:1.5.3" already present on machine and can be accessed by the pod
+10m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-zbdpp       Container started
+10m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-zbdpp       Container created
+10m         Normal    Created             pod/edge-gateway-6dcbc7d8f7-zbdpp       Container created
+10m         Normal    Started             pod/edge-gateway-6dcbc7d8f7-zbdpp       Container started
+10m         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-zbdpp       Startup probe failed: Get "http://10.40.1.134:9090/actuator/health/liveness": dial tcp 10.40.1.134:9090: connect: connection refused
+10m         Normal    SuccessfulDelete    replicaset/queue-service-7c55668c96     Deleted pod: queue-service-7c55668c96-8vr7z
+10m         Normal    Killing             pod/queue-service-7c55668c96-8vr7z      Stopping container queue-service
+10m         Normal    SuccessfulRescale   horizontalpodautoscaler/queue-service   New size: 3; reason: All metrics below target
+10m         Normal    ScalingReplicaSet   deployment/queue-service                Scaled down replica set queue-service-7c55668c96 from 4 to 3
+20s         Normal    SuccessfulRescale   horizontalpodautoscaler/edge-gateway    New size: 7; reason: All metrics below target
+20s         Normal    SuccessfulDelete    replicaset/edge-gateway-6dcbc7d8f7      Deleted pod: edge-gateway-6dcbc7d8f7-fpmtb
+20s         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-fpmtb       Stopping container edge-gateway
+20s         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-fpmtb       Stopping container nginx-exporter
+20s         Normal    Killing             pod/edge-gateway-6dcbc7d8f7-fpmtb       Stopping container nginx
+20s         Normal    ScalingReplicaSet   deployment/edge-gateway                 Scaled down replica set edge-gateway-6dcbc7d8f7 from 8 to 7
+20s         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-fpmtb       Readiness probe failed: Get "http://10.40.1.253:9113/metrics": dial tcp 10.40.1.253:9113: connect: connection refused
+18s         Warning   Unhealthy           pod/edge-gateway-6dcbc7d8f7-fpmtb       Readiness probe failed: Get "http://10.40.1.253:8082/healthz": dial tcp 10.40.1.253:8082: connect: connection refused

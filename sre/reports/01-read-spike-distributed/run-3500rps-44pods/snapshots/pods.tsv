@@ -1,0 +1,495 @@
+1796436456272	ticketing	catalog-search-service-97999559c-9j285	Running	1/1	0	
+1796436456272	ticketing	catalog-search-service-97999559c-qgfpq	Running	1/1	5	Error
+1796436456272	ticketing	catalog-search-service-97999559c-sm6w5	Running	1/1	5	Error
+1796436456272	ticketing	edge-gateway-d6cb6fb96-4xd5z	Running	3/3	0	
+1796436456272	ticketing	edge-gateway-d6cb6fb96-fcj4d	Running	3/3	0	
+1796436456272	ticketing	edge-gateway-d6cb6fb96-nnppl	Running	3/3	0	
+1796436456272	ticketing	inventory-lock-service-6dbf48755-9ndwt	Running	1/1	0	
+1796436456272	ticketing	inventory-lock-service-6dbf48755-hfhr2	Running	1/1	5	Error
+1796436456272	ticketing	inventory-lock-service-6dbf48755-l57hh	Running	1/1	5	Error
+1796436456272	ticketing	notification-audit-worker-5876867f5d-hxzhd	Running	1/1	5	Error
+1796436456272	ticketing	notification-audit-worker-5876867f5d-ptxsg	Running	1/1	0	
+1796436456272	ticketing	order-payment-service-69f87967c4-92vq7	Running	1/1	0	
+1796436456272	ticketing	order-payment-service-69f87967c4-9kfg8	Running	1/1	0	
+1796436456272	ticketing	order-payment-service-69f87967c4-vzqrf	Running	1/1	0	
+1796436456272	ticketing	queue-service-5f4dc54db-4qmcs	Running	1/1	0	
+1796436456272	ticketing	queue-service-5f4dc54db-wp2ws	Running	1/1	0	
+1796436456272	ticketing	queue-service-5f4dc54db-xcb7j	Running	1/1	0	
+1796436456272	ticketing	settlement-ledger-service-55df9789cc-5c2f5	Running	1/1	5	Error
+1796436456272	ticketing	settlement-ledger-service-55df9789cc-gjtt8	Running	1/1	5	Error
+1796436456272	data	kafka-main-dual-0	Running	1/1	0	
+1796436456272	data	kafka-main-dual-1	Running	1/1	0	
+1796436456272	data	kafka-main-dual-2	Running	1/1	0	
+1796436456272	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	0	
+1796436456272	data	pg-main-1	Running	1/1	0	
+1796436456272	data	pg-main-2	Running	1/1	0	
+1796436456272	data	pg-main-3	Running	1/1	0	
+1796436456272	data	redis-0	Running	2/2	0	
+1796436456272	data	redis-1	Running	2/2	0	
+1796436456272	data	redis-2	Running	2/2	0	
+1796436474348	ticketing	catalog-search-service-97999559c-9j285	Running	1/1	0	
+1796436474348	ticketing	catalog-search-service-97999559c-qgfpq	Running	1/1	5	Error
+1796436474348	ticketing	catalog-search-service-97999559c-sm6w5	Running	1/1	5	Error
+1796436474348	ticketing	edge-gateway-d6cb6fb96-4xd5z	Running	3/3	0	
+1796436474348	ticketing	edge-gateway-d6cb6fb96-fcj4d	Running	3/3	0	
+1796436474348	ticketing	edge-gateway-d6cb6fb96-nnppl	Running	3/3	0	
+1796436474348	ticketing	inventory-lock-service-6dbf48755-9ndwt	Running	1/1	0	
+1796436474348	ticketing	inventory-lock-service-6dbf48755-hfhr2	Running	1/1	5	Error
+1796436474348	ticketing	inventory-lock-service-6dbf48755-l57hh	Running	1/1	5	Error
+1796436474348	ticketing	notification-audit-worker-5876867f5d-hxzhd	Running	1/1	5	Error
+1796436474348	ticketing	notification-audit-worker-5876867f5d-ptxsg	Running	1/1	0	
+1796436474348	ticketing	order-payment-service-69f87967c4-92vq7	Running	1/1	0	
+1796436474348	ticketing	order-payment-service-69f87967c4-9kfg8	Running	1/1	0	
+1796436474348	ticketing	order-payment-service-69f87967c4-vzqrf	Running	1/1	0	
+1796436474348	ticketing	queue-service-5f4dc54db-4qmcs	Running	1/1	0	
+1796436474348	ticketing	queue-service-5f4dc54db-wp2ws	Running	1/1	0	
+1796436474348	ticketing	queue-service-5f4dc54db-xcb7j	Running	1/1	0	
+1796436474348	ticketing	settlement-ledger-service-55df9789cc-5c2f5	Running	1/1	5	Error
+1796436474348	ticketing	settlement-ledger-service-55df9789cc-gjtt8	Running	1/1	5	Error
+1796436474348	data	kafka-main-dual-0	Running	1/1	0	
+1796436474348	data	kafka-main-dual-1	Running	1/1	0	
+1796436474348	data	kafka-main-dual-2	Running	1/1	0	
+1796436474348	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	0	
+1796436474348	data	pg-main-1	Running	1/1	0	
+1796436474348	data	pg-main-2	Running	1/1	0	
+1796436474348	data	pg-main-3	Running	1/1	0	
+1796436474348	data	redis-0	Running	2/2	0	
+1796436474348	data	redis-1	Running	2/2	0	
+1796436474348	data	redis-2	Running	2/2	0	
+1796436493589	ticketing	catalog-search-service-97999559c-9j285	Running	1/1	0	
+1796436493589	ticketing	catalog-search-service-97999559c-qgfpq	Running	1/1	5	Error
+1796436493589	ticketing	catalog-search-service-97999559c-sm6w5	Running	1/1	5	Error
+1796436493589	ticketing	edge-gateway-d6cb6fb96-4xd5z	Running	3/3	0	
+1796436493589	ticketing	edge-gateway-d6cb6fb96-fcj4d	Running	3/3	0	
+1796436493589	ticketing	edge-gateway-d6cb6fb96-nnppl	Running	3/3	0	
+1796436493589	ticketing	inventory-lock-service-6dbf48755-9ndwt	Running	1/1	0	
+1796436493589	ticketing	inventory-lock-service-6dbf48755-hfhr2	Running	1/1	5	Error
+1796436493589	ticketing	inventory-lock-service-6dbf48755-l57hh	Running	1/1	5	Error
+1796436493589	ticketing	notification-audit-worker-5876867f5d-hxzhd	Running	1/1	5	Error
+1796436493589	ticketing	notification-audit-worker-5876867f5d-ptxsg	Running	1/1	0	
+1796436493589	ticketing	order-payment-service-69f87967c4-92vq7	Running	1/1	0	
+1796436493589	ticketing	order-payment-service-69f87967c4-9kfg8	Running	1/1	0	
+1796436493589	ticketing	order-payment-service-69f87967c4-vzqrf	Running	1/1	0	
+1796436493589	ticketing	queue-service-5f4dc54db-4qmcs	Running	1/1	0	
+1796436493589	ticketing	queue-service-5f4dc54db-wp2ws	Running	1/1	0	
+1796436493589	ticketing	queue-service-5f4dc54db-xcb7j	Running	1/1	0	
+1796436493589	ticketing	settlement-ledger-service-55df9789cc-5c2f5	Running	1/1	5	Error
+1796436493589	ticketing	settlement-ledger-service-55df9789cc-gjtt8	Running	1/1	5	Error
+1796436493589	data	kafka-main-dual-0	Running	1/1	0	
+1796436493589	data	kafka-main-dual-1	Running	1/1	0	
+1796436493589	data	kafka-main-dual-2	Running	1/1	0	
+1796436493589	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	0	
+1796436493589	data	pg-main-1	Running	1/1	0	
+1796436493589	data	pg-main-2	Running	1/1	0	
+1796436493589	data	pg-main-3	Running	1/1	0	
+1796436493589	data	redis-0	Running	2/2	0	
+1796436493589	data	redis-1	Running	2/2	0	
+1796436493589	data	redis-2	Running	2/2	0	
+1796436510625	ticketing	catalog-search-service-97999559c-9j285	Running	1/1	0	
+1796436510625	ticketing	catalog-search-service-97999559c-qgfpq	Running	1/1	5	Error
+1796436510625	ticketing	catalog-search-service-97999559c-sm6w5	Running	1/1	5	Error
+1796436510625	ticketing	edge-gateway-d6cb6fb96-4xd5z	Running	3/3	0	
+1796436510625	ticketing	edge-gateway-d6cb6fb96-fcj4d	Running	3/3	0	
+1796436510625	ticketing	edge-gateway-d6cb6fb96-nnppl	Running	3/3	0	
+1796436510625	ticketing	inventory-lock-service-6dbf48755-9ndwt	Running	1/1	0	
+1796436510625	ticketing	inventory-lock-service-6dbf48755-hfhr2	Running	1/1	5	Error
+1796436510625	ticketing	inventory-lock-service-6dbf48755-l57hh	Running	1/1	5	Error
+1796436510625	ticketing	notification-audit-worker-5876867f5d-hxzhd	Running	1/1	5	Error
+1796436510625	ticketing	notification-audit-worker-5876867f5d-ptxsg	Running	1/1	0	
+1796436510625	ticketing	order-payment-service-69f87967c4-92vq7	Running	1/1	0	
+1796436510625	ticketing	order-payment-service-69f87967c4-9kfg8	Running	1/1	0	
+1796436510625	ticketing	order-payment-service-69f87967c4-vzqrf	Running	1/1	0	
+1796436510625	ticketing	queue-service-5f4dc54db-4qmcs	Running	1/1	0	
+1796436510625	ticketing	queue-service-5f4dc54db-wp2ws	Running	1/1	0	
+1796436510625	ticketing	queue-service-5f4dc54db-xcb7j	Running	1/1	0	
+1796436510625	ticketing	settlement-ledger-service-55df9789cc-5c2f5	Running	1/1	5	Error
+1796436510625	ticketing	settlement-ledger-service-55df9789cc-gjtt8	Running	1/1	5	Error
+1796436510625	data	kafka-main-dual-0	Running	1/1	0	
+1796436510625	data	kafka-main-dual-1	Running	1/1	0	
+1796436510625	data	kafka-main-dual-2	Running	1/1	0	
+1796436510625	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	0	
+1796436510625	data	pg-main-1	Running	1/1	0	
+1796436510625	data	pg-main-2	Running	1/1	0	
+1796436510625	data	pg-main-3	Running	1/1	0	
+1796436510625	data	redis-0	Running	2/2	0	
+1796436510625	data	redis-1	Running	2/2	0	
+1796436510625	data	redis-2	Running	2/2	0	
+1796436527932	ticketing	catalog-search-service-97999559c-9j285	Running	1/1	0	
+1796436527932	ticketing	catalog-search-service-97999559c-qgfpq	Running	1/1	5	Error
+1796436527932	ticketing	catalog-search-service-97999559c-sm6w5	Running	1/1	5	Error
+1796436527932	ticketing	edge-gateway-d6cb6fb96-4xd5z	Running	3/3	0	
+1796436527932	ticketing	edge-gateway-d6cb6fb96-fcj4d	Running	3/3	0	
+1796436527932	ticketing	edge-gateway-d6cb6fb96-nnppl	Running	3/3	0	
+1796436527932	ticketing	inventory-lock-service-6dbf48755-9ndwt	Running	1/1	0	
+1796436527932	ticketing	inventory-lock-service-6dbf48755-hfhr2	Running	1/1	5	Error
+1796436527932	ticketing	inventory-lock-service-6dbf48755-l57hh	Running	1/1	5	Error
+1796436527932	ticketing	notification-audit-worker-5876867f5d-hxzhd	Running	1/1	5	Error
+1796436527932	ticketing	notification-audit-worker-5876867f5d-ptxsg	Running	1/1	0	
+1796436527932	ticketing	order-payment-service-69f87967c4-92vq7	Running	1/1	0	
+1796436527932	ticketing	order-payment-service-69f87967c4-9kfg8	Running	1/1	0	
+1796436527932	ticketing	order-payment-service-69f87967c4-vzqrf	Running	1/1	0	
+1796436527932	ticketing	queue-service-5f4dc54db-4qmcs	Running	1/1	0	
+1796436527932	ticketing	queue-service-5f4dc54db-wp2ws	Running	1/1	0	
+1796436527932	ticketing	queue-service-5f4dc54db-xcb7j	Running	1/1	0	
+1796436527932	ticketing	settlement-ledger-service-55df9789cc-5c2f5	Running	1/1	5	Error
+1796436527932	ticketing	settlement-ledger-service-55df9789cc-gjtt8	Running	1/1	5	Error
+1796436527932	data	kafka-main-dual-0	Running	1/1	0	
+1796436527932	data	kafka-main-dual-1	Running	1/1	0	
+1796436527932	data	kafka-main-dual-2	Running	1/1	0	
+1796436527932	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	0	
+1796436527932	data	pg-main-1	Running	1/1	0	
+1796436527932	data	pg-main-2	Running	1/1	0	
+1796436527932	data	pg-main-3	Running	1/1	0	
+1796436527932	data	redis-0	Running	2/2	0	
+1796436527932	data	redis-1	Running	2/2	0	
+1796436527932	data	redis-2	Running	2/2	0	
+1796436544973	ticketing	catalog-search-service-97999559c-9j285	Running	1/1	0	
+1796436544973	ticketing	catalog-search-service-97999559c-qgfpq	Running	1/1	5	Error
+1796436544973	ticketing	catalog-search-service-97999559c-sm6w5	Running	1/1	5	Error
+1796436544973	ticketing	edge-gateway-d6cb6fb96-4xd5z	Running	3/3	0	
+1796436544973	ticketing	edge-gateway-d6cb6fb96-fcj4d	Running	3/3	0	
+1796436544973	ticketing	edge-gateway-d6cb6fb96-nnppl	Running	3/3	0	
+1796436544973	ticketing	inventory-lock-service-6dbf48755-9ndwt	Running	1/1	0	
+1796436544973	ticketing	inventory-lock-service-6dbf48755-hfhr2	Running	1/1	5	Error
+1796436544973	ticketing	inventory-lock-service-6dbf48755-l57hh	Running	1/1	5	Error
+1796436544973	ticketing	notification-audit-worker-5876867f5d-hxzhd	Running	1/1	5	Error
+1796436544973	ticketing	notification-audit-worker-5876867f5d-ptxsg	Running	1/1	0	
+1796436544973	ticketing	order-payment-service-69f87967c4-92vq7	Running	1/1	0	
+1796436544973	ticketing	order-payment-service-69f87967c4-9kfg8	Running	1/1	0	
+1796436544973	ticketing	order-payment-service-69f87967c4-vzqrf	Running	1/1	0	
+1796436544973	ticketing	queue-service-5f4dc54db-4qmcs	Running	1/1	0	
+1796436544973	ticketing	queue-service-5f4dc54db-wp2ws	Running	1/1	0	
+1796436544973	ticketing	queue-service-5f4dc54db-xcb7j	Running	1/1	0	
+1796436544973	ticketing	settlement-ledger-service-55df9789cc-5c2f5	Running	1/1	5	Error
+1796436544973	ticketing	settlement-ledger-service-55df9789cc-gjtt8	Running	1/1	5	Error
+1796436544973	data	kafka-main-dual-0	Running	1/1	0	
+1796436544973	data	kafka-main-dual-1	Running	1/1	0	
+1796436544973	data	kafka-main-dual-2	Running	1/1	0	
+1796436544973	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	0	
+1796436544973	data	pg-main-1	Running	1/1	0	
+1796436544973	data	pg-main-2	Running	1/1	0	
+1796436544973	data	pg-main-3	Running	1/1	0	
+1796436544973	data	redis-0	Running	2/2	0	
+1796436544973	data	redis-1	Running	2/2	0	
+1796436544973	data	redis-2	Running	2/2	0	
+1796436562335	ticketing	catalog-search-service-97999559c-9j285	Running	1/1	0	
+1796436562335	ticketing	catalog-search-service-97999559c-qgfpq	Running	1/1	5	Error
+1796436562335	ticketing	catalog-search-service-97999559c-sm6w5	Running	1/1	5	Error
+1796436562335	ticketing	edge-gateway-d6cb6fb96-4xd5z	Running	3/3	0	
+1796436562335	ticketing	edge-gateway-d6cb6fb96-fcj4d	Running	3/3	0	
+1796436562335	ticketing	edge-gateway-d6cb6fb96-nnppl	Running	3/3	0	
+1796436562335	ticketing	inventory-lock-service-6dbf48755-9ndwt	Running	1/1	0	
+1796436562335	ticketing	inventory-lock-service-6dbf48755-hfhr2	Running	1/1	5	Error
+1796436562335	ticketing	inventory-lock-service-6dbf48755-l57hh	Running	1/1	5	Error
+1796436562335	ticketing	notification-audit-worker-5876867f5d-hxzhd	Running	1/1	5	Error
+1796436562335	ticketing	notification-audit-worker-5876867f5d-ptxsg	Running	1/1	0	
+1796436562335	ticketing	order-payment-service-69f87967c4-92vq7	Running	1/1	0	
+1796436562335	ticketing	order-payment-service-69f87967c4-9kfg8	Running	1/1	0	
+1796436562335	ticketing	order-payment-service-69f87967c4-vzqrf	Running	1/1	0	
+1796436562335	ticketing	queue-service-5f4dc54db-4qmcs	Running	1/1	0	
+1796436562335	ticketing	queue-service-5f4dc54db-wp2ws	Running	1/1	0	
+1796436562335	ticketing	queue-service-5f4dc54db-xcb7j	Running	1/1	0	
+1796436562335	ticketing	settlement-ledger-service-55df9789cc-5c2f5	Running	1/1	5	Error
+1796436562335	ticketing	settlement-ledger-service-55df9789cc-gjtt8	Running	1/1	5	Error
+1796436562335	data	kafka-main-dual-0	Running	1/1	0	
+1796436562335	data	kafka-main-dual-1	Running	1/1	0	
+1796436562335	data	kafka-main-dual-2	Running	1/1	0	
+1796436562335	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	0	
+1796436562335	data	pg-main-1	Running	1/1	0	
+1796436562335	data	pg-main-2	Running	1/1	0	
+1796436562335	data	pg-main-3	Running	1/1	0	
+1796436562335	data	redis-0	Running	2/2	0	
+1796436562335	data	redis-1	Running	2/2	0	
+1796436562335	data	redis-2	Running	2/2	0	
+1796436580350	ticketing	catalog-search-service-97999559c-9j285	Running	1/1	0	
+1796436580350	ticketing	catalog-search-service-97999559c-dv7cf	Running	0/1	0	
+1796436580350	ticketing	catalog-search-service-97999559c-qgfpq	Running	1/1	5	Error
+1796436580350	ticketing	catalog-search-service-97999559c-rgcrz	Running	0/1	0	
+1796436580350	ticketing	catalog-search-service-97999559c-sm6w5	Running	1/1	5	Error
+1796436580350	ticketing	edge-gateway-d6cb6fb96-4xd5z	Running	3/3	0	
+1796436580350	ticketing	edge-gateway-d6cb6fb96-fcj4d	Running	3/3	0	
+1796436580350	ticketing	edge-gateway-d6cb6fb96-nnppl	Running	3/3	0	
+1796436580350	ticketing	edge-gateway-d6cb6fb96-phgwv	Running	2/3	0	
+1796436580350	ticketing	edge-gateway-d6cb6fb96-rfx2h	Running	2/3	0	
+1796436580350	ticketing	inventory-lock-service-6dbf48755-9ndwt	Running	1/1	0	
+1796436580350	ticketing	inventory-lock-service-6dbf48755-hfhr2	Running	1/1	5	Error
+1796436580350	ticketing	inventory-lock-service-6dbf48755-l57hh	Running	1/1	5	Error
+1796436580350	ticketing	notification-audit-worker-5876867f5d-hxzhd	Running	1/1	5	Error
+1796436580350	ticketing	notification-audit-worker-5876867f5d-ptxsg	Running	1/1	0	
+1796436580350	ticketing	order-payment-service-69f87967c4-92vq7	Running	1/1	0	
+1796436580350	ticketing	order-payment-service-69f87967c4-9kfg8	Running	1/1	0	
+1796436580350	ticketing	order-payment-service-69f87967c4-vzqrf	Running	1/1	0	
+1796436580350	ticketing	queue-service-5f4dc54db-4qmcs	Running	1/1	0	
+1796436580350	ticketing	queue-service-5f4dc54db-wp2ws	Running	1/1	0	
+1796436580350	ticketing	queue-service-5f4dc54db-xcb7j	Running	1/1	0	
+1796436580350	ticketing	settlement-ledger-service-55df9789cc-5c2f5	Running	1/1	5	Error
+1796436580350	ticketing	settlement-ledger-service-55df9789cc-gjtt8	Running	1/1	5	Error
+1796436580350	data	kafka-main-dual-0	Running	1/1	0	
+1796436580350	data	kafka-main-dual-1	Running	1/1	0	
+1796436580350	data	kafka-main-dual-2	Running	1/1	0	
+1796436580350	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	0	
+1796436580350	data	pg-main-1	Running	1/1	0	
+1796436580350	data	pg-main-2	Running	1/1	0	
+1796436580350	data	pg-main-3	Running	1/1	0	
+1796436580350	data	redis-0	Running	2/2	0	
+1796436580350	data	redis-1	Running	2/2	0	
+1796436580350	data	redis-2	Running	2/2	0	
+1796436600379	ticketing	catalog-search-service-97999559c-9j285	Running	1/1	0	
+1796436600379	ticketing	catalog-search-service-97999559c-c2rhj	Running	0/1	0	
+1796436600379	ticketing	catalog-search-service-97999559c-dv7cf	Running	0/1	0	
+1796436600379	ticketing	catalog-search-service-97999559c-lgvnz	Running	0/1	0	
+1796436600379	ticketing	catalog-search-service-97999559c-n9sdc	Running	0/1	0	
+1796436600379	ticketing	catalog-search-service-97999559c-qgfpq	Running	1/1	5	Error
+1796436600379	ticketing	catalog-search-service-97999559c-rgcrz	Running	0/1	0	
+1796436600379	ticketing	catalog-search-service-97999559c-sm6w5	Running	1/1	5	Error
+1796436600379	ticketing	edge-gateway-d6cb6fb96-469lg	Running	2/3	0	
+1796436600379	ticketing	edge-gateway-d6cb6fb96-4xd5z	Running	3/3	0	
+1796436600379	ticketing	edge-gateway-d6cb6fb96-fcj4d	Running	3/3	0	
+1796436600379	ticketing	edge-gateway-d6cb6fb96-nnppl	Running	3/3	0	
+1796436600379	ticketing	edge-gateway-d6cb6fb96-phgwv	Running	2/3	0	
+1796436600379	ticketing	edge-gateway-d6cb6fb96-rfx2h	Running	2/3	0	
+1796436600379	ticketing	inventory-lock-service-6dbf48755-9ndwt	Running	1/1	0	
+1796436600379	ticketing	inventory-lock-service-6dbf48755-hfhr2	Running	1/1	5	Error
+1796436600379	ticketing	inventory-lock-service-6dbf48755-l57hh	Running	1/1	5	Error
+1796436600379	ticketing	notification-audit-worker-5876867f5d-hxzhd	Running	1/1	5	Error
+1796436600379	ticketing	notification-audit-worker-5876867f5d-ptxsg	Running	1/1	0	
+1796436600379	ticketing	order-payment-service-69f87967c4-92vq7	Running	1/1	0	
+1796436600379	ticketing	order-payment-service-69f87967c4-9kfg8	Running	1/1	0	
+1796436600379	ticketing	order-payment-service-69f87967c4-vzqrf	Running	1/1	0	
+1796436600379	ticketing	queue-service-5f4dc54db-4qmcs	Running	1/1	0	
+1796436600379	ticketing	queue-service-5f4dc54db-wp2ws	Running	1/1	0	
+1796436600379	ticketing	queue-service-5f4dc54db-xcb7j	Running	1/1	0	
+1796436600379	ticketing	settlement-ledger-service-55df9789cc-5c2f5	Running	1/1	5	Error
+1796436600379	ticketing	settlement-ledger-service-55df9789cc-gjtt8	Running	1/1	5	Error
+1796436600379	data	kafka-main-dual-0	Running	1/1	0	
+1796436600379	data	kafka-main-dual-1	Running	1/1	0	
+1796436600379	data	kafka-main-dual-2	Running	1/1	0	
+1796436600379	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	0	
+1796436600379	data	pg-main-1	Running	1/1	0	
+1796436600379	data	pg-main-2	Running	1/1	0	
+1796436600379	data	pg-main-3	Running	1/1	0	
+1796436600379	data	redis-0	Running	2/2	0	
+1796436600379	data	redis-1	Running	2/2	0	
+1796436600379	data	redis-2	Running	2/2	0	
+1796436621271	ticketing	catalog-search-service-97999559c-9j285	Running	1/1	0	
+1796436621271	ticketing	catalog-search-service-97999559c-c2rhj	Running	0/1	0	
+1796436621271	ticketing	catalog-search-service-97999559c-dv7cf	Running	0/1	0	
+1796436621271	ticketing	catalog-search-service-97999559c-lgvnz	Running	0/1	0	
+1796436621271	ticketing	catalog-search-service-97999559c-n9sdc	Running	0/1	0	
+1796436621271	ticketing	catalog-search-service-97999559c-qgfpq	Running	1/1	5	Error
+1796436621271	ticketing	catalog-search-service-97999559c-rgcrz	Running	0/1	0	
+1796436621271	ticketing	catalog-search-service-97999559c-sm6w5	Running	1/1	5	Error
+1796436621271	ticketing	edge-gateway-d6cb6fb96-469lg	Running	2/3	0	
+1796436621271	ticketing	edge-gateway-d6cb6fb96-4xd5z	Running	2/3	1	OOMKilled
+1796436621271	ticketing	edge-gateway-d6cb6fb96-fcj4d	Running	2/3	1	OOMKilled
+1796436621271	ticketing	edge-gateway-d6cb6fb96-nnppl	Running	2/3	1	OOMKilled
+1796436621271	ticketing	edge-gateway-d6cb6fb96-phgwv	Running	3/3	0	
+1796436621271	ticketing	edge-gateway-d6cb6fb96-rfx2h	Running	3/3	0	
+1796436621271	ticketing	inventory-lock-service-6dbf48755-9ndwt	Running	1/1	0	
+1796436621271	ticketing	inventory-lock-service-6dbf48755-hfhr2	Running	1/1	5	Error
+1796436621271	ticketing	inventory-lock-service-6dbf48755-l57hh	Running	1/1	5	Error
+1796436621271	ticketing	notification-audit-worker-5876867f5d-hxzhd	Running	1/1	5	Error
+1796436621271	ticketing	notification-audit-worker-5876867f5d-ptxsg	Running	1/1	0	
+1796436621271	ticketing	order-payment-service-69f87967c4-92vq7	Running	1/1	0	
+1796436621271	ticketing	order-payment-service-69f87967c4-9kfg8	Running	1/1	0	
+1796436621271	ticketing	order-payment-service-69f87967c4-vzqrf	Running	1/1	0	
+1796436621271	ticketing	queue-service-5f4dc54db-4qmcs	Running	1/1	0	
+1796436621271	ticketing	queue-service-5f4dc54db-wp2ws	Running	1/1	0	
+1796436621271	ticketing	queue-service-5f4dc54db-xcb7j	Running	1/1	0	
+1796436621271	ticketing	settlement-ledger-service-55df9789cc-5c2f5	Running	1/1	5	Error
+1796436621271	ticketing	settlement-ledger-service-55df9789cc-gjtt8	Running	1/1	5	Error
+1796436621271	data	kafka-main-dual-0	Running	1/1	0	
+1796436621271	data	kafka-main-dual-1	Running	1/1	0	
+1796436621271	data	kafka-main-dual-2	Running	1/1	0	
+1796436621271	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	0	
+1796436621271	data	pg-main-1	Running	1/1	0	
+1796436621271	data	pg-main-2	Running	1/1	0	
+1796436621271	data	pg-main-3	Running	1/1	0	
+1796436621271	data	redis-0	Running	2/2	0	
+1796436621271	data	redis-1	Running	2/2	0	
+1796436621271	data	redis-2	Running	2/2	0	
+1796436642854	ticketing	catalog-search-service-97999559c-9j285	Running	1/1	0	
+1796436642854	ticketing	catalog-search-service-97999559c-c2rhj	Running	0/1	0	
+1796436642854	ticketing	catalog-search-service-97999559c-dv7cf	Running	1/1	0	
+1796436642854	ticketing	catalog-search-service-97999559c-lgvnz	Running	1/1	0	
+1796436642854	ticketing	catalog-search-service-97999559c-n9sdc	Running	0/1	0	
+1796436642854	ticketing	catalog-search-service-97999559c-qgfpq	Running	1/1	5	Error
+1796436642854	ticketing	catalog-search-service-97999559c-rgcrz	Running	1/1	0	
+1796436642854	ticketing	catalog-search-service-97999559c-sm6w5	Running	1/1	5	Error
+1796436642854	ticketing	edge-gateway-d6cb6fb96-469lg	Running	3/3	0	
+1796436642854	ticketing	edge-gateway-d6cb6fb96-4xd5z	Running	2/3	1	OOMKilled
+1796436642854	ticketing	edge-gateway-d6cb6fb96-fcj4d	Running	2/3	1	OOMKilled
+1796436642854	ticketing	edge-gateway-d6cb6fb96-nnppl	Running	2/3	1	OOMKilled
+1796436642854	ticketing	edge-gateway-d6cb6fb96-phgwv	Running	3/3	0	
+1796436642854	ticketing	edge-gateway-d6cb6fb96-rfx2h	Running	3/3	0	
+1796436642854	ticketing	inventory-lock-service-6dbf48755-9ndwt	Running	1/1	0	
+1796436642854	ticketing	inventory-lock-service-6dbf48755-hfhr2	Running	1/1	5	Error
+1796436642854	ticketing	inventory-lock-service-6dbf48755-l57hh	Running	1/1	5	Error
+1796436642854	ticketing	notification-audit-worker-5876867f5d-hxzhd	Running	1/1	5	Error
+1796436642854	ticketing	notification-audit-worker-5876867f5d-ptxsg	Running	1/1	0	
+1796436642854	ticketing	order-payment-service-69f87967c4-92vq7	Running	1/1	0	
+1796436642854	ticketing	order-payment-service-69f87967c4-9kfg8	Running	1/1	0	
+1796436642854	ticketing	order-payment-service-69f87967c4-vzqrf	Running	1/1	0	
+1796436642854	ticketing	queue-service-5f4dc54db-4qmcs	Running	1/1	0	
+1796436642854	ticketing	queue-service-5f4dc54db-wp2ws	Running	1/1	0	
+1796436642854	ticketing	queue-service-5f4dc54db-xcb7j	Running	1/1	0	
+1796436642854	ticketing	settlement-ledger-service-55df9789cc-5c2f5	Running	1/1	5	Error
+1796436642854	ticketing	settlement-ledger-service-55df9789cc-gjtt8	Running	1/1	5	Error
+1796436642854	data	kafka-main-dual-0	Running	1/1	0	
+1796436642854	data	kafka-main-dual-1	Running	1/1	0	
+1796436642854	data	kafka-main-dual-2	Running	1/1	0	
+1796436642854	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	0	
+1796436642854	data	pg-main-1	Running	1/1	0	
+1796436642854	data	pg-main-2	Running	1/1	0	
+1796436642854	data	pg-main-3	Running	1/1	0	
+1796436642854	data	redis-0	Running	2/2	0	
+1796436642854	data	redis-1	Running	2/2	0	
+1796436642854	data	redis-2	Running	2/2	0	
+1796436666140	ticketing	catalog-search-service-97999559c-9j285	Running	1/1	0	
+1796436666140	ticketing	catalog-search-service-97999559c-c2rhj	Running	1/1	0	
+1796436666140	ticketing	catalog-search-service-97999559c-dv7cf	Running	1/1	0	
+1796436666140	ticketing	catalog-search-service-97999559c-lgvnz	Running	1/1	0	
+1796436666140	ticketing	catalog-search-service-97999559c-n9sdc	Running	1/1	0	
+1796436666140	ticketing	catalog-search-service-97999559c-qgfpq	Running	1/1	5	Error
+1796436666140	ticketing	catalog-search-service-97999559c-rgcrz	Running	1/1	0	
+1796436666140	ticketing	catalog-search-service-97999559c-sm6w5	Running	1/1	5	Error
+1796436666140	ticketing	edge-gateway-d6cb6fb96-469lg	Running	3/3	0	
+1796436666140	ticketing	edge-gateway-d6cb6fb96-4xd5z	Running	3/3	1	OOMKilled
+1796436666140	ticketing	edge-gateway-d6cb6fb96-fcj4d	Running	3/3	1	OOMKilled
+1796436666140	ticketing	edge-gateway-d6cb6fb96-nnppl	Running	3/3	1	OOMKilled
+1796436666140	ticketing	edge-gateway-d6cb6fb96-phgwv	Running	3/3	0	
+1796436666140	ticketing	edge-gateway-d6cb6fb96-rfx2h	Running	3/3	0	
+1796436666140	ticketing	inventory-lock-service-6dbf48755-9ndwt	Running	1/1	0	
+1796436666140	ticketing	inventory-lock-service-6dbf48755-hfhr2	Running	1/1	5	Error
+1796436666140	ticketing	inventory-lock-service-6dbf48755-l57hh	Running	1/1	5	Error
+1796436666140	ticketing	notification-audit-worker-5876867f5d-hxzhd	Running	1/1	5	Error
+1796436666140	ticketing	notification-audit-worker-5876867f5d-ptxsg	Running	1/1	0	
+1796436666140	ticketing	order-payment-service-69f87967c4-92vq7	Running	1/1	0	
+1796436666140	ticketing	order-payment-service-69f87967c4-9kfg8	Running	1/1	0	
+1796436666140	ticketing	order-payment-service-69f87967c4-vzqrf	Running	1/1	0	
+1796436666140	ticketing	queue-service-5f4dc54db-4qmcs	Running	1/1	0	
+1796436666140	ticketing	queue-service-5f4dc54db-wp2ws	Running	1/1	0	
+1796436666140	ticketing	queue-service-5f4dc54db-xcb7j	Running	1/1	0	
+1796436666140	ticketing	settlement-ledger-service-55df9789cc-5c2f5	Running	1/1	5	Error
+1796436666140	ticketing	settlement-ledger-service-55df9789cc-gjtt8	Running	1/1	5	Error
+1796436666140	data	kafka-main-dual-0	Running	1/1	0	
+1796436666140	data	kafka-main-dual-1	Running	1/1	0	
+1796436666140	data	kafka-main-dual-2	Running	1/1	0	
+1796436666140	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	0	
+1796436666140	data	pg-main-1	Running	1/1	0	
+1796436666140	data	pg-main-2	Running	1/1	0	
+1796436666140	data	pg-main-3	Running	1/1	0	
+1796436666140	data	redis-0	Running	2/2	0	
+1796436666140	data	redis-1	Running	2/2	0	
+1796436666140	data	redis-2	Running	2/2	0	
+1796436690847	ticketing	catalog-search-service-97999559c-9j285	Running	1/1	0	
+1796436690847	ticketing	catalog-search-service-97999559c-c2rhj	Running	1/1	0	
+1796436690847	ticketing	catalog-search-service-97999559c-dv7cf	Running	1/1	0	
+1796436690847	ticketing	catalog-search-service-97999559c-lgvnz	Running	1/1	0	
+1796436690847	ticketing	catalog-search-service-97999559c-n9sdc	Running	1/1	0	
+1796436690847	ticketing	catalog-search-service-97999559c-qgfpq	Running	1/1	5	Error
+1796436690847	ticketing	catalog-search-service-97999559c-rgcrz	Running	1/1	0	
+1796436690847	ticketing	catalog-search-service-97999559c-sm6w5	Running	1/1	5	Error
+1796436690847	ticketing	edge-gateway-d6cb6fb96-469lg	Running	3/3	0	
+1796436690847	ticketing	edge-gateway-d6cb6fb96-4xd5z	Running	3/3	1	OOMKilled
+1796436690847	ticketing	edge-gateway-d6cb6fb96-fcj4d	Running	3/3	1	OOMKilled
+1796436690847	ticketing	edge-gateway-d6cb6fb96-nnppl	Running	3/3	1	OOMKilled
+1796436690847	ticketing	edge-gateway-d6cb6fb96-phgwv	Running	3/3	0	
+1796436690847	ticketing	edge-gateway-d6cb6fb96-rfx2h	Running	3/3	0	
+1796436690847	ticketing	inventory-lock-service-6dbf48755-9ndwt	Running	1/1	0	
+1796436690847	ticketing	inventory-lock-service-6dbf48755-hfhr2	Running	1/1	5	Error
+1796436690847	ticketing	inventory-lock-service-6dbf48755-l57hh	Running	1/1	5	Error
+1796436690847	ticketing	notification-audit-worker-5876867f5d-hxzhd	Running	1/1	5	Error
+1796436690847	ticketing	notification-audit-worker-5876867f5d-ptxsg	Running	1/1	0	
+1796436690847	ticketing	order-payment-service-69f87967c4-92vq7	Running	1/1	0	
+1796436690847	ticketing	order-payment-service-69f87967c4-9kfg8	Running	1/1	0	
+1796436690847	ticketing	order-payment-service-69f87967c4-vzqrf	Running	1/1	0	
+1796436690847	ticketing	queue-service-5f4dc54db-4qmcs	Running	1/1	0	
+1796436690847	ticketing	queue-service-5f4dc54db-wp2ws	Running	1/1	0	
+1796436690847	ticketing	queue-service-5f4dc54db-xcb7j	Running	1/1	0	
+1796436690847	ticketing	settlement-ledger-service-55df9789cc-5c2f5	Running	1/1	5	Error
+1796436690847	ticketing	settlement-ledger-service-55df9789cc-gjtt8	Running	1/1	5	Error
+1796436690847	data	kafka-main-dual-0	Running	1/1	0	
+1796436690847	data	kafka-main-dual-1	Running	1/1	0	
+1796436690847	data	kafka-main-dual-2	Running	1/1	0	
+1796436690847	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	0	
+1796436690847	data	pg-main-1	Running	1/1	0	
+1796436690847	data	pg-main-2	Running	1/1	0	
+1796436690847	data	pg-main-3	Running	1/1	0	
+1796436690847	data	redis-0	Running	2/2	0	
+1796436690847	data	redis-1	Running	2/2	0	
+1796436690847	data	redis-2	Running	2/2	0	
+1796436714707	ticketing	catalog-search-service-97999559c-9j285	Running	1/1	0	
+1796436714707	ticketing	catalog-search-service-97999559c-c2rhj	Running	1/1	0	
+1796436714707	ticketing	catalog-search-service-97999559c-dv7cf	Running	1/1	0	
+1796436714707	ticketing	catalog-search-service-97999559c-lgvnz	Running	1/1	0	
+1796436714707	ticketing	catalog-search-service-97999559c-n9sdc	Running	1/1	0	
+1796436714707	ticketing	catalog-search-service-97999559c-qgfpq	Running	1/1	5	Error
+1796436714707	ticketing	catalog-search-service-97999559c-rgcrz	Running	1/1	0	
+1796436714707	ticketing	catalog-search-service-97999559c-sm6w5	Running	1/1	5	Error
+1796436714707	ticketing	edge-gateway-d6cb6fb96-469lg	Running	3/3	0	
+1796436714707	ticketing	edge-gateway-d6cb6fb96-4xd5z	Running	3/3	1	OOMKilled
+1796436714707	ticketing	edge-gateway-d6cb6fb96-fcj4d	Running	3/3	1	OOMKilled
+1796436714707	ticketing	edge-gateway-d6cb6fb96-nnppl	Running	3/3	1	OOMKilled
+1796436714707	ticketing	edge-gateway-d6cb6fb96-phgwv	Running	3/3	0	
+1796436714707	ticketing	edge-gateway-d6cb6fb96-rfx2h	Running	3/3	0	
+1796436714707	ticketing	inventory-lock-service-6dbf48755-9ndwt	Running	1/1	0	
+1796436714707	ticketing	inventory-lock-service-6dbf48755-hfhr2	Running	1/1	5	Error
+1796436714707	ticketing	inventory-lock-service-6dbf48755-l57hh	Running	1/1	5	Error
+1796436714707	ticketing	notification-audit-worker-5876867f5d-hxzhd	Running	1/1	5	Error
+1796436714707	ticketing	notification-audit-worker-5876867f5d-ptxsg	Running	1/1	0	
+1796436714707	ticketing	order-payment-service-69f87967c4-92vq7	Running	1/1	0	
+1796436714707	ticketing	order-payment-service-69f87967c4-9kfg8	Running	1/1	0	
+1796436714707	ticketing	order-payment-service-69f87967c4-vzqrf	Running	1/1	0	
+1796436714707	ticketing	queue-service-5f4dc54db-4qmcs	Running	1/1	0	
+1796436714707	ticketing	queue-service-5f4dc54db-wp2ws	Running	1/1	0	
+1796436714707	ticketing	queue-service-5f4dc54db-xcb7j	Running	1/1	0	
+1796436714707	ticketing	settlement-ledger-service-55df9789cc-5c2f5	Running	1/1	5	Error
+1796436714707	ticketing	settlement-ledger-service-55df9789cc-gjtt8	Running	1/1	5	Error
+1796436714707	data	kafka-main-dual-0	Running	1/1	0	
+1796436714707	data	kafka-main-dual-1	Running	1/1	0	
+1796436714707	data	kafka-main-dual-2	Running	1/1	0	
+1796436714707	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	0	
+1796436714707	data	pg-main-1	Running	1/1	0	
+1796436714707	data	pg-main-2	Running	1/1	0	
+1796436714707	data	pg-main-3	Running	1/1	0	
+1796436714707	data	redis-0	Running	2/2	0	
+1796436714707	data	redis-1	Running	2/2	0	
+1796436714707	data	redis-2	Running	2/2	0	
+1796436737760	ticketing	catalog-search-service-97999559c-9j285	Running	1/1	0	
+1796436737760	ticketing	catalog-search-service-97999559c-c2rhj	Running	1/1	0	
+1796436737760	ticketing	catalog-search-service-97999559c-dv7cf	Running	1/1	0	
+1796436737760	ticketing	catalog-search-service-97999559c-lgvnz	Running	1/1	0	
+1796436737760	ticketing	catalog-search-service-97999559c-n9sdc	Running	1/1	0	
+1796436737760	ticketing	catalog-search-service-97999559c-qgfpq	Running	1/1	5	Error
+1796436737760	ticketing	catalog-search-service-97999559c-rgcrz	Running	1/1	0	
+1796436737760	ticketing	catalog-search-service-97999559c-sm6w5	Running	1/1	5	Error
+1796436737760	ticketing	edge-gateway-d6cb6fb96-469lg	Running	3/3	0	
+1796436737760	ticketing	edge-gateway-d6cb6fb96-4xd5z	Running	3/3	1	OOMKilled
+1796436737760	ticketing	edge-gateway-d6cb6fb96-fcj4d	Running	3/3	1	OOMKilled
+1796436737760	ticketing	edge-gateway-d6cb6fb96-nnppl	Running	3/3	1	OOMKilled
+1796436737760	ticketing	edge-gateway-d6cb6fb96-phgwv	Running	3/3	0	
+1796436737760	ticketing	edge-gateway-d6cb6fb96-rfx2h	Running	3/3	0	
+1796436737760	ticketing	inventory-lock-service-6dbf48755-9ndwt	Running	1/1	0	
+1796436737760	ticketing	inventory-lock-service-6dbf48755-hfhr2	Running	1/1	5	Error
+1796436737760	ticketing	inventory-lock-service-6dbf48755-l57hh	Running	1/1	5	Error
+1796436737760	ticketing	notification-audit-worker-5876867f5d-hxzhd	Running	1/1	5	Error
+1796436737760	ticketing	notification-audit-worker-5876867f5d-ptxsg	Running	1/1	0	
+1796436737760	ticketing	order-payment-service-69f87967c4-92vq7	Running	1/1	0	
+1796436737760	ticketing	order-payment-service-69f87967c4-9kfg8	Running	1/1	0	
+1796436737760	ticketing	order-payment-service-69f87967c4-vzqrf	Running	1/1	0	
+1796436737760	ticketing	queue-service-5f4dc54db-4qmcs	Running	1/1	0	
+1796436737760	ticketing	queue-service-5f4dc54db-wp2ws	Running	1/1	0	
+1796436737760	ticketing	queue-service-5f4dc54db-xcb7j	Running	1/1	0	
+1796436737760	ticketing	settlement-ledger-service-55df9789cc-5c2f5	Running	1/1	5	Error
+1796436737760	ticketing	settlement-ledger-service-55df9789cc-gjtt8	Running	1/1	5	Error
+1796436737760	data	kafka-main-dual-0	Running	1/1	0	
+1796436737760	data	kafka-main-dual-1	Running	1/1	0	
+1796436737760	data	kafka-main-dual-2	Running	1/1	0	
+1796436737760	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	0	
+1796436737760	data	pg-main-1	Running	1/1	0	
+1796436737760	data	pg-main-2	Running	1/1	0	
+1796436737760	data	pg-main-3	Running	1/1	0	
+1796436737760	data	redis-0	Running	2/2	0	
+1796436737760	data	redis-1	Running	2/2	0	
+1796436737760	data	redis-2	Running	2/2	0	

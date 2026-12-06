@@ -1,0 +1,38 @@
+# Trivy Operator (dev, prod). 실행: ansible-playbook playbooks/trivy.yml   (또는 site.yml --tags trivy)
+- name: Trivy Operator (dev, prod)
+  hosts: localhost
+  gather_facts: false
+  tags: [trivy]
+  vars:
+    tr_dir: "{{ secops_dir }}/trivy"
+  tasks:
+    - ansible.builtin.include_tasks: ../tasks/helm_repo.yml
+      vars: {repo_name: aqua, repo_url: "{{ helm_repos.aqua }}"}
+
+    - name: "NS + DB 캐시 PVC ({{ item }})"
+      ansible.builtin.command: kubectl --kubeconfig {{ kubeconfig_dir }}/{{ item }}.yaml apply -f {{ tr_dir }}/namespace.yaml -f {{ tr_dir }}/cache-pvc.yaml
+      register: _pvc
+      changed_when: "'created' in _pvc.stdout or 'configured' in _pvc.stdout"
+      loop: "{{ trivy_clusters }}"
+
+    - name: "DB 캐시 시딩 ({{ item }}) — 캐시가 비어 있을 때만 호스트 캐시를 복사 (TS-022)"
+      ansible.builtin.command: "{{ tr_dir }}/seed-cache.sh {{ item }}"
+      register: _seed
+      changed_when: "'SEEDED' in _seed.stdout"
+      loop: "{{ trivy_clusters }}"
+
+    - ansible.builtin.include_tasks: ../tasks/helm_release.yml
+      vars:
+        release: trivy-operator
+        chart: aqua/trivy-operator
+        chart_name: trivy-operator
+        chart_version: "{{ trivy_operator_chart_version }}"
+        release_ns: trivy-system
+        kubeconfig: "{{ kubeconfig_dir }}/{{ item }}.yaml"
+        values_file: "{{ tr_dir }}/values.yaml"
+      loop: "{{ trivy_clusters }}"
+
+    - name: "operator Ready 대기 ({{ item }})"
+      ansible.builtin.command: kubectl --kubeconfig {{ kubeconfig_dir }}/{{ item }}.yaml -n trivy-system rollout status deploy/trivy-operator --timeout=180s
+      changed_when: false
+      loop: "{{ trivy_clusters }}"

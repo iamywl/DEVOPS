@@ -1,0 +1,35 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+# Phase 4: edge-gateway 파드에 nginx-prometheus-exporter 사이드카를 추가해 같은 파드의 nginx /stub_status(:8082) 를 Prometheus 형식(:9113)으로 노출한다.
+# 파드당 사이드카여야 3개 replica 의 연결 수가 섞이지 않는다 (Service 를 통해 긁으면 라운드로빈으로 한 파드만 보인다).
+# 수집: observability/workload/alloy-metrics.alloy 의 edge_nginx (포트 이름 metrics-nginx). Ingress 허용: observability/policies/31-*.yaml
+patches:
+- target: {kind: Deployment, name: edge-gateway}
+  patch: |-
+    - op: add
+      path: /spec/template/spec/containers/-
+      value:
+        name: nginx-exporter
+        image: nginx/nginx-prometheus-exporter:1.5.3
+        imagePullPolicy: IfNotPresent
+        args: ["--nginx.scrape-uri=http://127.0.0.1:8082/stub_status", "--web.listen-address=:9113"]
+        ports:
+        - {name: metrics-nginx, containerPort: 9113}
+        readinessProbe:
+          httpGet: {path: /metrics, port: 9113}
+          periodSeconds: 10
+        livenessProbe:               # CI lint: 컨테이너마다 liveness·readiness 필수. tcpSocket 이라 nginx 가 죽어도 exporter 를 재시작시키지 않는다
+          tcpSocket: {port: 9113}
+          periodSeconds: 20
+          failureThreshold: 3
+        resources:
+          requests: {cpu: 10m, memory: 16Mi}
+          limits: {cpu: 100m, memory: 48Mi}
+        securityContext:
+          allowPrivilegeEscalation: false
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 10001
+          runAsGroup: 10001
+          capabilities: {drop: [ALL]}
+          seccompProfile: {type: RuntimeDefault}

@@ -1,0 +1,42 @@
+== loadgen plan
+  cluster    prod      image 192.168.67.28:30500/loadgen/k6:1.5.0
+  script     03-hpa-cascade.js       pods 40 (Indexed Job, 파드마다 소스 IP 1개)   RUN_BASE 20261206T125617
+  대상       http://edge-gateway.ticketing.svc.cluster.local:8080  (ClusterIP 직접 — NodePort SNAT 을 거치지 않아 소스 IP 가 파드 IP 로 보존된다; 검증은 'loadgen.sh ips')
+  파드당 환경변수:
+    STEPS: 전체 400,800,1600,2400,3200 -> 파드당 10,20,40,60,80 (파드 40 개 합계 최대 3200)
+    공통: 
+  파드당 상한 80 RPS  최대 파드당 RPS(계획) 80
+  파드 리소스 requests cpu 50m mem 64Mi / limits cpu 300m mem 256Mi   배치 edge-gateway/catalog-search 파드가 없는 노드 선호(강제 아님)
+  재고 적재  100000 (03 만 의미)    시작 동기화 +45s
+  산출       /Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261206T125617-loadgen-03
+  단계       apply -k sre/k8s/loadgen -> ConfigMap -> [재고] -> collect-snapshot(+loadgen top) -> Job -> 로그 수거 -> aggregate
+namespace/loadgen unchanged
+resourcequota/loadgen unchanged
+ciliumnetworkpolicy.cilium.io/loadgen-default-deny unchanged
+ciliumnetworkpolicy.cilium.io/loadgen-k6 unchanged
+ciliumnetworkpolicy.cilium.io/edge-gateway-from-loadgen unchanged
+12:56:17 load stock evt-lg-20261206T125617/VIP = 100000
+stock-load status=200 available=100000
+12:56:29 job k6-20261206t125617 apply (START_AT=1796529433, +45s)
+error: timed out waiting for the condition on jobs/k6-20261206t125617
+== loadgen aggregate  (/Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261206T125617-loadgen-03)
+파드 6 (summary 수거 0), 서로 다른 소스 IP 6, 시작 시각 편차 0s
+합계: 요청 0  200(조회) 0  429 0 (0.00%)  5xx/503 0 (0.00%)  기타/neterr 0  dropped_iterations 0
+생성기 CPU: 표본 파드 6, 파드 평균의 평균 9m, 파드 평균 합 52m, 어느 파드든 최대 36m, CPU limit 90% 이상 파드 0
+  노드 prod-w2: 생성기 파드 6, 생성기 평균 mCPU 합 52, 노드 전체 최대 5431 m (90%)
+
+idx	pod	ip	node	reqs	rps	429	429%	5xx	p95_ms	p95_list_ms	dropped	cpu_avg_m	cpu_max_m	k6_exit
+9	5617-9-6jl4n	10.40.0.61	prod-w2	-	-	-	-	-	-	-	-	10	29	None
+14	617-14-59hbs	10.40.0.39	prod-w2	-	-	-	-	-	-	-	-	10	29	None
+17	617-17-bskcl	10.40.0.14	prod-w2	-	-	-	-	-	-	-	-	12	36	None
+18	617-18-7d4ll	10.40.0.69	prod-w2	-	-	-	-	-	-	-	-	0	0	None
+20	617-20-hk9hq	10.40.0.151	prod-w2	-	-	-	-	-	-	-	-	10	28	None
+23	617-23-wczf9	10.40.0.137	prod-w2	-	-	-	-	-	-	-	-	10	31	None
+
+WARN: summary 가 없는 파드 6 개 — 로그 끝부분을 확인(OOMKilled/스케줄 실패/스크립트 오류)
+PASS I8 컨슈머 lag 합(settlement-ledger, notification-audit, inventory-compensation): 0
+PASS I9 DLQ 증분 0
+
+SUMMARY oversell=0 duplicate_charge_rows=0 ledger_diff=0.00 redis_conservation_delta=0
+RESULT FAIL
+13:36:53 done: /Users/ywlee/sideproejct/DEVOPS/sre/reports/raw/20261206T125617-loadgen-03 (Job 은 ttl 1h 후 자동 삭제; 즉시 정리: loadgen.sh clean --cluster prod)

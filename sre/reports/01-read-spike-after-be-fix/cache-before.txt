@@ -1,0 +1,4 @@
+hit=155
+miss=12
+pods=catalog-search-service-85788bd47b-6vg9z,catalog-search-service-85788bd47b-msr69,catalog-search-service-85788bd47b-xl9cl
+ts_ms=1796398330816

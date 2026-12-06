@@ -1,0 +1,1 @@
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"name":"ledger"},"value":[1796373720,"0"]},{"metric":{"name":"orders"},"value":[1796373720,"0"]},{"metric":{"name":"queue"},"value":[1796373720,"0"]},{"metric":{"name":"catalog"},"value":[1796373720,"0"]}]}}

@@ -1,0 +1,15 @@
+{
+  "run_id": "20261206T114004",
+  "test": "01",
+  "script": "01-read-spike.js",
+  "cluster": "dev",
+  "pods": 7,
+  "per_pod_env": " PEAK_RPS=72 START_RPS=72 WARM_S=60 RAMP_S=1 HOLD_S=120 DOWN_S=1 DETAIL_PCT=0",
+  "image": "192.168.67.28:30500/loadgen/k6:1.5.0",
+  "apply_ms": 1796524805580,
+  "done_ms": 1796525030305,
+  "start_at_epoch": 1796524844,
+  "job_wait_rc": 0,
+  "stock": 0,
+  "event": "evt-lg-20261206T114004"
+}

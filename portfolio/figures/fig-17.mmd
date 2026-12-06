@@ -1,0 +1,22 @@
+flowchart LR
+    subgraph LOAD["부하"]
+        L5["05 버스트 10~150 동시"] -->|"파드당 25 초과분 = 503"| G1["G1 확증"]
+        L2["02 선착순 500 VU / 재고 1,000"] --> T["201 985 · 503 4,128 (72%)<br/>TPS 12.15 · 목표 미달"]
+        L2 --> I0["초과판매 0 · 중복결제 0 · 장부차 0"]
+        L2 --> F5["환불됐는데 좌석 팔림 15건"]
+    end
+    subgraph CHAOS["카오스 (Chaos Mesh 2.8.9 PodChaos)"]
+        E3["E3 PG primary 종료 x3"] --> M["쓰기 중단 20.3 · 23.2 · 20.3 s<br/>유실 0"]
+        E4a["E4a Redis 파드 kill"] --> N["승격 없음 · 초과판매 0"]
+        E4d["E4d Redis pod-failure 45 s"] --> O["승격 T0+2.79 s<br/>재고 600 → PAID 814"]
+    end
+    subgraph NR["미실행"]
+        X["01 읽기 · 03 HPA · 04 soak<br/>E1 · E2 · E5 · E6 · PDB"]
+    end
+    style G1 fill:#d5f5e3,stroke:#1e8449
+    style T fill:#fdebd0,stroke:#b9770e
+    style I0 fill:#d5f5e3,stroke:#1e8449
+    style F5 fill:#fdebd0,stroke:#b9770e
+    style M fill:#d5f5e3,stroke:#1e8449
+    style O fill:#fadbd8,stroke:#c0392b
+    style NR fill:#f4f6f6,stroke:#7f8c8d,stroke-dasharray: 5 5

@@ -1,4 +1,30 @@
 ---
+# The vmnet DNS proxy on the host (Tart NAT gateway) returned replies systemd-resolved rejects
+# ("Received invalid reply" for CNAME chains such as prod-cdn.packages.k8s.io) on a host using
+# Tailscale MagicDNS upstream; dig against the same proxy worked. Pin public resolvers (found 2026-12-04).
+- name: Resolver drop-in dir
+  ansible.builtin.file:
+    path: /etc/systemd/resolved.conf.d
+    state: directory
+    mode: "0755"
+
+- name: Pin upstream DNS for systemd-resolved
+  ansible.builtin.copy:
+    dest: /etc/systemd/resolved.conf.d/10-lab.conf
+    content: |
+      [Resolve]
+      DNS={{ node_dns_servers }}
+      Domains=~.
+      DNSSEC=no
+    mode: "0644"
+  register: resolved_conf
+
+- name: Restart systemd-resolved when its config changed
+  ansible.builtin.systemd:
+    name: systemd-resolved
+    state: restarted
+  when: resolved_conf is changed
+
 - name: Assert key-based connection is in use (password auth is disabled below)
   ansible.builtin.assert:
     that: ansible_ssh_private_key_file is defined
@@ -66,7 +92,30 @@
       fs.inotify.max_user_watches         = 524288
       fs.inotify.max_user_instances       = 512
     mode: "0644"
-  notify: Reload sysctl
+
+# Applied on every run instead of via a handler: a handler notified in a run that later fails is lost,
+# and the next run sees the file as unchanged (kubeadm preflight then fails on ip_forward; found 2026-12-04).
+- name: Apply sysctls
+  ansible.builtin.command: sysctl --system
+  changed_when: false
+
+- name: Allow chrony to step the clock at any time (VM freeze / host sleep leaves the guest clock behind)
+  # Ubuntu default is "makestep 1 3" = step only during the first 3 updates after chronyd starts. After the host
+  # slept (2026-12-04, TS-046) the guest clock was 685 s slow and chronyd only slewed (hours). A negative limit
+  # lets chronyd step whenever the offset exceeds 1.0 s. Apply alone: ansible-playbook site.yml --tags chrony
+  ansible.builtin.lineinfile:
+    path: /etc/chrony/chrony.conf
+    regexp: '^makestep\s'
+    line: 'makestep 1.0 -1'
+  register: chrony_makestep
+  tags: [chrony]
+
+- name: Restart chrony when makestep changed
+  ansible.builtin.systemd:
+    name: chrony
+    state: restarted
+  when: chrony_makestep.changed
+  tags: [chrony]
 
 - name: Enable chrony
   ansible.builtin.systemd:
@@ -83,4 +132,9 @@
       PermitRootLogin no
     mode: "0644"
     validate: "/usr/sbin/sshd -t -f %s"
-  notify: Restart ssh
+
+- name: Reload ssh so the hardening is active even after a previously failed run
+  ansible.builtin.systemd:
+    name: ssh
+    state: reloaded
+  changed_when: false

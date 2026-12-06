@@ -1,0 +1,196 @@
+LAST SEEN   TYPE      REASON                    OBJECT                                                               MESSAGE
+11m         Normal    SuccessfulCreate          replicaset/catalog-search-service-f7ccbcbc5                          Created pod: catalog-search-service-f7ccbcbc5-4955v
+11m         Normal    RolloutNotCompleted       rollout/catalog-search-service                                       Rollout not completed, started update to revision 1 (f7ccbcbc5)
+11m         Normal    RolloutUpdated            rollout/catalog-search-service                                       Rollout updated to revision 1
+11m         Normal    Scheduled                 pod/catalog-search-service-f7ccbcbc5-4955v                           Successfully assigned ticketing/catalog-search-service-f7ccbcbc5-4955v to prod-w2
+11m         Normal    ScalingReplicaSet         rollout/catalog-search-service                                       Scaled up ReplicaSet catalog-search-service-f7ccbcbc5 (revision 1) from 0 to 3
+11m         Normal    RolloutAddedToInformer    rollout/catalog-search-service                                       Rollout resource added to informer: ticketing/catalog-search-service
+11m         Normal    SuccessfulCreate          replicaset/catalog-search-service-f7ccbcbc5                          Created pod: catalog-search-service-f7ccbcbc5-h2p28
+11m         Normal    RolloutCompleted          rollout/catalog-search-service                                       Rollout completed update to revision 1 (f7ccbcbc5): Initial deploy
+11m         Normal    SuccessfulCreate          replicaset/catalog-search-service-f7ccbcbc5                          Created pod: catalog-search-service-f7ccbcbc5-2mrcl
+10m         Normal    Pulled                    pod/catalog-search-service-f7ccbcbc5-4955v                           Container image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" already present on machine and can be accessed by the pod
+10m         Normal    Pulled                    pod/catalog-search-service-f7ccbcbc5-h2p28                           Container image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" already present on machine and can be accessed by the pod
+10m         Normal    Scheduled                 pod/catalog-search-service-f7ccbcbc5-h2p28                           Successfully assigned ticketing/catalog-search-service-f7ccbcbc5-h2p28 to prod-w1
+10m         Normal    Started                   pod/catalog-search-service-f7ccbcbc5-4955v                           Container started
+10m         Normal    Created                   pod/catalog-search-service-f7ccbcbc5-4955v                           Container created
+10m         Normal    Pulled                    pod/catalog-search-service-f7ccbcbc5-2mrcl                           Container image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" already present on machine and can be accessed by the pod
+10m         Normal    Scheduled                 pod/catalog-search-service-f7ccbcbc5-2mrcl                           Successfully assigned ticketing/catalog-search-service-f7ccbcbc5-2mrcl to prod-w3
+10m         Normal    Created                   pod/catalog-search-service-f7ccbcbc5-2mrcl                           Container created
+10m         Normal    Started                   pod/catalog-search-service-f7ccbcbc5-h2p28                           Container started
+10m         Normal    Created                   pod/catalog-search-service-f7ccbcbc5-h2p28                           Container created
+10m         Normal    Started                   pod/catalog-search-service-f7ccbcbc5-2mrcl                           Container started
+10m         Warning   Unhealthy                 pod/catalog-search-service-f7ccbcbc5-4955v                           Startup probe failed: Get "http://10.40.0.52:8081/actuator/health/liveness": dial tcp 10.40.0.52:8081: connect: connection refused
+10m         Warning   Unhealthy                 pod/catalog-search-service-f7ccbcbc5-h2p28                           Startup probe failed: Get "http://10.40.1.123:8081/actuator/health/liveness": dial tcp 10.40.1.123:8081: connect: connection refused
+10m         Warning   Unhealthy                 pod/catalog-search-service-f7ccbcbc5-2mrcl                           Startup probe failed: Get "http://10.40.3.23:8081/actuator/health/liveness": dial tcp 10.40.3.23:8081: connect: connection refused
+10m         Normal    SwitchService             rollout/catalog-search-service                                       Switched selector for service 'catalog-search-service-canary' from '' to 'f7ccbcbc5'
+10m         Normal    SwitchService             rollout/catalog-search-service                                       Switched selector for service 'catalog-search-service-stable' from '' to 'f7ccbcbc5'
+10m         Normal    SuccessfulDelete          replicaset/catalog-search-service-85c7f7f794                         Deleted pod: catalog-search-service-85c7f7f794-4stdl
+10m         Normal    ScalingReplicaSet         deployment/catalog-search-service                                    Scaled down replica set catalog-search-service-85c7f7f794 from 3 to 0
+10m         Normal    SuccessfulDelete          replicaset/catalog-search-service-85c7f7f794                         Deleted pod: catalog-search-service-85c7f7f794-n7pgv
+10m         Normal    Killing                   pod/catalog-search-service-85c7f7f794-4stdl                          Stopping container catalog-search-service
+10m         Normal    SuccessfulDelete          replicaset/catalog-search-service-85c7f7f794                         Deleted pod: catalog-search-service-85c7f7f794-8x67q
+10m         Normal    Killing                   pod/catalog-search-service-85c7f7f794-n7pgv                          Stopping container catalog-search-service
+10m         Normal    Killing                   pod/catalog-search-service-85c7f7f794-8x67q                          Stopping container catalog-search-service
+9m23s       Normal    Scheduled                 pod/catalog-search-service-c5ff7894-n44sh                            Successfully assigned ticketing/catalog-search-service-c5ff7894-n44sh to prod-w2
+9m23s       Normal    SuccessfulCreate          replicaset/catalog-search-service-c5ff7894                           Created pod: catalog-search-service-c5ff7894-n44sh
+9m23s       Normal    RolloutUpdated            rollout/catalog-search-service                                       Rollout updated to revision 2
+9m23s       Normal    Created                   pod/catalog-search-service-c5ff7894-n44sh                            Container created
+9m23s       Normal    NewReplicaSetCreated      rollout/catalog-search-service                                       Created ReplicaSet catalog-search-service-c5ff7894 (revision 2)
+9m23s       Normal    RolloutNotCompleted       rollout/catalog-search-service                                       Rollout not completed, started update to revision 2 (c5ff7894)
+9m23s       Normal    ScalingReplicaSet         rollout/catalog-search-service                                       Scaled up ReplicaSet catalog-search-service-c5ff7894 (revision 2) from 0 to 1
+9m23s       Normal    Pulled                    pod/catalog-search-service-c5ff7894-n44sh                            Container image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" already present on machine and can be accessed by the pod
+9m22s       Normal    Started                   pod/catalog-search-service-c5ff7894-n44sh                            Container started
+9m17s       Normal    RolloutStepCompleted      rollout/catalog-search-service                                       Rollout step 1/4 completed (setWeight: 20)
+9m17s       Normal    SwitchService             rollout/catalog-search-service                                       Switched selector for service 'catalog-search-service-canary' from 'f7ccbcbc5' to 'c5ff7894'
+9m17s       Normal    Scheduled                 pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1-dmttj   Successfully assigned ticketing/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1-dmttj to prod-w3
+9m17s       Normal    SuccessfulCreate          job/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1         Created pod: 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1-dmttj
+9m17s       Normal    AnalysisRunRunning        rollout/catalog-search-service                                       Background Analysis Run 'catalog-search-service-c5ff7894-2' Status New: 'Running' Previous: ''
+9m16s       Normal    Pulling                   pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1-dmttj   Pulling image "curlimages/curl:8.11.1"
+9m10s       Normal    Created                   pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1-dmttj   Container created
+9m10s       Normal    Pulled                    pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1-dmttj   Successfully pulled image "curlimages/curl:8.11.1" in 6.411s (6.411s including waiting). Image size: 9850389 bytes.
+9m10s       Normal    Started                   pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1-dmttj   Container started
+9m3s        Normal    Completed                 job/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.1         Job completed
+8m49s       Normal    SuccessfulCreate          job/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.2         Created pod: 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.2-pkgrx
+8m49s       Normal    Started                   pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.2-pkgrx   Container started
+8m49s       Normal    Created                   pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.2-pkgrx   Container created
+8m49s       Normal    Pulled                    pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.2-pkgrx   Container image "curlimages/curl:8.11.1" already present on machine and can be accessed by the pod
+8m49s       Normal    Scheduled                 pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.2-pkgrx   Successfully assigned ticketing/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.2-pkgrx to prod-w3
+8m47s       Normal    Pulled                    pod/catalog-search-service-c5ff7894-2759d                            Container image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" already present on machine and can be accessed by the pod
+8m47s       Normal    RolloutStepCompleted      rollout/catalog-search-service                                       Rollout step 2/4 completed (pause: 30s)
+8m47s       Normal    Created                   pod/catalog-search-service-c5ff7894-2759d                            Container created
+8m47s       Normal    Started                   pod/catalog-search-service-c5ff7894-2759d                            Container started
+8m47s       Normal    SuccessfulCreate          replicaset/catalog-search-service-c5ff7894                           Created pod: catalog-search-service-c5ff7894-2759d
+8m47s       Normal    Killing                   pod/catalog-search-service-f7ccbcbc5-4955v                           Stopping container catalog-search-service
+8m47s       Normal    SuccessfulDelete          replicaset/catalog-search-service-f7ccbcbc5                          Deleted pod: catalog-search-service-f7ccbcbc5-4955v
+8m47s       Normal    Scheduled                 pod/catalog-search-service-c5ff7894-2759d                            Successfully assigned ticketing/catalog-search-service-c5ff7894-2759d to prod-w3
+8m47s       Normal    ScalingReplicaSet         rollout/catalog-search-service                                       Scaled up ReplicaSet catalog-search-service-c5ff7894 (revision 2) from 1 to 2
+8m47s       Normal    ScalingReplicaSet         rollout/catalog-search-service                                       Scaled down ReplicaSet catalog-search-service-f7ccbcbc5 (revision 1) from 3 to 2
+8m42s       Warning   Unhealthy                 pod/catalog-search-service-c5ff7894-2759d                            Startup probe failed: Get "http://10.40.3.55:8081/actuator/health/liveness": dial tcp 10.40.3.55:8081: connect: connection refused
+8m42s       Normal    Completed                 job/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.2         Job completed
+8m37s       Normal    RolloutStepCompleted      rollout/catalog-search-service                                       Rollout step 3/4 completed (setWeight: 50)
+8m37s       Normal    RolloutPaused             rollout/catalog-search-service                                       Rollout is paused (CanaryPauseStep)
+8m30s       Normal    Pulling                   pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3-v4gvz   Pulling image "curlimages/curl:8.11.1"
+8m30s       Normal    SuccessfulCreate          job/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3         Created pod: 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3-v4gvz
+8m30s       Normal    Scheduled                 pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3-v4gvz   Successfully assigned ticketing/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3-v4gvz to prod-w2
+8m22s       Normal    Pulled                    pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3-v4gvz   Successfully pulled image "curlimages/curl:8.11.1" in 7.364s (7.364s including waiting). Image size: 9850389 bytes.
+8m22s       Normal    Created                   pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3-v4gvz   Container created
+8m22s       Normal    Started                   pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3-v4gvz   Container started
+8m15s       Normal    Completed                 job/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.3         Job completed
+8m7s        Normal    Killing                   pod/catalog-search-service-f7ccbcbc5-2mrcl                           Stopping container catalog-search-service
+8m7s        Normal    Pulled                    pod/catalog-search-service-c5ff7894-kcx4d                            Container image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" already present on machine and can be accessed by the pod
+8m7s        Normal    RolloutStepCompleted      rollout/catalog-search-service                                       Rollout step 4/4 completed (pause: 30s)
+8m7s        Normal    SuccessfulDelete          replicaset/catalog-search-service-f7ccbcbc5                          Deleted pod: catalog-search-service-f7ccbcbc5-2mrcl
+8m7s        Normal    ScalingReplicaSet         rollout/catalog-search-service                                       Scaled up ReplicaSet catalog-search-service-c5ff7894 (revision 2) from 2 to 3
+8m7s        Normal    RolloutResumed            rollout/catalog-search-service                                       Rollout is resumed
+8m7s        Normal    SuccessfulCreate          replicaset/catalog-search-service-c5ff7894                           Created pod: catalog-search-service-c5ff7894-kcx4d
+8m7s        Normal    Scheduled                 pod/catalog-search-service-c5ff7894-kcx4d                            Successfully assigned ticketing/catalog-search-service-c5ff7894-kcx4d to prod-w2
+8m7s        Normal    Started                   pod/catalog-search-service-c5ff7894-kcx4d                            Container started
+8m7s        Normal    Created                   pod/catalog-search-service-c5ff7894-kcx4d                            Container created
+8m7s        Normal    ScalingReplicaSet         rollout/catalog-search-service                                       Scaled down ReplicaSet catalog-search-service-f7ccbcbc5 (revision 1) from 2 to 1
+8m3s        Normal    Scheduled                 pod/gk-test-ok                                                       Successfully assigned ticketing/gk-test-ok to prod-w3
+8m3s        Normal    Pulled                    pod/gk-test-ok                                                       Container image "registry.k8s.io/pause:3.10.1" already present on machine and can be accessed by the pod
+8m3s        Normal    Created                   pod/gk-test-ok                                                       Container created
+8m3s        Normal    Started                   pod/gk-test-ok                                                       Container started
+8m2s        Normal    Created                   pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.4-q4pgp   Container created
+8m2s        Warning   Unhealthy                 pod/catalog-search-service-c5ff7894-kcx4d                            Startup probe failed: Get "http://10.40.0.132:8081/actuator/health/liveness": dial tcp 10.40.0.132:8081: connect: connection refused
+8m2s        Normal    SuccessfulCreate          job/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.4         Created pod: 2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.4-q4pgp
+8m2s        Normal    Started                   pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.4-q4pgp   Container started
+8m2s        Normal    Pulled                    pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.4-q4pgp   Container image "curlimages/curl:8.11.1" already present on machine and can be accessed by the pod
+8m2s        Normal    Scheduled                 pod/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.4-q4pgp   Successfully assigned ticketing/2122274f-4a6b-478e-a15d-2f159cabbd28.canary-http-probe.4-q4pgp to prod-w3
+7m57s       Normal    AnalysisRunInconclusive   analysisrun/catalog-search-service-c5ff7894-2                        Analysis Completed. Result: Inconclusive
+7m57s       Normal    Killing                   pod/catalog-search-service-f7ccbcbc5-h2p28                           Stopping container catalog-search-service
+7m57s       Normal    MetricInconclusive        analysisrun/catalog-search-service-c5ff7894-2                        Metric 'canary-http-probe' Completed. Result: Inconclusive
+7m57s       Normal    SuccessfulDelete          replicaset/catalog-search-service-f7ccbcbc5                          Deleted pod: catalog-search-service-f7ccbcbc5-h2p28
+7m48s       Normal    Killing                   pod/gk-test-ok                                                       Stopping container pause
+7m36s       Normal    SuccessfulCreate          replicaset/catalog-search-service-5fc745dbc9                         Created pod: catalog-search-service-5fc745dbc9-jdgvf
+7m36s       Normal    Started                   pod/catalog-search-service-5fc745dbc9-jdgvf                          Container started
+7m36s       Normal    Created                   pod/catalog-search-service-5fc745dbc9-jdgvf                          Container created
+7m36s       Normal    Pulled                    pod/catalog-search-service-5fc745dbc9-jdgvf                          Container image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" already present on machine and can be accessed by the pod
+7m36s       Normal    Scheduled                 pod/catalog-search-service-5fc745dbc9-jdgvf                          Successfully assigned ticketing/catalog-search-service-5fc745dbc9-jdgvf to prod-w1
+7m31s       Warning   Unhealthy                 pod/catalog-search-service-5fc745dbc9-jdgvf                          Startup probe failed: Get "http://10.40.1.227:8081/actuator/health/liveness": dial tcp 10.40.1.227:8081: connect: connection refused
+7m25s       Normal    SuccessfulCreate          job/181ea533-7885-4fb6-a3f5-07036762ab27.canary-http-probe.1         Created pod: 181ea533-7885-4fb6-a3f5-07036762ab27.canary-http-probe.1-qfnbk
+7m25s       Normal    Scheduled                 pod/181ea533-7885-4fb6-a3f5-07036762ab27.canary-http-probe.1-qfnbk   Successfully assigned ticketing/181ea533-7885-4fb6-a3f5-07036762ab27.canary-http-probe.1-qfnbk to prod-w3
+7m24s       Normal    Started                   pod/181ea533-7885-4fb6-a3f5-07036762ab27.canary-http-probe.1-qfnbk   Container started
+7m24s       Normal    Created                   pod/181ea533-7885-4fb6-a3f5-07036762ab27.canary-http-probe.1-qfnbk   Container created
+7m24s       Normal    Pulled                    pod/181ea533-7885-4fb6-a3f5-07036762ab27.canary-http-probe.1-qfnbk   Container image "curlimages/curl:8.11.1" already present on machine and can be accessed by the pod
+7m17s       Warning   BackoffLimitExceeded      job/181ea533-7885-4fb6-a3f5-07036762ab27.canary-http-probe.1         Job has reached the specified backoff limit
+7m16s       Warning   MetricFailed              analysisrun/catalog-search-service-5fc745dbc9-3                      Metric 'canary-http-probe' Completed. Result: Failed
+7m16s       Warning   AnalysisRunFailed         rollout/catalog-search-service                                       Background Analysis Run 'catalog-search-service-5fc745dbc9-3' Status New: 'Failed' Previous: 'Running'
+7m16s       Normal    Killing                   pod/catalog-search-service-5fc745dbc9-jdgvf                          Stopping container catalog-search-service
+7m16s       Warning   AnalysisRunFailed         analysisrun/catalog-search-service-5fc745dbc9-3                      Analysis Completed. Result: Failed
+7m16s       Warning   RolloutAborted            rollout/catalog-search-service                                       Rollout aborted update to revision 3: Background analysis phase error/failed: Metric "canary-http-probe" assessed Failed due to failed (1) > failureLimit (0)
+7m16s       Normal    SuccessfulDelete          replicaset/catalog-search-service-5fc745dbc9                         Deleted pod: catalog-search-service-5fc745dbc9-jdgvf
+4m20s       Normal    Scheduled                 pod/catalog-search-service-5fc745dbc9-mxq86                          Successfully assigned ticketing/catalog-search-service-5fc745dbc9-mxq86 to prod-w1
+4m20s       Normal    Created                   pod/catalog-search-service-5fc745dbc9-mxq86                          Container created
+4m20s       Normal    Pulled                    pod/catalog-search-service-5fc745dbc9-mxq86                          Container image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" already present on machine and can be accessed by the pod
+4m20s       Normal    SuccessfulCreate          replicaset/catalog-search-service-5fc745dbc9                         Created pod: catalog-search-service-5fc745dbc9-mxq86
+4m20s       Normal    RolloutUpdated            rollout/catalog-search-service                                       Rollout updated to revision 5
+4m19s       Normal    Started                   pod/catalog-search-service-5fc745dbc9-mxq86                          Container started
+4m15s       Warning   Unhealthy                 pod/catalog-search-service-5fc745dbc9-mxq86                          Startup probe failed: Get "http://10.40.1.5:8081/actuator/health/liveness": dial tcp 10.40.1.5:8081: connect: connection refused
+4m9s        Normal    SuccessfulCreate          job/d0f05e6f-2b44-4618-9cc2-71972225db5b.canary-http-probe.1         Created pod: d0f05e6f-2b44-4618-9cc2-71972225db5b.canary-http-probe.1-gtncv
+4m9s        Normal    Scheduled                 pod/d0f05e6f-2b44-4618-9cc2-71972225db5b.canary-http-probe.1-gtncv   Successfully assigned ticketing/d0f05e6f-2b44-4618-9cc2-71972225db5b.canary-http-probe.1-gtncv to prod-w3
+4m8s        Normal    Started                   pod/d0f05e6f-2b44-4618-9cc2-71972225db5b.canary-http-probe.1-gtncv   Container started
+4m8s        Normal    Created                   pod/d0f05e6f-2b44-4618-9cc2-71972225db5b.canary-http-probe.1-gtncv   Container created
+4m8s        Normal    Pulled                    pod/d0f05e6f-2b44-4618-9cc2-71972225db5b.canary-http-probe.1-gtncv   Container image "curlimages/curl:8.11.1" already present on machine and can be accessed by the pod
+4m1s        Warning   BackoffLimitExceeded      job/d0f05e6f-2b44-4618-9cc2-71972225db5b.canary-http-probe.1         Job has reached the specified backoff limit
+4m          Normal    SuccessfulDelete          replicaset/catalog-search-service-5fc745dbc9                         Deleted pod: catalog-search-service-5fc745dbc9-mxq86
+4m          Warning   AnalysisRunFailed         rollout/catalog-search-service                                       Background Analysis Run 'catalog-search-service-5fc745dbc9-5' Status New: 'Failed' Previous: 'Running'
+4m          Warning   RolloutAborted            rollout/catalog-search-service                                       Rollout aborted update to revision 5: Background analysis phase error/failed: Metric "canary-http-probe" assessed Failed due to failed (1) > failureLimit (0)
+4m          Warning   MetricFailed              analysisrun/catalog-search-service-5fc745dbc9-5                      Metric 'canary-http-probe' Completed. Result: Failed
+4m          Warning   AnalysisRunFailed         analysisrun/catalog-search-service-5fc745dbc9-5                      Analysis Completed. Result: Failed
+4m          Normal    Killing                   pod/catalog-search-service-5fc745dbc9-mxq86                          Stopping container catalog-search-service
+3m16s       Normal    SuccessfulCreate          replicaset/catalog-search-service-5fc745dbc9                         Created pod: catalog-search-service-5fc745dbc9-nn456
+3m16s       Normal    Scheduled                 pod/catalog-search-service-5fc745dbc9-nn456                          Successfully assigned ticketing/catalog-search-service-5fc745dbc9-nn456 to prod-w1
+3m15s       Normal    Created                   pod/catalog-search-service-5fc745dbc9-nn456                          Container created
+3m15s       Normal    Pulled                    pod/catalog-search-service-5fc745dbc9-nn456                          Container image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" already present on machine and can be accessed by the pod
+3m15s       Normal    Started                   pod/catalog-search-service-5fc745dbc9-nn456                          Container started
+3m10s       Warning   Unhealthy                 pod/catalog-search-service-5fc745dbc9-nn456                          Startup probe failed: Get "http://10.40.1.78:8081/actuator/health/liveness": dial tcp 10.40.1.78:8081: connect: connection refused
+3m5s        Normal    SuccessfulCreate          job/f49cede5-a96e-4748-9586-e8989aad222d.canary-http-probe.1         Created pod: f49cede5-a96e-4748-9586-e8989aad222d.canary-http-probe.1-vtc4r
+3m5s        Normal    Scheduled                 pod/f49cede5-a96e-4748-9586-e8989aad222d.canary-http-probe.1-vtc4r   Successfully assigned ticketing/f49cede5-a96e-4748-9586-e8989aad222d.canary-http-probe.1-vtc4r to prod-w3
+3m4s        Normal    Created                   pod/f49cede5-a96e-4748-9586-e8989aad222d.canary-http-probe.1-vtc4r   Container created
+3m4s        Normal    Started                   pod/f49cede5-a96e-4748-9586-e8989aad222d.canary-http-probe.1-vtc4r   Container started
+3m4s        Normal    Pulled                    pod/f49cede5-a96e-4748-9586-e8989aad222d.canary-http-probe.1-vtc4r   Container image "curlimages/curl:8.11.1" already present on machine and can be accessed by the pod
+2m57s       Warning   BackoffLimitExceeded      job/f49cede5-a96e-4748-9586-e8989aad222d.canary-http-probe.1         Job has reached the specified backoff limit
+2m56s       Normal    Killing                   pod/catalog-search-service-5fc745dbc9-nn456                          Stopping container catalog-search-service
+2m56s       Warning   AnalysisRunFailed         analysisrun/catalog-search-service-5fc745dbc9-7                      Analysis Completed. Result: Failed
+2m56s       Warning   AnalysisRunFailed         rollout/catalog-search-service                                       Background Analysis Run 'catalog-search-service-5fc745dbc9-7' Status New: 'Failed' Previous: 'Running'
+2m56s       Warning   MetricFailed              analysisrun/catalog-search-service-5fc745dbc9-7                      Metric 'canary-http-probe' Completed. Result: Failed
+2m56s       Warning   RolloutAborted            rollout/catalog-search-service                                       Rollout aborted update to revision 7: Background analysis phase error/failed: Metric "canary-http-probe" assessed Failed due to failed (1) > failureLimit (0)
+2m56s       Normal    SuccessfulDelete          replicaset/catalog-search-service-5fc745dbc9                         Deleted pod: catalog-search-service-5fc745dbc9-nn456
+110s        Normal    SuccessfulCreate          replicaset/catalog-search-service-5fc745dbc9                         Created pod: catalog-search-service-5fc745dbc9-v58tm
+110s        Normal    Scheduled                 pod/catalog-search-service-5fc745dbc9-v58tm                          Successfully assigned ticketing/catalog-search-service-5fc745dbc9-v58tm to prod-w1
+109s        Normal    Pulled                    pod/catalog-search-service-5fc745dbc9-v58tm                          Container image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" already present on machine and can be accessed by the pod
+109s        Normal    Created                   pod/catalog-search-service-5fc745dbc9-v58tm                          Container created
+109s        Normal    Started                   pod/catalog-search-service-5fc745dbc9-v58tm                          Container started
+105s        Warning   Unhealthy                 pod/catalog-search-service-5fc745dbc9-v58tm                          Startup probe failed: Get "http://10.40.1.212:8081/actuator/health/liveness": dial tcp 10.40.1.212:8081: connect: connection refused
+99s         Normal    Pulled                    pod/159cf3f2-d405-4a8b-aaad-4c93ba63e0f0.canary-http-probe.1-459mh   Container image "curlimages/curl:8.11.1" already present on machine and can be accessed by the pod
+99s         Normal    Created                   pod/159cf3f2-d405-4a8b-aaad-4c93ba63e0f0.canary-http-probe.1-459mh   Container created
+99s         Normal    Started                   pod/159cf3f2-d405-4a8b-aaad-4c93ba63e0f0.canary-http-probe.1-459mh   Container started
+99s         Normal    SuccessfulCreate          job/159cf3f2-d405-4a8b-aaad-4c93ba63e0f0.canary-http-probe.1         Created pod: 159cf3f2-d405-4a8b-aaad-4c93ba63e0f0.canary-http-probe.1-459mh
+99s         Normal    Scheduled                 pod/159cf3f2-d405-4a8b-aaad-4c93ba63e0f0.canary-http-probe.1-459mh   Successfully assigned ticketing/159cf3f2-d405-4a8b-aaad-4c93ba63e0f0.canary-http-probe.1-459mh to prod-w3
+91s         Warning   BackoffLimitExceeded      job/159cf3f2-d405-4a8b-aaad-4c93ba63e0f0.canary-http-probe.1         Job has reached the specified backoff limit
+90s         Normal    Killing                   pod/catalog-search-service-5fc745dbc9-v58tm                          Stopping container catalog-search-service
+90s         Warning   AnalysisRunFailed         rollout/catalog-search-service                                       Background Analysis Run 'catalog-search-service-5fc745dbc9-9' Status New: 'Failed' Previous: 'Running'
+90s         Warning   RolloutAborted            rollout/catalog-search-service                                       Rollout aborted update to revision 9: Background analysis phase error/failed: Metric "canary-http-probe" assessed Failed due to failed (1) > failureLimit (0)
+90s         Warning   AnalysisRunFailed         analysisrun/catalog-search-service-5fc745dbc9-9                      Analysis Completed. Result: Failed
+90s         Normal    SuccessfulDelete          replicaset/catalog-search-service-5fc745dbc9                         Deleted pod: catalog-search-service-5fc745dbc9-v58tm
+90s         Warning   MetricFailed              analysisrun/catalog-search-service-5fc745dbc9-9                      Metric 'canary-http-probe' Completed. Result: Failed
+51s         Normal    RolloutUpdated            rollout/catalog-search-service                                       (combined from similar events): Rollout updated to revision 10
+36s         Normal    Created                   pod/catalog-search-service-5fc745dbc9-cgjgn                          Container created
+36s         Normal    Scheduled                 pod/catalog-search-service-5fc745dbc9-cgjgn                          Successfully assigned ticketing/catalog-search-service-5fc745dbc9-cgjgn to prod-w1
+36s         Normal    SuccessfulCreate          replicaset/catalog-search-service-5fc745dbc9                         Created pod: catalog-search-service-5fc745dbc9-cgjgn
+36s         Normal    Pulled                    pod/catalog-search-service-5fc745dbc9-cgjgn                          Container image "192.168.67.28:30500/ticketing/catalog-search-service:0.1.3" already present on machine and can be accessed by the pod
+35s         Normal    Started                   pod/catalog-search-service-5fc745dbc9-cgjgn                          Container started
+31s         Warning   Unhealthy                 pod/catalog-search-service-5fc745dbc9-cgjgn                          Startup probe failed: Get "http://10.40.1.34:8081/actuator/health/liveness": dial tcp 10.40.1.34:8081: connect: connection refused
+25s         Normal    SuccessfulCreate          job/e5dd7154-25af-44f9-972b-e60873e12af0.canary-http-probe.1         Created pod: e5dd7154-25af-44f9-972b-e60873e12af0.canary-http-probe.1-7zttr
+25s         Normal    Scheduled                 pod/e5dd7154-25af-44f9-972b-e60873e12af0.canary-http-probe.1-7zttr   Successfully assigned ticketing/e5dd7154-25af-44f9-972b-e60873e12af0.canary-http-probe.1-7zttr to prod-w3
+25s         Normal    Started                   pod/e5dd7154-25af-44f9-972b-e60873e12af0.canary-http-probe.1-7zttr   Container started
+25s         Normal    Created                   pod/e5dd7154-25af-44f9-972b-e60873e12af0.canary-http-probe.1-7zttr   Container created
+25s         Normal    Pulled                    pod/e5dd7154-25af-44f9-972b-e60873e12af0.canary-http-probe.1-7zttr   Container image "curlimages/curl:8.11.1" already present on machine and can be accessed by the pod
+18s         Warning   BackoffLimitExceeded      job/e5dd7154-25af-44f9-972b-e60873e12af0.canary-http-probe.1         Job has reached the specified backoff limit
+16s         Warning   RolloutAborted            rollout/catalog-search-service                                       Rollout aborted update to revision 11: Background analysis phase error/failed: Metric "canary-http-probe" assessed Failed due to failed (1) > failureLimit (0)
+16s         Warning   AnalysisRunFailed         rollout/catalog-search-service                                       Background Analysis Run 'catalog-search-service-5fc745dbc9-11' Status New: 'Failed' Previous: 'Running'
+16s         Normal    SuccessfulDelete          replicaset/catalog-search-service-5fc745dbc9                         Deleted pod: catalog-search-service-5fc745dbc9-cgjgn
+16s         Warning   MetricFailed              analysisrun/catalog-search-service-5fc745dbc9-11                     Metric 'canary-http-probe' Completed. Result: Failed
+16s         Warning   AnalysisRunFailed         analysisrun/catalog-search-service-5fc745dbc9-11                     Analysis Completed. Result: Failed
+16s         Normal    Killing                   pod/catalog-search-service-5fc745dbc9-cgjgn                          Stopping container catalog-search-service

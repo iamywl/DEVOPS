@@ -1,0 +1,2 @@
+hit_delta=0 miss_delta=0 l1_delta=0 (l1 is a subset of hit)
+cache_hit_ratio=n/a

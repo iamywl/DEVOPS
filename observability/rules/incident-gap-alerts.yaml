@@ -1,0 +1,106 @@
+# TS-052 알림 공백 메우기: 2026-12-04 슬립 사고의 핵심 증상(노드 NotReady·시계 차이·복제 중단·Vault 봉인·Redis 페일오버·수집 공백)을 직접 잡는 규칙.
+# 사용 지표는 모두 실제 존재를 확인한 것만 쓴다(Vault 는 메트릭 미수집 → readinessProbe(`vault status`, 봉인 시 exit 2) 로 파생된 kube_pod_status_ready 사용).
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: incident-gap-alerts
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: incident-gap-alerts
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: observability-rules
+spec:
+  groups:
+    - name: incident.gap
+      rules:
+        - alert: NodeNotReady
+          expr: kube_node_status_condition{condition="Ready",status="true"} == 0
+          for: 2m
+          labels: {severity: critical}
+          annotations:
+            summary: "노드 NotReady"
+            description: "{{ $labels.cluster }}/{{ $labels.node }} Ready=false 2분 이상"
+        - alert: ClusterClockSkewSuspected
+          # 원격 클러스터 샘플의 타임스탬프(VM 시계, Alloy 가 부여)와 Prometheus 시각(platform VM)의 차이. 정상 지연은 scrape 간격+전송 ≈ 20~35s.
+          # 호스트-VM 시계 차이를 직접 재는 지표는 없다(node-exporter 미사용) — platform VM 대비 상대 차이만 본다.
+          expr: max by (cluster) (time() - timestamp(up{cluster=~"dev|prod",job="kube-state-metrics"})) > 120
+          for: 3m
+          labels: {severity: warning}
+          annotations:
+            summary: "원격 클러스터 시계 차이/수집 지연 의심"
+            description: "{{ $labels.cluster }} 샘플이 Prometheus 시각보다 {{ $value | humanizeDuration }} 늦음(또는 시계 어긋남). infra/cluster/scripts/status.sh 로 확인"
+        - alert: ClusterClockAhead
+          expr: min by (cluster) (time() - timestamp(up{cluster=~"dev|prod",job="kube-state-metrics"})) < -30
+          for: 3m
+          labels: {severity: warning}
+          annotations:
+            summary: "원격 클러스터 시계가 앞서 있음"
+            description: "{{ $labels.cluster }} 샘플 타임스탬프가 Prometheus 보다 {{ $value | humanizeDuration }} 미래"
+        - alert: CNPGReplicaNotStreaming
+          # 대기 인스턴스(in_recovery=1)인데 WAL receiver 가 꺼짐 = 스트리밍 중단. 기본(primary)은 receiver 0 이 정상이라 in_recovery 로 한정.
+          expr: |-
+            cnpg_pg_replication_in_recovery == 1 and on (cluster, pod) cnpg_pg_replication_is_wal_receiver_up == 0
+          for: 2m
+          labels: {severity: critical}
+          annotations:
+            summary: "CNPG 복제본 WAL 스트리밍 중단"
+            description: "{{ $labels.cluster }}/{{ $labels.pod }} 가 대기 상태인데 wal receiver 가 꺼져 있음"
+        - alert: CNPGNoPrimary
+          expr: count by (cluster, cnpg_cluster) (cnpg_pg_replication_in_recovery == 0) == 0
+          for: 1m
+          labels: {severity: critical}
+          annotations:
+            summary: "CNPG primary 없음"
+            description: "{{ $labels.cluster }}/{{ $labels.cnpg_cluster }}"
+        - alert: VaultSealedOrNotReady
+          # vault-0 readinessProbe = `vault status`(봉인 시 exit 2 → NotReady). Vault 메트릭이 수집되지 않아 파드 Ready 로 대신한다.
+          expr: kube_pod_status_ready{cluster="platform",namespace="vault",condition="false"} == 1
+          for: 1m
+          labels: {severity: critical}
+          annotations:
+            summary: "Vault 봉인 또는 NotReady"
+            description: "{{ $labels.pod }} — 재기동 후라면 봉인됐을 가능성(secops/vault/scripts/init-unseal.sh)"
+        - alert: RedisMasterChanged
+          # role=master 인 인스턴스가 바뀐 것(페일오버). redis_instance_info 의 role 라벨 시계열이 새로 생기면 직전 15분 내 이전 마스터와 다름.
+          expr: |-
+            count by (cluster, instance) (redis_instance_info{role="master"} unless on (cluster, instance) redis_instance_info{role="master"} offset 15m) > 0
+            and on (cluster) count by (cluster) (redis_instance_info offset 15m) > 0
+          for: 0m
+          labels: {severity: warning}
+          annotations:
+            summary: "Redis 마스터 변경(페일오버) 감지"
+            description: "{{ $labels.cluster }} 새 master {{ $labels.instance }} (15분 내)"
+        - alert: RedisNoMaster
+          expr: count by (cluster) (redis_instance_info{role="master"}) < 1 and on (cluster) count by (cluster) (redis_up == 1) > 0
+          for: 1m
+          labels: {severity: critical}
+          annotations:
+            summary: "Redis master 없음"
+            description: "{{ $labels.cluster }}"
+        - alert: RemoteClusterMetricsGap
+          # dev/prod Alloy 의 remote-write 가 끊기면(슬립·네트워크·Alloy 다운) 해당 클러스터의 up 시계열이 사라진다.
+          expr: |-
+            (count by (cluster) (up{cluster=~"dev|prod"} offset 30m) > 0) unless on (cluster) (count by (cluster) (up{cluster=~"dev|prod"}) > 0)
+          for: 2m
+          labels: {severity: critical}
+          annotations:
+            summary: "원격 클러스터 메트릭이 사라짐"
+            description: "{{ $labels.cluster }} 클러스터의 up 시계열 없음 (Alloy remote-write 확인)"
+        - alert: PrometheusCollectionGap
+          # Prometheus 가 슬립·재기동으로 수집을 못 한 구간이 있었음을 사후에 알림: 최근 10분 안에 kubelet up 샘플이 5분 이상 비어 있던 적이 있다.
+          # (Prometheus 자신이 죽어 있으면 평가 자체가 안 됨 — 그 경우는 Watchdog 의 AlertManager 쪽 부재로 잡아야 하며 이 클러스터는 수신자 null 이라 한계.)
+          expr: |-
+            (time() - process_start_time_seconds{job="kube-prometheus-stack-prometheus",cluster="platform"}) > 900
+            and on () (max_over_time((time() - timestamp(up{cluster="platform",job="kubelet"}))[10m:30s]) > 300)
+          for: 0m
+          labels: {severity: warning}
+          annotations:
+            summary: "Prometheus 수집 공백 발생(슬립/정지 의심)"
+            description: "최근 10분 안에 platform kubelet 샘플 간격이 5분 초과"
+        - alert: PrometheusRuleEvalMissed
+          expr: increase(prometheus_rule_group_iterations_missed_total{cluster="platform"}[10m]) > 0
+          for: 0m
+          labels: {severity: warning}
+          annotations:
+            summary: "Prometheus 규칙 평가 누락"
+            description: "{{ $labels.rule_group }} 10분 내 {{ $value }}회 누락"

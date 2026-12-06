@@ -1,7 +1,9 @@
 # infra/data-ha — HA 데이터 · 메시징 계층 (Phase 1)
 
 계약(`docs/platform-contract.md`) 기준으로 `data` 네임스페이스에 **CloudNativePG(PostgreSQL 17) · Redis Sentinel · Kafka(Strimzi KRaft)** 를 선언적으로 구성하고,
-platform 클러스터에는 CNPG 오프클러스터 백업 대상 **MinIO** 를 둔다.
+platform 클러스터에는 CNPG 오프클러스터 백업 대상 **S3 호환 스토어(SeaweedFS)** 를 둔다.
+
+> **표기 주의**: 이 스토어는 원래 MinIO 였으나 공식 이미지를 받을 수 없어 SeaweedFS 로 교체했다([TS-013](../../docs/troubleshooting/README.md#ts-013--minio-이미지가-전부-401)). 계약 안정성을 위해 **리소스/디렉토리/Secret 이름은 `minio` 그대로**(`minio/`, StatefulSet·Service `minio`, `minio-root`, `minio-backup-user`, `minio-backup-creds`, ObjectStore `minio-store`)이고, 아래 본문에서 `minio` 로 쓰인 이름은 모두 SeaweedFS 를 가리킨다.
 
 > 이 디렉토리의 매니페스트/스크립트는 Linux 에서 작성 · 정적 검증만 마쳤다. 실제 클러스터 기동(Gate 1)은 macOS 호스트에서 아래 "실행 순서"대로 수행해야 하며,
 > 그 결과가 나오기 전까지 가용성/성능 수치는 기록하지 않는다.
@@ -11,7 +13,7 @@ platform 클러스터에는 CNPG 오프클러스터 백업 대상 **MinIO** 를 
 ```mermaid
 flowchart TB
     subgraph PLAT["platform 클러스터 · ns backup"]
-        MINIO[("MinIO 단일 노드\nLB 192.168.64.200:9000\nbucket cnpg-backups")]
+        MINIO[("S3 스토어(SeaweedFS, 리소스명 minio)\nNodePort 192.168.67.28:30900\nbucket cnpg-backups")]
     end
     subgraph PROD["prod 클러스터 (워커 3대, 전부 hostname required anti-affinity)"]
         subgraph W1["worker-1"]
@@ -78,7 +80,7 @@ flowchart LR
 flowchart LR
     PG[("pg-main primary/standby")] -->|WAL 아카이브| SC["barman-cloud 사이드카\n(plugin v0.16.0)"]
     SB["ScheduledBackup pg-main-daily\n매일 02:00 UTC, method=plugin"] --> SC
-    SC -->|"S3 http://192.168.64.200:9000"| MINIO[("MinIO\ncnpg-backups")]
+    SC -->|"S3 http://192.168.67.28:30900"| MINIO[("SeaweedFS S3 (minio)\ncnpg-backups")]
     CM["cert-manager"] -. mTLS 인증서 .-> PLUG["plugin-barman-cloud\n(cnpg-system)"] --- SC
 ```
 
@@ -97,7 +99,7 @@ infra/data-ha/
 │   └── values/*.yaml
 ├── base/{cnpg,redis,kafka}  공통 매니페스트 (기본값 = dev 규모)
 ├── overlays/{dev,staging,prod}
-├── minio/                 platform 클러스터용 MinIO (+ 버킷/사용자 Job)
+├── minio/                 platform 클러스터용 S3 스토어 — 이름은 minio, 구현은 SeaweedFS (+ 버킷/사용자 Job)
 └── scripts/{create-secrets,deploy,verify}.sh
 ```
 
@@ -107,8 +109,8 @@ infra/data-ha/
 |---|---|
 | CNPG | PG `ghcr.io/cloudnative-pg/postgresql:17.11`(arm64 포함 확인), `managed.roles` 5개(basic-auth Secret, `cnpg.io/reload` 라벨), `Database` CR 5개, `enablePDB`, prod `synchronous: any 1 / required / failoverQuorum`, prod anti-affinity `required` (dev/staging `preferred`), `monitoring.enablePodMonitor=false` (Phase 4 에서 true) |
 | Redis | 직접 작성 StatefulSet, `redis:7.4.12`, AOF everysec, `noeviction`, `maxmemory` 오버레이별, uid 999 / readOnlyRootFilesystem / drop ALL, PDB minAvailable 2, hostname announce(`replica-announce-ip`, `resolve-hostnames`, `announce-hostnames`), 설정은 메모리 emptyDir(sentinel 이 재작성) |
-| Kafka | Strimzi 1.3.1 / Kafka `4.3.2` (`metadataVersion 4.3-IV0`), KRaft 전용 `kafka.strimzi.io/v1`, listener `plain:9092` + `tls:9093`, `auto.create.topics.enable=false`, 토픽 11개를 `KafkaTopic` CR 로 선언(DLQ 보존 30일, retry 3일, main 7일) |
-| MinIO | `quay.io/minio/minio:RELEASE.2025-10-15T17-29-55Z`, 20Gi `local-path`, S3 API 만 LB(`lbipam.cilium.io/ips: 192.168.64.200`), 콘솔은 ClusterIP(port-forward) |
+| Kafka | Strimzi 1.3.1 / Kafka `4.3.2` (`metadataVersion 4.3-IV0`), KRaft 전용 `kafka.strimzi.io/v1`, listener `plain:9092` + `tls:9093`, `auto.create.topics.enable=false`, 토픽 13개(메인 5 + retry 3 + dlq 3 + DLQ 직행 2)를 `KafkaTopic` CR 로 선언(DLQ 보존 30일, retry 3일, main 7일) |
+| MinIO(이름) → 실제 구현 SeaweedFS | `docker.io/chrislusf/seaweedfs:v3.33`(S3 게이트웨이 :9000, identities.json 은 Secret 에서 기동 시 생성, 백업 계정은 `cnpg-backups` 한정), 20Gi `local-path`, S3 API 만 고정 NodePort `30900`. **MinIO 공식 이미지가 레지스트리에서 사라져 교체 (TS-013)** |
 
 ### Redis 부트스트랩 규칙
 
@@ -137,7 +139,7 @@ infra/data-ha/
 
 ```mermaid
 flowchart LR
-    A["deploy.sh platform\nMinIO + 버킷 + 백업 사용자"] --> B["deploy.sh prod"]
+    A["deploy.sh platform\nS3 스토어(minio=SeaweedFS) + 버킷 + 백업 사용자"] --> B["deploy.sh prod"]
     B --> C["verify.sh prod"]
     D["deploy.sh dev / staging"] --> E["verify.sh dev / staging"]
     subgraph deploy.sh
@@ -148,7 +150,7 @@ flowchart LR
 
 ```bash
 cd infra/data-ha
-scripts/deploy.sh platform        # MinIO (prod 백업 자격증명의 원본이므로 prod 보다 먼저)
+scripts/deploy.sh platform        # S3 스토어 minio=SeaweedFS (prod 백업 자격증명의 원본이므로 prod 보다 먼저)
 scripts/deploy.sh dev             # 또는 staging / prod
 scripts/verify.sh dev             # Gate 1: PASS/FAIL 라인, FAIL 있으면 exit 1
 ```
@@ -162,7 +164,7 @@ yamllint . && shellcheck -x -P scripts scripts/*.sh operators/install.sh
 ```
 
 `verify.sh` 점검 항목: data 파드 전부 Ready / CNPG `readyInstances`·`phase`·`pg_stat_replication`(streaming = instances-1, prod 는 sync≥1)·DB 5개·롤 5개·ro 엔드포인트·(prod) ContinuousArchiving /
-Redis sentinel master·replica 2·sentinel 2·`noeviction`·쓰기/읽기 / Kafka 토픽 11개(DLQ 포함)·partitions/RF·KafkaTopic Ready·`order.paid` produce→consume 라운드트립·under-replicated 0.
+Redis sentinel master·replica 2·sentinel 2·`noeviction`·쓰기/읽기 / Kafka 토픽 **13개 전부**(DLQ 직행 2개 포함)의 존재와 토픽별 partitions/RF(prod 메인 12/3 · retry/dlq 3/3, dev 3/1 · 1/1)·KafkaTopic Ready·`order.paid` produce→consume 라운드트립·under-replicated 0.
 라운드트립은 `order.paid` 에 `verify-gate1-<ts>-<pid>` 마커 메시지 1건을 남긴다(컨슈머는 Envelope JSON 이 아닌 이 메시지를 무시/DLQ 처리해야 하므로 개발 초기 데이터 적재 전 단계에서만 실행 권장).
 
 ## 8. 시크릿
@@ -177,13 +179,47 @@ Redis sentinel master·replica 2·sentinel 2·`noeviction`·쓰기/읽기 / Kafk
 | `minio-root`, `minio-backup-user` | platform `backup` |
 | `minio-backup-creds` (platform 의 `minio-backup-user` 복사) | prod `data` |
 
-## 9. 알려진 제약 / 주의
+## 9. 라벨 · 사이드카 리소스
 
-- **MinIO 커뮤니티 에디션은 유지보수가 중단**되었다(GitHub `minio/minio` archived, README: "THIS REPOSITORY IS NO LONGER MAINTAINED"; 마지막 릴리스 `RELEASE.2025-10-15T17-29-55Z`). 로컬 포트폴리오용 백업 타깃으로만 사용하며 보안 패치가 없다.
-  레지스트리에서 이미지가 사라지면 사내 미러 푸시 또는 다른 S3 호환 스토어(Garage/SeaweedFS)로 교체한다(ObjectStore `endpointURL` 만 변경).
-- MinIO LB IP 노출은 `infra/cluster` 의 Cilium LB-IPAM 풀(`192.168.64.200-209`) + L2 announcement 설정이 선행되어야 한다.
+- `data`/`backup` 워크로드는 계약 라벨 `app.kubernetes.io/part-of: ticketing` 을 단다. 직접 작성한 Redis StatefulSet · SeaweedFS(`minio`) · 네임스페이스 · Secret 은 매니페스트에서, CNPG 파드는 `spec.inheritedMetadata.labels` 로 전파한다.
+- **예외 — Strimzi(Kafka) 파드**: 파드의 `app.kubernetes.io/part-of` 는 항상 `strimzi-kafka-main` 이다. `Kafka`/`KafkaNodePool` 의 `metadata.labels` 와 `template.pod.metadata.labels` 로 `app.kubernetes.io/*` 키를 넣어도 오퍼레이터가 버린다(dev 에서 같은 위치에 `zz-test` 라벨을 넣으면 파드에 붙고 `app.kubernetes.io/part-of` 는 안 붙는 것을 실측, [TS-016](../../docs/troubleshooting/README.md)). 계약 라벨을 강제하는 Gatekeeper 제약(Phase 3)은 `data` NS 의 Strimzi 파드를 면제하거나 `ticketing` NS 로 범위를 한정해야 한다.
+- prod 의 `plugin-barman-cloud` 사이드카(재시작 가능 init container)는 `ObjectStore.spec.instanceSidecarConfiguration.resources` 로 requests 50m/128Mi · limits 500m/512Mi 를 지정한다(Gate 1 H1).
+
+## 10. 알려진 제약 / 주의
+
+- **MinIO 공식 이미지는 더 이상 받을 수 없다(리소스명은 `minio` 유지, 실체는 SeaweedFS)**: 2026-12-04 실측 `quay.io/minio/{minio,mc}`·`docker.io/minio/minio` 의 모든 태그가 익명 pull 401(저장소 비공개/삭제로 추정, GitHub 저장소는 유지보수 중단). 그래서 `minio/` 디렉토리는 리소스 이름(`minio`, Secret `minio-*`)만 계약 안정성을 위해 유지하고 구현을 SeaweedFS 로 바꿨다(TS-013). 다른 S3 호환 스토어로 바꿀 때는 ObjectStore `endpointURL` 만 맞추면 된다.
+- S3 스토어(`minio`)는 LB VIP 가 아니라 platform-w1 고정 NodePort(`192.168.67.28:30900`)로 노출한다(Tart Softnet 이 VIP 를 차단, TS-011). 노드 IP 가 바뀌면 ObjectStore `endpointURL` 도 바꿔야 한다.
 - CNPG bootstrap `initdb` 기본 DB `app`/롤 `app` 이 함께 생성된다(미사용). 5개 앱 DB 는 `Database` CR 로 생성된다.
 - PSA: `data` 는 enforce=baseline + audit/warn=restricted. 파드 시큐리티컨텍스트를 restricted 요건(non-root, drop ALL, seccomp RuntimeDefault, no privilege escalation)에 맞췄으나 **런타임 미검증**이므로
   기동 후 `kubectl -n data get events | grep -i violate` 가 0건이면 `pod-security.kubernetes.io/enforce: restricted` 로 올린다.
 - Redis/Kafka 설정 변경은 ConfigMap 해시 접미사(Redis) / Strimzi 롤링으로 자동 반영된다. Strimzi 롤링 시 prod 는 `min.insync.replicas=2` 로 한 번에 1 브로커만 내려간다.
 - 모니터링(PodMonitor/JMX exporter)은 Phase 4 에서 추가한다.
+
+## 11. DB 연결 예산 (TS-060 / TS-070)
+
+**결론**: 롤별 `connectionLimit` = (HPA `maxReplicas` + `maxSurge` 1) × 파드당 Hikari 풀. 한 서버(primary)의 쓰기 합이 `max_connections − superuser_reserved(3) − 운영 여유(streaming_replica·postgres·exporter ≈ 8)` 이하가 되도록 풀을 줄였다. 이전에는 풀 20~30 × 최대 8 파드가 한도 40 의 4~6 배였다(최대 파드에서 `too many connections for role`).
+
+```mermaid
+flowchart LR
+  P["파드 × (HPA max + surge 1)"] --> H["Hikari maximum-pool-size\n(overlay 가 아니라 base Deployment env)"]
+  H --> R["롤 connectionLimit (CNPG managed roles)"]
+  R --> M["max_connections 300\n- 예약 3 - 운영 여유 ≈8"]
+```
+
+prod 정합표 (`max_connections=300`, TS-121 로 200→300, 한 서버 기준; 읽기 풀은 `pg-main-ro` 의 standby 2대로 가므로 primary 합에 넣지 않음):
+
+| 롤 | 서비스 | HPA max | 풀(쓰기) env | (max+1)×쓰기 풀 = primary 점유 | 읽기 풀 env → standby 점유 | `connectionLimit` (이전→이후) |
+|---|---|---|---|---|---|---|
+| inventory_app | inventory-lock | 8 | `DB_POOL_MAX=7`, min-idle 2 (이전 20/5) | 9×7 = 63 | — | 40 → **63** |
+| order_app | order-payment | 8 | `DB_POOL_MAX=15` (prod overlay 패치; base/dev 는 6), min-idle 1 | 9×15 = 135 | — | 40 → **135** |
+| catalog_app | catalog-search | 8 | `DB_WRITE_POOL_MAX=2` (이전 3) | 9×2 = 18 | `DB_READ_POOL_MAX=6` (이전 20) → 9×6 = 54 | 40 → **54** |
+| ledger_app | settlement-ledger | 3 | `DB_POOL_MAX=5` (이전 15) | 4×5 = 20 | `DB_READ_POOL_MAX=3` (이전 8) → 4×3 = 12 | 40 → **20** |
+| audit_app | notification-audit | 4 | `DB_POOL_MAX=4` (이전 10) | 5×4 = 20 | — | 40 → **20** |
+| **primary 합** | | | | **256** | | 한도 가용 = 300−3−≈8 ≈ **289** (여유 ≈33) |
+
+- 롤 한도는 서버별로 센다. 읽기 풀(catalog 54·ledger 12)은 standby 에서 따로 센다 — 한 롤이 primary 에서 쓰는 수와 standby 에서 읽는 수 중 **큰 쪽**이 `connectionLimit` 이 된다(catalog 54, ledger 20).
+- 알려진 한계: 페일오버 직후 읽기 풀이 새 primary 와 같은 서버에 모이는 경우(standby 1 대만 남음)는 catalog 가 최대 72 까지 갈 수 있어 합이 한도에 근접한다. 이 경우 `max_connections` 상향(재시작 필요) 또는 PgBouncer 가 정공법이다.
+- dev(`max_connections 100`, HPA max 2 → 3 파드): 같은 env 로 쓰기 합 = 21+18+6+15+12 = 72, 롤 한도는 base 의 40 유지(각 롤 ≤ 24).
+- 파드가 늘면 이 표를 다시 계산해야 한다: HPA `maxReplicas` 를 올리는 변경은 반드시 위 곱셈과 `connectionLimit` 을 함께 바꾼다.
+- 풀이 작아져 처리량이 줄 수 있다 — **재측정 전**. TS-064(확정 경로의 커넥션 점유 단축)가 배포돼야 이 크기가 성립한다는 것이 가정이다.
+- TS-121: prod `max_connections` 200→300, PG 파드 memory limit 2Gi→3Gi, order 풀 6→15(`infra/k8s/overlays/prod/kustomization.yaml` 패치). 근거·실측은 `docs/troubleshooting/README.md` TS-121. `synchronous_commit`/ANY 1 불변.

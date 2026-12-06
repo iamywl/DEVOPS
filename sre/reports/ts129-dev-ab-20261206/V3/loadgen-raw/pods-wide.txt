@@ -1,0 +1,8 @@
+NAME                         READY   STATUS      RESTARTS   AGE     IP            NODE     NOMINATED NODE   READINESS GATES
+k6-20261206t113525-0-c59tv   0/1     Completed   0          3m50s   10.20.1.136   dev-w1   <none>           <none>
+k6-20261206t113525-1-zdvjv   0/1     Completed   0          3m50s   10.20.1.187   dev-w1   <none>           <none>
+k6-20261206t113525-2-pgkt2   0/1     Completed   0          3m50s   10.20.1.167   dev-w1   <none>           <none>
+k6-20261206t113525-3-4vgnr   0/1     Completed   0          3m50s   10.20.1.171   dev-w1   <none>           <none>
+k6-20261206t113525-4-6gmqp   0/1     Completed   0          3m50s   10.20.1.32    dev-w1   <none>           <none>
+k6-20261206t113525-5-d7kjt   0/1     Completed   0          3m50s   10.20.1.21    dev-w1   <none>           <none>
+k6-20261206t113525-6-5zx8s   0/1     Completed   0          3m50s   10.20.1.62    dev-w1   <none>           <none>

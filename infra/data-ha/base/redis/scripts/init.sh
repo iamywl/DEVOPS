@@ -26,6 +26,8 @@ masterauth "${REDIS_PASSWORD}"
 replica-announce-ip ${SELF_FQDN}
 replica-serve-stale-data yes
 replica-read-only yes
+min-replicas-to-write ${REDIS_MIN_REPLICAS_TO_WRITE:-0}
+min-replicas-max-lag ${REDIS_MIN_REPLICAS_MAX_LAG:-10}
 EOF
 
 cat > /conf/sentinel.conf <<EOF

@@ -1,0 +1,94 @@
+# Scouter Server 2.21.3 — observability NS (platform). TCP+UDP 6100 -> NodePort 30610 (CONTRACTS §4). HTTP API 6180 은 클러스터 밖에 노출하지 않는다.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: scouter-server-conf
+  namespace: observability
+  labels: {app.kubernetes.io/name: scouter-server, app.kubernetes.io/part-of: ticketing, app.kubernetes.io/component: apm}
+data:
+  scouter.conf: |
+    net_tcp_listen_port=6100
+    net_udp_listen_port=6100
+    db_dir=/data/database
+    log_dir=/data/logs
+    # 보존 3일 (platform 워커 디스크/메모리 보호)
+    mgr_purge_enabled=true
+    mgr_purge_xlog_keep_days=3
+    mgr_purge_profile_keep_days=3
+    mgr_purge_counter_keep_days=3
+    mgr_purge_keep_days=3
+    # HTTP API (조회용). 인증은 IP 허용(127.0.0.1) — kubectl port-forward 로만 접근
+    net_http_server_enabled=true
+    net_http_port=6180
+    net_http_api_enabled=true
+    net_http_api_auth_ip_enabled=true
+    net_http_api_allow_ips=127.0.0.1
+    net_http_api_auth_session_enabled=false
+    net_http_api_auth_bearer_token_enabled=false
+    net_http_extweb_dir=/opt/scouter/server/extweb
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: {name: scouter-server, namespace: observability, labels: {app.kubernetes.io/name: scouter-server, app.kubernetes.io/part-of: ticketing, app.kubernetes.io/component: apm}}
+automountServiceAccountToken: false
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: {name: scouter-server, namespace: observability, labels: {app.kubernetes.io/name: scouter-server, app.kubernetes.io/part-of: ticketing, app.kubernetes.io/component: apm}}
+spec:
+  serviceName: scouter-server
+  replicas: 1
+  selector: {matchLabels: {app.kubernetes.io/name: scouter-server}}
+  template:
+    metadata: {labels: {app.kubernetes.io/name: scouter-server, app.kubernetes.io/part-of: ticketing, app.kubernetes.io/component: apm}}
+    spec:
+      serviceAccountName: scouter-server
+      automountServiceAccountToken: false
+      securityContext: {runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, fsGroup: 10001, seccompProfile: {type: RuntimeDefault}}
+      containers:
+        - name: scouter-server
+          image: 192.168.67.28:30500/observability/scouter-server:2.21.3-3
+          imagePullPolicy: IfNotPresent
+          ports:
+            - {name: tcp, containerPort: 6100, protocol: TCP}
+            - {name: udp, containerPort: 6100, protocol: UDP}
+            - {name: http, containerPort: 6180, protocol: TCP}
+          resources:
+            requests: {cpu: 100m, memory: 384Mi}
+            limits: {cpu: "1", memory: 640Mi}
+          securityContext: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}
+          readinessProbe: {tcpSocket: {port: 6100}, periodSeconds: 10, initialDelaySeconds: 10}
+          livenessProbe: {tcpSocket: {port: 6100}, periodSeconds: 20, initialDelaySeconds: 40, failureThreshold: 6}
+          volumeMounts:
+            - {name: data, mountPath: /data}
+            - {name: conf, mountPath: /etc/scouter, readOnly: true}
+            - {name: tmp, mountPath: /tmp}
+      volumes:
+        - {name: conf, configMap: {name: scouter-server-conf}}
+        - {name: tmp, emptyDir: {sizeLimit: 128Mi}}
+  volumeClaimTemplates:
+    - metadata: {name: data}
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: local-path
+        resources: {requests: {storage: 5Gi}}
+---
+# 크로스 클러스터 접점: TCP 와 UDP 가 같은 NodePort 번호(30610)를 쓴다 (프로토콜이 다르면 같은 nodePort 허용)
+apiVersion: v1
+kind: Service
+metadata: {name: scouter-server, namespace: observability, labels: {app.kubernetes.io/name: scouter-server, app.kubernetes.io/part-of: ticketing, app.kubernetes.io/component: apm}}
+spec:
+  type: NodePort
+  selector: {app.kubernetes.io/name: scouter-server}
+  ports:
+    - {name: tcp, port: 6100, targetPort: tcp, protocol: TCP, nodePort: 30610}
+    - {name: udp, port: 6100, targetPort: udp, protocol: UDP, nodePort: 30610}
+---
+apiVersion: v1
+kind: Service
+metadata: {name: scouter-server-http, namespace: observability, labels: {app.kubernetes.io/name: scouter-server, app.kubernetes.io/part-of: ticketing, app.kubernetes.io/component: apm}}
+spec:
+  type: ClusterIP
+  selector: {app.kubernetes.io/name: scouter-server}
+  ports:
+    - {name: http, port: 6180, targetPort: http}

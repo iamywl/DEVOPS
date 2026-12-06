@@ -8,3 +8,7 @@ k8s_pkg_version: "1.35.11-1.1"
 # Must match kubeadm's default for 1.35.11 (cmd/kubeadm/app/constants PauseVersion).
 pause_image: "registry.k8s.io/pause:3.10.1"
 k8s_apt_repo: "https://pkgs.k8s.io/core:/stable:/{{ k8s_minor }}/deb/"
+# Platform image registry: platform-w1 fixed NodePort (CONTRACTS.md section 4, TS-011). Plain HTTP inside the Tart NAT only.
+platform_registry: "192.168.67.28:30500"
+# Upstream resolvers for nodes (bypasses the flaky vmnet DNS proxy).
+node_dns_servers: "1.1.1.1 8.8.8.8"

@@ -1,0 +1,18 @@
+# NS data 의 모든 파드: 명시적으로 허용하지 않은 Ingress/Egress 차단 (ticketing 의 00-default-deny-all 과 대칭).
+# 적용 순서 주의: 10~40 번 allow 정책을 먼저 적용하고 이 파일을 마지막에 적용한다(apply-data.sh).
+# 근거(Hubble 관찰): docs/evidence/phase3/secops-data-netpol/ 와 secops/README.md "data NS 정책".
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: default-deny-data
+  namespace: data
+  labels:
+    app.kubernetes.io/name: default-deny-data
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: network-policy
+spec:
+  endpointSelector: {}
+  ingress:
+    - {}
+  egress:
+    - {}

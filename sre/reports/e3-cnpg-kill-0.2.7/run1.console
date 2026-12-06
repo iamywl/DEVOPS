@@ -1,0 +1,55 @@
+== measure-mttr plan: cnpg-kill
+  manifest   sre/chaos/03-cnpg-primary-kill.yaml  (CR podchaos/cnpg-primary-kill in ns chaos-mesh)
+  cluster    prod   gateway http://192.168.67.33:30880   out sre/reports/e3-cnpg-kill-0.2.7/run1
+  순서       preflight -> 프로브 이벤트 재고 적재/티켓 입장 -> 프로브 시작(게이트웨이 3종 + 상태) -> 20s 정상 구간
+             -> T0 기록 -> kubectl apply(주입) -> 복구 조건 대기(최대 180s) -> 30s 추가 관측 -> CR 삭제(원상복구) -> mttr_analyze.py
+  주입시점   canary-ready (canary-delay 계열만 의미: canary-ready=카나리 파드 Ready 확인 뒤 주입 / canary-running=Running 즉시)
+  판정       사용자 체감 중단 = T0 이후 첫 실패 ~ 연속 5회 성공 시작 (outage_s). 구간별 시각은 mttr.json 참조.
+target: primary=pg-main-1
+14:10:07 baseline 20s (정상 구간 프로브)
+14:10:27 INJECT cnpg-kill (podchaos/cnpg-primary-kill) T0=1796533827645
+14:10:30 복구 조건 대기 (최대 180s)
+14:11:05 recovery_condition_met=yes (waited 34s)
+{
+ "experiment": "cnpg-kill",
+ "t0_epoch_ms": 1796533827645,
+ "consecutive_ok_required": 5,
+ "gw_catalog_read": {
+  "probes_after_t0": 65,
+  "codes_after_t0": {
+   "200": 65
+  },
+  "user_visible_failure": false
+ },
+ "gw_order_write": {
+  "probes_after_t0": 37,
+  "codes_after_t0": {
+   "503": 6,
+   "201": 31
+  },
+  "user_visible_failure": true,
+  "first_fail_ms": 1796533828570,
+  "first_fail_after_t0_s": 0.93,
+  "last_fail_ms": 1796533848880,
+  "recovered_ms": 1796533852932,
+  "outage_s": 24.36,
+  "failed_probes_in_episode": 6,
+  "recovered": true
+ },
+ "gw_queue_enter": {
+  "probes_after_t0": 65,
+  "codes_after_t0": {
+   "200": 65
+  },
+  "user_visible_failure": false
+ },
+ "cnpg": {
+  "old_primary": "pg-main-1",
+  "new_primary": "pg-main-2",
+  "phase_left_healthy_after_t0_s": 1.39,
+  "currentPrimary_changed_after_t0_s": 25.75,
+  "rw_endpoint_is_new_primary_after_t0_s": 25.75,
+  "cluster_healthy_again_after_t0_s": 37.37
+ }
+}
+결과 디렉토리: sre/reports/e3-cnpg-kill-0.2.7/run1  (사후 정합성은 verify-invariants.sh 로 별도 확인)

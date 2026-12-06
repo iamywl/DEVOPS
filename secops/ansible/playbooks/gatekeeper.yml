@@ -1,0 +1,50 @@
+# OPA Gatekeeper (prod). 실행: ansible-playbook playbooks/gatekeeper.yml   (또는 site.yml --tags gatekeeper)
+- name: OPA Gatekeeper (prod)
+  hosts: localhost
+  gather_facts: false
+  tags: [gatekeeper]
+  vars:
+    kc: "{{ kubeconfig_dir }}/prod.yaml"
+    gk_dir: "{{ secops_dir }}/policies/gatekeeper"
+    kubectl: "kubectl --kubeconfig {{ kubeconfig_dir }}/prod.yaml"
+  tasks:
+    - ansible.builtin.include_tasks: ../tasks/helm_repo.yml
+      vars: {repo_name: gatekeeper, repo_url: "{{ helm_repos.gatekeeper }}"}
+
+    - name: NS + LimitRange (helm hook Job 에 requests/limits 기본값 보장) — 차트보다 먼저
+      ansible.builtin.command: "{{ kubectl }} apply -f {{ gk_dir }}/namespace.yaml"
+      register: _ns
+      changed_when: "'created' in _ns.stdout or 'configured' in _ns.stdout"
+
+    - ansible.builtin.include_tasks: ../tasks/helm_release.yml
+      vars:
+        release: gatekeeper
+        chart: gatekeeper/gatekeeper
+        chart_name: gatekeeper
+        chart_version: "{{ gatekeeper_chart_version }}"
+        release_ns: gatekeeper-system
+        kubeconfig: "{{ kc }}"
+        values_file: "{{ gk_dir }}/values.yaml"
+
+    - name: controller-manager Ready 대기
+      ansible.builtin.command: "{{ kubectl }} -n gatekeeper-system rollout status deploy/gatekeeper-controller-manager --timeout=180s"
+      changed_when: false
+
+    - name: ConstraintTemplate 적용
+      ansible.builtin.command: "{{ kubectl }} apply -f {{ gk_dir }}/templates/"
+      register: _tpl
+      changed_when: "'created' in _tpl.stdout or 'configured' in _tpl.stdout"
+
+    - name: Constraint CRD 생성 대기 (템플릿 -> CRD 는 비동기)
+      ansible.builtin.command: "{{ kubectl }} get crd {{ item }}.constraints.gatekeeper.sh"
+      register: _crd
+      retries: 30
+      delay: 3
+      until: _crd.rc == 0
+      changed_when: false
+      loop: [k8sdisallowlatesttag, k8srequiredlabelsticketing, k8sdisallowprivileged]
+
+    - name: Constraint 적용 (ticketing=deny, data=dryrun)
+      ansible.builtin.command: "{{ kubectl }} apply -f {{ gk_dir }}/constraints/"
+      register: _con
+      changed_when: "'created' in _con.stdout or 'configured' in _con.stdout"

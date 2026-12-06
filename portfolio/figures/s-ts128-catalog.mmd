@@ -1,0 +1,9 @@
+flowchart LR
+  A["2,000 RPS"] --> B["게이트웨이<br/>catalog bulkhead"]
+  B --> C["catalog 파드 3개<br/>최대 788 / 336 / 504 rps<br/>CPU 최대 797m (limit 1)"]
+  C -->|"CPU 166% / 70%"| D["HPA 3 → 8"]
+  D --> E["신규 파드 3개<br/>생성 후 약 40 s 동안 0~17 rps"]
+  C --> F["bulkhead 가용 0<br/>→ /fallback 503"]
+  style C fill:#fdebd0,stroke:#b9770e
+  style E fill:#fdebd0,stroke:#b9770e
+  style F fill:#fadbd8,stroke:#c0392b

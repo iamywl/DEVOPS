@@ -1,0 +1,1 @@
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"kind":"failed","name":"inventory"},"value":[1796373720,"1872.8333333333335"]},{"metric":{"kind":"ignored","name":"inventory"},"value":[1796373720,"0"]},{"metric":{"kind":"successful","name":"inventory"},"value":[1796373720,"2780.916666666667"]}]}}

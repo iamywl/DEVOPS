@@ -1,0 +1,48 @@
+NAME                                    STATUS       AGE
+catalog-search-service-5fc745dbc9-19    Failed       98m
+catalog-search-service-84bc4fd45b-22    Failed       58m
+catalog-search-service-576cdc9df-24     Failed       6m27s
+catalog-search-service-576cdc9df-24.1   Failed       3m48s
+catalog-search-service-576cdc9df-24.2   Successful   2m15s
+Name:            catalog-search-service
+Namespace:       ticketing
+Status:          ✔ Healthy
+Strategy:        Canary
+  Step:          4/4
+  SetWeight:     100
+  ActualWeight:  100
+Images:          192.168.67.28:30500/ticketing/catalog-search-service:0.1.3 (stable)
+Replicas:
+  Desired:       3
+  Current:       3
+  Updated:       3
+  Ready:         3
+  Available:     3
+
+NAME                                                                 KIND         STATUS        AGE    INFO
+⟳ catalog-search-service                                             Rollout      ✔ Healthy     115m   
+├──# revision:24                                                                                       
+│  ├──⧉ catalog-search-service-576cdc9df                             ReplicaSet   ✔ Healthy     6m48s  stable
+│  │  ├──□ catalog-search-service-576cdc9df-skh68                    Pod          ✔ Running     2m31s  ready:1/1
+│  │  ├──□ catalog-search-service-576cdc9df-7jjqn                    Pod          ✔ Running     105s   ready:1/1
+│  │  └──□ catalog-search-service-576cdc9df-6d8sc                    Pod          ✔ Running     60s    ready:1/1
+│  ├──α catalog-search-service-576cdc9df-24                          AnalysisRun  ✖ Failed      6m27s  ✖ 1
+│  │  └──⊞ 9302d54a-bffb-4492-a807-24dd5c1d58b2.canary-http-probe.1  Job          ✖ Failed      6m27s  
+│  ├──α catalog-search-service-576cdc9df-24.1                        AnalysisRun  ✖ Failed      3m48s  ✖ 1
+│  │  └──⊞ a24a1131-c30f-4302-b064-e514ac4d4ca5.canary-http-probe.1  Job          ✖ Failed      3m48s  
+│  └──α catalog-search-service-576cdc9df-24.2                        AnalysisRun  ✔ Successful  2m15s  ✔ 5
+│     ├──⊞ 3456d083-408f-4534-9854-e923fec44d0c.canary-http-probe.1  Job          ✔ Successful  2m15s  
+│     ├──⊞ 3456d083-408f-4534-9854-e923fec44d0c.canary-http-probe.2  Job          ✔ Successful  116s   
+│     ├──⊞ 3456d083-408f-4534-9854-e923fec44d0c.canary-http-probe.3  Job          ✔ Successful  97s    
+│     ├──⊞ 3456d083-408f-4534-9854-e923fec44d0c.canary-http-probe.4  Job          ✔ Successful  78s    
+│     └──⊞ 3456d083-408f-4534-9854-e923fec44d0c.canary-http-probe.5  Job          ✔ Successful  59s    
+├──# revision:22                                                                                       
+│  ├──⧉ catalog-search-service-84bc4fd45b                            ReplicaSet   • ScaledDown  59m    
+│  └──α catalog-search-service-84bc4fd45b-22                         AnalysisRun  ✖ Failed      58m    ✖ 1
+│     └──⊞ dcf30736-685c-4b04-bb87-122262580946.canary-http-probe.1  Job          ✖ Failed      58m    
+├──# revision:20                                                                                       
+│  └──⧉ catalog-search-service-c5ff7894                              ReplicaSet   • ScaledDown  113m   
+└──# revision:19                                                                                       
+   ├──⧉ catalog-search-service-5fc745dbc9                            ReplicaSet   • ScaledDown  111m   
+   └──α catalog-search-service-5fc745dbc9-19                         AnalysisRun  ✖ Failed      98m    ✖ 1
+      └──⊞ 79ad473a-ecc9-4003-8c05-63e4863fcb17.canary-http-probe.1  Job          ✖ Failed      98m    

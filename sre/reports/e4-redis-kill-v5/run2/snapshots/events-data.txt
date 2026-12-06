@@ -1,0 +1,27 @@
+LAST SEEN   TYPE      REASON      OBJECT        MESSAGE
+10m         Normal    Killing     pod/redis-2   Container redis definition changed, will be restarted
+10m         Warning   Unhealthy   pod/redis-2   Readiness probe errored and resulted in unknown state: rpc error: code = NotFound desc = failed to exec in container: failed to create exec "c0dbe3c3538f9eb48e47826c899be55515a4265b7079692d0b958ee12906a01f": task 99a227729ff4818da3d96f660f7edb800aa85a521be9f53678b89a03e9e593b1 not found
+10m         Warning   Failed      pod/redis-2   Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+10m         Normal    Killing     pod/redis-2   Container sentinel definition changed, will be restarted
+10m         Warning   Failed      pod/redis-2   Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+10m         Warning   BackOff     pod/redis-2   Back-off restarting failed container sentinel in pod redis-2_data(4b05f4c2-c6cb-475b-8b96-c6f2377c8745)
+10m         Normal    Pulled      pod/redis-2   Container image "gcr.io/google-containers/pause:latest" already present on machine and can be accessed by the pod
+10m         Normal    Pulled      pod/redis-2   Container image "gcr.io/google-containers/pause:latest" already present on machine and can be accessed by the pod
+10m         Warning   BackOff     pod/redis-2   Back-off restarting failed container redis in pod redis-2_data(4b05f4c2-c6cb-475b-8b96-c6f2377c8745)
+10m         Normal    Created     pod/redis-2   Container created
+10m         Normal    Pulled      pod/redis-2   Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+10m         Normal    Started     pod/redis-2   Container started
+10m         Normal    Pulled      pod/redis-2   Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+10m         Normal    Created     pod/redis-2   Container created
+10m         Normal    Started     pod/redis-2   Container started
+18s         Normal    Killing     pod/redis-0   Container redis definition changed, will be restarted
+6s          Warning   Unhealthy   pod/redis-0   Liveness probe errored and resulted in unknown state: rpc error: code = Unknown desc = failed to exec in container: container is in CONTAINER_EXITED state
+6s          Normal    Pulled      pod/redis-0   Container image "gcr.io/google-containers/pause:latest" already present on machine and can be accessed by the pod
+6s          Normal    Killing     pod/redis-0   Container sentinel definition changed, will be restarted
+5s          Warning   Failed      pod/redis-0   Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+5s          Warning   Failed      pod/redis-0   Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+5s          Normal    Pulled      pod/redis-0   Container image "gcr.io/google-containers/pause:latest" already present on machine and can be accessed by the pod
+5s          Normal    Created     pod/redis-0   Container created
+5s          Normal    Created     pod/redis-0   Container created
+0s          Warning   BackOff     pod/redis-0   Back-off restarting failed container redis in pod redis-0_data(ebb7e526-48b1-424a-88ca-36e079193d5e)
+0s          Warning   BackOff     pod/redis-0   Back-off restarting failed container sentinel in pod redis-0_data(ebb7e526-48b1-424a-88ca-36e079193d5e)

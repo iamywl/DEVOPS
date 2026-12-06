@@ -1,0 +1,4 @@
+analysisrun.argoproj.io/catalog-search-service-6475794bd-35
+analysisrun.argoproj.io/catalog-search-service-67db4ff9f4-32
+analysisrun.argoproj.io/catalog-search-service-859c75f65f-34
+analysisrun.argoproj.io/catalog-search-service-97999559c-36

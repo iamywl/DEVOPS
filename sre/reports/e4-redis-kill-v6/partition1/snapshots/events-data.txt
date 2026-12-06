@@ -1,0 +1,69 @@
+LAST SEEN   TYPE      REASON             OBJECT                                MESSAGE
+49m         Normal    Starting           backup/pg-main-daily-20261205020000   Backup started
+49m         Normal    BackupSchedule     scheduledbackup/pg-main-daily         Next backup scheduled by 2026-12-06 02:00:00 +0000 UTC
+49m         Normal    Starting           backup/pg-main-daily-20261205020000   Starting backup for cluster pg-main
+47m         Normal    Completed          backup/pg-main-daily-20261205020000   Backup completed
+23m         Normal    Killing            pod/redis-2                           Stopping container sentinel
+23m         Normal    Killing            pod/redis-2                           Stopping container redis
+23m         Normal    SuccessfulDelete   statefulset/redis                     Delete Pod redis-2 in StatefulSet redis successful
+23m         Normal    SuccessfulCreate   statefulset/redis                     Create Pod redis-2 in StatefulSet redis successful
+23m         Normal    Scheduled          pod/redis-2                           Successfully assigned data/redis-2 to prod-w2
+23m         Normal    Pulled             pod/redis-2                           Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+23m         Normal    Created            pod/redis-2                           Container created
+23m         Normal    Started            pod/redis-2                           Container started
+23m         Normal    Started            pod/redis-2                           Container started
+23m         Normal    Pulled             pod/redis-2                           Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+23m         Normal    SuccessfulDelete   statefulset/redis                     Delete Pod redis-1 in StatefulSet redis successful
+23m         Normal    Killing            pod/redis-1                           Stopping container redis
+23m         Normal    Killing            pod/redis-1                           Stopping container sentinel
+23m         Normal    SuccessfulCreate   statefulset/redis                     Create Pod redis-1 in StatefulSet redis successful
+23m         Normal    Scheduled          pod/redis-1                           Successfully assigned data/redis-1 to prod-w3
+23m         Normal    Pulled             pod/redis-1                           Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+23m         Normal    Started            pod/redis-1                           Container started
+23m         Normal    Created            pod/redis-1                           Container created
+23m         Normal    Started            pod/redis-1                           Container started
+23m         Normal    SuccessfulDelete   statefulset/redis                     Delete Pod redis-0 in StatefulSet redis successful
+23m         Normal    Killing            pod/redis-0                           Stopping container redis
+23m         Normal    Killing            pod/redis-0                           Stopping container sentinel
+23m         Warning   Unhealthy          pod/redis-0                           Readiness probe errored and resulted in unknown state: rpc error: code = Unknown desc = failed to exec in container: container is in CONTAINER_EXITED state
+23m         Normal    SuccessfulCreate   statefulset/redis                     Create Pod redis-0 in StatefulSet redis successful
+23m         Normal    Scheduled          pod/redis-0                           Successfully assigned data/redis-0 to prod-w1
+23m         Normal    Created            pod/redis-0                           Container created
+23m         Normal    Pulled             pod/redis-0                           Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+23m         Normal    Started            pod/redis-0                           Container started
+23m         Normal    Started            pod/redis-0                           Container started
+23m         Normal    Pulled             pod/redis-0                           Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+23m         Normal    Created            pod/redis-0                           Container created
+23m         Normal    Pulled             pod/redis-0                           Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+23m         Normal    Started            pod/redis-0                           Container started
+23m         Normal    Created            pod/redis-0                           Container created
+23m         Warning   Unhealthy          pod/redis-0                           Liveness probe failed:
+19m         Normal    Killing            pod/redis-2                           Container redis definition changed, will be restarted
+19m         Normal    Killing            pod/redis-2                           Container sentinel definition changed, will be restarted
+19m         Normal    Pulled             pod/redis-2                           Container image "gcr.io/google-containers/pause:latest" already present on machine and can be accessed by the pod
+19m         Normal    Created            pod/redis-2                           Container created
+19m         Warning   Failed             pod/redis-2                           Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+19m         Normal    Pulled             pod/redis-2                           Container image "gcr.io/google-containers/pause:latest" already present on machine and can be accessed by the pod
+19m         Warning   Failed             pod/redis-2                           Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+18m         Warning   BackOff            pod/redis-2                           Back-off restarting failed container sentinel in pod redis-2_data(3d14936f-7f55-4546-8bf6-527aef8f57cc)
+18m         Warning   BackOff            pod/redis-2                           Back-off restarting failed container redis in pod redis-2_data(3d14936f-7f55-4546-8bf6-527aef8f57cc)
+18m         Normal    Created            pod/redis-2                           Container created
+18m         Normal    Started            pod/redis-2                           Container started
+18m         Normal    Pulled             pod/redis-2                           Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+9m53s       Normal    Killing            pod/redis-1                           Container redis definition changed, will be restarted
+9m41s       Normal    Killing            pod/redis-1                           Container sentinel definition changed, will be restarted
+9m39s       Warning   Unhealthy          pod/redis-1                           Readiness probe errored and resulted in unknown state: rpc error: code = NotFound desc = failed to exec in container: failed to find container "2d13b3a85fb37d34b379af5c48f5f4b9adee6cd6543a05e7f24a74f90ee5df7b" in store: not found
+9m26s       Normal    Created            pod/redis-1                           Container created
+9m26s       Warning   Failed             pod/redis-1                           Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+9m26s       Normal    Pulled             pod/redis-1                           Container image "gcr.io/google-containers/pause:latest" already present on machine and can be accessed by the pod
+9m26s       Warning   Failed             pod/redis-1                           Error: failed to create containerd task: failed to create shim task: OCI runtime create failed: runc create failed: unable to start container process: error during container init: exec: "sh": executable file not found in $PATH
+9m26s       Normal    Pulled             pod/redis-1                           Container image "gcr.io/google-containers/pause:latest" already present on machine and can be accessed by the pod
+9m22s       Warning   BackOff            pod/redis-1                           Back-off restarting failed container redis in pod redis-1_data(e9f3037a-a5ec-46a1-86a0-121feec577a3)
+9m22s       Warning   BackOff            pod/redis-1                           Back-off restarting failed container sentinel in pod redis-1_data(e9f3037a-a5ec-46a1-86a0-121feec577a3)
+9m9s        Normal    Pulled             pod/redis-1                           Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+9m9s        Normal    Pulled             pod/redis-1                           Container image "redis:7.4.12" already present on machine and can be accessed by the pod
+9m9s        Normal    Started            pod/redis-1                           Container started
+9m9s        Normal    Created            pod/redis-1                           Container created
+18s         Normal    Updated            podnetworkchaos/redis-0               Successfully update ObservedGeneration and FailedMessage of resource
+17s         Normal    Updated            podnetworkchaos/redis-1               Successfully update ObservedGeneration and FailedMessage of resource
+17s         Normal    Updated            podnetworkchaos/redis-2               Successfully update ObservedGeneration and FailedMessage of resource

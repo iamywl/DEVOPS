@@ -1,0 +1,25 @@
+# Experiment 1 — WAS(order-payment-service) 파드 1개 강제 종료, 주문 부하 중.
+# 가설: 파드 3개 중 1개를 죽여도 PDB(minAvailable 2)와 Service 분산 덕에 사용자 영향은 "죽은 파드에 걸려 있던 진행 중 요청" 수준에 그친다.
+#       단 진행 중이던 주문이 결제 후 최종 트랜잭션 전에 죽으면 INITIATED 결제/IN_PROGRESS 멱등키가 고아로 남는다(known-limitations 4) — verify-invariants 의 I5d/I5f 로 확인.
+# 주의: pod-kill(grace 0)은 Eviction API 가 아니라 직접 삭제라 PDB 가 막아주지 않는다. "PDB 가 보호하는 경우"는 sre/scripts/pdb-check.sh(Eviction) 로 따로 본다.
+# MTTR 정의(measure-mttr.sh was-kill):
+#   장애 시작 T0  = kubectl apply 직전 호스트 시각 (교차검증: 죽은 파드의 metadata.deletionTimestamp, 초 단위)
+#   사용자 체감   = 1초 간격 POST /api/orders(프로브 이벤트) 의 T0 이후 첫 비-201 ~ 연속 5회 201 이 되는 첫 시각 (없으면 "영향 없음")
+#   복구 완료     = Deployment readyReplicas == spec.replicas (교체 파드 Ready) 시각 - T0
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  name: was-kill-order-payment
+  namespace: chaos-mesh
+  labels:
+    app.kubernetes.io/name: sre-chaos
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: chaos-experiment
+spec:
+  action: pod-kill
+  mode: one                 # 라벨 일치 파드 중 무작위 1개
+  gracePeriod: 0            # 즉시 삭제(SIGKILL 에 준함)
+  selector:
+    namespaces: [ticketing]
+    labelSelectors:
+      app.kubernetes.io/name: order-payment-service

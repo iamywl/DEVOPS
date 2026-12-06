@@ -1,0 +1,43 @@
+Name:            catalog-search-service
+Namespace:       ticketing
+Status:          ✔ Healthy
+Strategy:        Canary
+  Step:          4/4
+  SetWeight:     100
+  ActualWeight:  100
+Images:          192.168.67.28:30500/ticketing/catalog-search-service:0.1.3 (stable)
+Replicas:
+  Desired:       3
+  Current:       3
+  Updated:       3
+  Ready:         3
+  Available:     3
+
+NAME                                                                 KIND         STATUS          AGE    INFO
+⟳ catalog-search-service                                             Rollout      ✔ Healthy       21m    
+├──# revision:21                                                                                         
+│  ├──⧉ catalog-search-service-f7ccbcbc5                             ReplicaSet   ✔ Healthy       21m    stable
+│  │  ├──□ catalog-search-service-f7ccbcbc5-gk5dl                    Pod          ✔ Running       104s   ready:1/1
+│  │  ├──□ catalog-search-service-f7ccbcbc5-xf6sz                    Pod          ✔ Running       63s    ready:1/1
+│  │  └──□ catalog-search-service-f7ccbcbc5-8cz99                    Pod          ✔ Running       22s    ready:1/1
+│  └──α catalog-search-service-f7ccbcbc5-21                          AnalysisRun  ? Inconclusive  93s    ✔ 4,? 1
+│     ├──⊞ f66d94a3-996c-4c5e-8221-a5bc18127a16.canary-http-probe.1  Job          ✔ Successful    93s    
+│     ├──⊞ f66d94a3-996c-4c5e-8221-a5bc18127a16.canary-http-probe.2  Job          ✔ Successful    74s    
+│     ├──⊞ f66d94a3-996c-4c5e-8221-a5bc18127a16.canary-http-probe.3  Job          ✔ Successful    55s    
+│     ├──⊞ f66d94a3-996c-4c5e-8221-a5bc18127a16.canary-http-probe.4  Job          ✔ Successful    36s    
+│     └──⊞ f66d94a3-996c-4c5e-8221-a5bc18127a16.canary-http-probe.5  Job          ? Inconclusive  17s    
+├──# revision:20                                                                                         
+│  └──⧉ catalog-search-service-c5ff7894                              ReplicaSet   • ScaledDown    19m    
+├──# revision:19                                                                                         
+│  ├──⧉ catalog-search-service-5fc745dbc9                            ReplicaSet   • ScaledDown    17m    
+│  └──α catalog-search-service-5fc745dbc9-19                         AnalysisRun  ✖ Failed        4m52s  ✖ 1
+│     └──⊞ 79ad473a-ecc9-4003-8c05-63e4863fcb17.canary-http-probe.1  Job          ✖ Failed        4m52s  
+├──# revision:17                                                                                         
+│  └──α catalog-search-service-5fc745dbc9-17                         AnalysisRun  ✖ Failed        6m6s   ✖ 1
+│     └──⊞ 75540d2c-4b9c-439a-b8a5-7394ad109c45.canary-http-probe.1  Job          ✖ Failed        6m6s   
+├──# revision:15                                                                                         
+│  └──α catalog-search-service-5fc745dbc9-15                         AnalysisRun  ✖ Failed        8m25s  ✖ 1
+│     └──⊞ 4ea2142e-a9ef-4522-8302-ddf4350b7932.canary-http-probe.1  Job          ✖ Failed        8m25s  
+└──# revision:13                                                                                         
+   └──α catalog-search-service-5fc745dbc9-13                         AnalysisRun  ✖ Failed        9m30s  ✖ 1
+      └──⊞ 2c9c75f8-5497-43e3-aabc-7d0065fed89e.canary-http-probe.1  Job          ✖ Failed        9m30s  

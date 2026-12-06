@@ -1,0 +1,48 @@
+# ⚠ 미검증 초안 (UNVERIFIED) — Phase 4 에서 Prometheus 가 생긴 뒤 검증하고 catalog-canary-health(job) 와 교체한다.
+# 이 파일은 kustomization 에 포함되어 있지 않다 (적용되지 않음).
+#
+# 전제 (Phase 4 에서 확정해야 함 — 아직 사실이 아님):
+#   - prod 파드 메트릭이 platform Prometheus(NodePort 30909)로 들어온다 (remote-write 또는 크로스클러스터 스크레이프)
+#   - 시계열에 카나리/안정 파드를 구분하는 라벨이 있다: rollouts_pod_template_hash (파드 라벨 rollouts-pod-template-hash -> relabel)
+#   - Argo Rollouts 는 `latest` 변수 대신 {{args.canary-hash}} 로 카나리 해시를 받는다:
+#       analysis.args: [{name: canary-hash, valueFrom: {podTemplateHashValue: Latest}}]
+# 알려진 함정 (이번 실측에서 발견): 앱 컨텍스트 경로 오설정으로 Tomcat 이 404 를 내는 경우 Spring MVC 의
+#   http_server_requests_seconds_count 에는 잡히지 않았다 (drill bad-run5, 카나리 파드 메트릭 0줄). 앱 메트릭만 보면 이 유형의
+#   불량 배포를 놓친다 -> 게이트웨이 메트릭(spring_cloud_gateway_requests_seconds_*)이나 blackbox 프로브 병행을 권장.
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  name: catalog-canary-health-prom
+  labels:
+    app.kubernetes.io/name: catalog-search-service
+    app.kubernetes.io/part-of: ticketing
+    app.kubernetes.io/component: backend
+spec:
+  args:
+  - name: canary-hash
+  - {name: prometheus-address, value: "http://192.168.67.28:30909"}
+  - {name: max-error-ratio, value: "0.02"}
+  - {name: max-p95-seconds, value: "0.5"}
+  metrics:
+  - name: error-ratio
+    interval: 15s
+    count: 8
+    failureLimit: 1
+    successCondition: result[0] <= {{args.max-error-ratio}}
+    provider:
+      prometheus:
+        address: "{{args.prometheus-address}}"
+        query: |
+          sum(rate(http_server_requests_seconds_count{app="catalog-search-service",rollouts_pod_template_hash="{{args.canary-hash}}",status=~"5.."}[1m]))
+          /
+          clamp_min(sum(rate(http_server_requests_seconds_count{app="catalog-search-service",rollouts_pod_template_hash="{{args.canary-hash}}"}[1m])), 1)
+  - name: p95-latency
+    interval: 15s
+    count: 8
+    failureLimit: 1
+    successCondition: result[0] <= {{args.max-p95-seconds}}
+    provider:
+      prometheus:
+        address: "{{args.prometheus-address}}"
+        query: |
+          histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{app="catalog-search-service",rollouts_pod_template_hash="{{args.canary-hash}}"}[1m])))
