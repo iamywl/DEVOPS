@@ -370,6 +370,12 @@ flowchart TD
 | **Gate 5 재검증 (`gate-verifier`, 12-06 오후)** | **FAIL** — 읽기 p95 81~105 ms(목표 < 50 ms), 3,500 RPS 503 7.71%·5,000 미측정, 쓰기 49~87 TPS, HPA 연쇄 부분. PASS: 정합성(03: 초과판매·중복결제 0, ledger diff 0.00), MTTR 24~27 초, 캐시 적중률 1.0000, 라이브 상태. 문서와 원본 수치 불일치 없음, 지적 2건 반영(TS-126 상태 갱신, gateway Scouter 근거 한계 명시). Gate 4 회귀 없음: 0.2.7·에이전트 변경 후 주문 trace 60건 중 CONNECTED 54 · NO_PUBLISH 6 · BROKEN 0 | gate-verifier 보고 |
 | 쓰기 처리량 | 이번 세션에서 재측정하지 않음. 49~87 TPS 로 FAIL 기록 유지(사용자 결정) | §3-8-2 |
 
+#### 3-8-4. 세션 종료 (2026-12-06 14:36 KST, 사용자 요청)
+
+- 클러스터 VM 9대 정상 종료. 종료 직전: prod `verify.sh`·`smoke.sh` RESULT PASS, 앱 0.2.7, PG primary pg-main-2, chaos·loadgen 잔여물 없음.
+- 판정: Gate 0~4 PASS, Gate 5 FAIL(3차), Gate 6 ALL PASS(조건부).
+- 남은 일(다음에 할 경우): 읽기 p95 < 50 ms(게이트웨이 요청당 CPU — 레이트리미터 Redis 왕복 등 코드 변경 필요), 5,000 RPS 측정, HPA 연쇄(쓰기 계층), `IN_PROGRESS` 멱등키 정리 작업(known-limitations 4), 주문 1,000건 trace 연결 재검증, PPTX 실제 렌더 확인, `ops.verify.probe` CONTRACTS 등재(사용자 결정).
+
 ## 4. 실측 트러블슈팅 로그 인덱스
 
 전체 기록: [`docs/troubleshooting/README.md`](./docs/troubleshooting/README.md)

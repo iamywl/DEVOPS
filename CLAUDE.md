@@ -13,7 +13,7 @@
 
 ---
 
-> **현재 상태(2026-12-06 15:00 KST)**: 앱 **0.2.7**(prod·dev), Gate 0~4 PASS, **Gate 5 FAIL**(12-06 오후 3차 검증, 원래 목표 유지·쓰기는 FAIL 기록 — 사용자 결정), **Gate 6 ALL PASS**(조건부: PPTX 실제 렌더 미확인). prod 읽기 경로는 TS-124/126/129 적용(gateway·catalog OTel 만, HPA min 4, ArgoCD `ticketing-prod` gitsnap 경유 수동 Sync). 부하 생성기는 반드시 기준 실행의 `--set` 옵션과 대조 후 실행(TS-130). 막히면 서브에이전트 토론(`docs/reports/debates/`). 클러스터 VM 9대 가동 중. 브랜치 `platform/phase0-5-build` / PR #1. **최신 기록은 `PROGRESS.md` §3-8-3**, 경위는 `docs/reports/worklog-2026-12-05_06.md`.
+> **현재 상태(2026-12-06 15:00 KST)**: 앱 **0.2.7**(prod·dev), Gate 0~4 PASS, **Gate 5 FAIL**(12-06 오후 3차 검증, 원래 목표 유지·쓰기는 FAIL 기록 — 사용자 결정), **Gate 6 ALL PASS**(조건부: PPTX 실제 렌더 미확인). prod 읽기 경로는 TS-124/126/129 적용(gateway·catalog OTel 만, HPA min 4, ArgoCD `ticketing-prod` gitsnap 경유 수동 Sync). 부하 생성기는 반드시 기준 실행의 `--set` 옵션과 대조 후 실행(TS-130). 막히면 서브에이전트 토론(`docs/reports/debates/`). 클러스터 VM 9대는 2026-12-06 14:36 정상 종료(`infra/cluster/scripts/stop.sh core`, 종료 직전 prod verify·smoke PASS, PG primary pg-main-2, chaos·loadgen 잔여물 없음) — 재개 시 `host-awake.sh start` → `01-vms-up.sh core` → `fix-clock.sh` → Vault unseal → verify/smoke(부팅 직후 PG 페일오버·HPA 과확장이 몇 분간 정상). 브랜치 `platform/phase0-5-build` / PR #1. **최신 기록은 `PROGRESS.md` §3-8-3**, 경위는 `docs/reports/worklog-2026-12-05_06.md`.
 
 ## 2. 절대 준수 원칙 (Anti-Patterns & Guardrails)
 
