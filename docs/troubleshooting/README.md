@@ -82,7 +82,8 @@
 | TS-125 | 5 | 쓰기 병목은 PG 커밋 대기(WALWrite·SyncRep), 49/87 TPS | 높음 | 미해결(종결) — 사용자 결정 12-06: 동기복제 유지, 대조 측정 안 함, FAIL 로 기록 |
 | TS-126 | 5 | 이미지 `JDK_JAVA_OPTIONS` 가 `JAVA_TOOL_OPTIONS` 힙 설정을 덮어씀(7개 서비스 공통) | 높음 | 게이트웨이만 해결, 나머지 6개는 이미지 재빌드 필요 |
 | TS-127 | 5 | (작업자 실수) 생성기 메모리 증설로 prod 워커 노드 OOM 13건·prod-w3 일시 NotReady | 높음 | 복구(verify·smoke PASS), 3,500 RPS 결과 없음 |
-| TS-128 | 5 | 읽기 다음 병목: catalog 파드당 약 800 rps 에서 CPU 1코어 포화, 신규 파드는 약 40초 동안 트래픽 거의 없음 | 높음 | 코드 수정·로컬 측정 진행 중, prod 미측정 |
+| TS-128 | 5 | 읽기 다음 병목: catalog 파드당 약 800 rps 에서 CPU 1코어 포화, 신규 파드는 약 40초 동안 트래픽 거의 없음 | 높음 | L1 캐시 구현·로컬 실측(약 2,500→6,000 RPS). prod 에서는 효과 없음 → TS-129 |
+| TS-129 | 5 | catalog L1(0.2.7) prod 효과 없음(응답 376 B, 가설 오류) → 서브에이전트 토론으로 CPU/요청 분해 실험 결정 | 높음 | 진행 중 — dev A/B |
 | TS-071 | infra | dev-w1 CPU requests 84% → 72% (dev overlay 서비스 requests 250m→150m) | 낮음 | 해결 |
 | TS-072 | infra | `verify.sh` Kafka 라운드트립을 오프셋 기반으로 교체(TS-056 해소) · prod 환경변수 변경이 catalog 카나리 p95 관문에서 1회 자동 중단(재시도로 통과) | 낮음 | 해결 |
 | TS-073 | infra | E2 카나리 자동 롤백 96.6~110.0s(목표 60s): 분석 측정 1회가 길고(실패 시 30~37s) 간격 10s — 임계값 불변·측정 병렬화·interval 5s·progressDeadline 180s | 높음 | 수정(렌더·로컬 스크립트 시험; **클러스터 재측정 전**) |
@@ -1639,3 +1640,28 @@ flowchart LR
 - 메트릭: `catalog_cache_total{result="hit"}` 는 "DB 없이 응답" 의미를 유지한다(L1 포함). L1 몫은 별도 `catalog_cache_l1_total{result="hit"}` 이다.
 - 한계: 로컬 Docker 단일 호스트, 2회 부분 반복, 에이전트의 export 비용 제외. 로컬 수정 전 값(0.30 ms)이 prod 관측(약 1 ms)보다 작아서 **prod 에서 얼마나 줄지는 배포 후 재측정해야 안다.**
 - 원본: `sre/reports/catalog-l1-local-20261206/` (README, `raw/`, `raw-run2/`).
+
+## TS-129 — catalog L1 캐시(0.2.7)는 prod 에서 효과 없음: 응답이 376 B 라 가설이 틀렸다 → 서브에이전트 토론으로 방향 재설정
+
+**결론**: 0.2.7 을 prod 에 배포하고 2,000 RPS 를 다시 쟀다. 503 은 13.84%(직전 7.04%)였고 catalog CPU/요청은 약 1.2 ms 로 그대로였다. L1 은 정상 동작했지만(적중의 97%), prod 목록 응답이 **376 B** 라 TS-128 의 "JSON 변환 비용" 가설은 prod 에 해당하지 않았다. 메인 세션의 가설 오류다. 로컬 벤치는 15 KB 응답으로 쟀고 prod 응답 크기를 확인하지 않았다.
+
+막힌 지점이라 사용자 지시대로 **서브에이전트 토론**을 열었다. backend·observability·infra 가 각자 안을 내고(1라운드), 서로의 안에 반론했다(2라운드).
+
+```mermaid
+flowchart TD
+  E["공유 증거<br/>ts129-evidence.md"] --> B["backend: 에이전트 2개가 고정 ~1 ms<br/>+ 레이트리미터 Redis 왕복 · nginx 로그"]
+  E --> O["observability: 텔레메트리는 15~35%<br/>지배적 아님 (추정)"]
+  E --> I["infra: 램프 시작 용량 3+3 부족<br/>+ 연결 고정으로 새 파드에 트래픽 없음"]
+  B & O & I --> R2["2라운드: 서로 인정·수정<br/>(스로틀링 실측 gw 0~9%, catalog 최대 53%)"]
+  R2 --> D["결론: 추정뿐이므로 dev A/B 로 CPU/요청 분해<br/>→ 잡음 폭 넘는 것만 prod 적용<br/>용량은 min 4+4 + 풀 max-life-time 60s"]
+```
+
+| 쟁점 | 1라운드 | 2라운드 결과 |
+|---|---|---|
+| 에이전트 비용 비중 | backend "약 1 ms" vs observability "< 0.4 ms" | 둘 다 추정임을 인정 → A/B 로 결정 |
+| 게이트웨이 CFS 스로틀링 | infra 2순위 원인 | 실측 0~9% → 철회 |
+| 용량 대책 | infra min 6+6 | 노드 메모리에 안 맞음 → min 4+4, scaleUp 가속, catalog requests 500m·목표 50% |
+| 경로별 샘플링 | observability 제안 | javaagent env 만으로 불가 → 전역 5%, 주문 trace 검증은 100% 에서 재실행 |
+
+- 기록: `docs/reports/debates/ts129-{evidence,round1,round2-decision}.md`. 측정: `sre/reports/01-read-spike-0.2.7/`.
+- 진행 중: dev A/B (`sre/reports/ts129-dev-ab-20261206/`).
