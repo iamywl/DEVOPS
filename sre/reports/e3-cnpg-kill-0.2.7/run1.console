@@ -1,0 +1,9 @@
+== measure-mttr plan: cnpg-kill
+  manifest   sre/chaos/03-cnpg-primary-kill.yaml  (CR podchaos/cnpg-primary-kill in ns chaos-mesh)
+  cluster    prod   gateway http://192.168.67.33:30880   out sre/reports/e3-cnpg-kill-0.2.7/run1
+  순서       preflight -> 프로브 이벤트 재고 적재/티켓 입장 -> 프로브 시작(게이트웨이 3종 + 상태) -> 20s 정상 구간
+             -> T0 기록 -> kubectl apply(주입) -> 복구 조건 대기(최대 180s) -> 30s 추가 관측 -> CR 삭제(원상복구) -> mttr_analyze.py
+  주입시점   canary-ready (canary-delay 계열만 의미: canary-ready=카나리 파드 Ready 확인 뒤 주입 / canary-running=Running 즉시)
+  판정       사용자 체감 중단 = T0 이후 첫 실패 ~ 연속 5회 성공 시작 (outage_s). 구간별 시각은 mttr.json 참조.
+target: primary=pg-main-1
+14:10:07 baseline 20s (정상 구간 프로브)
