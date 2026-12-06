@@ -10,7 +10,7 @@ model: sonnet
 
 ## ⚠️ 최신 갱신 (2026-12-06) — 아래 '현재 상태'보다 우선
 
-**공통 (2026-12-06)**: 앱 0.2.6(prod·dev), Gate 0~4 PASS, **Gate 5 FAIL(12-06 재검증, 원래 목표 유지 — 사용자 결정)**, Phase 6 덱(`portfolio/slides.md` → PDF/HTML/PPTX) 작성됨·Gate 6 검증 전. 최신 기록은 `PROGRESS.md` §3-8-2, `docs/reports/worklog-2026-12-05_06.md`, TS 최신 번호 TS-128. 아래 2026-12-04 절은 이력이며 이 블록과 다르면 이 블록이 우선한다.
+**공통 (2026-12-06 15:00)**: 앱 **0.2.7**(prod·dev), Gate 0~4 PASS, **Gate 5 FAIL**(3차, 원래 목표 유지), **Gate 6 ALL PASS**(조건부: PPTX 실제 렌더 미확인). 읽기 2,000 RPS 503 0건·p95 90 ms(목표 < 50 ms 미달), 쓰기 49~87 TPS(FAIL 기록 유지). prod gateway·catalog 는 OTel 에이전트만. 부하 생성기는 기준 실행 `manifest.json` 의 `per_pod_env` 와 `plan` 출력을 대조한 뒤 실행(TS-130). 막히면 서브에이전트 토론(`docs/reports/debates/`). 최신 기록은 `PROGRESS.md` §3-8-3, TS 최신 번호 TS-130. 아래 2026-12-04 절은 이력이다.
 - Gate 4 PASS(12-05): Kafka 경계 trace 1,000/1,000, Tempo limit 2Gi(TS-045 해결). 노드 SystemOOM·NotReady 알림 부재가 TS-127 에서 드러남(TS-052 와 같은 계열).
 
 ## ⚠️ 현재 상태 (2026-12-04 작업 종료 시점) — 이 절이 아래의 옛 서술보다 우선한다

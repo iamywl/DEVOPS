@@ -13,7 +13,7 @@
 
 ---
 
-> **현재 상태(2026-12-06 02:50 KST)**: 앱 0.2.6(prod·dev), Gate 2·4 PASS, **Gate 5 FAIL(12-06 재검증, 원래 목표 유지 — 사용자 결정)**. prod 게이트웨이는 TS-124/126 수정 적용(ArgoCD `ticketing-prod`, gitsnap 경유 수동 Sync). 클러스터 VM 9대 가동 중. 장시간 작업은 전원 연결·덮개 열림. 작업은 브랜치 `platform/phase0-5-build` / PR #1. **최신 기록은 `PROGRESS.md` §3-8-2**, 경위는 `docs/reports/worklog-2026-12-04_05.md`. 각 `.claude/agents/*.md` 의 "현재 상태" 절은 2026-12-04 기준이라 오래됐을 수 있다.
+> **현재 상태(2026-12-06 15:00 KST)**: 앱 **0.2.7**(prod·dev), Gate 0~4 PASS, **Gate 5 FAIL**(12-06 오후 3차 검증, 원래 목표 유지·쓰기는 FAIL 기록 — 사용자 결정), **Gate 6 ALL PASS**(조건부: PPTX 실제 렌더 미확인). prod 읽기 경로는 TS-124/126/129 적용(gateway·catalog OTel 만, HPA min 4, ArgoCD `ticketing-prod` gitsnap 경유 수동 Sync). 부하 생성기는 반드시 기준 실행의 `--set` 옵션과 대조 후 실행(TS-130). 막히면 서브에이전트 토론(`docs/reports/debates/`). 클러스터 VM 9대 가동 중. 브랜치 `platform/phase0-5-build` / PR #1. **최신 기록은 `PROGRESS.md` §3-8-3**, 경위는 `docs/reports/worklog-2026-12-05_06.md`.
 
 ## 2. 절대 준수 원칙 (Anti-Patterns & Guardrails)
 
