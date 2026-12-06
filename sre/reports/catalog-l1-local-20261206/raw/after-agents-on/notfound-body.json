@@ -1,0 +1,1 @@
+{"detail":"event nope-xyz not found","instance":"/api/catalog/events/nope-xyz","status":404,"title":"Not Found","type":"urn:ticketing:error:event_not_found","code":"EVENT_NOT_FOUND"}

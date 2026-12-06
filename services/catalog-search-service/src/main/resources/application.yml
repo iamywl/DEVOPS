@@ -56,6 +56,10 @@ catalog:
     wait-timeout: 1s
     wait-poll: 20ms
     fallback-concurrency: 10
+    l1-ttl: ${CATALOG_L1_TTL:1s}      # in-process L1 in front of Redis; adds <= this much staleness; 0s disables
+    l1-jitter-ratio: 0.2
+    l1-max-entries: 2048
+    l1-max-bytes: 33554432            # 32 MiB of cached JSON bodies
 
 platform:
   warmup:                             # self warm-up before readiness UP (TS-067); platform.warmup.enabled=false turns it off

@@ -50,11 +50,15 @@ COPY --from=build --chown=10001:10001 /extracted/spring-boot-loader/ ./
 COPY --from=build --chown=10001:10001 /extracted/snapshot-dependencies/ ./
 COPY --from=build --chown=10001:10001 /extracted/application/ ./
 
-# JVM tuning for containers (read by the `java` launcher, so it composes with JAVA_TOOL_OPTIONS).
+# JVM tuning defaults live in JAVA_TOOL_OPTIONS so a manifest that sets JAVA_TOOL_OPTIONS replaces them as a whole.
+# TS-126: they used to be in JDK_JAVA_OPTIONS, which the `java` launcher appends AFTER JAVA_TOOL_OPTIONS, so the
+# image's MaxRAMPercentage=75 silently beat whatever the manifest asked for. JDK_JAVA_OPTIONS now carries only
+# flags no deployment needs to tune.
 # Agents are opt-in via JAVA_TOOL_OPTIONS, e.g.
 #   -javaagent:/opt/agents/opentelemetry-javaagent.jar
 #   -javaagent:/opt/agents/scouter/agent.java/scouter.agent.jar -Dscouter.config=/opt/agents/scouter/agent.java/conf/scouter.conf -Dobj_name=@MODULE@
-ENV JDK_JAVA_OPTIONS="-XX:+UseG1GC -XX:MaxRAMPercentage=75.0 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/urandom -Djdk.attach.allowAttachSelf=true"
+ENV JAVA_TOOL_OPTIONS="-XX:+UseG1GC -XX:MaxRAMPercentage=75.0 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp -XX:+ExitOnOutOfMemoryError"
+ENV JDK_JAVA_OPTIONS="-Djava.security.egd=file:/dev/urandom -Djdk.attach.allowAttachSelf=true"
 ENV SERVER_PORT=@PORT@ MANAGEMENT_SERVER_PORT=@MGMT@
 
 USER 10001:10001

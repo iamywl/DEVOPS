@@ -1,0 +1,48 @@
+
+
+  █ THRESHOLDS 
+
+    dropped_iterations{phase:step}
+    ✓ 'count>=0' count=0
+
+    http_req_duration{phase:step}
+    ✓ 'max<1e9' max=36.12ms
+
+    http_req_failed{phase:step}
+    ✓ 'rate<=1' rate=0.00%
+
+    http_reqs{phase:step}
+    ✓ 'count>=0' count=30001
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 33002   824.937458/s
+    checks_succeeded...: 100.00% 33002 out of 33002
+    checks_failed......: 0.00%   0 out of 33002
+
+    ✓ status 200
+
+    HTTP
+    http_req_duration..............: avg=889.91µs med=687µs    p(90)=1.17ms p(95)=1.82ms p(99)=4.18ms max=56.11ms
+      { expected_response:true }...: avg=889.91µs med=687µs    p(90)=1.17ms p(95)=1.82ms p(99)=4.18ms max=56.11ms
+      { phase:step }...............: avg=826µs    med=677µs    p(90)=1.02ms p(95)=1.48ms p(99)=3.94ms max=36.12ms
+    http_req_failed................: 0.00%  0 out of 33003
+      { phase:step }...............: 0.00%  0 out of 30001
+    http_reqs......................: 33003  824.962454/s
+      { phase:step }...............: 30001  749.922692/s
+
+    EXECUTION
+    dropped_iterations.............: 0      0/s
+      { phase:step }...............: 0      0/s
+    iteration_duration.............: avg=1.02ms   med=821.93µs p(90)=1.36ms p(95)=1.99ms p(99)=4.4ms  max=56.37ms
+    iterations.....................: 33002  824.937458/s
+    vus............................: 1      min=0          max=2   
+    vus_max........................: 1100   min=1100       max=1100
+
+    NETWORK
+    data_received..................: 23 MB  586 kB/s
+    data_sent......................: 4.3 MB 106 kB/s
+
+
+

@@ -138,7 +138,7 @@ services:
       QUEUE_URI: http://queue-service:8080
       ORDER_URI: http://order-payment-service:8080
       LEDGER_URI: http://settlement-ledger-service:8080
-      JAVA_TOOL_OPTIONS: "${APM_AGENT_OPTS:-} -Dobj_name=edge-gateway"
+      JAVA_TOOL_OPTIONS: "-XX:+UseG1GC -XX:MaxRAMPercentage=75.0 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp -XX:+ExitOnOutOfMemoryError ${APM_AGENT_OPTS:-} -Dobj_name=edge-gateway"
       MANAGEMENT_TRACING_ENABLED: ${MANAGEMENT_TRACING_ENABLED:-true}
     ports:
       - "127.0.0.1:9090:9090"
@@ -157,7 +157,7 @@ services:
       REDIS_PASSWORD: ${REDIS_PASSWORD:?}
       ADMISSION_HMAC_SECRET: ${ADMISSION_HMAC_SECRET:?}
       QUEUE_ADMISSION_RATE: ${QUEUE_ADMISSION_RATE:-50}
-      JAVA_TOOL_OPTIONS: "${APM_AGENT_OPTS:-} -Dobj_name=queue-service"
+      JAVA_TOOL_OPTIONS: "-XX:+UseG1GC -XX:MaxRAMPercentage=75.0 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp -XX:+ExitOnOutOfMemoryError ${APM_AGENT_OPTS:-} -Dobj_name=queue-service"
       MANAGEMENT_TRACING_ENABLED: ${MANAGEMENT_TRACING_ENABLED:-true}
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     ports:
@@ -181,7 +181,7 @@ services:
       DB_READ_URL: jdbc:postgresql://postgres:5432/catalog   # local: same instance; k8s: pg-main-ro
       REDIS_HOST: redis
       REDIS_PASSWORD: ${REDIS_PASSWORD:?}
-      JAVA_TOOL_OPTIONS: "${APM_AGENT_OPTS:-} -Dobj_name=catalog-search-service"
+      JAVA_TOOL_OPTIONS: "-XX:+UseG1GC -XX:MaxRAMPercentage=75.0 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp -XX:+ExitOnOutOfMemoryError ${APM_AGENT_OPTS:-} -Dobj_name=catalog-search-service"
       MANAGEMENT_TRACING_ENABLED: ${MANAGEMENT_TRACING_ENABLED:-true}
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     ports:
@@ -206,7 +206,7 @@ services:
       DB_PASSWORD: ${INVENTORY_DB_PASSWORD:?}
       REDIS_HOST: redis
       REDIS_PASSWORD: ${REDIS_PASSWORD:?}
-      JAVA_TOOL_OPTIONS: "${APM_AGENT_OPTS:-} -Dobj_name=inventory-lock-service"
+      JAVA_TOOL_OPTIONS: "-XX:+UseG1GC -XX:MaxRAMPercentage=75.0 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp -XX:+ExitOnOutOfMemoryError ${APM_AGENT_OPTS:-} -Dobj_name=inventory-lock-service"
       MANAGEMENT_TRACING_ENABLED: ${MANAGEMENT_TRACING_ENABLED:-true}
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     ports:
@@ -231,7 +231,7 @@ services:
       DB_PASSWORD: ${ORDERS_DB_PASSWORD:?}
       INVENTORY_BASE_URL: http://inventory-lock-service:8080
       PAYMENT_MOCK_FAILURE_RATE: ${PAYMENT_MOCK_FAILURE_RATE:-0.0}
-      JAVA_TOOL_OPTIONS: "${APM_AGENT_OPTS:-} -Dobj_name=order-payment-service"
+      JAVA_TOOL_OPTIONS: "-XX:+UseG1GC -XX:MaxRAMPercentage=75.0 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp -XX:+ExitOnOutOfMemoryError ${APM_AGENT_OPTS:-} -Dobj_name=order-payment-service"
       MANAGEMENT_TRACING_ENABLED: ${MANAGEMENT_TRACING_ENABLED:-true}
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     ports:
@@ -253,7 +253,7 @@ services:
       DB_USERNAME: ledger_app
       DB_PASSWORD: ${LEDGER_DB_PASSWORD:?}
       DB_READ_URL: jdbc:postgresql://postgres:5432/ledger   # local: same instance; k8s: pg-main-ro
-      JAVA_TOOL_OPTIONS: "${APM_AGENT_OPTS:-} -Dobj_name=settlement-ledger-service"
+      JAVA_TOOL_OPTIONS: "-XX:+UseG1GC -XX:MaxRAMPercentage=75.0 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp -XX:+ExitOnOutOfMemoryError ${APM_AGENT_OPTS:-} -Dobj_name=settlement-ledger-service"
       MANAGEMENT_TRACING_ENABLED: ${MANAGEMENT_TRACING_ENABLED:-true}
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
     ports:
@@ -274,7 +274,7 @@ services:
       DB_URL: jdbc:postgresql://postgres:5432/audit
       DB_USERNAME: audit_app
       DB_PASSWORD: ${AUDIT_DB_PASSWORD:?}
-      JAVA_TOOL_OPTIONS: "${APM_AGENT_OPTS:-} -Dobj_name=notification-audit-worker"
+      JAVA_TOOL_OPTIONS: "-XX:+UseG1GC -XX:MaxRAMPercentage=75.0 -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp -XX:+ExitOnOutOfMemoryError ${APM_AGENT_OPTS:-} -Dobj_name=notification-audit-worker"
       MANAGEMENT_TRACING_ENABLED: ${MANAGEMENT_TRACING_ENABLED:-true}
       KAFKA_BOOTSTRAP_SERVERS: kafka:9092
       KAFKA_DLQ_ONLY_TOPICS: order.created,inventory.released
