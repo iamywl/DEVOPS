@@ -1,0 +1,49 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: PodChaos
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"chaos-mesh.org/v1alpha1","kind":"PodChaos","metadata":{"annotations":{},"labels":{"app.kubernetes.io/component":"chaos-experiment","app.kubernetes.io/name":"sre-chaos","app.kubernetes.io/part-of":"ticketing"},"name":"cnpg-primary-kill","namespace":"chaos-mesh"},"spec":{"action":"pod-kill","gracePeriod":0,"mode":"all","selector":{"pods":{"data":["pg-main-1"]}}}}
+  creationTimestamp: "2026-12-06T05:16:05Z"
+  finalizers:
+  - chaos-mesh/records
+  generation: 6
+  labels:
+    app.kubernetes.io/component: chaos-experiment
+    app.kubernetes.io/name: sre-chaos
+    app.kubernetes.io/part-of: ticketing
+  name: cnpg-primary-kill
+  namespace: chaos-mesh
+  resourceVersion: "742336"
+  uid: 9d38fd3c-d038-4b17-8b34-5ef0fcd3c9ae
+spec:
+  action: pod-kill
+  mode: all
+  selector:
+    namespaces:
+    - chaos-mesh
+    pods:
+      data:
+      - pg-main-1
+status:
+  conditions:
+  - status: "True"
+    type: Selected
+  - status: "True"
+    type: AllInjected
+  - status: "False"
+    type: AllRecovered
+  - status: "False"
+    type: Paused
+  experiment:
+    containerRecords:
+    - events:
+      - operation: Apply
+        timestamp: "2026-12-06T05:16:05Z"
+        type: Succeeded
+      id: data/pg-main-1
+      injectedCount: 1
+      phase: Injected
+      recoveredCount: 0
+      selectorKey: .
+    desiredPhase: Run

@@ -83,8 +83,8 @@
 | TS-126 | 5 | 이미지 `JDK_JAVA_OPTIONS` 가 `JAVA_TOOL_OPTIONS` 힙 설정을 덮어씀(7개 서비스 공통) | 높음 | 게이트웨이만 해결, 나머지 6개는 이미지 재빌드 필요 |
 | TS-127 | 5 | (작업자 실수) 생성기 메모리 증설로 prod 워커 노드 OOM 13건·prod-w3 일시 NotReady | 높음 | 복구(verify·smoke PASS), 3,500 RPS 결과 없음 |
 | TS-128 | 5 | 읽기 다음 병목: catalog 파드당 약 800 rps 에서 CPU 1코어 포화, 신규 파드는 약 40초 동안 트래픽 거의 없음 | 높음 | L1 캐시 구현·로컬 실측(약 2,500→6,000 RPS). prod 에서는 효과 없음 → TS-129 |
-| TS-129 | 5 | catalog L1(0.2.7) prod 효과 없음(응답 376 B, 가설 오류) → 서브에이전트 토론으로 CPU/요청 분해 실험 결정 | 높음 | 진행 중 — dev A/B |
-| TS-130 | 5 | (작업자 실수) 생성기 `--set` 옵션 누락 — 03 에서 prod-w2 노드 OOM 9건 재발, 01 재측정의 '같은 조건' 표기 부정확 | 높음 | 복구(verify·smoke PASS), 같은 옵션으로 재측정 중 |
+| TS-129 | 5 | catalog L1(0.2.7) prod 효과 없음(응답 376 B, 가설 오류) → 서브에이전트 토론으로 CPU/요청 분해 실험 결정 | 높음 | 해결(읽기 2,000 RPS): dev A/B → Scouter 제외·min 4+4·풀 수명 60s 적용, 503 0건·p95 90 ms. p95 < 50 ms 목표는 미달 |
+| TS-130 | 5 | (작업자 실수) 생성기 `--set` 옵션 누락 — 03 에서 prod-w2 노드 OOM 9건 재발, 01 재측정의 '같은 조건' 표기 부정확 | 높음 | 복구, 같은 옵션으로 재측정 완료(01 d, 03 run2) |
 | TS-071 | infra | dev-w1 CPU requests 84% → 72% (dev overlay 서비스 requests 250m→150m) | 낮음 | 해결 |
 | TS-072 | infra | `verify.sh` Kafka 라운드트립을 오프셋 기반으로 교체(TS-056 해소) · prod 환경변수 변경이 catalog 카나리 p95 관문에서 1회 자동 중단(재시도로 통과) | 낮음 | 해결 |
 | TS-073 | infra | E2 카나리 자동 롤백 96.6~110.0s(목표 60s): 분석 측정 1회가 길고(실패 시 30~37s) 간격 10s — 임계값 불변·측정 병렬화·interval 5s·progressDeadline 180s | 높음 | 수정(렌더·로컬 스크립트 시험; **클러스터 재측정 전**) |
@@ -1665,7 +1665,10 @@ flowchart TD
 | 경로별 샘플링 | observability 제안 | javaagent env 만으로 불가 → 전역 5%, 주문 trace 검증은 100% 에서 재실행 |
 
 - 기록: `docs/reports/debates/ts129-{evidence,round1,round2-decision}.md`. 측정: `sre/reports/01-read-spike-0.2.7/`.
-- 진행 중: dev A/B (`sre/reports/ts129-dev-ab-20261206/`).
+- dev A/B 결과(`sre/reports/ts129-dev-ab-20261206/`): 에이전트 2개를 끄면 CPU/요청이 catalog −40.5%·gateway −25.7%, OTel 만 남기면 catalog −31.9%. 샘플링 5%(−3.5%/+4.5%), nginx 로그 끄기(−4~8%), 히스토그램 끄기(−1~2%)는 기준(15%) 미달. 기준선 3회의 잡음은 catalog 0.009·gateway 0.068 ms/req.
+- prod 적용 후(`sre/reports/01-read-spike-ts129/`): 2,000 RPS 503 0~53건(0.00~0.02%), p95 81~105 ms. 12-05 와 옵션까지 같은 실행은 503 0건·p95 90.2 ms. 3,500 RPS 는 503 7.71%.
+- 토론이 기각한 것: 게이트웨이 CFS 스로틀링 원인설(실측 0~9%), 샘플링 비율 낮추기(효과 없음 — 비용은 export 가 아니라 계측 자체), 최소 6+6 파드(메모리 부족).
+- 남은 것: p95 < 50 ms 목표 미달. 묶어서 적용한 4개 변경의 개별 기여는 prod 에서 분리하지 않았다. gateway·catalog 는 Scouter XLog 가 없다.
 
 ## TS-130 — (작업자 실수) 분산 생성기를 12-05 기준 실행의 `--set` 옵션 없이 돌림: 03 에서 prod-w2 노드 OOM 9건 재발, 01 재측정들의 "같은 조건" 표기는 부정확
 

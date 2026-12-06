@@ -15,7 +15,7 @@
 | **Phase 2** | 7개 MSA 빌드·테스트·이미지·클러스터 배포 | `backend-tx` + `infra-mw` | `gate-verifier` | ✅ DONE | **GATE 2: PASS** (2026-12-05 재검증, ALL PASS, 앱 0.2.5). 직전 FAIL ③ 해소: Spring Boot 4.0.10 / Framework 7.0.11 마이그레이션으로 서비스 이미지 7개 Trivy **CRITICAL 0 · HIGH 0**, nginx-exporter 사이드카 1.5.1 → 1.5.3 (CRITICAL 1 → 0, TS-095). 테스트 150 (unit 52 + integration 98) 실패 0. 상세 §3-1-1. 문제 5건(TS-016~020) + 개발 단계 TS-061~068·100~112 |
 | **Phase 3** | DevSecOps & GitOps (Terraform · Gatekeeper · CiliumNetworkPolicy · Trivy Operator · Vault · Argo Rollouts · ArgoCD · CI) | `devsecops` + `infra-mw` | `gate-verifier` | ✅ DONE | **GATE 3: PASS** (2026-12-04). ArgoCD 는 클러스터 내부 임시 Git 소스 기준(미푸시라 GitHub Sync 미수행). 미수행: Istio mTLS · Keycloak · 서비스의 Vault 실사용 · `data` NS 네트워크 정책. 문제 16건(TS-021~027, 030~038; 028·029 는 결번) |
 | **Phase 4** | 5-Pillar Observability (Prometheus·Grafana·AlertManager·Loki·Tempo·OTel Collector·Scouter·Alloy·Hubble) | `observability` | `gate-verifier` | ✅ DONE | **GATE 4: PASS** (2026-12-05 재검증, ALL PASS). 직전 FAIL 사유 해소: ① Tempo OOM(TS-045) → limit 2Gi, restart 0·OOMKilled 0 ② Kafka 경계 trace 단절(TS-042/065/068/111) → 앱 0.2.3 에서 수정, prod 201 주문 표본 40/40 CONNECTED. 대시보드 쿼리 107 · 빈 결과 0 · 오류 0, 규칙 5그룹 58개 lastError 0. 알림 외부 발송 없음(수신자 `null`) |
-| **Phase 5** | 부하(k6) · Chaos Mesh · MTTR · 런북 | `sre-chaos` | `gate-verifier` | 🔴 **GATE 5: FAIL** (2026-12-05 독립 검증, **2026-12-06 재검증도 FAIL** — §3-8-2) | **정합성은 통과**: 앱 0.2.5 에서 초과판매·중복결제·원장 차이 0 (검증자 직접 재실행 포함), Redis 장애 초과판매 214 → 0. **목표 미달로 FAIL**: ① 쓰기 처리량 **48.5 TPS** vs 목표 500~1,000 ② HPA 연쇄 확장 미입증 ③ 읽기 스파이크 1,222 RPS vs 2,000~5,000 (nginx 속도 제한·단일 발생기). 충족: MTTR(PG 20~23 초, WAS 5.6~8.2 초), 카나리 자동 롤백 8.4~14.3 초(재측정, Ready 후 주입 한정). 상세 §3-7. **12시 기준 0.2.6 재측정 기록: §3-8. 12-06 게이트웨이 수정 후 읽기 2,000 RPS 503 37.3%→7.0%, 쓰기는 49~87 TPS 그대로: §3-8-2** |
+| **Phase 5** | 부하(k6) · Chaos Mesh · MTTR · 런북 | `sre-chaos` | `gate-verifier` | 🔴 **GATE 5: FAIL** (2026-12-05 독립 검증, **2026-12-06 재검증도 FAIL** — §3-8-2) | **정합성은 통과**: 앱 0.2.5 에서 초과판매·중복결제·원장 차이 0 (검증자 직접 재실행 포함), Redis 장애 초과판매 214 → 0. **목표 미달로 FAIL**: ① 쓰기 처리량 **48.5 TPS** vs 목표 500~1,000 ② HPA 연쇄 확장 미입증 ③ 읽기 스파이크 1,222 RPS vs 2,000~5,000 (nginx 속도 제한·단일 발생기). 충족: MTTR(PG 20~23 초, WAS 5.6~8.2 초), 카나리 자동 롤백 8.4~14.3 초(재측정, Ready 후 주입 한정). 상세 §3-7. **12-06 주간(0.2.7 + TS-129): 읽기 2,000 RPS 503 0건·p95 90 ms, 3,500 RPS 503 7.71%, 03 503 3.36%, PG MTTR 24~27 초 — §3-8-3. 쓰기는 49~87 TPS 그대로** |
 | **Phase 6** | 포트폴리오 (README · 보고서 · 슬라이드) | `portfolio-architect` | `gate-verifier` | ⬜ TODO | — |
 
 ---
@@ -349,6 +349,25 @@ flowchart TD
 | 쓰기 처리량 (TS-125) | 사용자 결정(12-06): **PG 동기복제(RPO 0) 유지, 대조 측정 안 함 — 49~87 TPS 를 FAIL 로 기록** | 2026-12-06 세션 |
 | 진행 방식 | 사용자 지시(12-06): **남은 실험을 끝까지 자율 진행**(결정이 꼭 필요한 것만 질문). 막히면 **관련 서브에이전트들에게 각자 안을 내게 하고 메인 세션이 서로의 안을 전달해 반론·합의(토론)시킨 뒤** 결론대로 개발한다(서브에이전트끼리는 직접 호출 불가 — CLAUDE.md §1). 토론 결과는 TS 기록에 남긴다 | 2026-12-06 세션 |
 | **Gate 5 재검증 (`gate-verifier`, 12-06)** | **FAIL** — 쓰기 49~87 TPS(목표 500+), 읽기 2,000 RPS 503 7.04%·p95 1,097 ms(목표 p95 < 50 ms), 3,500·5,000 유효 측정 없음, HPA 연쇄 부분 입증. PASS: 초과판매 0·중복결제 0·ledger diff 0.00, E4d partition1 I3 만료 후 0, MTTR(PG 20~23 s, WAS 5.6~8.2 s), 카나리 롤백 8.4~14.3 s. 문서와 원본 불일치 0건. 라이브: 게이트웨이 MaxHeapSize 591,396,864, verify·smoke PASS, chaos·loadgen 잔여물 없음 | gate-verifier 보고 |
+
+#### 3-8-3. 12-06 주간 세션 (10:30 ~ 14:20 KST) — 앱 0.2.7, 서브에이전트 토론(TS-129) 후 재측정
+
+**결론**: 읽기 2,000 RPS 는 12-05 와 같은 옵션에서 **503 37.28% → 0건, p95 2,631 → 90 ms** 가 됐다. 3,500 RPS 는 처음으로 유효하게 쟀다(503 7.71%). HPA 03 은 503 20.80% → 3.36% 다. PG kill MTTR 은 0.2.7 에서 24.3~27.3 초다. Gate 5 목표(p95 < 50 ms, 쓰기 500 TPS)는 여전히 미달이다.
+
+| 항목 | 결과 | 근거 |
+|---|---|---|
+| 0.2.7 배포 | catalog L1 캐시, JVM 플래그 근본 수정(TS-126, 7개 서비스). CI 파이프라인 PASS(Trivy CRITICAL 0 ×7), dev·prod smoke PASS | `docs/evidence/phase5-0.2.7/` |
+| L1 캐시 효과 | 로컬(15 KB 응답): p95<50ms 최대 약 2,500→6,000 RPS. **prod(376 B 응답): 효과 없음** — 가설 오류(TS-129) | `sre/reports/catalog-l1-local-20261206/`, `01-read-spike-0.2.7/` |
+| 서브에이전트 토론 | backend·observability·infra 2라운드 → dev A/B 로 CPU/요청 분해 결정 | `docs/reports/debates/ts129-*.md` |
+| dev A/B | 에이전트 2개 끔: catalog −40.5%, gateway −25.7%. OTel 만: catalog −31.9%. 샘플링 5%·nginx 로그·히스토그램: 효과 없음 | `sre/reports/ts129-dev-ab-20261206/` |
+| prod 적용 | gateway·catalog OTel 만(Scouter 제외), HPA min 4+4·scaleUp 가속, catalog requests 500m/목표 50%, SCG 풀 max-life-time 60s | `infra/k8s/overlays/prod/kustomization.yaml` |
+| **읽기 2,000 RPS** | 같은 옵션(d): **503 0 / 321,761, dropped 4, p95 90.2 ms, p99 156.3 ms**. VU 기본값 실행 b·c: 503 9건·53건, p95 81.2·104.5 ms | `sre/reports/01-read-spike-ts129/` |
+| 읽기 3,500 RPS | 503 43,411 / 563,332 (7.71%), p95 1,048 ms, 게이트웨이 HPA max 8 도달 (1회) | 같은 곳 |
+| 잡음 폭 | 같은 설정(0.2.7)에서 파드 나이 3분 vs 약 1시간: 503 13.84% vs 3.56% | `01-read-spike-0.2.7/` |
+| HPA 03 | 503 3.36%(12-05: 20.80%), p95 357 ms, 정합성 PASS. 확장: gateway 4→8, queue 3→4. catalog·쓰기 계열은 확장 없음 → **연쇄는 부분 입증** | `sre/reports/03-hpa-ts129/` |
+| E3 PG kill MTTR (0.2.7) | 24.36 / 24.28 / 27.29 초, 조회 중단 없음 | `sre/reports/e3-cnpg-kill-0.2.7/` |
+| 작업자 실수 TS-130 | 생성기 `--set` 누락 → 03 1차에서 prod-w2 노드 OOM 9건(무효), 12-06 01 실행들의 VU 조건이 기준과 달랐음(d 로 보강). 부수: `IN_PROGRESS` 멱등키 6건 잔류(known-limitations 4 실발생) | TS-130 |
+| 쓰기 처리량 | 이번 세션에서 재측정하지 않음. 49~87 TPS 로 FAIL 기록 유지(사용자 결정) | §3-8-2 |
 
 ## 4. 실측 트러블슈팅 로그 인덱스
 
