@@ -1,0 +1,3 @@
+hit_delta=319752 miss_delta=13 l1_delta=312569 (l1 is a subset of hit)
+cache_hit_ratio=1.0000
+WARN: 파드 구성이 시험 전/후 다르다(카운터 비교 신뢰도 낮음): catalog-search-service-65768f64bd-44999,catalog-search-service-65768f64bd-m87p2,catalog-search-service-65768f64bd-n9k89,catalog-search-service-65768f64bd-nmx5x -> catalog-search-service-65768f64bd-44999,catalog-search-service-65768f64bd-hhrrg,catalog-search-service-65768f64bd-m87p2,catalog-search-service-65768f64bd-n9k89,catalog-search-service-65768f64bd-nmx5x,catalog-search-service-65768f64bd-xvfz8
