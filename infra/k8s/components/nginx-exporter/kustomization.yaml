@@ -18,6 +18,10 @@ patches:
         readinessProbe:
           httpGet: {path: /metrics, port: 9113}
           periodSeconds: 10
+        livenessProbe:               # CI lint: 컨테이너마다 liveness·readiness 필수. tcpSocket 이라 nginx 가 죽어도 exporter 를 재시작시키지 않는다
+          tcpSocket: {port: 9113}
+          periodSeconds: 20
+          failureThreshold: 3
         resources:
           requests: {cpu: 10m, memory: 16Mi}
           limits: {cpu: 100m, memory: 48Mi}

@@ -1,0 +1,2335 @@
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  labels:
+    app.kubernetes.io/name: catalog-search-service
+    app.kubernetes.io/part-of: ticketing
+  name: catalog-search-service
+  namespace: ticketing
+---
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  labels:
+    app.kubernetes.io/name: edge-gateway
+    app.kubernetes.io/part-of: ticketing
+  name: edge-gateway
+  namespace: ticketing
+---
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  labels:
+    app.kubernetes.io/name: inventory-lock-service
+    app.kubernetes.io/part-of: ticketing
+  name: inventory-lock-service
+  namespace: ticketing
+---
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  labels:
+    app.kubernetes.io/name: notification-audit-worker
+    app.kubernetes.io/part-of: ticketing
+  name: notification-audit-worker
+  namespace: ticketing
+---
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  labels:
+    app.kubernetes.io/name: order-payment-service
+    app.kubernetes.io/part-of: ticketing
+  name: order-payment-service
+  namespace: ticketing
+---
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  labels:
+    app.kubernetes.io/name: queue-service
+    app.kubernetes.io/part-of: ticketing
+  name: queue-service
+  namespace: ticketing
+---
+apiVersion: v1
+automountServiceAccountToken: false
+kind: ServiceAccount
+metadata:
+  labels:
+    app.kubernetes.io/name: settlement-ledger-service
+    app.kubernetes.io/part-of: ticketing
+  name: settlement-ledger-service
+  namespace: ticketing
+---
+apiVersion: v1
+data:
+  CLUSTER_NAME: prod
+  JVM_AGENT_OPTS: -javaagent:/opt/agents/opentelemetry-javaagent.jar -javaagent:/opt/agents/scouter/agent.java/scouter.agent.jar
+    -Dscouter.config=/tmp/scouter.conf -Dlog_dir=/tmp/scouter -Dnet_collector_ip=192.168.67.28
+    -Dnet_collector_udp_port=30610 -Dnet_collector_tcp_port=30610 -Dprofile_http_header_enabled=true
+    -Dprofile_http_header_keys=traceparent
+  JVM_BASE_OPTS: -XX:MaxRAMPercentage=75 -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError
+    -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp
+kind: ConfigMap
+metadata:
+  name: app-jvm-8744ch2267
+  namespace: ticketing
+---
+apiVersion: v1
+data:
+  nginx.conf: |
+    # edge-gateway Nginx (sidecar of Spring Cloud Gateway). Runs as UID 10001 on a read-only rootfs.
+    # Listeners: 8443 (TLS) / 8080 (HTTP) -> SCG 127.0.0.1:8081 ; 8082 internal (/healthz, /stub_status).
+    worker_processes auto;
+    pid /tmp/nginx.pid;
+    error_log /dev/stderr warn;
+
+    events {
+        worker_connections 4096;
+    }
+
+    http {
+        client_body_temp_path /tmp/client_temp;
+        proxy_temp_path       /tmp/proxy_temp;
+        fastcgi_temp_path     /tmp/fastcgi_temp;
+        uwsgi_temp_path       /tmp/uwsgi_temp;
+        scgi_temp_path        /tmp/scgi_temp;
+
+        include       /etc/nginx/mime.types;
+        default_type  application/octet-stream;
+        server_tokens off;
+        sendfile      on;
+        keepalive_timeout 65;
+
+        log_format json escape=json
+            '{"time":"$time_iso8601","remote_addr":"$remote_addr","request_id":"$request_id",'
+            '"traceparent":"$http_traceparent","method":"$request_method","uri":"$request_uri",'
+            '"status":$status,"bytes":$body_bytes_sent,"request_time":$request_time,'
+            '"upstream_addr":"$upstream_addr","upstream_status":"$upstream_status",'
+            '"upstream_response_time":"$upstream_response_time","user_agent":"$http_user_agent"}';
+        access_log /dev/stdout json;
+
+        # Rate limit zone (per client IP). Burst absorbs flash-sale spikes; excess -> 429.
+        limit_req_zone $binary_remote_addr zone=api_per_ip:10m rate=100r/s;
+        limit_req_status 429;
+
+        upstream scg {
+            server 127.0.0.1:8081 max_fails=3 fail_timeout=10s;
+            keepalive 64;
+        }
+
+        map $http_upgrade $connection_upgrade {
+            default upgrade;
+            ''      '';
+        }
+
+
+        server {
+            listen 8443 ssl;
+            http2 on;
+            server_name _;
+
+            ssl_certificate     /etc/nginx/tls/tls.crt;
+            ssl_certificate_key /etc/nginx/tls/tls.key;
+            ssl_protocols       TLSv1.2 TLSv1.3;
+            ssl_session_cache   shared:SSL:10m;
+            ssl_session_timeout 1h;
+
+            client_max_body_size 1m;
+
+            location / {
+                limit_req zone=api_per_ip burst=200 nodelay;
+                proxy_http_version 1.1;
+                proxy_set_header Connection "";
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto https;
+                proxy_set_header X-Request-Id $request_id;
+                proxy_set_header traceparent $http_traceparent;
+                proxy_set_header tracestate $http_tracestate;
+                proxy_connect_timeout 2s;
+                proxy_read_timeout 30s;
+                proxy_next_upstream error timeout;
+                proxy_pass http://127.0.0.1:8081;
+            }
+        }
+
+        server {
+            listen 8080;
+            server_name _;
+
+            client_max_body_size 1m;
+
+            location / {
+                limit_req zone=api_per_ip burst=200 nodelay;
+                proxy_http_version 1.1;
+                proxy_set_header Connection "";
+                proxy_set_header Host $host;
+                proxy_set_header X-Real-IP $remote_addr;
+                proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+                proxy_set_header X-Forwarded-Proto http;
+                proxy_set_header X-Request-Id $request_id;
+                proxy_set_header traceparent $http_traceparent;
+                proxy_set_header tracestate $http_tracestate;
+                proxy_connect_timeout 2s;
+                proxy_read_timeout 30s;
+                proxy_next_upstream error timeout;
+                proxy_pass http://127.0.0.1:8081;
+            }
+        }
+
+        # Internal-only: exposed solely through the ClusterIP Service edge-gateway-mgmt (never the NodePort).
+        server {
+            listen 8082;
+            server_name _;
+            access_log off;
+
+            location = /healthz {
+                default_type text/plain;
+                return 200 "ok\n";
+            }
+
+            location = /stub_status {
+                stub_status;
+            }
+        }
+    }
+kind: ConfigMap
+metadata:
+  name: edge-gateway-nginx-d5tdd6dmgg
+  namespace: ticketing
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/name: catalog-search-service
+    app.kubernetes.io/part-of: ticketing
+  name: catalog-search-service
+  namespace: ticketing
+spec:
+  ports:
+  - appProtocol: http
+    name: http
+    port: 8080
+    protocol: TCP
+    targetPort: http
+  - appProtocol: http
+    name: http-mgmt
+    port: 8081
+    protocol: TCP
+    targetPort: http-mgmt
+  selector:
+    app.kubernetes.io/name: catalog-search-service
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/name: catalog-search-service
+    app.kubernetes.io/part-of: ticketing
+  name: catalog-search-service-canary
+  namespace: ticketing
+spec:
+  ports:
+  - appProtocol: http
+    name: http
+    port: 8080
+    protocol: TCP
+    targetPort: http
+  - appProtocol: http
+    name: http-mgmt
+    port: 8081
+    protocol: TCP
+    targetPort: http-mgmt
+  selector:
+    app.kubernetes.io/name: catalog-search-service
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/name: catalog-search-service
+    app.kubernetes.io/part-of: ticketing
+  name: catalog-search-service-stable
+  namespace: ticketing
+spec:
+  ports:
+  - appProtocol: http
+    name: http
+    port: 8080
+    protocol: TCP
+    targetPort: http
+  - appProtocol: http
+    name: http-mgmt
+    port: 8081
+    protocol: TCP
+    targetPort: http-mgmt
+  selector:
+    app.kubernetes.io/name: catalog-search-service
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/component: gateway
+    app.kubernetes.io/name: edge-gateway
+    app.kubernetes.io/part-of: ticketing
+  name: edge-gateway
+  namespace: ticketing
+spec:
+  ports:
+  - name: https
+    nodePort: 30843
+    port: 8443
+    protocol: TCP
+    targetPort: https
+  - name: http
+    nodePort: 30880
+    port: 8080
+    protocol: TCP
+    targetPort: http-edge
+  selector:
+    app.kubernetes.io/name: edge-gateway
+  type: NodePort
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/component: gateway
+    app.kubernetes.io/name: edge-gateway
+    app.kubernetes.io/part-of: ticketing
+  name: edge-gateway-mgmt
+  namespace: ticketing
+spec:
+  ports:
+  - name: http-mgmt
+    port: 9090
+    protocol: TCP
+    targetPort: http-mgmt
+  - name: http-nginx-mgmt
+    port: 8082
+    protocol: TCP
+    targetPort: http-nginx-mgmt
+  selector:
+    app.kubernetes.io/name: edge-gateway
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/name: inventory-lock-service
+    app.kubernetes.io/part-of: ticketing
+  name: inventory-lock-service
+  namespace: ticketing
+spec:
+  ports:
+  - appProtocol: http
+    name: http
+    port: 8080
+    protocol: TCP
+    targetPort: http
+  - appProtocol: http
+    name: http-mgmt
+    port: 8081
+    protocol: TCP
+    targetPort: http-mgmt
+  selector:
+    app.kubernetes.io/name: inventory-lock-service
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/component: worker
+    app.kubernetes.io/name: notification-audit-worker
+    app.kubernetes.io/part-of: ticketing
+  name: notification-audit-worker
+  namespace: ticketing
+spec:
+  ports:
+  - appProtocol: http
+    name: http
+    port: 8080
+    protocol: TCP
+    targetPort: http
+  - appProtocol: http
+    name: http-mgmt
+    port: 8081
+    protocol: TCP
+    targetPort: http-mgmt
+  selector:
+    app.kubernetes.io/name: notification-audit-worker
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/name: order-payment-service
+    app.kubernetes.io/part-of: ticketing
+  name: order-payment-service
+  namespace: ticketing
+spec:
+  ports:
+  - appProtocol: http
+    name: http
+    port: 8080
+    protocol: TCP
+    targetPort: http
+  - appProtocol: http
+    name: http-mgmt
+    port: 8081
+    protocol: TCP
+    targetPort: http-mgmt
+  selector:
+    app.kubernetes.io/name: order-payment-service
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/name: queue-service
+    app.kubernetes.io/part-of: ticketing
+  name: queue-service
+  namespace: ticketing
+spec:
+  ports:
+  - appProtocol: http
+    name: http
+    port: 8080
+    protocol: TCP
+    targetPort: http
+  - appProtocol: http
+    name: http-mgmt
+    port: 8081
+    protocol: TCP
+    targetPort: http-mgmt
+  selector:
+    app.kubernetes.io/name: queue-service
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/name: settlement-ledger-service
+    app.kubernetes.io/part-of: ticketing
+  name: settlement-ledger-service
+  namespace: ticketing
+spec:
+  ports:
+  - appProtocol: http
+    name: http
+    port: 8080
+    protocol: TCP
+    targetPort: http
+  - appProtocol: http
+    name: http-mgmt
+    port: 8081
+    protocol: TCP
+    targetPort: http-mgmt
+  selector:
+    app.kubernetes.io/name: settlement-ledger-service
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/name: catalog-search-service
+    app.kubernetes.io/part-of: ticketing
+  name: catalog-search-service
+  namespace: ticketing
+spec:
+  replicas: 0
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: catalog-search-service
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "8081"
+        prometheus.io/scrape: "true"
+      labels:
+        app.kubernetes.io/component: backend
+        app.kubernetes.io/name: catalog-search-service
+        app.kubernetes.io/part-of: ticketing
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - podAffinityTerm:
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: catalog-search-service
+              topologyKey: kubernetes.io/hostname
+            weight: 100
+      automountServiceAccountToken: false
+      containers:
+      - env:
+        - name: SPRING_PROFILES_ACTIVE
+          value: k8s
+        - name: SERVER_PORT
+          value: "8080"
+        - name: MANAGEMENT_SERVER_PORT
+          value: "8081"
+        - name: OBJ_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['app.kubernetes.io/name']
+        - name: JVM_BASE_OPTS
+          valueFrom:
+            configMapKeyRef:
+              key: JVM_BASE_OPTS
+              name: app-jvm-8744ch2267
+        - name: JVM_AGENT_OPTS
+          valueFrom:
+            configMapKeyRef:
+              key: JVM_AGENT_OPTS
+              name: app-jvm-8744ch2267
+        - name: JAVA_TOOL_OPTIONS
+          value: $(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)
+        - name: DB_WRITE_POOL_MAX
+          value: "2"
+        - name: DB_READ_POOL_MAX
+          value: "6"
+        - name: DB_URL
+          value: jdbc:postgresql://pg-main-rw.data.svc:5432/catalog
+        - name: DB_READ_URL
+          value: jdbc:postgresql://pg-main-ro.data.svc:5432/catalog
+        - name: DB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              key: username
+              name: pg-catalog-app
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: password
+              name: pg-catalog-app
+        - name: REDIS_SENTINEL_NODES
+          value: redis-sentinel.data.svc:26379
+        - name: REDIS_SENTINEL_MASTER
+          value: mymaster
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: password
+              name: redis-auth
+        - name: OTEL_SERVICE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['app.kubernetes.io/name']
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: CLUSTER_NAME
+          valueFrom:
+            configMapKeyRef:
+              key: CLUSTER_NAME
+              name: app-jvm-8744ch2267
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://192.168.67.28:30317
+        - name: OTEL_EXPORTER_OTLP_PROTOCOL
+          value: grpc
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: service.namespace=ticketing,k8s.cluster.name=$(CLUSTER_NAME),deployment.environment=$(CLUSTER_NAME),k8s.namespace.name=ticketing,k8s.pod.name=$(POD_NAME)
+        - name: OTEL_METRICS_EXPORTER
+          value: none
+        - name: OTEL_LOGS_EXPORTER
+          value: none
+        - name: MANAGEMENT_TRACING_ENABLED
+          value: "false"
+        image: 192.168.67.28:30500/ticketing/catalog-search-service:0.2.7
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8081
+          periodSeconds: 10
+          timeoutSeconds: 3
+        name: catalog-search-service
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 8081
+          name: http-mgmt
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8081
+          periodSeconds: 10
+          timeoutSeconds: 3
+        resources:
+          limits:
+            cpu: "1"
+            memory: 1Gi
+          requests:
+            cpu: 250m
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsGroup: 10001
+          runAsNonRoot: true
+          runAsUser: 10001
+          seccompProfile:
+            type: RuntimeDefault
+        startupProbe:
+          failureThreshold: 36
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8081
+          periodSeconds: 5
+          timeoutSeconds: 3
+        volumeMounts:
+        - mountPath: /tmp
+          name: tmp
+      securityContext:
+        fsGroup: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: catalog-search-service
+      terminationGracePeriodSeconds: 45
+      topologySpreadConstraints:
+      - labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: catalog-search-service
+        maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+      volumes:
+      - emptyDir:
+          sizeLimit: 256Mi
+        name: tmp
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/component: gateway
+    app.kubernetes.io/name: edge-gateway
+    app.kubernetes.io/part-of: ticketing
+  name: edge-gateway
+  namespace: ticketing
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: edge-gateway
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "9090"
+        prometheus.io/scrape: "true"
+      labels:
+        app.kubernetes.io/component: gateway
+        app.kubernetes.io/name: edge-gateway
+        app.kubernetes.io/part-of: ticketing
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - podAffinityTerm:
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: edge-gateway
+              topologyKey: kubernetes.io/hostname
+            weight: 100
+      automountServiceAccountToken: false
+      containers:
+      - env:
+        - name: JVM_BASE_OPTS
+          value: -XX:MaxRAMPercentage=55 -XX:MaxDirectMemorySize=128m -XX:ReservedCodeCacheSize=96m
+            -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError -XX:+HeapDumpOnOutOfMemoryError
+            -XX:HeapDumpPath=/tmp
+        - name: SPRING_PROFILES_ACTIVE
+          value: k8s
+        - name: SERVER_PORT
+          value: "8081"
+        - name: MANAGEMENT_SERVER_PORT
+          value: "9090"
+        - name: OBJ_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['app.kubernetes.io/name']
+        - name: JVM_AGENT_OPTS
+          valueFrom:
+            configMapKeyRef:
+              key: JVM_AGENT_OPTS
+              name: app-jvm-8744ch2267
+        - name: JAVA_TOOL_OPTIONS
+          value: $(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)
+        - name: REDIS_SENTINEL_NODES
+          value: redis-sentinel.data.svc:26379
+        - name: REDIS_SENTINEL_MASTER
+          value: mymaster
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: password
+              name: redis-auth
+        - name: ADMISSION_HMAC_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: secret
+              name: queue-admission-hmac
+        - name: CATALOG_URI
+          value: http://catalog-search-service:8080
+        - name: QUEUE_URI
+          value: http://queue-service:8080
+        - name: ORDER_URI
+          value: http://order-payment-service:8080
+        - name: LEDGER_URI
+          value: http://settlement-ledger-service:8080
+        - name: OTEL_SERVICE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['app.kubernetes.io/name']
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: CLUSTER_NAME
+          valueFrom:
+            configMapKeyRef:
+              key: CLUSTER_NAME
+              name: app-jvm-8744ch2267
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://192.168.67.28:30317
+        - name: OTEL_EXPORTER_OTLP_PROTOCOL
+          value: grpc
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: service.namespace=ticketing,k8s.cluster.name=$(CLUSTER_NAME),deployment.environment=$(CLUSTER_NAME),k8s.namespace.name=ticketing,k8s.pod.name=$(POD_NAME)
+        - name: OTEL_METRICS_EXPORTER
+          value: none
+        - name: OTEL_LOGS_EXPORTER
+          value: none
+        - name: MANAGEMENT_TRACING_ENABLED
+          value: "false"
+        image: 192.168.67.28:30500/ticketing/edge-gateway:0.2.7
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /actuator/health/liveness
+            port: 9090
+          periodSeconds: 10
+          timeoutSeconds: 3
+        name: edge-gateway
+        ports:
+        - containerPort: 8081
+          name: http
+        - containerPort: 9090
+          name: http-mgmt
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /actuator/health/readiness
+            port: 9090
+          periodSeconds: 10
+          timeoutSeconds: 3
+        resources:
+          limits:
+            cpu: "2"
+            memory: 1Gi
+          requests:
+            cpu: 300m
+            memory: 768Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsGroup: 10001
+          runAsNonRoot: true
+          runAsUser: 10001
+          seccompProfile:
+            type: RuntimeDefault
+        startupProbe:
+          failureThreshold: 36
+          httpGet:
+            path: /actuator/health/liveness
+            port: 9090
+          periodSeconds: 5
+          timeoutSeconds: 3
+        volumeMounts:
+        - mountPath: /tmp
+          name: tmp
+      - args:
+        - nginx
+        - -g
+        - daemon off;
+        image: 192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /healthz
+            port: 8082
+          periodSeconds: 10
+        name: nginx
+        ports:
+        - containerPort: 8443
+          name: https
+        - containerPort: 8080
+          name: http-edge
+        - containerPort: 8082
+          name: http-nginx-mgmt
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /healthz
+            port: 8082
+          periodSeconds: 5
+        resources:
+          limits:
+            cpu: 500m
+            memory: 128Mi
+          requests:
+            cpu: 100m
+            memory: 64Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsGroup: 10001
+          runAsNonRoot: true
+          runAsUser: 10001
+          seccompProfile:
+            type: RuntimeDefault
+        startupProbe:
+          failureThreshold: 30
+          httpGet:
+            path: /healthz
+            port: 8082
+          periodSeconds: 2
+        volumeMounts:
+        - mountPath: /tmp
+          name: tmp
+        - mountPath: /etc/nginx/nginx.conf
+          name: nginx-conf
+          readOnly: true
+          subPath: nginx.conf
+        - mountPath: /etc/nginx/tls
+          name: tls
+          readOnly: true
+      - args:
+        - --nginx.scrape-uri=http://127.0.0.1:8082/stub_status
+        - --web.listen-address=:9113
+        image: nginx/nginx-prometheus-exporter:1.5.3
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          periodSeconds: 20
+          tcpSocket:
+            port: 9113
+        name: nginx-exporter
+        ports:
+        - containerPort: 9113
+          name: metrics-nginx
+        readinessProbe:
+          httpGet:
+            path: /metrics
+            port: 9113
+          periodSeconds: 10
+        resources:
+          limits:
+            cpu: 100m
+            memory: 48Mi
+          requests:
+            cpu: 10m
+            memory: 16Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsGroup: 10001
+          runAsNonRoot: true
+          runAsUser: 10001
+          seccompProfile:
+            type: RuntimeDefault
+      securityContext:
+        fsGroup: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: edge-gateway
+      terminationGracePeriodSeconds: 45
+      topologySpreadConstraints:
+      - labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: edge-gateway
+        maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+      volumes:
+      - emptyDir:
+          sizeLimit: 256Mi
+        name: tmp
+      - configMap:
+          name: edge-gateway-nginx-d5tdd6dmgg
+        name: nginx-conf
+      - name: tls
+        secret:
+          defaultMode: 288
+          secretName: edge-gateway-tls
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/name: inventory-lock-service
+    app.kubernetes.io/part-of: ticketing
+  name: inventory-lock-service
+  namespace: ticketing
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: inventory-lock-service
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "8081"
+        prometheus.io/scrape: "true"
+      labels:
+        app.kubernetes.io/component: backend
+        app.kubernetes.io/name: inventory-lock-service
+        app.kubernetes.io/part-of: ticketing
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - podAffinityTerm:
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: inventory-lock-service
+              topologyKey: kubernetes.io/hostname
+            weight: 100
+      automountServiceAccountToken: false
+      containers:
+      - env:
+        - name: SPRING_PROFILES_ACTIVE
+          value: k8s
+        - name: SERVER_PORT
+          value: "8080"
+        - name: MANAGEMENT_SERVER_PORT
+          value: "8081"
+        - name: OBJ_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['app.kubernetes.io/name']
+        - name: JVM_BASE_OPTS
+          valueFrom:
+            configMapKeyRef:
+              key: JVM_BASE_OPTS
+              name: app-jvm-8744ch2267
+        - name: JVM_AGENT_OPTS
+          valueFrom:
+            configMapKeyRef:
+              key: JVM_AGENT_OPTS
+              name: app-jvm-8744ch2267
+        - name: JAVA_TOOL_OPTIONS
+          value: $(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)
+        - name: DB_POOL_MAX
+          value: "7"
+        - name: DB_POOL_MIN_IDLE
+          value: "2"
+        - name: DB_URL
+          value: jdbc:postgresql://pg-main-rw.data.svc:5432/inventory
+        - name: DB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              key: username
+              name: pg-inventory-app
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: password
+              name: pg-inventory-app
+        - name: REDIS_SENTINEL_NODES
+          value: redis-sentinel.data.svc:26379
+        - name: REDIS_SENTINEL_MASTER
+          value: mymaster
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: password
+              name: redis-auth
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: kafka-main-kafka-bootstrap.data.svc:9092
+        - name: OTEL_SERVICE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['app.kubernetes.io/name']
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: CLUSTER_NAME
+          valueFrom:
+            configMapKeyRef:
+              key: CLUSTER_NAME
+              name: app-jvm-8744ch2267
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://192.168.67.28:30317
+        - name: OTEL_EXPORTER_OTLP_PROTOCOL
+          value: grpc
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: service.namespace=ticketing,k8s.cluster.name=$(CLUSTER_NAME),deployment.environment=$(CLUSTER_NAME),k8s.namespace.name=ticketing,k8s.pod.name=$(POD_NAME)
+        - name: OTEL_METRICS_EXPORTER
+          value: none
+        - name: OTEL_LOGS_EXPORTER
+          value: none
+        - name: MANAGEMENT_TRACING_ENABLED
+          value: "false"
+        - name: INVENTORY_WATCHDOG_ENABLED
+          value: "true"
+        image: 192.168.67.28:30500/ticketing/inventory-lock-service:0.2.7
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8081
+          periodSeconds: 10
+          timeoutSeconds: 3
+        name: inventory-lock-service
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 8081
+          name: http-mgmt
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8081
+          periodSeconds: 10
+          timeoutSeconds: 3
+        resources:
+          limits:
+            cpu: "1"
+            memory: 1Gi
+          requests:
+            cpu: 250m
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsGroup: 10001
+          runAsNonRoot: true
+          runAsUser: 10001
+          seccompProfile:
+            type: RuntimeDefault
+        startupProbe:
+          failureThreshold: 36
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8081
+          periodSeconds: 5
+          timeoutSeconds: 3
+        volumeMounts:
+        - mountPath: /tmp
+          name: tmp
+      securityContext:
+        fsGroup: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: inventory-lock-service
+      terminationGracePeriodSeconds: 45
+      topologySpreadConstraints:
+      - labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: inventory-lock-service
+        maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+      volumes:
+      - emptyDir:
+          sizeLimit: 256Mi
+        name: tmp
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/component: worker
+    app.kubernetes.io/name: notification-audit-worker
+    app.kubernetes.io/part-of: ticketing
+  name: notification-audit-worker
+  namespace: ticketing
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: notification-audit-worker
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "8081"
+        prometheus.io/scrape: "true"
+      labels:
+        app.kubernetes.io/component: worker
+        app.kubernetes.io/name: notification-audit-worker
+        app.kubernetes.io/part-of: ticketing
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - podAffinityTerm:
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: notification-audit-worker
+              topologyKey: kubernetes.io/hostname
+            weight: 100
+      automountServiceAccountToken: false
+      containers:
+      - env:
+        - name: SPRING_PROFILES_ACTIVE
+          value: k8s
+        - name: KAFKA_DLQ_ONLY_TOPICS
+          value: order.created,inventory.released
+        - name: SERVER_PORT
+          value: "8080"
+        - name: MANAGEMENT_SERVER_PORT
+          value: "8081"
+        - name: OBJ_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['app.kubernetes.io/name']
+        - name: JVM_BASE_OPTS
+          valueFrom:
+            configMapKeyRef:
+              key: JVM_BASE_OPTS
+              name: app-jvm-8744ch2267
+        - name: JVM_AGENT_OPTS
+          valueFrom:
+            configMapKeyRef:
+              key: JVM_AGENT_OPTS
+              name: app-jvm-8744ch2267
+        - name: JAVA_TOOL_OPTIONS
+          value: $(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)
+        - name: DB_POOL_MAX
+          value: "4"
+        - name: DB_URL
+          value: jdbc:postgresql://pg-main-rw.data.svc:5432/audit
+        - name: DB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              key: username
+              name: pg-audit-app
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: password
+              name: pg-audit-app
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: kafka-main-kafka-bootstrap.data.svc:9092
+        - name: OTEL_SERVICE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['app.kubernetes.io/name']
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: CLUSTER_NAME
+          valueFrom:
+            configMapKeyRef:
+              key: CLUSTER_NAME
+              name: app-jvm-8744ch2267
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://192.168.67.28:30317
+        - name: OTEL_EXPORTER_OTLP_PROTOCOL
+          value: grpc
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: service.namespace=ticketing,k8s.cluster.name=$(CLUSTER_NAME),deployment.environment=$(CLUSTER_NAME),k8s.namespace.name=ticketing,k8s.pod.name=$(POD_NAME)
+        - name: OTEL_METRICS_EXPORTER
+          value: none
+        - name: OTEL_LOGS_EXPORTER
+          value: none
+        - name: MANAGEMENT_TRACING_ENABLED
+          value: "false"
+        image: 192.168.67.28:30500/ticketing/notification-audit-worker:0.2.7
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8081
+          periodSeconds: 10
+          timeoutSeconds: 3
+        name: notification-audit-worker
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 8081
+          name: http-mgmt
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8081
+          periodSeconds: 10
+          timeoutSeconds: 3
+        resources:
+          limits:
+            cpu: "1"
+            memory: 768Mi
+          requests:
+            cpu: 200m
+            memory: 384Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsGroup: 10001
+          runAsNonRoot: true
+          runAsUser: 10001
+          seccompProfile:
+            type: RuntimeDefault
+        startupProbe:
+          failureThreshold: 36
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8081
+          periodSeconds: 5
+          timeoutSeconds: 3
+        volumeMounts:
+        - mountPath: /tmp
+          name: tmp
+      securityContext:
+        fsGroup: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: notification-audit-worker
+      terminationGracePeriodSeconds: 45
+      topologySpreadConstraints:
+      - labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: notification-audit-worker
+        maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+      volumes:
+      - emptyDir:
+          sizeLimit: 256Mi
+        name: tmp
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/name: order-payment-service
+    app.kubernetes.io/part-of: ticketing
+  name: order-payment-service
+  namespace: ticketing
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: order-payment-service
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "8081"
+        prometheus.io/scrape: "true"
+      labels:
+        app.kubernetes.io/component: backend
+        app.kubernetes.io/name: order-payment-service
+        app.kubernetes.io/part-of: ticketing
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - podAffinityTerm:
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: order-payment-service
+              topologyKey: kubernetes.io/hostname
+            weight: 100
+      automountServiceAccountToken: false
+      containers:
+      - env:
+        - name: SPRING_PROFILES_ACTIVE
+          value: k8s
+        - name: SERVER_PORT
+          value: "8080"
+        - name: MANAGEMENT_SERVER_PORT
+          value: "8081"
+        - name: OBJ_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['app.kubernetes.io/name']
+        - name: JVM_BASE_OPTS
+          valueFrom:
+            configMapKeyRef:
+              key: JVM_BASE_OPTS
+              name: app-jvm-8744ch2267
+        - name: JVM_AGENT_OPTS
+          valueFrom:
+            configMapKeyRef:
+              key: JVM_AGENT_OPTS
+              name: app-jvm-8744ch2267
+        - name: JAVA_TOOL_OPTIONS
+          value: $(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)
+        - name: DB_POOL_MAX
+          value: "15"
+        - name: DB_POOL_MIN_IDLE
+          value: "1"
+        - name: DB_URL
+          value: jdbc:postgresql://pg-main-rw.data.svc:5432/orders
+        - name: DB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              key: username
+              name: pg-orders-app
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: password
+              name: pg-orders-app
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: kafka-main-kafka-bootstrap.data.svc:9092
+        - name: INVENTORY_BASE_URL
+          value: http://inventory-lock-service:8080
+        - name: OTEL_SERVICE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['app.kubernetes.io/name']
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: CLUSTER_NAME
+          valueFrom:
+            configMapKeyRef:
+              key: CLUSTER_NAME
+              name: app-jvm-8744ch2267
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://192.168.67.28:30317
+        - name: OTEL_EXPORTER_OTLP_PROTOCOL
+          value: grpc
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: service.namespace=ticketing,k8s.cluster.name=$(CLUSTER_NAME),deployment.environment=$(CLUSTER_NAME),k8s.namespace.name=ticketing,k8s.pod.name=$(POD_NAME)
+        - name: OTEL_METRICS_EXPORTER
+          value: none
+        - name: OTEL_LOGS_EXPORTER
+          value: none
+        - name: MANAGEMENT_TRACING_ENABLED
+          value: "false"
+        image: 192.168.67.28:30500/ticketing/order-payment-service:0.2.7
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8081
+          periodSeconds: 10
+          timeoutSeconds: 3
+        name: order-payment-service
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 8081
+          name: http-mgmt
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8081
+          periodSeconds: 10
+          timeoutSeconds: 3
+        resources:
+          limits:
+            cpu: "1"
+            memory: 1Gi
+          requests:
+            cpu: 250m
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsGroup: 10001
+          runAsNonRoot: true
+          runAsUser: 10001
+          seccompProfile:
+            type: RuntimeDefault
+        startupProbe:
+          failureThreshold: 36
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8081
+          periodSeconds: 5
+          timeoutSeconds: 3
+        volumeMounts:
+        - mountPath: /tmp
+          name: tmp
+      securityContext:
+        fsGroup: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: order-payment-service
+      terminationGracePeriodSeconds: 45
+      topologySpreadConstraints:
+      - labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: order-payment-service
+        maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+      volumes:
+      - emptyDir:
+          sizeLimit: 256Mi
+        name: tmp
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/name: queue-service
+    app.kubernetes.io/part-of: ticketing
+  name: queue-service
+  namespace: ticketing
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: queue-service
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "8081"
+        prometheus.io/scrape: "true"
+      labels:
+        app.kubernetes.io/component: backend
+        app.kubernetes.io/name: queue-service
+        app.kubernetes.io/part-of: ticketing
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - podAffinityTerm:
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: queue-service
+              topologyKey: kubernetes.io/hostname
+            weight: 100
+      automountServiceAccountToken: false
+      containers:
+      - env:
+        - name: SPRING_PROFILES_ACTIVE
+          value: k8s
+        - name: SERVER_PORT
+          value: "8080"
+        - name: MANAGEMENT_SERVER_PORT
+          value: "8081"
+        - name: OBJ_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['app.kubernetes.io/name']
+        - name: JVM_BASE_OPTS
+          valueFrom:
+            configMapKeyRef:
+              key: JVM_BASE_OPTS
+              name: app-jvm-8744ch2267
+        - name: JVM_AGENT_OPTS
+          valueFrom:
+            configMapKeyRef:
+              key: JVM_AGENT_OPTS
+              name: app-jvm-8744ch2267
+        - name: JAVA_TOOL_OPTIONS
+          value: $(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)
+        - name: REDIS_SENTINEL_NODES
+          value: redis-sentinel.data.svc:26379
+        - name: REDIS_SENTINEL_MASTER
+          value: mymaster
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: password
+              name: redis-auth
+        - name: ADMISSION_HMAC_SECRET
+          valueFrom:
+            secretKeyRef:
+              key: secret
+              name: queue-admission-hmac
+        - name: OTEL_SERVICE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['app.kubernetes.io/name']
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: CLUSTER_NAME
+          valueFrom:
+            configMapKeyRef:
+              key: CLUSTER_NAME
+              name: app-jvm-8744ch2267
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://192.168.67.28:30317
+        - name: OTEL_EXPORTER_OTLP_PROTOCOL
+          value: grpc
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: service.namespace=ticketing,k8s.cluster.name=$(CLUSTER_NAME),deployment.environment=$(CLUSTER_NAME),k8s.namespace.name=ticketing,k8s.pod.name=$(POD_NAME)
+        - name: OTEL_METRICS_EXPORTER
+          value: none
+        - name: OTEL_LOGS_EXPORTER
+          value: none
+        - name: MANAGEMENT_TRACING_ENABLED
+          value: "false"
+        image: 192.168.67.28:30500/ticketing/queue-service:0.2.7
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8081
+          periodSeconds: 10
+          timeoutSeconds: 3
+        name: queue-service
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 8081
+          name: http-mgmt
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8081
+          periodSeconds: 10
+          timeoutSeconds: 3
+        resources:
+          limits:
+            cpu: "1"
+            memory: 1Gi
+          requests:
+            cpu: 250m
+            memory: 512Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsGroup: 10001
+          runAsNonRoot: true
+          runAsUser: 10001
+          seccompProfile:
+            type: RuntimeDefault
+        startupProbe:
+          failureThreshold: 36
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8081
+          periodSeconds: 5
+          timeoutSeconds: 3
+        volumeMounts:
+        - mountPath: /tmp
+          name: tmp
+      securityContext:
+        fsGroup: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: queue-service
+      terminationGracePeriodSeconds: 45
+      topologySpreadConstraints:
+      - labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: queue-service
+        maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+      volumes:
+      - emptyDir:
+          sizeLimit: 256Mi
+        name: tmp
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/name: settlement-ledger-service
+    app.kubernetes.io/part-of: ticketing
+  name: settlement-ledger-service
+  namespace: ticketing
+spec:
+  replicas: 2
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: settlement-ledger-service
+  strategy:
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "8081"
+        prometheus.io/scrape: "true"
+      labels:
+        app.kubernetes.io/component: backend
+        app.kubernetes.io/name: settlement-ledger-service
+        app.kubernetes.io/part-of: ticketing
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+          - podAffinityTerm:
+              labelSelector:
+                matchLabels:
+                  app.kubernetes.io/name: settlement-ledger-service
+              topologyKey: kubernetes.io/hostname
+            weight: 100
+      automountServiceAccountToken: false
+      containers:
+      - env:
+        - name: SPRING_PROFILES_ACTIVE
+          value: k8s
+        - name: SERVER_PORT
+          value: "8080"
+        - name: MANAGEMENT_SERVER_PORT
+          value: "8081"
+        - name: OBJ_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['app.kubernetes.io/name']
+        - name: JVM_BASE_OPTS
+          valueFrom:
+            configMapKeyRef:
+              key: JVM_BASE_OPTS
+              name: app-jvm-8744ch2267
+        - name: JVM_AGENT_OPTS
+          valueFrom:
+            configMapKeyRef:
+              key: JVM_AGENT_OPTS
+              name: app-jvm-8744ch2267
+        - name: JAVA_TOOL_OPTIONS
+          value: $(JVM_BASE_OPTS) $(JVM_AGENT_OPTS) -Dobj_name=$(OBJ_NAME)
+        - name: DB_POOL_MAX
+          value: "5"
+        - name: DB_READ_POOL_MAX
+          value: "3"
+        - name: DB_URL
+          value: jdbc:postgresql://pg-main-rw.data.svc:5432/ledger
+        - name: DB_READ_URL
+          value: jdbc:postgresql://pg-main-ro.data.svc:5432/ledger
+        - name: DB_USERNAME
+          valueFrom:
+            secretKeyRef:
+              key: username
+              name: pg-ledger-app
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: password
+              name: pg-ledger-app
+        - name: KAFKA_BOOTSTRAP_SERVERS
+          value: kafka-main-kafka-bootstrap.data.svc:9092
+        - name: OTEL_SERVICE_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['app.kubernetes.io/name']
+        - name: POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: CLUSTER_NAME
+          valueFrom:
+            configMapKeyRef:
+              key: CLUSTER_NAME
+              name: app-jvm-8744ch2267
+        - name: OTEL_EXPORTER_OTLP_ENDPOINT
+          value: http://192.168.67.28:30317
+        - name: OTEL_EXPORTER_OTLP_PROTOCOL
+          value: grpc
+        - name: OTEL_RESOURCE_ATTRIBUTES
+          value: service.namespace=ticketing,k8s.cluster.name=$(CLUSTER_NAME),deployment.environment=$(CLUSTER_NAME),k8s.namespace.name=ticketing,k8s.pod.name=$(POD_NAME)
+        - name: OTEL_METRICS_EXPORTER
+          value: none
+        - name: OTEL_LOGS_EXPORTER
+          value: none
+        - name: MANAGEMENT_TRACING_ENABLED
+          value: "false"
+        image: 192.168.67.28:30500/ticketing/settlement-ledger-service:0.2.7
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8081
+          periodSeconds: 10
+          timeoutSeconds: 3
+        name: settlement-ledger-service
+        ports:
+        - containerPort: 8080
+          name: http
+        - containerPort: 8081
+          name: http-mgmt
+        readinessProbe:
+          failureThreshold: 3
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8081
+          periodSeconds: 10
+          timeoutSeconds: 3
+        resources:
+          limits:
+            cpu: "1"
+            memory: 768Mi
+          requests:
+            cpu: 200m
+            memory: 384Mi
+        securityContext:
+          allowPrivilegeEscalation: false
+          capabilities:
+            drop:
+            - ALL
+          readOnlyRootFilesystem: true
+          runAsGroup: 10001
+          runAsNonRoot: true
+          runAsUser: 10001
+          seccompProfile:
+            type: RuntimeDefault
+        startupProbe:
+          failureThreshold: 36
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8081
+          periodSeconds: 5
+          timeoutSeconds: 3
+        volumeMounts:
+        - mountPath: /tmp
+          name: tmp
+      securityContext:
+        fsGroup: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      serviceAccountName: settlement-ledger-service
+      terminationGracePeriodSeconds: 45
+      topologySpreadConstraints:
+      - labelSelector:
+          matchLabels:
+            app.kubernetes.io/name: settlement-ledger-service
+        maxSkew: 1
+        topologyKey: kubernetes.io/hostname
+        whenUnsatisfiable: ScheduleAnyway
+      volumes:
+      - emptyDir:
+          sizeLimit: 256Mi
+        name: tmp
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  labels:
+    app.kubernetes.io/name: catalog-search-service
+    app.kubernetes.io/part-of: ticketing
+  name: catalog-search-service
+  namespace: ticketing
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: catalog-search-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  labels:
+    app.kubernetes.io/name: edge-gateway
+    app.kubernetes.io/part-of: ticketing
+  name: edge-gateway
+  namespace: ticketing
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: edge-gateway
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  labels:
+    app.kubernetes.io/name: inventory-lock-service
+    app.kubernetes.io/part-of: ticketing
+  name: inventory-lock-service
+  namespace: ticketing
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: inventory-lock-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  labels:
+    app.kubernetes.io/name: notification-audit-worker
+    app.kubernetes.io/part-of: ticketing
+  name: notification-audit-worker
+  namespace: ticketing
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: notification-audit-worker
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  labels:
+    app.kubernetes.io/name: order-payment-service
+    app.kubernetes.io/part-of: ticketing
+  name: order-payment-service
+  namespace: ticketing
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: order-payment-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  labels:
+    app.kubernetes.io/name: queue-service
+    app.kubernetes.io/part-of: ticketing
+  name: queue-service
+  namespace: ticketing
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: queue-service
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  labels:
+    app.kubernetes.io/name: settlement-ledger-service
+    app.kubernetes.io/part-of: ticketing
+  name: settlement-ledger-service
+  namespace: ticketing
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: settlement-ledger-service
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AnalysisTemplate
+metadata:
+  labels:
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/name: catalog-search-service
+    app.kubernetes.io/part-of: ticketing
+  name: catalog-canary-health
+  namespace: ticketing
+spec:
+  args:
+  - name: canary-svc
+  - name: requests
+    value: "8"
+  - name: max-error-percent
+    value: "10"
+  - name: max-p95-seconds
+    value: "1.0"
+  metrics:
+  - consecutiveErrorLimit: 2
+    failureLimit: 0
+    interval: 5s
+    name: canary-http-probe
+    provider:
+      job:
+        metadata:
+          labels:
+            app.kubernetes.io/component: analysis
+            app.kubernetes.io/name: catalog-canary-probe
+            app.kubernetes.io/part-of: ticketing
+        spec:
+          activeDeadlineSeconds: 40
+          backoffLimit: 0
+          template:
+            metadata:
+              labels:
+                app.kubernetes.io/component: analysis
+                app.kubernetes.io/name: catalog-canary-probe
+                app.kubernetes.io/part-of: ticketing
+            spec:
+              automountServiceAccountToken: false
+              containers:
+              - args:
+                - |
+                  set -u
+                  HOST="{{args.canary-svc}}.ticketing.svc:8080"
+                  N={{args.requests}}; fail=0; : > /tmp/lat
+                  T0=$(date +%s)
+                  # TS-073: 요청 N 개를 순차(0.5s 간격, 타임아웃 3s)가 아니라 동시에 쏜다. 표본 수(N)와 판정식은 그대로이고,
+                  # 한 번의 측정 시간만 "(N-1)*0.5s + 타임아웃 x 실패 수" 에서 "최대 타임아웃 1회" 로 줄어든다.
+                  # 타임아웃 3s -> 2s: p95 기준(1.0s)의 2 배라 지연 요청은 여전히 p95 로 잡히고, 2s 를 넘기면 비-200(오류)로 센다.
+                  i=0
+                  while [ "$i" -lt "$N" ]; do
+                    ( out=$(curl -s -o /dev/null -m 2 -w '%{http_code} %{time_total}' "http://$HOST/api/catalog/events") || out="000 2.000"
+                      echo "$out" > "/tmp/r.$i" ) &
+                    i=$((i + 1))
+                  done
+                  wait
+                  i=0
+                  while [ "$i" -lt "$N" ]; do
+                    out=$(cat "/tmp/r.$i" 2>/dev/null || echo "000 2.000")
+                    code=${out%% *}; t=${out#* }
+                    [ "$code" = "200" ] || fail=$((fail + 1))
+                    echo "$t" >> /tmp/lat
+                    i=$((i + 1))
+                  done
+                  p95=$(sort -n /tmp/lat | awk '{a[NR]=$1} END{k=int(NR*0.95); if (k<NR*0.95) k++; print a[k]}')
+                  errpct=$((fail * 100 / N))
+                  echo "host=$HOST requests=$N non200=$fail error_percent=$errpct p95_seconds=$p95 elapsed_s=$(( $(date +%s) - T0 ))"
+                  [ "$errpct" -le "{{args.max-error-percent}}" ] || { echo "FAIL error rate"; exit 1; }
+                  awk -v p="$p95" -v m="{{args.max-p95-seconds}}" 'BEGIN{exit !(p+0 <= m+0)}' || { echo "FAIL p95"; exit 1; }
+                  echo OK
+                command:
+                - /bin/sh
+                - -c
+                image: curlimages/curl:8.23.0
+                imagePullPolicy: IfNotPresent
+                name: probe
+                resources:
+                  limits:
+                    cpu: 100m
+                    memory: 64Mi
+                  requests:
+                    cpu: 10m
+                    memory: 16Mi
+                securityContext:
+                  allowPrivilegeEscalation: false
+                  capabilities:
+                    drop:
+                    - ALL
+                  readOnlyRootFilesystem: true
+                  runAsNonRoot: true
+                  seccompProfile:
+                    type: RuntimeDefault
+                volumeMounts:
+                - mountPath: /tmp
+                  name: tmp
+              restartPolicy: Never
+              securityContext:
+                runAsGroup: 10001
+                runAsNonRoot: true
+                runAsUser: 10001
+                seccompProfile:
+                  type: RuntimeDefault
+              volumes:
+              - emptyDir:
+                  sizeLimit: 8Mi
+                name: tmp
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  labels:
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/name: catalog-search-service
+    app.kubernetes.io/part-of: ticketing
+  name: catalog-search-service
+  namespace: ticketing
+spec:
+  progressDeadlineAbort: true
+  progressDeadlineSeconds: 180
+  replicas: 3
+  revisionHistoryLimit: 3
+  strategy:
+    canary:
+      analysis:
+        args:
+        - name: canary-svc
+          value: catalog-search-service-canary
+        startingStep: 1
+        templates:
+        - templateName: catalog-canary-health
+      canaryService: catalog-search-service-canary
+      maxSurge: 1
+      maxUnavailable: 0
+      stableService: catalog-search-service-stable
+      steps:
+      - setWeight: 20
+      - pause:
+          duration: 30s
+      - setWeight: 50
+      - pause:
+          duration: 30s
+  workloadRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: catalog-search-service
+    scaleDown: onsuccess
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  labels:
+    app.kubernetes.io/name: catalog-search-service
+    app.kubernetes.io/part-of: ticketing
+  name: catalog-search-service
+  namespace: ticketing
+spec:
+  behavior:
+    scaleDown:
+      policies:
+      - periodSeconds: 60
+        type: Pods
+        value: 1
+      stabilizationWindowSeconds: 300
+    scaleUp:
+      policies:
+      - periodSeconds: 30
+        type: Percent
+        value: 100
+      stabilizationWindowSeconds: 0
+  maxReplicas: 8
+  metrics:
+  - resource:
+      name: cpu
+      target:
+        averageUtilization: 70
+        type: Utilization
+    type: Resource
+  minReplicas: 3
+  scaleTargetRef:
+    apiVersion: argoproj.io/v1alpha1
+    kind: Rollout
+    name: catalog-search-service
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  labels:
+    app.kubernetes.io/name: edge-gateway
+    app.kubernetes.io/part-of: ticketing
+  name: edge-gateway
+  namespace: ticketing
+spec:
+  behavior:
+    scaleDown:
+      policies:
+      - periodSeconds: 60
+        type: Pods
+        value: 1
+      stabilizationWindowSeconds: 300
+    scaleUp:
+      policies:
+      - periodSeconds: 30
+        type: Percent
+        value: 100
+      stabilizationWindowSeconds: 0
+  maxReplicas: 8
+  metrics:
+  - resource:
+      name: cpu
+      target:
+        averageUtilization: 70
+        type: Utilization
+    type: Resource
+  minReplicas: 3
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: edge-gateway
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  labels:
+    app.kubernetes.io/name: inventory-lock-service
+    app.kubernetes.io/part-of: ticketing
+  name: inventory-lock-service
+  namespace: ticketing
+spec:
+  behavior:
+    scaleDown:
+      policies:
+      - periodSeconds: 60
+        type: Pods
+        value: 1
+      stabilizationWindowSeconds: 300
+    scaleUp:
+      policies:
+      - periodSeconds: 30
+        type: Percent
+        value: 100
+      stabilizationWindowSeconds: 0
+  maxReplicas: 8
+  metrics:
+  - resource:
+      name: cpu
+      target:
+        averageUtilization: 70
+        type: Utilization
+    type: Resource
+  minReplicas: 3
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: inventory-lock-service
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  labels:
+    app.kubernetes.io/name: notification-audit-worker
+    app.kubernetes.io/part-of: ticketing
+  name: notification-audit-worker
+  namespace: ticketing
+spec:
+  behavior:
+    scaleDown:
+      policies:
+      - periodSeconds: 60
+        type: Pods
+        value: 1
+      stabilizationWindowSeconds: 300
+    scaleUp:
+      policies:
+      - periodSeconds: 30
+        type: Percent
+        value: 100
+      stabilizationWindowSeconds: 0
+  maxReplicas: 4
+  metrics:
+  - resource:
+      name: cpu
+      target:
+        averageUtilization: 70
+        type: Utilization
+    type: Resource
+  minReplicas: 2
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: notification-audit-worker
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  labels:
+    app.kubernetes.io/name: order-payment-service
+    app.kubernetes.io/part-of: ticketing
+  name: order-payment-service
+  namespace: ticketing
+spec:
+  behavior:
+    scaleDown:
+      policies:
+      - periodSeconds: 60
+        type: Pods
+        value: 1
+      stabilizationWindowSeconds: 300
+    scaleUp:
+      policies:
+      - periodSeconds: 30
+        type: Percent
+        value: 100
+      stabilizationWindowSeconds: 0
+  maxReplicas: 8
+  metrics:
+  - resource:
+      name: cpu
+      target:
+        averageUtilization: 70
+        type: Utilization
+    type: Resource
+  minReplicas: 3
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: order-payment-service
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  labels:
+    app.kubernetes.io/name: queue-service
+    app.kubernetes.io/part-of: ticketing
+  name: queue-service
+  namespace: ticketing
+spec:
+  behavior:
+    scaleDown:
+      policies:
+      - periodSeconds: 60
+        type: Pods
+        value: 1
+      stabilizationWindowSeconds: 300
+    scaleUp:
+      policies:
+      - periodSeconds: 30
+        type: Percent
+        value: 100
+      stabilizationWindowSeconds: 0
+  maxReplicas: 10
+  metrics:
+  - resource:
+      name: cpu
+      target:
+        averageUtilization: 70
+        type: Utilization
+    type: Resource
+  minReplicas: 3
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: queue-service
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  labels:
+    app.kubernetes.io/name: settlement-ledger-service
+    app.kubernetes.io/part-of: ticketing
+  name: settlement-ledger-service
+  namespace: ticketing
+spec:
+  behavior:
+    scaleDown:
+      policies:
+      - periodSeconds: 60
+        type: Pods
+        value: 1
+      stabilizationWindowSeconds: 300
+    scaleUp:
+      policies:
+      - periodSeconds: 30
+        type: Percent
+        value: 100
+      stabilizationWindowSeconds: 0
+  maxReplicas: 3
+  metrics:
+  - resource:
+      name: cpu
+      target:
+        averageUtilization: 70
+        type: Utilization
+    type: Resource
+  minReplicas: 2
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: settlement-ledger-service

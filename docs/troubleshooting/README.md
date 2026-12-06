@@ -1624,3 +1624,18 @@ flowchart LR
 - 기존 파드 간 불균형(788 vs 336)의 원인은 **확인하지 않았다**. 게이트웨이 → catalog ClusterIP 연결이 keep-alive 로 고정되는 것은 가설이다.
 - 조치(진행 중, 클러스터 정지 상태): 프로세스 내 L1 캐시를 두고 직렬화된 응답 바이트를 그대로 반환해 요청당 CPU 를 줄인다. 로컬 Docker `--cpus 1` 에서 전후 비교로 실측한다. prod 효과는 미측정이다.
 - 원본: `sre/reports/01-read-spike-after-ts124/run-2000rps-25pods-v2/snapshots/{server-req,top-pods,hpa,gateway-cb}.tsv`.
+
+**후속 (2026-12-06, 코드 수정 + 로컬 실측)**: `catalog-search-service` 에 프로세스 내 L1 캐시(`L1Cache`, TTL 1초 ±20%, 2,048 엔트리·32MiB 상한)를 넣었다. 적중 시 직렬화된 JSON 바이트를 그대로 반환한다. Redis 엔트리는 스트리밍 파서로 한 번만 읽고 `v` 를 원문 그대로 잘라 쓴다. XFetch·뮤텍스·네거티브 캐시·fallback 세마포어는 그대로다. 신선도는 기존 Redis TTL 60초에 최대 약 1.2초가 더해진다.
+
+| 로컬 `--cpus 1`, 에이전트 2개 부착, 목록 API (15,467 B, 이벤트 100개) | 수정 전 | 수정 후 |
+|---|---|---|
+| 요청당 CPU | 0.29~0.33 ms | 0.11~0.12 ms |
+| 3,000 RPS p95 | 239 ms | 1.0 ms |
+| 4,000 RPS 제공 시 달성 RPS / p95 | 3,051~3,393 / 1,339~1,895 ms | 4,000 / 1.3 ms |
+| p95 < 50 ms 최대 RPS (측정 격자 기준) | 약 2,500 | 약 6,000 (8,000 에서 78 ms) |
+| 상세 API 1,000 RPS (539 B) | CPU 0.23~0.27 | 0.22~0.29 (차이 없음) |
+
+- 테스트: 단위 5 → 12, 통합(`CacheStampedeIT`) 2 → 6, 실패 0. 응답 본문은 목록·상세·404 모두 전후 바이트 동일(`cmp`). 다만 응답이 chunked 에서 `Content-Length` 로 바뀌었고, Redis 적중 경로의 가격 표기가 `220000.0` 에서 미스 경로와 같은 `220000.00` 으로 통일됐다.
+- 메트릭: `catalog_cache_total{result="hit"}` 는 "DB 없이 응답" 의미를 유지한다(L1 포함). L1 몫은 별도 `catalog_cache_l1_total{result="hit"}` 이다.
+- 한계: 로컬 Docker 단일 호스트, 2회 부분 반복, 에이전트의 export 비용 제외. 로컬 수정 전 값(0.30 ms)이 prod 관측(약 1 ms)보다 작아서 **prod 에서 얼마나 줄지는 배포 후 재측정해야 안다.**
+- 원본: `sre/reports/catalog-l1-local-20261206/` (README, `raw/`, `raw-run2/`).

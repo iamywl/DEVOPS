@@ -17,25 +17,25 @@ replicas:
 images:
 - name: registry.local:5000/ticketing/edge-gateway
   newName: 192.168.67.28:30500/ticketing/edge-gateway
-  newTag: 0.2.6
+  newTag: 0.2.7
 - name: registry.local:5000/ticketing/queue-service
   newName: 192.168.67.28:30500/ticketing/queue-service
-  newTag: 0.2.6
+  newTag: 0.2.7
 - name: registry.local:5000/ticketing/catalog-search-service
   newName: 192.168.67.28:30500/ticketing/catalog-search-service
-  newTag: 0.2.6
+  newTag: 0.2.7
 - name: registry.local:5000/ticketing/inventory-lock-service
   newName: 192.168.67.28:30500/ticketing/inventory-lock-service
-  newTag: 0.2.6
+  newTag: 0.2.7
 - name: registry.local:5000/ticketing/order-payment-service
   newName: 192.168.67.28:30500/ticketing/order-payment-service
-  newTag: 0.2.6
+  newTag: 0.2.7
 - name: registry.local:5000/ticketing/settlement-ledger-service
   newName: 192.168.67.28:30500/ticketing/settlement-ledger-service
-  newTag: 0.2.6
+  newTag: 0.2.7
 - name: registry.local:5000/ticketing/notification-audit-worker
   newName: 192.168.67.28:30500/ticketing/notification-audit-worker
-  newTag: 0.2.6
+  newTag: 0.2.7
 configMapGenerator:
 - name: app-jvm
   behavior: merge
@@ -49,6 +49,7 @@ patches:
     - {op: replace, path: /spec/maxReplicas, value: 8}
 # TS-124: 768Mi 에서 MaxRAMPercentage=75(힙 576Mi) + javaagent 2개 + Netty direct → cgroup OOMKilled, CPU limit 1 포화.
 # 게이트웨이만 힙 비율을 낮추고 direct 상한을 두며 limit 을 올린다 (공유 app-jvm 은 그대로).
+# 0.2.7 부터 이미지가 튜닝 플래그를 JDK_JAVA_OPTIONS 에 두지 않으므로(TS-126) JVM_BASE_OPTS 만으로 적용된다.
 - target: {kind: Deployment, name: edge-gateway}
   patch: |-
     apiVersion: apps/v1
@@ -63,10 +64,6 @@ patches:
             - name: JVM_BASE_OPTS
               valueFrom: null
               value: "-XX:MaxRAMPercentage=55 -XX:MaxDirectMemorySize=128m -XX:ReservedCodeCacheSize=96m -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp"
-            # TS-126: 이미지 ENV JDK_JAVA_OPTIONS(MaxRAMPercentage=75.0)가 런처 인자로 JAVA_TOOL_OPTIONS 뒤에 붙어 이긴다.
-            # 같은 이름으로 덮어써 힙 비율이 실제로 적용되게 한다 (egd·attach 플래그는 이미지 값 유지).
-            - name: JDK_JAVA_OPTIONS
-              value: "-XX:+UseG1GC -XX:MaxRAMPercentage=55 -XX:MaxDirectMemorySize=128m -XX:ReservedCodeCacheSize=96m -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp -XX:+ExitOnOutOfMemoryError -Djava.security.egd=file:/dev/urandom -Djdk.attach.allowAttachSelf=true"
             resources:
               requests: {cpu: 300m, memory: 768Mi}
               limits: {cpu: "2", memory: 1Gi}
