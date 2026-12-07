@@ -213,7 +213,7 @@ style: |
 | 잔존 취약점 | `nginx-edge` HIGH 26 · exporter HIGH 8 (CRITICAL 은 0) |
 | 운영 실수 | TS-126: 이미지 ENV 가 매니페스트 설정을 덮어쓴 것을 v1 측정 뒤에야 확인. TS-033: 같은 태그 재푸시(정책 위반) |
 | 근거 한정 | 롤백 8.4~14.3 s 는 Ready 이후 주입 한정(n=5), 트래픽 분할은 파드 수 비율, Gatekeeper `failurePolicy: Ignore` |
-| 기록 불일치 | PROGRESS §1 Gate 3 행은 `data` NS 정책을 "미수행"으로 적었으나 secops/README §8 은 dev·prod 적용(TS-090)으로 기록 — 후자가 더 최근 |
+| 기록 불일치 (정정함) | PROGRESS §1 Gate 3 행이 `data` NS 정책을 "미수행"으로 적고 있었다. 실제로는 dev·prod 에 적용됐다(TS-090, secops/README). 12-07 에 PROGRESS 를 정정 |
 
 <small>**Table 8** — 출처: secops/README.md §8, PROGRESS.md §1·§3-2·§3-7, TS-033·126. 파생 nginx 이미지는 베이스 갱신 시 수동 재빌드가 필요하다(자동화 없음).</small>
 
