@@ -70,7 +70,7 @@
 | 클러스터 E2E 초과판매 / 중복결제 / 원장 오차 | 0 / 0 / 0 | 평시 부하 **0 / 0 / 0.00** · **Redis 장애 중 초과판매 214** | 2026-12-04 | [`sre/reports/`](./sre/reports/) |
 | CNPG Primary Failover MTTR | < 30s | **20.31 / 23.18 / 20.27 초** (3회, 유실 0) | 2026-12-04 | [`sre/reports/e3-cnpg-kill/`](./sre/reports/e3-cnpg-kill/) |
 | Argo Rollouts Canary 자동 롤백 | < 60s | **20.2 ~ 21.9 초 (6회, 불량 유형 1종 · 20% 단계)** | 2026-12-04 | [`docs/evidence/phase3/cicd/`](./docs/evidence/phase3/cicd/) |
-| Gatekeeper 위반 차단 | 100% 거부 | **위반 5종 중 5종 거부** (`ticketing` NS 강제) | 2026-12-04 | [`docs/evidence/phase3/secops/`](./docs/evidence/phase3/secops/) |
+| Gatekeeper 위반 차단 | 100% 거부 | **위반 5종 중 5종 거부** — Gatekeeper 4종 · PodSecurity 1종(privileged Pod, TS-024), 정상 1종 통과 (`ticketing` NS 강제) | 2026-12-04 | [`docs/evidence/phase3/secops/`](./docs/evidence/phase3/secops/) |
 | 5-Pillar Trace ↔ Log ↔ APM 연동 | 100% | **미달** — 동기 구간만 연결, Kafka 이후 끊김 (§3-3) | 2026-12-04 | [`docs/evidence/phase4/`](./docs/evidence/phase4/) |
 
 > 위 테스트·Trivy 수치는 Gate 2 검증자가 `clean build integrationTest --rerun-tasks --no-build-cache` 와 Trivy 재실행으로 **독립 재현**했다(2026-12-04).

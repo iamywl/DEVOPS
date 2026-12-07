@@ -1,0 +1,8 @@
+flowchart LR
+  A["증상 (12-04)<br/>Kafka 이후가 별도 trace<br/>OutboxRelay.poll 이 루트"] --> B["원인 1 (TS-065)<br/>릴레이가 요청 시점<br/>traceparent 를 안 씀"]
+  B --> C["원인 2 (TS-111 ①)<br/>Boot 4 ContextStorage 래퍼가<br/>부모 컨텍스트를 무시"]
+  C --> D["원인 3 (TS-111 ②)<br/>KafkaTemplate observation 이<br/>에이전트 컨텍스트를 대체"]
+  D --> E["수정: remote span 을 current 로<br/>+ 에이전트 부착 시 observation off"]
+  E --> F["결과<br/>prod 40/40 · 부하 1,000/1,000 연결<br/>이후 60건: 연결 54 · NO_PUBLISH 6 · 끊김 0"]
+  style A fill:#fadbd8,stroke:#c0392b
+  style F fill:#d5f5e3,stroke:#1e8449

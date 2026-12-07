@@ -81,7 +81,7 @@ style: |
 | 직무 | 가장 강한 실측 증거 | 슬라이드 |
 |---|---|---|
 | 관측 | prod 201 주문 표본 **40/40 trace 연결** · 대시보드 쿼리 **107 / 빈 결과 0** · 알림 규칙 58 | 5~6 |
-| DevOps · DevSecOps | 서비스 이미지 7개 **CRITICAL 0 · HIGH 0** · Gatekeeper 5/5 · 네트워크 정책 18/18 | 7~8 |
+| DevOps · DevSecOps | 서비스 이미지 7개 **CRITICAL 0 · HIGH 0** · 정책 위반 5/5 거부 · 네트워크 정책 18/18 | 7~8 |
 | SRE | PG primary 종료 **24.3~27.3 s (0.2.7)** · 20.3~23.2 s (0.1.x) · WAS kill 5.6~8.2 s · 카나리 롤백 8.4~14.3 s | 9~10 |
 | 미들웨어 | 초과판매 **214 → 0** · 중복결제 0 · 원장 차이 0.00 (Redis 페일오버 포함) | 11~12 |
 
@@ -123,7 +123,7 @@ style: |
 
 ![w:1150](./figures/fig-04.png)
 
-- Gatekeeper 위반 매니페스트 5종 전부 거부, Cilium 정책 허용/차단 18/18 (dev, prod)
+- 위반 매니페스트 5종 전부 거부(Gatekeeper 4 · PodSecurity 1), Cilium 정책 허용/차단 18/18 (dev, prod)
 - 한계: 사이드카 `nginx-edge` HIGH 26 · exporter HIGH 8 잔존, 0.2.x CI 파이프라인 전체 재실행 기록 **미확인**
 
 <small>**Figure 5** — CI 파이프라인(0.1.x 시점). Trivy 에서 멈추고(빨강) 이후 단계는 클러스터에서 별도 실증했다. 출처: infra/cicd/README.md, PROGRESS.md §3-2.</small>

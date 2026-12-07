@@ -1,0 +1,27 @@
+flowchart LR
+  subgraph APP["dev / prod 클러스터"]
+    SVC["서비스 7개<br/>actuator 메트릭 · JSON 로그<br/>OTel javaagent (+Scouter)"]
+    DATA["data NS<br/>CNPG · Redis · Kafka"]
+    CIL["Cilium / Hubble"]
+    ALY["Grafana Alloy<br/>메트릭 · 로그 수집"]
+    SVC --> ALY
+    DATA --> ALY
+    CIL --> ALY
+  end
+  subgraph PLAT["platform 클러스터 (접점 192.168.67.28, 고정 NodePort)"]
+    PROM[("Prometheus")]
+    LOKI[("Loki")]
+    OTEL["OTel Collector<br/>filter + tail_sampling"] --> TEMPO[("Tempo")]
+    SCO[("Scouter Server")]
+    GRAF["Grafana 5 대시보드"]
+    AM["AlertManager<br/>수신자 null"]
+    TEMPO -->|"span-metrics · exemplar"| PROM
+    PROM --> GRAF
+    LOKI --> GRAF
+    TEMPO --> GRAF
+    PROM --> AM
+  end
+  ALY -->|"remote-write"| PROM
+  ALY -->|"push (trace_id 는 structured metadata)"| LOKI
+  SVC -->|"OTLP"| OTEL
+  SVC -->|"UDP/TCP"| SCO

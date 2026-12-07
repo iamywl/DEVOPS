@@ -1,0 +1,11 @@
+flowchart LR
+  DEV(["개발자"]) -->|"build-snapshot.sh"| SNAP[("gitsnap<br/>클러스터 내부 Git")]
+  DEV -.->|"GitHub Sync 는 미수행"| GH[("GitHub")]
+  SNAP -->|"smart HTTP"| ARGO["ArgoCD (platform)<br/>수동 Sync"]
+  ARGO --> DEVC["dev: Deployment"]
+  ARGO --> RO["prod: Rollout"]
+  RO --> AN{"AnalysisRun<br/>p95 ≤ 1.0 s · 오류 ≤ 10%"}
+  AN -->|"통과"| PRO["100% 승격 87.4 / 93.8 s"]
+  AN -->|"실패"| AB["abort · 롤백 8.4~14.3 s"]
+  style AB fill:#fadbd8,stroke:#c0392b
+  style PRO fill:#d5f5e3,stroke:#1e8449

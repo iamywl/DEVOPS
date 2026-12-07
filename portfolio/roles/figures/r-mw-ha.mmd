@@ -1,0 +1,18 @@
+flowchart TB
+  subgraph PLAT["platform"]
+    S3[("백업 스토어 SeaweedFS<br/>NodePort 30900")]
+  end
+  subgraph PROD["prod 워커 3대 (hostname required anti-affinity)"]
+    subgraph PG["PostgreSQL 17 · CloudNativePG"]
+      P1[("primary")] -->|"quorum 동기 복제"| P2[("standby")]
+      P1 --> P3[("standby")]
+    end
+    subgraph RD["Redis Sentinel"]
+      RM["master"] --> RR["replica 2<br/>min-replicas-to-write 1"]
+      SN["sentinel 3 · quorum 2"] -.-> RM
+    end
+    subgraph KF["Kafka KRaft · Strimzi"]
+      K["브로커 3 · RF3<br/>min.insync.replicas 2"]
+    end
+  end
+  P1 -->|"base backup · WAL 아카이브"| S3
