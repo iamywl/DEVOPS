@@ -3,7 +3,7 @@ marp: true
 theme: default
 paginate: true
 size: 16:9
-footer: "선착순 티켓팅 플랫폼 · 미들웨어(M/W) 포트폴리오 · 기준 2026-12-22 (앱 0.2.9, prod)"
+footer: "선착순 티켓팅 플랫폼 · 미들웨어(M/W) 포트폴리오 · 기준 2026-12-23 (주문 0.2.13, prod)"
 style: |
   section { font-family: "Apple SD Gothic Neo", "Noto Sans KR", "Helvetica Neue", sans-serif; font-size: 23px; padding: 36px 52px 48px 52px; color: #1c2833; }
   section h1 { font-size: 33px; margin: 0 0 10px 0; color: #17202a; border-bottom: 3px solid #2e5c8a; padding-bottom: 6px; }
@@ -28,11 +28,11 @@ style: |
 # 선착순 티켓팅 플랫폼
 ## 미들웨어(M/W) 포트폴리오 — DB · Redis · Kafka · 게이트웨이를 장애 속에서 검증했다
 
-> PostgreSQL 동기복제, Redis Sentinel, Kafka KRaft 위에서 주문 1건이 여러 서비스와 Kafka 를 지나도 장부가 맞게 했다. 장애를 일으켜 보니 초과판매 214건이 나왔고, 고친 뒤 0건이 됐다. 쓰기 처리량은 49~87 TPS 로 목표 미달이다.
+> PostgreSQL 동기복제, Redis Sentinel, Kafka KRaft 위에서 주문 1건이 여러 서비스와 Kafka 를 지나도 장부가 맞게 했다. 장애를 일으켜 보니 초과판매 214건이 나왔고, 고친 뒤 0건이 됐다. 쓰기 처리량은 192.7 / 238.8 TPS 로 목표 500 에 미달이다.
 
 ![h:46 icon](../../docs/assets/icons/postgresql.png)![h:46 icon](../../docs/assets/icons/cloudnativepg.png)![h:46 icon](../../docs/assets/icons/redis.png)![h:46 icon](../../docs/assets/icons/apache-kafka.png)![h:46 icon](../../docs/assets/icons/strimzi.png)![h:46 icon](../../docs/assets/icons/nginx.png)![h:46 icon](../../docs/assets/icons/kubernetes.png)![h:46 icon](../../docs/assets/icons/grafana-k6.png)
 
-<small>기준일 2026-12-22 · 앱 0.2.9(부하·장애 측정은 12-04~06). 수치는 `PROGRESS.md`·`docs/troubleshooting/README.md`·`sre/reports/` 의 실행 출력만 인용. 아이콘 출처: docs/assets/icons/SOURCES.md. Spring Cloud Gateway 는 텍스트 표기.</small>
+<small>기준일 2026-12-23 · 주문 0.2.13(측정 버전은 슬라이드마다 표기). 수치는 `PROGRESS.md`·`docs/troubleshooting/README.md`·`sre/reports/` 의 실행 출력만 인용. 아이콘 출처: docs/assets/icons/SOURCES.md. Spring Cloud Gateway 는 텍스트 표기.</small>
 
 ---
 
@@ -43,7 +43,7 @@ style: |
 ![h:320](../figures/s-arch.png)
 
 - 데이터·메시징(PG · Redis · Kafka)은 `data` NS, 서비스는 `ticketing` NS. 서비스 앞단은 nginx + Spring Cloud Gateway
-- 현재 상태: 앱 0.2.9(게이트웨이 0.2.7) · Gate 0~4 PASS · **Gate 5 FAIL**(3회, 목표를 낮추지 않음) · Gate 6 조건부 PASS. Gate = 단계별 완료 검사
+- 현재 상태(2026-12-23): 주문 0.2.13 · 게이트웨이 0.2.12 · 나머지 0.2.11 · Gate 0~4 PASS · **Gate 5 FAIL**(4회, 목표를 낮추지 않음) · Gate 6 조건부 PASS. Gate = 단계별 완료 검사
 
 <small>**Figure 1** — 3개 클러스터. 노드 합계 36 vCPU / 71GB. 출처: CONTRACTS.md §3~4, PROGRESS.md §2.</small>
 
@@ -57,11 +57,11 @@ style: |
 |---|---|---|
 | 데이터 HA | CNPG · Redis Sentinel · Kafka KRaft | PG 3대 동기복제 지연 0 B, Kafka 브로커 3 · min ISR 2, E3 PG kill **24.3~27.3 s** |
 | 게이트웨이 | bulkhead·서킷브레이커·메모리·힙 튜닝 | 게이트웨이 503 4,128 → 526(버스트 전 수준 0), 2,000 RPS 503 37.28% → **0** |
-| 연결 예산 | 풀 × 최대 파드 vs 롤 한도 vs max_connections | primary 합 175 ≤ 가용 약 189 → 풀 15 로 256, `max_connections` 300 |
+| 연결 예산 | 풀 × 최대 파드 vs 롤 한도 vs max_connections | primary 합 175 ≤ 가용 약 189 → 풀 15 로 256 → 재고 한도 135, `max_connections` 400(TS-136) |
 | 정합성 | Redis 원자 차감·멱등·Outbox·복식부기, 페일오버 방어 | 초과판매 **214 → 0**, 중복결제 0, 원장 **0.00** |
 | 캐시 | catalog cache-aside + L1 | 캐시 적중률 1.0000(검증자), L1 은 prod 에서 효과 없음(TS-129) |
 
-<small>**Table 1** — 출처: PROGRESS.md §2-1·§3-5~§3-8, TS-058·070·121·124. 쓰기 처리량 49~87 TPS 는 목표 500~1,000 미달(FAIL).</small>
+<small>**Table 1** — 출처: PROGRESS.md §2-1·§3-5~§3-8, TS-058·070·121·124. 쓰기 처리량 192.7 / 238.8 TPS 는 목표 500~1,000 미달(FAIL).</small>
 
 ---
 
@@ -174,16 +174,17 @@ style: |
 
 ---
 
-# 10. 쓰기 경로 — 병목은 층을 옮겼고 PG 커밋에서 멈췄다 (TS-100 · 110 · 125)
+# 10. 쓰기 경로 — 게이트웨이 차단기가 성공한 주문까지 막고 있었다 (TS-100 · 110 · 135)
 
-> 재고 행 잠금 → 16 버킷으로 30~48 TPS, 주문 풀 → 15 로 확대 후 호스트 k6 **49.3 TPS**, 분산 20파드 **87.2 TPS**. PG CPU 는 최대 1,123m / 2 core 로 여유라, 유력한 병목은 WAL 쓰기와 동기복제 응답 대기다.
+> 차단기가 **느리지만 성공한 주문**을 장애로 세어 10초씩 전부 막았다. 주문만 10초 기준으로 바꾸고 관련 설정을 함께 고쳐 138.9 → **192.7 / 238.8 TPS**. 목표 500 은 미달이다.
 
-![h:300](./figures/r-chart-write-tps.png)
+![h:270](./figures/r-chart-write-tps.png)
 
-- 재고 버킷: 한 행 UPDATE 직렬화를 K=16 행으로 분산, `SKIP LOCKED`, 총량은 버킷별 CHECK(Σcapacity = total)로 PG 가 최종 권위. 첫 구현의 대기 경로 데드락(40P01)은 TS-112 에서 수정
-- 커밋된 주문을 잃지 않으려고(RPO 0) 동기복제를 **유지했다**. 해제 비교 실험은 하지 않아 얼마나 빨라질지는 모른다
+- 재고 버킷: 한 행 UPDATE 직렬화를 여러 행으로 분산, `SKIP LOCKED`, 총량은 PG 의 CHECK 가 최종 권위
+- 멱등키 선점과 Outbox 발송 표시만 복제를 기다리지 않게 했다. 주문·결제의 **동기복제(RPO 0)는 유지**했다
+- 이전에 "PG 커밋이 병목"이라 한 결론(TS-125)은 정정했다. 다음 병목은 미확정이다
 
-<small>**Figure 8** — 버전·생성기 조건이 달라 직접 비교는 거칠다. 단일 실행. 출처: PROGRESS.md §3-6·§3-7·§3-8, TS-100·110·112·125. 호스트 k6 의 429 523건은 단일 IP 제한.</small>
+<small>**Figure 8** — 버전·생성기 조건이 달라 직접 비교는 거칠다. 0.2.9 는 워밍업 없이 1회, 0.2.13 은 워밍업 뒤 2회. 출처: TS-100·110·135, sre/reports/02-write-0.2.13/.</small>
 
 ---
 
@@ -241,8 +242,8 @@ style: |
 
 | 구분 | 내용 |
 |---|---|
-| 목표 미달 | 쓰기 49~87 TPS (목표 500~1,000, FAIL). 동기복제 해제 실험 안 함 |
-| 내 실수 | TS-129: 응답 크기를 확인하지 않은 L1 가설. TS-126: 이미지 ENV 가 힙 설정을 덮어쓴 것을 v1 측정 뒤에야 확인 |
+| 목표 미달 | 쓰기 192.7 / 238.8 TPS (목표 500~1,000, FAIL). 다음 병목 미확정 |
+| 내 실수 | TS-125: 병목을 PG 커밋으로 잘못 짚음(TS-135 로 정정). TS-129: 응답 크기를 확인하지 않은 L1 가설. TS-126: 이미지 ENV 가 힙 설정을 덮어쓴 것을 v1 측정 뒤에야 확인 |
 | 알려진 한계 | 대사는 유실 이벤트를 못 찾음(1) · 고립된 옛 master 의 유실 창 약 10초(3, min-replicas 로 완화) · 고아 `IN_PROGRESS` 정리 없음(4) · 컨트롤 플레인 1대(9) |
 | 근거 한정 | 승격 시간 1.87 s / 24.15 s 편차 원인 미규명 · E5 는 broker 1대 kill 만 · 백업 restore 미검증 |
 
@@ -254,13 +255,13 @@ style: |
 
 > 내가 정한 원칙은 "측정 후 개발"이다. 미들웨어 쪽은 쓰기 병목과 남은 한계를 측정으로 좁힌다.
 
-- 쓰기(TS-125): 동기복제 해제 비교 실험을 할지는 내가 결정할 사항 — 현재 구성 유지. 하지 않는 한 달성 가능성은 미정
-- 게이트웨이: 요청당 CPU(3.4 ms 는 조정 전 값)와 동시 처리 한도를 다시 재고 3,500 · 5,000 RPS 측정
+- 쓰기(TS-135): 다음 병목을 확정한다. CPU 부족이 유력하지만 두 지표가 어긋난다
+- 게이트웨이: 요청당 CPU(3.4 ms 는 조정 전 값)와 동시 처리 한도를 다시 잰다. Nginx 캐시를 끄면 3,500 RPS 에서 503 13.78%
 - `IN_PROGRESS` 멱등키 정리 작업(한계 4), 이벤트 유실을 찾는 대사(한계 1)
 - 백업 restore 검증, 컨트롤 플레인 이중화 시의 PG 승격 시험(한계 9)
-- Sentinel 승격 시간 편차(TS-108)와 0.2.7 쓰기 중단이 평균 4.1 s 늘어난 원인 조사
+- Sentinel 승격 시간 편차(TS-108)와 0.1.x 보다 쓰기 중단이 평균 약 4 s 늘어난 원인 조사
 
-<small>**Table 9** — 출처: PROGRESS.md §3-8-4, docs/known-limitations.md, TS-108·125.</small>
+<small>**Table 9** — 출처: PROGRESS.md §3-8-4, docs/known-limitations.md, TS-108·135.</small>
 
 ---
 
@@ -271,7 +272,7 @@ style: |
 | 증거 | 위치 |
 |---|---|
 | 데이터 HA 검증 | infra/data-ha/README.md, docs/evidence/phase1/ |
-| 부하·장애 원본 | sre/reports/ (e3-cnpg-kill-0.2.7, e4-redis-kill-v5·v6, e5-kafka-kill, 01-read-spike-ts129 등) |
+| 부하·장애 원본 | sre/reports/ (e3-cnpg-kill-0.2.13, 02-write-0.2.13, e4-redis-kill-v5·v6, e5-kafka-kill, 01-read-spike-ts129 등) |
 | 트러블슈팅 · 한계 | docs/troubleshooting/README.md, docs/known-limitations.md |
 
 <small>**Figure 10** — Gate 루프. 출처: PROGRESS.md §1·§3-1-1, CLAUDE.md §4. 이 덱은 LibreOffice 로 전 쪽을 확인했다(PowerPoint·Keynote 미확인).</small>

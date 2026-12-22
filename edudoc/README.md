@@ -1,7 +1,7 @@
 # edudoc — 학부 4학년을 위한 "선착순 티켓팅 플랫폼" 해설서
 
 > **이 문서 묶음의 결론부터**: 이 프로젝트는 "1,000명이 동시에 100장 남은 표를 살 때, **한 장도 더 팔지 않고**, **돈을 두 번 받지 않고**, **서버가 죽어도 다시 살아나는** 시스템을 직접 만들고, 진짜로 그런지 **측정으로 확인**"하는 작업이다.
-> 이 교재는 **2026-12-04** 에 처음 쓰고 **2026-12-22** 에 측정 결과를 반영했다. 정확성은 지켜졌고(초과판매·중복결제·장부 차이 0), 복구 시간 목표도 달성했지만, **처리량은 목표에 못 미쳤다.** 본문에서 "최초(12-04)"라고 적은 값은 처음 실행했을 때의 기록이다. 원본은 [`PROGRESS.md`](../PROGRESS.md) 다. 코드를 대조해 찾은 **설계상 한계**도 숨기지 않고 적었다([알려진 한계](../docs/known-limitations.md)).
+> 이 교재는 **2026-12-04** 에 처음 쓰고 **2026-12-23** 까지의 측정 결과를 반영했다. 정확성은 지켜졌고(초과판매·중복결제·장부 차이 0), 복구 시간 목표도 달성했지만, **처리량은 목표에 못 미쳤다.** 본문에서 "최초(12-04)"라고 적은 값은 처음 실행했을 때의 기록이다. 원본은 [`PROGRESS.md`](../PROGRESS.md) 다. 코드를 대조해 찾은 **설계상 한계**도 숨기지 않고 적었다([알려진 한계](../docs/known-limitations.md)).
 
 ## 누구를 위한 문서인가
 
@@ -46,7 +46,7 @@ flowchart LR
 
 | 종류 | 예 | 알아보는 법 |
 |---|---|---|
-| **측정값** | 단위 테스트 61건·통합 테스트 108건 실패 0, 이미지당 CRITICAL 0 | 근거 파일 링크(`docs/evidence/…`)가 붙어 있다 |
+| **측정값** | 단위 테스트 62건·통합 테스트 110건 실패 0, 이미지당 CRITICAL 0 · HIGH 0 | 근거 파일 링크(`docs/evidence/…`)가 붙어 있다 |
 | **설정 기본값** | 1초에 50명 입장, 입장권 5분, 예약 300초 | "기본값"·"설정"이라고 적혀 있다. 성능 수치가 아니다 |
 | **설명용 예시** | 137명 초과판매, 22만 원 두 번 결제, 100,000원 주문 | 사고 장면을 그리기 위한 가상의 숫자다 |
 
@@ -79,17 +79,17 @@ flowchart LR
 | 보초 | Sentinel | 두뇌 | 컨트롤 플레인 |
 | 관제탑 | platform 클러스터 | 대역 | Mock/Stub |
 
-## 현재 어디까지 실제로 검증됐나 (2026-12-22 갱신)
+## 현재 어디까지 실제로 검증됐나 (2026-12-23 갱신)
 
 | 영역 | 상태 | 근거 |
 |---|---|---|
-| 7개 서비스 빌드 + 단위 테스트 61건 | ✅ 실패 0 (건너뜀 1) | [`tests.txt`](../docs/evidence/price-xff-20261222/tests.txt) |
-| 동시성 통합 테스트 108건 (실제 PostgreSQL·Redis·Kafka 컨테이너) | ✅ 실패 0 (건너뜀 3). 최초 23건은 1차 17/23 → 수정 후 23/23 | 같은 경로 |
-| 컨테이너 이미지 7개 + 취약점 스캔 | ✅ CRITICAL 0 · 이미지당 HIGH 5(OS 패키지). 2026-12-22 에 0.2.9 이미지 6개를 스캔했다. 게이트웨이(0.2.7)는 12-06 스캔에서 CRITICAL 0 | [`trivy-0.2.9.txt`](../docs/evidence/price-xff-20261222/trivy-0.2.9.txt), [TS-133](../docs/troubleshooting/README.md) |
+| 7개 서비스 빌드 + 단위 테스트 62건 | ✅ 실패 0 (건너뜀 1) | [`tests.txt`](../docs/evidence/gate5-20261223/tests.txt) |
+| 동시성 통합 테스트 110건 (실제 PostgreSQL·Redis·Kafka 컨테이너) | ✅ 실패 0 (건너뜀 3). 최초 23건은 1차 17/23 → 수정 후 23/23 | 같은 경로 |
+| 컨테이너 이미지 7개 + 취약점 스캔 | ✅ 7개 모두 CRITICAL 0 · HIGH 0 (2026-12-23) | [`pipeline-0.2.11/`](../docs/evidence/gate5-20261223/pipeline-0.2.11/), [TS-137](../docs/troubleshooting/README.md) |
 | 쿠버네티스 클러스터 3개(VM 9대) 구축 | ✅ 9개 노드 전부 Ready, 독립 검증 통과(Gate 0) | [`docs/evidence/phase0/`](../docs/evidence/phase0/), [`PROGRESS.md`](../PROGRESS.md) |
 | 데이터 계층(PostgreSQL·Redis·Kafka 3벌 배치, 자동 승격) | ✅ Gate 1 통과 · 자동 승격 실측 | [`PROGRESS.md`](../PROGRESS.md) |
-| 7개 서비스를 클러스터에 올려 이어 붙인 전체 흐름 | ✅ dev·prod 스모크 통과(앱 0.2.9, 게이트웨이는 0.2.7). dev 1차는 배포 직후 503 때문에 실패했고 2차에 통과했다 | [prod](../docs/evidence/price-xff-20261222/smoke-prod-0.2.9-PASS.txt), [dev 1차](../docs/evidence/price-xff-20261222/smoke-dev-0.2.9-run1-FAIL.txt), [dev 2차](../docs/evidence/price-xff-20261222/smoke-dev-0.2.9-run2-PASS.txt) |
-| 초당 처리 건수(RPS/TPS) · 장애 복구 시간(MTTR) | ⚠️ PostgreSQL 주 교체 24~27초로 목표(30초 미만) 달성. **처리량은 목표 미달**: 쓰기 49~87 TPS(목표 500 이상), 읽기 2,000 RPS 에서 503 0건이지만 p95 90ms(목표 50ms 미만). Gate 5 FAIL | [`sre/reports/`](../sre/reports/README.md) |
+| 7개 서비스를 클러스터에 올려 이어 붙인 전체 흐름 | ✅ dev·prod 스모크 통과(주문 0.2.13 · 게이트웨이 0.2.12 · 나머지 0.2.11) | [prod](../docs/evidence/gate5-20261223/smoke-prod-after-drills.txt), [dev](../docs/evidence/gate5-20261223/smoke-dev-final.txt) |
+| 초당 처리 건수(RPS/TPS) · 장애 복구 시간(MTTR) | ⚠️ PostgreSQL 주 교체 24~27초로 목표(30초 미만) 달성. **처리량은 목표 미달**: 쓰기 192.7 / 238.8 TPS(목표 500 이상), 읽기는 앞단 캐시를 끄면 2,000 RPS 에서 503 0건이지만 p95 47~189ms(목표 50ms 미만). Gate 5 FAIL | [`sre/reports/`](../sre/reports/README.md) |
 | 장애 중(예: Redis 주 교체) 초과판매 0 유지 | ✅ 처음엔 214건 초과판매, 수정 후 재측정 0 | [한계 2](../docs/known-limitations.md#l2) |
 | 결제 금액 조작 · 요청 제한 우회(2026-12-22 발견) | ✅ 수정. 금액을 바꾼 주문 4종이 dev·prod 모두 422 로 거절된다 | [전](../docs/evidence/price-xff-20261222/dev-before-0.2.7.txt), [dev 후](../docs/evidence/price-xff-20261222/dev-after-0.2.9.txt), [prod 후](../docs/evidence/price-xff-20261222/prod-after-0.2.9.txt) |
 

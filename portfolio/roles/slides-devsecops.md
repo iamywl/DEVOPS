@@ -3,7 +3,7 @@ marp: true
 theme: default
 paginate: true
 size: 16:9
-footer: "선착순 티켓팅 플랫폼 · DevOps · DevSecOps 포트폴리오 · 기준 2026-12-22 (앱 0.2.9, prod)"
+footer: "선착순 티켓팅 플랫폼 · DevOps · DevSecOps 포트폴리오 · 기준 2026-12-23 (주문 0.2.13, prod)"
 style: |
   section { font-family: "Apple SD Gothic Neo", "Noto Sans KR", "Helvetica Neue", sans-serif; font-size: 23px; padding: 36px 52px 48px 52px; color: #1c2833; }
   section h1 { font-size: 33px; margin: 0 0 10px 0; color: #17202a; border-bottom: 3px solid #2e5c8a; padding-bottom: 6px; }
@@ -32,7 +32,7 @@ style: |
 
 ![h:46 icon](../../docs/assets/icons/kubernetes.png)![h:46 icon](../../docs/assets/icons/cilium.png)![h:46 icon](../../docs/assets/icons/helm.png)![h:46 icon](../../docs/assets/icons/ansible.png)![h:46 icon](../../docs/assets/icons/terraform.png)![h:46 icon](../../docs/assets/icons/trivy.png)![h:46 icon](../../docs/assets/icons/open-policy-agent.png)![h:46 icon](../../docs/assets/icons/vault.png)![h:46 icon](../../docs/assets/icons/argo.png)
 
-<small>기준일 2026-12-22 · 앱 0.2.9(부하·장애 측정은 12-04~06). 수치는 `PROGRESS.md`·`docs/troubleshooting/README.md`·`secops/`·`infra/cicd/` 의 실행 출력만 인용. 아이콘 출처: docs/assets/icons/SOURCES.md. Spring·GitHub 는 텍스트 표기.</small>
+<small>기준일 2026-12-23 · 주문 0.2.13(측정 버전은 슬라이드마다 표기). 수치는 `PROGRESS.md`·`docs/troubleshooting/README.md`·`secops/`·`infra/cicd/` 의 실행 출력만 인용. 아이콘 출처: docs/assets/icons/SOURCES.md. Spring·GitHub 는 텍스트 표기.</small>
 
 ---
 
@@ -43,7 +43,7 @@ style: |
 ![h:320](../figures/s-arch.png)
 
 - 공용 도구(레지스트리·ArgoCD·Vault)는 `platform` 에 한 번만 설치하고 서비스·데이터는 `dev`·`prod` 에 둔다. 모든 `kubectl`·`helm`·`terraform`·`trivy` 는 macOS 호스트에서 실행
-- 현재 상태: 앱 0.2.9(게이트웨이 0.2.7) · Gate 0~4 PASS · **Gate 5 FAIL**(3회, 목표를 낮추지 않음) · Gate 6 조건부 PASS. Gate = 단계별 완료 검사
+- 현재 상태(2026-12-23): 주문 0.2.13 · 게이트웨이 0.2.12 · 나머지 0.2.11 · Gate 0~4 PASS · **Gate 5 FAIL**(4회, 목표를 낮추지 않음) · Gate 6 조건부 PASS. Gate = 단계별 완료 검사
 
 <small>**Figure 1** — 3개 클러스터와 고정 NodePort 접점. 노드 합계 36 vCPU / 71GB. 출처: CONTRACTS.md §3~4, PROGRESS.md §2.</small>
 
@@ -56,10 +56,10 @@ style: |
 | 영역 | 내가 한 일 | 실측 |
 |---|---|---|
 | IaC | VM · kubeadm · Cilium 을 코드로 선언 | 노드 **9/9 Ready**, Terraform apply 24 → 재 plan "No changes" |
-| CI·공급망 | `pipeline.sh`, Trivy fail-closed, 불변 이미지 태그 | CRITICAL **14** 로 중단 → **0**. 0.2.9 는 CRITICAL 0 · HIGH 5 |
+| CI·공급망 | `pipeline.sh`, Trivy fail-closed, 불변 이미지 태그 | CRITICAL **14** 로 중단 → **0**. 지금은 7개 이미지 CRITICAL 0 · HIGH 0 |
 | 정책 | Gatekeeper · CiliumNetworkPolicy(양방향) · PodSecurity | 위반 매니페스트 5종 **전부 거부**(Gatekeeper 4 · PodSecurity 1), 정상 1종 통과, 허용/차단 **18/18** |
 | 시크릿 | Vault 동적 DB 자격증명 | 발급 → SELECT 성공 · INSERT 거부 → revoke 후 접속 실패 |
-| GitOps·배포 | ArgoCD · Argo Rollouts 카나리 | 불량 배포 자동 롤백 **8.4~14.3 s**. 0.2.9 를 dev → prod 순으로 배포 |
+| GitOps·배포 | ArgoCD · Argo Rollouts 카나리 | 불량 배포 자동 롤백 **5.2~9.6 s**. 0.2.13 까지 dev·prod 배포 |
 
 <small>**Table 1** — 출처: PROGRESS.md §1·§3-1-1·§3-2·§3-7, secops/README.md, infra/cicd/README.md. 롤백 수치는 카나리 Ready 이후 주입에 한정한다.</small>
 
@@ -105,7 +105,8 @@ style: |
 - 0.2.5: 서비스 이미지 7개 **CRITICAL 0 · HIGH 0**
 - **12-22 재스캔**: 같은 0.2.7 이미지 6개에서 CRITICAL 1(Tomcat, CVE-2026-118028) → Tomcat 11.0.29 로 고정한 0.2.9 는 **0**. 테스트 169건 실패 0 · 건너뜀 4
 - 사이드카: nginx-exporter 1.5.1(CRITICAL 1 / HIGH 44) → 공식 1.5.3(**0 / 8**, TS-095). nginx 는 파생 이미지 `nginx-edge`(**0 / 26**)로 교체(TS-091)
-- 남은 것: 서비스 이미지 HIGH 5(OS 패키지) · `nginx-edge` HIGH 26 · exporter HIGH 8(12-06 스캔)
+- **12-23**: 베이스 이미지와 `login`·`passwd` 갱신 → 서비스 이미지 HIGH 5 → **0**. 0.2.10 은 HIGH 2 가 남아 파이프라인이 막았다(TS-137)
+- 남은 것: `nginx-edge` HIGH 26 · exporter HIGH 8(12-06 스캔)
 - 교훈: 이미지는 그대로여도 취약점 DB 가 바뀐다 → 배포할 때만이 아니라 주기적으로 스캔해야 한다
 
 <small>**Figure 4** — 스캔 3회 변화(0.1.x 기록). 데이터: docs/evidence/phase2/trivy/, TS-007·091·095. 0.2.5 값은 PROGRESS.md §3-1-1 의 검증자 재현.</small>
@@ -212,9 +213,9 @@ style: |
 | 구분 | 내용 |
 |---|---|
 | 미수행 | Istio STRICT mTLS · Keycloak OIDC · 서비스 파드의 Vault 실사용 · `catalog` 외 DB 4개의 동적 자격증명 · ArgoCD 의 GitHub Sync |
-| 잔존 취약점 | 서비스 이미지 HIGH 5 · `nginx-edge` HIGH 26 · exporter HIGH 8. 정기 재스캔 자동화 없음 |
+| 잔존 취약점 | `nginx-edge` HIGH 26 · exporter HIGH 8. 정기 재스캔 자동화 없음 |
 | 운영 실수 | TS-126: 이미지 ENV 가 매니페스트 설정을 덮어쓴 것을 v1 측정 뒤에야 확인. TS-033: 같은 태그 재푸시(정책 위반) |
-| 근거 한정 | 롤백 8.4~14.3 s 는 Ready 이후 주입 한정(n=5), 트래픽 분할은 파드 수 비율, Gatekeeper `failurePolicy: Ignore` |
+| 근거 한정 | 롤백 5.2~9.6 s 는 Ready 이후 주입 한정(n=4), 트래픽 분할은 파드 수 비율, Gatekeeper `failurePolicy: Ignore` |
 
 <small>**Table 8** — 출처: secops/README.md §8, PROGRESS.md §1·§3-2·§3-7, TS-033·126. 파생 nginx 이미지는 베이스 갱신 시 수동 재빌드가 필요하다(자동화 없음).</small>
 

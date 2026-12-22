@@ -416,7 +416,7 @@ flowchart LR
 
 **해결**: 빌드 설정에서 BOM 이 정한 버전을 **개별적으로 덮어썼다** — Tomcat, Netty, BouncyCastle, Jackson, PostgreSQL 드라이버, snappy-java, lz4-java. 덮어쓴 뒤 단위 35건 + 통합 23건이 다시 통과하는 것을 확인했다(최초, 12-04). 이것으로 고칠 수 없던 Spring Framework 6.2.19 의 CRITICAL 2건은 Spring Boot 4.0.10(Framework 7.0.11)으로 옮겨 없앴다([TS-066](../docs/troubleshooting/README.md)). 옮기는 동안 통합 테스트가 실제 회귀 하나를 잡았다.
 
-**남은 것**: 2026-12-22 의 재스캔에서, 0.2.7 이미지는 한 글자도 바뀌지 않았는데 6개 서비스에서 CRITICAL 이 1건씩 나왔다(CVE-2026-118028, Tomcat). Tomcat 을 11.0.29 로 올린 0.2.9 는 CRITICAL 0 이다([TS-133](../docs/troubleshooting/README.md)). OS 패키지의 **HIGH 5건은 고치지 않고 남아 있다.** 기반 이미지를 갱신해야 한다.
+**남은 것**: 2026-12-22 의 재스캔에서, 0.2.7 이미지는 한 글자도 바뀌지 않았는데 6개 서비스에서 CRITICAL 이 1건씩 나왔다(CVE-2026-118028, Tomcat). Tomcat 을 11.0.29 로 올린 0.2.9 는 CRITICAL 0 이다([TS-133](../docs/troubleshooting/README.md)). OS 패키지의 HIGH 5건은 12-23 에 기반 이미지와 `login`·`passwd` 를 갱신해 0 이 됐다([TS-137](../docs/troubleshooting/README.md)).
 
 **교훈**
 
@@ -471,7 +471,7 @@ flowchart TB
 |---|---|---|
 | 저장소가 platform 클러스터에 떠 있다 | ✅ 확인 | 독립 검증(Gate 0)이 파드·Service 를 조회 |
 | 맥북과 prod 노드에서 저장소에 HTTP 로 닿는다 | ✅ 확인 (응답 200) | [`lb-vip-vs-nodeport.txt`](../docs/evidence/phase0/lb-vip-vs-nodeport.txt) |
-| 이미지 7개를 올리고, 클러스터 노드가 그것을 내려받는다 | ✅ 확인 (dev·prod 가 이 저장소의 이미지로 돌고 스모크 통과) | Gate 2 PASS, [`smoke-prod-0.2.9-PASS.txt`](../docs/evidence/price-xff-20261222/smoke-prod-0.2.9-PASS.txt) |
+| 이미지 7개를 올리고, 클러스터 노드가 그것을 내려받는다 | ✅ 확인 (dev·prod 가 이 저장소의 이미지로 돌고 스모크 통과) | Gate 2 PASS, [`smoke-prod-after-drills.txt`](../docs/evidence/gate5-20261223/smoke-prod-after-drills.txt) |
 
 **교훈**
 

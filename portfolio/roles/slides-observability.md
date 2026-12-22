@@ -3,7 +3,7 @@ marp: true
 theme: default
 paginate: true
 size: 16:9
-footer: "선착순 티켓팅 플랫폼 · 관측(Observability) 포트폴리오 · 기준 2026-12-22 (앱 0.2.9, prod)"
+footer: "선착순 티켓팅 플랫폼 · 관측(Observability) 포트폴리오 · 기준 2026-12-23 (주문 0.2.13, prod)"
 style: |
   section { font-family: "Apple SD Gothic Neo", "Noto Sans KR", "Helvetica Neue", sans-serif; font-size: 23px; padding: 36px 52px 48px 52px; color: #1c2833; }
   section h1 { font-size: 33px; margin: 0 0 10px 0; color: #17202a; border-bottom: 3px solid #2e5c8a; padding-bottom: 6px; }
@@ -32,7 +32,7 @@ style: |
 
 ![h:46 icon](../../docs/assets/icons/prometheus.png)![h:46 icon](../../docs/assets/icons/grafana.png)![h:46 icon](../../docs/assets/icons/grafana-tempo.png)![h:46 icon](../../docs/assets/icons/grafana-loki.png)![h:46 icon](../../docs/assets/icons/opentelemetry.png)![h:46 icon](../../docs/assets/icons/scouter.png)![h:46 icon](../../docs/assets/icons/cilium.png)![h:46 icon](../../docs/assets/icons/kubernetes.png)
 
-<small>기준일 2026-12-22 · 앱 0.2.9(부하·장애 측정은 12-04~06). 수치는 `PROGRESS.md`·`docs/troubleshooting/README.md`·`sre/reports/` 의 실행 출력만 인용. 아이콘 출처: docs/assets/icons/SOURCES.md. Hubble·Alloy 는 텍스트 표기.</small>
+<small>기준일 2026-12-23 · 주문 0.2.13(측정 버전은 슬라이드마다 표기). 수치는 `PROGRESS.md`·`docs/troubleshooting/README.md`·`sre/reports/` 의 실행 출력만 인용. 아이콘 출처: docs/assets/icons/SOURCES.md. Hubble·Alloy 는 텍스트 표기.</small>
 
 ---
 
@@ -43,7 +43,7 @@ style: |
 ![h:320](../figures/s-arch.png)
 
 - 주문 1건의 trace 에 서비스 5개와 Kafka 가 잡히므로 "어디서 느려지고 어디서 끊기는가"를 보려면 신호를 한곳에 모아야 한다
-- 현재 상태: 앱 0.2.9(게이트웨이 0.2.7) · Gate 0~4 PASS · **Gate 5 FAIL**(3회, 목표를 낮추지 않음) · Gate 6 조건부 PASS. Gate = 단계별 완료 검사
+- 현재 상태(2026-12-23): 주문 0.2.13 · 게이트웨이 0.2.12 · 나머지 0.2.11 · Gate 0~4 PASS · **Gate 5 FAIL**(4회, 목표를 낮추지 않음) · Gate 6 조건부 PASS. Gate = 단계별 완료 검사
 
 <small>**Figure 1** — Tart VM 9대 위 3개 클러스터. 관측 스택은 `platform` 에 한 번만 설치했다. 노드 합계 36 vCPU / 71GB, 호스트 128GB. 출처: CONTRACTS.md §3~4, PROGRESS.md §2.</small>
 
@@ -205,7 +205,7 @@ style: |
 
 | 구분 | 내용 |
 |---|---|
-| 내 실수 | TS-045: 단발 `kubectl top` 으로 안정 보고, `observability` NS 를 최종 회귀 항목에서 뺌 |
+| 내 실수 | TS-138: prod 메트릭 수집기가 OOM 으로 64회 재시작하는데 알림이 아니라 검증자가 찾음(한도 384 → 768Mi). TS-045: 단발 `kubectl top` 으로 안정 보고, `observability` NS 를 최종 회귀 항목에서 뺌 |
 | 알림 | 외부 발송 없음(수신자 `null`). 공백 규칙 11개 중 실발화는 시험 1개, 실사고 재현 없음 |
 | 신호 | Loki 는 trace→log 점프 "No logs found", Hubble L7 0, Vault 메트릭 미수집 |
 | 범위 | 초기 dev 에이전트 미적용(dev-w1 CPU requests 84%, TS-082). Tempo 부하 검증은 최대 57.7 req/s |
