@@ -1,8 +1,8 @@
 flowchart LR
-  A["TS-054 (0.1.x)<br/>페일오버 중 PAID 814 / 재고 600<br/>초과판매 214"] --> B["TS-062<br/>PG 총좌석을 최종 권위로<br/>확정 시 sold + qty ≤ total"]
-  B --> C["TS-101 후속<br/>옛 master 에 확정 응답<br/>I3 잔차 +346/+347"]
-  C --> D["SentinelSwitchGuard (0.2.4)<br/>종료 시 카운터 0"]
-  D --> E["TS-123 (0.2.6)<br/>min-replicas 1/10<br/>쓰기 거부는 500 → 503"]
-  E --> F["0.2.5~0.2.6 E4d<br/>초과판매 0 · 중복결제 0 · 원장 0.00"]
+  A["수정 전 (0.1.x)<br/>PAID 814 / 재고 600<br/>초과판매 214"] --> B["PG 총좌석 상한 (0.2.0)<br/>확정 시 sold + qty ≤ total<br/>초과판매 0"]
+  B --> C["남은 문제<br/>Redis 재고 숫자가<br/>+346/+347 어긋남"]
+  C --> D["승격 감지 가드 (0.2.4)<br/>종료 시 어긋남 0"]
+  D --> E["min-replicas (0.2.6)<br/>고립된 옛 master 의<br/>유실 창 약 10초로 완화"]
   style A fill:#fadbd8,stroke:#c0392b
-  style F fill:#d5f5e3,stroke:#1e8449
+  style B fill:#d5f5e3,stroke:#1e8449
+  style C fill:#fdebd0,stroke:#b9770e

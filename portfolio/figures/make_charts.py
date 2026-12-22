@@ -44,19 +44,19 @@ ax[0].text(-0.45, 0.35, "목표 0", ha="left", color=GR, fontsize=8)
 fig.suptitle("Trivy 스캔 3회: HIGH 는 0 이 됐지만 CRITICAL 2 는 남았다 (막대 높이 = 범위 상한)", fontsize=10, y=1.04)
 save(fig, "chart-trivy.png")
 
-# ---- 2. 카나리 자동 롤백 6회 ------------------------------------------------
-# 출처: docs/evidence/phase3/cicd/drill-bad-run{1,2a,3,4,5}-summary.json 의 sec_deploy_to_recovered,
-#       6번째(21.9 s)는 PROGRESS.md §3-2 의 "검증자 재실행" 값.
-runs = ["1", "2", "3", "4", "5", "검증자"]
-vals = [21.5, 21.1, 21.1, 20.2, 20.5, 21.9]
-fig, ax = plt.subplots(figsize=(7, 3.2))
-ax.bar(runs, vals, color=[G] * 6, width=0.55)
+# ---- 2. 카나리 자동 롤백 (지연 주입, 0.2.5) ----------------------------------
+# 출처: sre/reports/README.md 7.4 표 (v2 run2·5·6·3·4 의 abort 시각). 이전 측정(404 불량 20.2~21.9 s, 지연 96.6/110.0 s)은
+#       시작점이 달라(파드 기동 포함) 같은 그림에 놓지 않는다.
+runs = ["300 ms", "300 ms\n(+3 s)", "300 ms\n(+8 s)", "450 ms", "700 ms"]
+vals = [8.4, 14.3, 8.9, 8.7, 10.1]
+fig, ax = plt.subplots(figsize=(7, 4.2))
+ax.bar(runs, vals, color=[G] * 5, width=0.55)
 for i, v in enumerate(vals):
-    ax.text(i, v + 1, f"{v}", ha="center", fontsize=9)
+    ax.text(i, v + 1, f"{v}", ha="center", fontsize=11)
 ax.axhline(60, color=GR, ls="--", lw=1)
-ax.text(5.4, 61.5, "목표 < 60 s (계획값)", ha="right", color=GR, fontsize=8)
-ax.set_ylim(0, 70); ax.set_ylabel("배포 → 복귀 완료 (초)")
-ax.set_title("불량 카나리 자동 롤백 6회: 20.2~21.9 s (불량 유형 1종 · 20% 단계 한정)", fontsize=10)
+ax.text(4.4, 61.5, "목표 < 60 s", ha="right", color=GR, fontsize=10)
+ax.set_ylim(0, 70); ax.set_ylabel("지연 주입 → 배포 중단 (초)"); ax.set_xlabel("주입한 지연 (괄호: 카나리 Ready 뒤 주입 시점)")
+ax.set_title("지연을 넣은 카나리의 자동 롤백 5회: 8.4~14.3 s", fontsize=11)
 ax.spines[["top", "right"]].set_visible(False)
 save(fig, "chart-rollback.png")
 
@@ -131,21 +131,18 @@ ax.set_title("E3: primary 종료 후 쓰기 복구 (n=3, 컨트롤 플레인 생
 ax.spines[["top", "right"]].set_visible(False)
 save(fig, "chart-e3-mttr.png")
 
-# ---- 7. 판매 한도 대비 PAID 주문 수 (정합성) ------------------------------------
-# 출처: sre/reports/02-flash-sale/verify.txt (재고 1,000 -> PAID 985), sre/reports/e4-redis-kill/d-podfailure-600-oversell/verify.txt (재고 600 -> PAID 814).
-labels = ["02 선착순\n(Redis 정상)", "E4d 페일오버 중\n(pod-failure 45 s)"]
-stock = [1000, 600]; paid = [985, 814]
-fig, ax = plt.subplots(figsize=(6.5, 3.4))
-x = range(2)
-ax.bar([i - 0.2 for i in x], stock, 0.4, label="재고(판매 한도)", color=GR)
-ax.bar([i + 0.2 for i in x], paid, 0.4, label="PAID 주문", color=[G, R])
-for i in x:
-    ax.text(i - 0.2, stock[i] + 15, str(stock[i]), ha="center", fontsize=9)
-    ax.text(i + 0.2, paid[i] + 15, str(paid[i]), ha="center", fontsize=9)
-ax.text(1, 930, "초과판매 214", ha="center", color=R, fontsize=10, fontweight="bold")
-ax.set_xticks(list(x)); ax.set_xticklabels(labels); ax.set_ylim(0, 1150); ax.set_ylabel("건수")
-ax.legend(frameon=False, fontsize=8, loc="upper right")
-ax.set_title("재고 대비 PAID: 정상 시 985 <= 1,000, Redis 페일오버 중 814 > 600", fontsize=10)
+# ---- 7. Redis 장애 중 판매 한도 대비 PAID (수정 전후) ---------------------------
+# 출처: sre/reports/e4-redis-kill/d-podfailure-600-oversell/verify.txt (814), sre/reports/README.md 6절(0.2.0: 599·600)·7절(0.2.5: 600·600).
+labels = ["수정 전\n(0.1.x)", "수정 후\n(0.2.5 1회차)", "수정 후\n(0.2.5 2회차)"]
+paid = [814, 600, 600]
+fig, ax = plt.subplots(figsize=(6.5, 4.4))
+ax.bar(range(3), paid, 0.55, color=[R, G, G])
+for i, v in enumerate(paid):
+    ax.text(i, v + 12, str(v), ha="center", fontsize=12, fontweight="bold")
+ax.axhline(600, color=GR, ls="--", lw=1.2); ax.text(2.45, 660, "재고 600", ha="right", color=GR, fontsize=10)
+ax.text(0, 700, "초과판매\n214", ha="center", color="white", fontsize=11, fontweight="bold")
+ax.set_xticks(range(3)); ax.set_xticklabels(labels, fontsize=10); ax.set_ylim(0, 920); ax.set_ylabel("결제 완료 주문")
+ax.set_title("Redis master 45초 중단 중 판매량", fontsize=11)
 ax.spines[["top", "right"]].set_visible(False)
 save(fig, "chart-oversell.png")
 print("ok")
@@ -175,7 +172,7 @@ save(fig, "chart-ts124-before-after.png")
 # 출처: sre/reports/01-read-spike-ts129/README.md (xychart·표), 01-read-spike-0.2.7/README.md, 01-read-spike-after-ts124/README.md.
 #       p95 는 같은 표의 "파드 p95 중앙값". 조건마다 1회 실행. 앞 3개 값은 --set 없이(VU 200/2,000) 실행됐고
 #       12-05 기준·합의안 d 는 --set PRE_VUS=20 MAX_VUS=150 (TS-130).
-labels = ["12-05 기준\n(768Mi · 힙 75%)", "게이트웨이 수정\n(0.2.6 v2)", "0.2.7\n파드 나이 약 3분", "0.2.7\n파드 나이 약 1시간", "합의안 d\n(0.2.7 · 12-05 와\n같은 옵션)"]
+labels = ["12-05 기준\n(768Mi · 힙 75%)", "게이트웨이 수정\n(0.2.6 v2)", "0.2.7\n파드 나이 약 3분", "0.2.7\n파드 나이 약 1시간", "조정 후 0.2.7\n(12-05 와\n같은 옵션)"]
 pct = [37.28, 7.04, 13.84, 3.56, 0.00]
 p95v = [2630.6, 1097.1, 833.1, 468.5, 90.2]
 cols = [R, O, O, O, G]

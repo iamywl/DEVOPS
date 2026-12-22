@@ -16,7 +16,7 @@
 | **Phase 3** | DevSecOps & GitOps (Terraform · Gatekeeper · CiliumNetworkPolicy · Trivy Operator · Vault · Argo Rollouts · ArgoCD · CI) | `devsecops` + `infra-mw` | `gate-verifier` | ✅ DONE | **GATE 3: PASS** (2026-12-04). ArgoCD 는 클러스터 내부 임시 Git 소스 기준(미푸시라 GitHub Sync 미수행). 미수행: Istio mTLS · Keycloak · 서비스의 Vault 실사용 (`data` NS 네트워크 정책은 이후 dev·prod 에 적용됨 — TS-090, `secops/README.md` §4-1). 문제 16건(TS-021~027, 030~038; 028·029 는 결번) |
 | **Phase 4** | 5-Pillar Observability (Prometheus·Grafana·AlertManager·Loki·Tempo·OTel Collector·Scouter·Alloy·Hubble) | `observability` | `gate-verifier` | ✅ DONE | **GATE 4: PASS** (2026-12-05 재검증, ALL PASS). 직전 FAIL 사유 해소: ① Tempo OOM(TS-045) → limit 2Gi, restart 0·OOMKilled 0 ② Kafka 경계 trace 단절(TS-042/065/068/111) → 앱 0.2.3 에서 수정, prod 201 주문 표본 40/40 CONNECTED. 대시보드 쿼리 107 · 빈 결과 0 · 오류 0, 규칙 5그룹 58개 lastError 0. 알림 외부 발송 없음(수신자 `null`) |
 | **Phase 5** | 부하(k6) · Chaos Mesh · MTTR · 런북 | `sre-chaos` | `gate-verifier` | 🔴 **GATE 5: FAIL** (2026-12-05 독립 검증, **2026-12-06 재검증도 FAIL** — §3-8-2) | **정합성은 통과**: 앱 0.2.5 에서 초과판매·중복결제·원장 차이 0 (검증자 직접 재실행 포함), Redis 장애 초과판매 214 → 0. **목표 미달로 FAIL**: ① 쓰기 처리량 **48.5 TPS** vs 목표 500~1,000 ② HPA 연쇄 확장 미입증 ③ 읽기 스파이크 1,222 RPS vs 2,000~5,000 (nginx 속도 제한·단일 발생기). 충족: MTTR(PG 20~23 초, WAS 5.6~8.2 초), 카나리 자동 롤백 8.4~14.3 초(재측정, Ready 후 주입 한정). 상세 §3-7. **12-06 주간(0.2.7 + TS-129): 읽기 2,000 RPS 503 0건·p95 90 ms, 3,500 RPS 503 7.71%, 03 503 3.36%, PG MTTR 24~27 초 — §3-8-3. 쓰기는 49~87 TPS 그대로** |
-| **Phase 6** | 포트폴리오 (README · 보고서 · 슬라이드) | `portfolio-architect` | `gate-verifier` | ✅ DONE | **GATE 6: ALL PASS** (2026-12-06, 조건부). PDF 29쪽 넘침 0, 링크 437개 오류 0, 수치 약 55개 문맥 대조 불일치 0, `portfolio/build.sh` 로 재생성. **미확인**: PPTX 를 PowerPoint·Keynote 로 열어 보지 않음(정적 검사만: 29장, 화면 밖 도형 0, 누락 이미지 0). 관찰 2건(슬라이드 3·4 그림 글자 작음, 22쪽 제목 줄바꿈)은 미용 수준 |
+| **Phase 6** | 포트폴리오 (README · 보고서 · 슬라이드) | `portfolio-architect` | `gate-verifier` | ✅ DONE | **GATE 6: ALL PASS** (2026-12-06, 조건부). PDF 29쪽 넘침 0, 링크 437개 오류 0, 수치 약 55개 문맥 대조 불일치 0, `portfolio/build.sh` 로 재생성. 2026-12-23 에 덱을 고쳐 다시 만들었고(PDF 30쪽) PPTX 는 LibreOffice 렌더로 전 쪽을 봤다. **미확인**: PowerPoint·Keynote 화면. 관찰 2건(슬라이드 3·4 그림 글자 작음, 22쪽 제목 줄바꿈)은 미용 수준 |
 
 ---
 
@@ -64,8 +64,8 @@
 | 동일 멱등키 20 동시 요청 | 주문 1건 | **1건** (`OrderIdempotencyIT`) | 2026-12-04 | 같은 경로 |
 | 원장 100건 대사 | 차이 0 | **0** (`LedgerPostingIT`) | 2026-12-04 | 같은 경로 |
 | Trivy (7개 이미지 `0.1.3`, 이미지당) | CRITICAL 0 | **CRITICAL 4~8 → 2, HIGH 7~11 → 0** (합계 CRITICAL 14) — 잔여는 Spring Framework 6.2.19(수정 버전 7.0.9 뿐). **기준 미충족** | 2026-12-04 | [`docs/evidence/phase2/trivy/`](./docs/evidence/phase2/trivy/) |
-| 검색/조회 처리량 (Read) | 2,000~5,000+ RPS, p95 < 50ms | *(미측정 — 부하 01 미실행)* | — | — |
-| Cache Hit Ratio | > 95% | *(미측정 — 부하 01 미실행)* | — | — |
+| 검색/조회 처리량 (Read) | 2,000~5,000+ RPS, p95 < 50ms | 2,000 RPS **503 0건 · p95 90.2 ms — 미달**, 3,500 RPS 503 7.71%(1회), 5,000 미측정 (§3-8-3) | 2026-12-06 | [`sre/reports/01-read-spike-ts129/`](./sre/reports/01-read-spike-ts129/) |
+| Cache Hit Ratio | > 95% | **1.0000** (Gate 5 재검증, §3-8-3) | 2026-12-06 | [`sre/reports/`](./sre/reports/) |
 | 선착순 주문/결제 (Write) | 500~1,000+ TPS | **12.15 TPS → 게이트웨이 수정 후 5.59 TPS — 미달** (병목이 재고 서비스 DB 풀로 이동, §3-6) | 2026-12-04 | [`docs/performance/bottleneck-analysis.md`](./docs/performance/bottleneck-analysis.md) |
 | 클러스터 E2E 초과판매 / 중복결제 / 원장 오차 | 0 / 0 / 0 | 평시 부하 **0 / 0 / 0.00** · **Redis 장애 중 초과판매 214** | 2026-12-04 | [`sre/reports/`](./sre/reports/) |
 | CNPG Primary Failover MTTR | < 30s | **20.31 / 23.18 / 20.27 초** (3회, 유실 0) | 2026-12-04 | [`sre/reports/e3-cnpg-kill/`](./sre/reports/e3-cnpg-kill/) |
@@ -376,9 +376,9 @@ flowchart TD
 - 판정: Gate 0~4 PASS, Gate 5 FAIL(3차), Gate 6 ALL PASS(조건부).
 - 남은 일(다음에 할 경우): 읽기 p95 < 50 ms(게이트웨이 요청당 CPU — 레이트리미터 Redis 왕복 등 코드 변경 필요), 5,000 RPS 측정, HPA 연쇄(쓰기 계층), `IN_PROGRESS` 멱등키 정리 작업(known-limitations 4), 주문 1,000건 trace 연결 재검증, PPTX 실제 렌더 확인, `ops.verify.probe` CONTRACTS 등재(사용자 결정).
 
-#### 3-8-5. 저장소 점검과 결함 2건 수정 (2026-12-22, 클러스터 꺼진 상태)
+#### 3-8-5. 저장소 점검과 결함 2건 수정 (2026-12-22)
 
-**결론**: 원격 브랜치는 PR #1~#6 으로 모두 병합됐다. 병합된 `main` 을 점검해 결제 금액 미검증(TS-131)과 요청 제한 우회(TS-132)를 고쳤다. **앱은 여전히 0.2.7 이고 두 수정은 배포하지 않았다.** Gate 판정은 바뀌지 않았고 `gate-verifier` 검증도 받지 않았다.
+**결론**: 원격 브랜치는 PR #1~#6 으로 모두 병합됐다. 병합된 `main` 을 점검해 결제 금액 미검증(TS-131)과 요청 제한 우회(TS-132)를 고쳤다. **dev·prod 모두 0.2.9(게이트웨이 0.2.7)로 배포해 확인했다.** Gate 판정은 바뀌지 않았고 `gate-verifier` 검증도 받지 않았다.
 
 | 항목 | 결과 | 근거 |
 |---|---|---|
@@ -386,8 +386,18 @@ flowchart TD
 | 잘못된 금액 주문 4종 (로컬, 실제 서비스 연결) | 모두 422, 재고·결제 변화 없음. 올바른 금액은 결제 1건 | [`orders.txt`](./docs/evidence/price-xff-20261222/orders.txt) |
 | 위조 `X-Forwarded-For` 30회 (로컬, 시험용 제한 1 r/s · burst 5) | 429: 수정 전 0건 → 수정 후 25건 | [`rate-limit.txt`](./docs/evidence/price-xff-20261222/rate-limit.txt) |
 | 문서 | `known-limitations.md` 상태 열 추가, TS-053·054·062·063 해결 반영 | [`known-limitations.md`](./docs/known-limitations.md) |
+| VM 9대 재기동 | 노드 전부 Ready, `verify.sh` dev·prod PASS. 직후 HPA 과확장은 자동 해소 | 실행 출력 |
+| dev 가격 조작 주문 4종 | 0.2.7 전부 `PAID` → 0.2.9 **전부 422**, 재고 변화 없음 | [전](./docs/evidence/price-xff-20261222/dev-before-0.2.7.txt) · [후](./docs/evidence/price-xff-20261222/dev-after-0.2.9.txt) |
+| dev 위조 헤더 180건 (운영 제한값) | 429: 0건 → **80건** | 같은 파일 |
+| 이미지 재스캔 | 0.2.7 의 6개 서비스에서 CRITICAL 1 → Tomcat 11.0.29 로 올린 0.2.9 는 **CRITICAL 0 · HIGH 5**(OS 패키지, 미수정) | [`trivy-0.2.9.txt`](./docs/evidence/price-xff-20261222/trivy-0.2.9.txt) |
+| `smoke.sh dev` (0.2.9) | 1차 **FAIL**(배포 직후 카탈로그 첫 요청 503, TS-134) → 2차 38 PASS | [1차](./docs/evidence/price-xff-20261222/smoke-dev-0.2.9-run1-FAIL.txt) · [2차](./docs/evidence/price-xff-20261222/smoke-dev-0.2.9-run2-PASS.txt) |
+| prod 0.2.9 배포 (12-22 23:50~23:52) | 금액 조작 4종 **전부 422**, 위조 헤더 180건 중 429 **15건**, `smoke.sh prod` **38 PASS**, `verify.sh prod` PASS | [공격](./docs/evidence/price-xff-20261222/prod-after-0.2.9.txt) · [smoke](./docs/evidence/price-xff-20261222/smoke-prod-0.2.9-PASS.txt) · [verify](./docs/evidence/price-xff-20261222/verify-prod-0.2.9-PASS.txt) |
+| 배포 중 503 (TS-134) | dev 재시작 28/290 → **0/820**, prod 전체 재시작 **0/1,831**. 적용 후 `smoke.sh prod` 38 PASS | [`graceful-drain-20261222/`](./docs/evidence/graceful-drain-20261222/) |
+| 발표 덱 7종 | [`HUMAN/`](./HUMAN/README.md) 에 모아 페르소나 3명이 검토, 지적을 반영해 재생성. LibreOffice 로 전 쪽 확인 | [`HUMAN/reviews/`](./HUMAN/reviews/) |
 
-- 다음에 할 일: 새 태그(0.2.8)로 이미지 빌드·배포 → `smoke.sh` 로 단가 적재와 주문 확인. 단가 없이 적재된 기존 상품은 주문이 거절된다.
+- 0.2.8 은 dev 에만 잠시 올렸다가 CRITICAL 1 때문에 0.2.9 로 대체했다.
+- 단가 없이 적재된 상품은 주문이 거절된다. prod 의 상시 상품 `evt-1001/VIP` 는 smoke 가 단가를 넣었고, 부하 시험용 옛 상품은 다시 쓰려면 단가를 적재해야 한다.
+- 다음에 할 일: 베이스 이미지 갱신(HIGH 5), 게이트웨이 연결 수명 10초에서 2,000 RPS 재측정, 게이트웨이 bulkhead 재산정(max 8 파드 기준).
 
 ## 4. 실측 트러블슈팅 로그 인덱스
 

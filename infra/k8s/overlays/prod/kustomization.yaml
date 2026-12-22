@@ -20,22 +20,22 @@ images:
   newTag: 0.2.7
 - name: registry.local:5000/ticketing/queue-service
   newName: 192.168.67.28:30500/ticketing/queue-service
-  newTag: 0.2.7
+  newTag: 0.2.9
 - name: registry.local:5000/ticketing/catalog-search-service
   newName: 192.168.67.28:30500/ticketing/catalog-search-service
-  newTag: 0.2.7
+  newTag: 0.2.9
 - name: registry.local:5000/ticketing/inventory-lock-service
   newName: 192.168.67.28:30500/ticketing/inventory-lock-service
-  newTag: 0.2.7
+  newTag: 0.2.9
 - name: registry.local:5000/ticketing/order-payment-service
   newName: 192.168.67.28:30500/ticketing/order-payment-service
-  newTag: 0.2.7
+  newTag: 0.2.9
 - name: registry.local:5000/ticketing/settlement-ledger-service
   newName: 192.168.67.28:30500/ticketing/settlement-ledger-service
-  newTag: 0.2.7
+  newTag: 0.2.9
 - name: registry.local:5000/ticketing/notification-audit-worker
   newName: 192.168.67.28:30500/ticketing/notification-audit-worker
-  newTag: 0.2.7
+  newTag: 0.2.9
 configMapGenerator:
 - name: app-jvm
   behavior: merge
@@ -67,11 +67,6 @@ patches:
             - name: JVM_AGENT_OPTS
               valueFrom: null
               value: "-javaagent:/opt/agents/opentelemetry-javaagent.jar"
-            # TS-129: 풀 연결 수명 제한 — 새 catalog 파드로 연결이 재분배되게 한다 (기본값은 무제한)
-            - name: SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_HTTPCLIENT_POOL_MAX_LIFE_TIME
-              value: "60s"
-            - name: SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_HTTPCLIENT_POOL_MAX_IDLE_TIME
-              value: "20s"
             - name: JVM_BASE_OPTS
               valueFrom: null
               value: "-XX:MaxRAMPercentage=55 -XX:MaxDirectMemorySize=128m -XX:ReservedCodeCacheSize=96m -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp"

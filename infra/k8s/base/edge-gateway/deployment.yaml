@@ -41,6 +41,11 @@ spec:
         - {name: http, containerPort: 8081}
         - {name: http-mgmt, containerPort: 9090}
         env:
+          # TS-129/134: 풀 연결 수명 제한 — 새 파드로 재분배하고, 종료 중인 파드의 연결을 preStop(15s) 안에 버린다
+          - name: SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_HTTPCLIENT_POOL_MAX_LIFE_TIME
+            value: "10s"
+          - name: SPRING_CLOUD_GATEWAY_SERVER_WEBFLUX_HTTPCLIENT_POOL_MAX_IDLE_TIME
+            value: "5s"
           - name: SPRING_PROFILES_ACTIVE
             value: "k8s"
           - name: SERVER_PORT
@@ -85,6 +90,10 @@ spec:
             value: "http://order-payment-service:8080"
           - name: LEDGER_URI
             value: "http://settlement-ledger-service:8080"
+        # TS-134: 엔드포인트에서 빠진 뒤에도 옛 연결로 오는 요청을 받도록 종료를 늦춘다 (게이트웨이 연결 수명 10s 보다 길게)
+        lifecycle:
+          preStop:
+            sleep: {seconds: 15}
         startupProbe:
           httpGet: {path: /actuator/health/liveness, port: 9090}
           periodSeconds: 5
@@ -123,6 +132,10 @@ spec:
         - {name: https, containerPort: 8443}
         - {name: http-edge, containerPort: 8080}
         - {name: http-nginx-mgmt, containerPort: 8082}
+        # TS-134: 엔드포인트에서 빠진 뒤에도 옛 연결로 오는 요청을 받도록 종료를 늦춘다 (게이트웨이 연결 수명 10s 보다 길게)
+        lifecycle:
+          preStop:
+            sleep: {seconds: 15}
         startupProbe:
           httpGet: {path: /healthz, port: 8082}
           periodSeconds: 2

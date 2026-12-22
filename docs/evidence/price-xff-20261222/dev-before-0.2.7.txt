@@ -1,0 +1,10 @@
+# dev 2026-12-22 23:36:19 event=evt-price-1797950179 images: inventory-lock-service:0.2.7 order-payment-service:0.2.7 
+stock VIP=10
+[1장 0.01원] {"orderId":"90cba57b-fc54-3539-b406-3ec7fc46a77d","status":"PAID","amount":0.01,"sku":"VIP","quantity":1,"eventId":"evt-price-1797950179"} HTTP 201
+[2장에 1장 값] {"orderId":"d764188b-260e-311f-a017-23dbc8390abd","status":"PAID","amount":220000,"sku":"VIP","quantity":2,"eventId":"evt-price-1797950179"} HTTP 201
+[통화 VND] {"orderId":"f30f7419-79f3-3709-96d6-11f97f9dc87e","status":"PAID","amount":220000,"sku":"VIP","quantity":1,"eventId":"evt-price-1797950179"} HTTP 201
+[단가 없는 상품] {"orderId":"60f6b389-0c23-3379-ad1f-2cad0d95fdf4","status":"PAID","amount":1000,"sku":"NOPRICE","quantity":1,"eventId":"evt-price-1797950179"} HTTP 201
+stock VIP=6
+[정상 금액] {"orderId":"f3f654f8-ad71-3ab3-b172-469dbe0c312b","status":"PAID","amount":220000.00,"sku":"VIP","quantity":1,"eventId":"evt-price-1797950179"} HTTP 201
+stock VIP=5
+forged XFF burst 180: 200=180 429=0 other=0 in 476ms
