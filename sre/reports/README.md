@@ -1,5 +1,7 @@
 # Phase 5 실측 결과 (축소 실행, 2026-12-04 16:36~17:06 KST)
 
+> **최신 (2026-12-23, 현재 버전)**: 쓰기 192.7 / 238.8 TPS([02](02-write-0.2.13/README.md)) · 읽기는 Nginx 캐시 끔 2,000 RPS p95 47~189 ms, 3,500 RPS 503 13.78%([01](01-read-spike-edge-cache/README.md)) · HPA 7개 중 4개 확장([03](03-hpa-edge-cache/README.md)) · PG 종료 주문 중단 24.3~27.3초([E3](e3-cnpg-kill-0.2.13/README.md)) · 카나리 롤백 5.2~9.6초([E2](e2-canary-delay-0.2.13/README.md)). **Gate 5 FAIL.** 아래는 이전 측정의 기록이다.
+
 > 모든 수치는 이 디렉토리의 원본(k6 JSON · 로그 · SQL 출력)에서 인용했다. 못 한 것은 "미실행". 합격선은 완화하지 않았고, 실패는 실패로 적는다.
 > 원시 전체본은 `sre/reports/raw/`(gitignore), 이 디렉토리의 하위 폴더는 선별 복사본이다.
 

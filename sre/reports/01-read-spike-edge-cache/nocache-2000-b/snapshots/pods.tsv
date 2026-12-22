@@ -1,0 +1,1280 @@
+1797971838982	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.10-vx9ml	Succeeded	0/1	0	
+1797971838982	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.11-2cbc8	Succeeded	0/1	0	
+1797971838982	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.12-b4rdb	Succeeded	0/1	0	
+1797971838982	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.3-tj5b6	Succeeded	0/1	0	
+1797971838982	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.4-fmhhc	Succeeded	0/1	0	
+1797971838982	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.5-8s59f	Succeeded	0/1	0	
+1797971838982	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.6-bktp4	Succeeded	0/1	0	
+1797971838982	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.7-7t8rq	Succeeded	0/1	0	
+1797971838982	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.8-46k42	Succeeded	0/1	0	
+1797971838982	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.9-kc8x8	Succeeded	0/1	0	
+1797971838982	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.10-jggsq	Succeeded	0/1	0	
+1797971838982	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.11-4wwn7	Succeeded	0/1	0	
+1797971838982	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.3-mbzhh	Succeeded	0/1	0	
+1797971838982	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.4-kw5t6	Succeeded	0/1	0	
+1797971838982	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.5-zfxdf	Succeeded	0/1	0	
+1797971838982	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.6-2hshw	Succeeded	0/1	0	
+1797971838982	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.7-qz4lq	Succeeded	0/1	0	
+1797971838982	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.8-srx66	Succeeded	0/1	0	
+1797971838982	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.9-5zwqh	Succeeded	0/1	0	
+1797971838982	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.1-fjdhh	Succeeded	0/1	0	
+1797971838982	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.10-g2m4j	Succeeded	0/1	0	
+1797971838982	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.2-pxz5f	Succeeded	0/1	0	
+1797971838982	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.3-k8qdl	Succeeded	0/1	0	
+1797971838982	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.4-9ggth	Succeeded	0/1	0	
+1797971838982	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.5-ml5zz	Succeeded	0/1	0	
+1797971838982	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.6-wzthw	Succeeded	0/1	0	
+1797971838982	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.7-jqx2f	Succeeded	0/1	0	
+1797971838982	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.8-jr26j	Succeeded	0/1	0	
+1797971838982	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.9-cmdmk	Succeeded	0/1	0	
+1797971838982	ticketing	catalog-search-service-66cb4b487b-b7mfz	Running	1/1	0	
+1797971838982	ticketing	catalog-search-service-66cb4b487b-ccpj9	Running	1/1	0	
+1797971838982	ticketing	catalog-search-service-66cb4b487b-h4bwc	Running	1/1	0	
+1797971838982	ticketing	catalog-search-service-66cb4b487b-pzzx9	Running	1/1	0	
+1797971838982	ticketing	edge-gateway-764f6b96ff-5fzsg	Running	3/3	0	
+1797971838982	ticketing	edge-gateway-764f6b96ff-g4m6b	Running	3/3	0	
+1797971838982	ticketing	edge-gateway-764f6b96ff-gb6zd	Running	3/3	0	
+1797971838982	ticketing	edge-gateway-764f6b96ff-gczfk	Running	3/3	0	
+1797971838982	ticketing	edge-gateway-764f6b96ff-gwhvb	Running	3/3	0	
+1797971838982	ticketing	edge-gateway-764f6b96ff-jn8hp	Running	3/3	0	
+1797971838982	ticketing	edge-gateway-764f6b96ff-mhfxv	Running	3/3	0	
+1797971838982	ticketing	edge-gateway-764f6b96ff-ws98p	Running	3/3	0	
+1797971838982	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.10-l5qhb	Succeeded	0/1	0	
+1797971838982	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.11-8kg27	Succeeded	0/1	0	
+1797971838982	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.2-bnxhd	Succeeded	0/1	0	
+1797971838982	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.3-886wc	Succeeded	0/1	0	
+1797971838982	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.4-wkmvl	Succeeded	0/1	0	
+1797971838982	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.5-4r2dp	Succeeded	0/1	0	
+1797971838982	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.6-mqrnk	Succeeded	0/1	0	
+1797971838982	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.7-5ktwx	Succeeded	0/1	0	
+1797971838982	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.8-gqvgt	Succeeded	0/1	0	
+1797971838982	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.9-9rjpn	Succeeded	0/1	0	
+1797971838982	ticketing	inventory-lock-service-666ff4565-4mc9r	Running	1/1	0	
+1797971838982	ticketing	inventory-lock-service-666ff4565-9sd2d	Running	1/1	0	
+1797971838982	ticketing	inventory-lock-service-666ff4565-cqpkv	Running	1/1	0	
+1797971838982	ticketing	inventory-lock-service-666ff4565-jzlpf	Running	1/1	0	
+1797971838982	ticketing	inventory-lock-service-666ff4565-wxlst	Running	1/1	0	
+1797971838982	ticketing	inventory-lock-service-666ff4565-xkx6f	Running	1/1	0	
+1797971838982	ticketing	notification-audit-worker-5db7795bc-7wqwx	Running	1/1	0	
+1797971838982	ticketing	notification-audit-worker-5db7795bc-ckv68	Running	1/1	0	
+1797971838982	ticketing	order-payment-service-56cdd59c77-4ffhk	Running	1/1	0	
+1797971838982	ticketing	order-payment-service-56cdd59c77-7swjw	Running	1/1	0	
+1797971838982	ticketing	order-payment-service-56cdd59c77-c7b4c	Running	1/1	0	
+1797971838982	ticketing	order-payment-service-56cdd59c77-h8gz9	Running	1/1	0	
+1797971838982	ticketing	order-payment-service-56cdd59c77-nqrlp	Running	1/1	0	
+1797971838982	ticketing	order-payment-service-56cdd59c77-px4b6	Running	1/1	0	
+1797971838982	ticketing	queue-service-79684c54c5-8lzcq	Running	1/1	0	
+1797971838982	ticketing	queue-service-79684c54c5-jwksz	Running	1/1	0	
+1797971838982	ticketing	queue-service-79684c54c5-rvnwf	Running	1/1	0	
+1797971838982	ticketing	settlement-ledger-service-5b76898d8d-zgvbj	Running	1/1	1	OOMKilled
+1797971838982	ticketing	settlement-ledger-service-5b76898d8d-zrn2f	Running	1/1	0	
+1797971838982	data	kafka-main-dual-0	Running	1/1	3	Unknown
+1797971838982	data	kafka-main-dual-1	Running	1/1	4	Unknown
+1797971838982	data	kafka-main-dual-2	Running	1/1	3	Unknown
+1797971838982	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	3	Unknown
+1797971838982	data	pg-main-1	Running	1/1	0	
+1797971838982	data	pg-main-2	Running	1/1	2	Completed
+1797971838982	data	pg-main-3	Running	1/1	0	
+1797971838982	data	redis-0	Running	2/2	6	Unknown,Unknown
+1797971838982	data	redis-1	Running	2/2	14	Unknown,Unknown
+1797971838982	data	redis-2	Running	2/2	14	Unknown,Unknown
+1797971857508	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.10-vx9ml	Succeeded	0/1	0	
+1797971857508	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.11-2cbc8	Succeeded	0/1	0	
+1797971857508	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.12-b4rdb	Succeeded	0/1	0	
+1797971857508	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.3-tj5b6	Succeeded	0/1	0	
+1797971857508	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.4-fmhhc	Succeeded	0/1	0	
+1797971857508	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.5-8s59f	Succeeded	0/1	0	
+1797971857508	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.6-bktp4	Succeeded	0/1	0	
+1797971857508	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.7-7t8rq	Succeeded	0/1	0	
+1797971857508	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.8-46k42	Succeeded	0/1	0	
+1797971857508	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.9-kc8x8	Succeeded	0/1	0	
+1797971857508	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.10-jggsq	Succeeded	0/1	0	
+1797971857508	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.11-4wwn7	Succeeded	0/1	0	
+1797971857508	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.3-mbzhh	Succeeded	0/1	0	
+1797971857508	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.4-kw5t6	Succeeded	0/1	0	
+1797971857508	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.5-zfxdf	Succeeded	0/1	0	
+1797971857508	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.6-2hshw	Succeeded	0/1	0	
+1797971857508	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.7-qz4lq	Succeeded	0/1	0	
+1797971857508	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.8-srx66	Succeeded	0/1	0	
+1797971857508	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.9-5zwqh	Succeeded	0/1	0	
+1797971857508	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.1-fjdhh	Succeeded	0/1	0	
+1797971857508	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.10-g2m4j	Succeeded	0/1	0	
+1797971857508	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.2-pxz5f	Succeeded	0/1	0	
+1797971857508	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.3-k8qdl	Succeeded	0/1	0	
+1797971857508	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.4-9ggth	Succeeded	0/1	0	
+1797971857508	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.5-ml5zz	Succeeded	0/1	0	
+1797971857508	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.6-wzthw	Succeeded	0/1	0	
+1797971857508	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.7-jqx2f	Succeeded	0/1	0	
+1797971857508	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.8-jr26j	Succeeded	0/1	0	
+1797971857508	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.9-cmdmk	Succeeded	0/1	0	
+1797971857508	ticketing	catalog-search-service-66cb4b487b-b7mfz	Running	1/1	0	
+1797971857508	ticketing	catalog-search-service-66cb4b487b-ccpj9	Running	1/1	0	
+1797971857508	ticketing	catalog-search-service-66cb4b487b-h4bwc	Running	1/1	0	
+1797971857508	ticketing	catalog-search-service-66cb4b487b-pzzx9	Running	1/1	0	
+1797971857508	ticketing	edge-gateway-764f6b96ff-5fzsg	Running	3/3	0	
+1797971857508	ticketing	edge-gateway-764f6b96ff-g4m6b	Running	3/3	0	
+1797971857508	ticketing	edge-gateway-764f6b96ff-gb6zd	Running	3/3	0	
+1797971857508	ticketing	edge-gateway-764f6b96ff-gczfk	Running	3/3	0	
+1797971857508	ticketing	edge-gateway-764f6b96ff-gwhvb	Running	3/3	0	
+1797971857508	ticketing	edge-gateway-764f6b96ff-jn8hp	Running	3/3	0	
+1797971857508	ticketing	edge-gateway-764f6b96ff-mhfxv	Running	3/3	0	
+1797971857508	ticketing	edge-gateway-764f6b96ff-ws98p	Running	3/3	0	
+1797971857508	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.10-l5qhb	Succeeded	0/1	0	
+1797971857508	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.11-8kg27	Succeeded	0/1	0	
+1797971857508	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.2-bnxhd	Succeeded	0/1	0	
+1797971857508	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.3-886wc	Succeeded	0/1	0	
+1797971857508	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.4-wkmvl	Succeeded	0/1	0	
+1797971857508	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.5-4r2dp	Succeeded	0/1	0	
+1797971857508	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.6-mqrnk	Succeeded	0/1	0	
+1797971857508	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.7-5ktwx	Succeeded	0/1	0	
+1797971857508	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.8-gqvgt	Succeeded	0/1	0	
+1797971857508	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.9-9rjpn	Succeeded	0/1	0	
+1797971857508	ticketing	inventory-lock-service-666ff4565-4mc9r	Running	1/1	0	
+1797971857508	ticketing	inventory-lock-service-666ff4565-9sd2d	Running	1/1	0	
+1797971857508	ticketing	inventory-lock-service-666ff4565-cqpkv	Running	1/1	0	
+1797971857508	ticketing	inventory-lock-service-666ff4565-jzlpf	Running	1/1	0	
+1797971857508	ticketing	inventory-lock-service-666ff4565-wxlst	Running	1/1	0	
+1797971857508	ticketing	inventory-lock-service-666ff4565-xkx6f	Running	1/1	0	
+1797971857508	ticketing	notification-audit-worker-5db7795bc-7wqwx	Running	1/1	0	
+1797971857508	ticketing	notification-audit-worker-5db7795bc-ckv68	Running	1/1	0	
+1797971857508	ticketing	order-payment-service-56cdd59c77-4ffhk	Running	1/1	0	
+1797971857508	ticketing	order-payment-service-56cdd59c77-7swjw	Running	1/1	0	
+1797971857508	ticketing	order-payment-service-56cdd59c77-c7b4c	Running	1/1	0	
+1797971857508	ticketing	order-payment-service-56cdd59c77-h8gz9	Running	1/1	0	
+1797971857508	ticketing	order-payment-service-56cdd59c77-nqrlp	Running	1/1	0	
+1797971857508	ticketing	order-payment-service-56cdd59c77-px4b6	Running	1/1	0	
+1797971857508	ticketing	queue-service-79684c54c5-8lzcq	Running	1/1	0	
+1797971857508	ticketing	queue-service-79684c54c5-jwksz	Running	1/1	0	
+1797971857508	ticketing	queue-service-79684c54c5-rvnwf	Running	1/1	0	
+1797971857508	ticketing	settlement-ledger-service-5b76898d8d-zgvbj	Running	1/1	1	OOMKilled
+1797971857508	ticketing	settlement-ledger-service-5b76898d8d-zrn2f	Running	1/1	0	
+1797971857508	data	kafka-main-dual-0	Running	1/1	3	Unknown
+1797971857508	data	kafka-main-dual-1	Running	1/1	4	Unknown
+1797971857508	data	kafka-main-dual-2	Running	1/1	3	Unknown
+1797971857508	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	3	Unknown
+1797971857508	data	pg-main-1	Running	1/1	0	
+1797971857508	data	pg-main-2	Running	1/1	2	Completed
+1797971857508	data	pg-main-3	Running	1/1	0	
+1797971857508	data	redis-0	Running	2/2	6	Unknown,Unknown
+1797971857508	data	redis-1	Running	2/2	14	Unknown,Unknown
+1797971857508	data	redis-2	Running	2/2	14	Unknown,Unknown
+1797971875182	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.10-vx9ml	Succeeded	0/1	0	
+1797971875182	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.11-2cbc8	Succeeded	0/1	0	
+1797971875182	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.12-b4rdb	Succeeded	0/1	0	
+1797971875182	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.3-tj5b6	Succeeded	0/1	0	
+1797971875182	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.4-fmhhc	Succeeded	0/1	0	
+1797971875182	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.5-8s59f	Succeeded	0/1	0	
+1797971875182	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.6-bktp4	Succeeded	0/1	0	
+1797971875182	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.7-7t8rq	Succeeded	0/1	0	
+1797971875182	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.8-46k42	Succeeded	0/1	0	
+1797971875182	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.9-kc8x8	Succeeded	0/1	0	
+1797971875182	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.10-jggsq	Succeeded	0/1	0	
+1797971875182	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.11-4wwn7	Succeeded	0/1	0	
+1797971875182	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.3-mbzhh	Succeeded	0/1	0	
+1797971875182	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.4-kw5t6	Succeeded	0/1	0	
+1797971875182	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.5-zfxdf	Succeeded	0/1	0	
+1797971875182	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.6-2hshw	Succeeded	0/1	0	
+1797971875182	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.7-qz4lq	Succeeded	0/1	0	
+1797971875182	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.8-srx66	Succeeded	0/1	0	
+1797971875182	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.9-5zwqh	Succeeded	0/1	0	
+1797971875182	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.1-fjdhh	Succeeded	0/1	0	
+1797971875182	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.10-g2m4j	Succeeded	0/1	0	
+1797971875182	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.2-pxz5f	Succeeded	0/1	0	
+1797971875182	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.3-k8qdl	Succeeded	0/1	0	
+1797971875182	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.4-9ggth	Succeeded	0/1	0	
+1797971875182	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.5-ml5zz	Succeeded	0/1	0	
+1797971875182	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.6-wzthw	Succeeded	0/1	0	
+1797971875182	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.7-jqx2f	Succeeded	0/1	0	
+1797971875182	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.8-jr26j	Succeeded	0/1	0	
+1797971875182	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.9-cmdmk	Succeeded	0/1	0	
+1797971875182	ticketing	catalog-search-service-66cb4b487b-b7mfz	Running	1/1	0	
+1797971875182	ticketing	catalog-search-service-66cb4b487b-ccpj9	Running	1/1	0	
+1797971875182	ticketing	catalog-search-service-66cb4b487b-h4bwc	Running	1/1	0	
+1797971875182	ticketing	catalog-search-service-66cb4b487b-pzzx9	Running	1/1	0	
+1797971875182	ticketing	edge-gateway-764f6b96ff-5fzsg	Running	3/3	0	
+1797971875182	ticketing	edge-gateway-764f6b96ff-g4m6b	Running	3/3	0	
+1797971875182	ticketing	edge-gateway-764f6b96ff-gb6zd	Running	3/3	0	
+1797971875182	ticketing	edge-gateway-764f6b96ff-gczfk	Running	3/3	0	
+1797971875182	ticketing	edge-gateway-764f6b96ff-gwhvb	Running	3/3	0	
+1797971875182	ticketing	edge-gateway-764f6b96ff-jn8hp	Running	3/3	0	
+1797971875182	ticketing	edge-gateway-764f6b96ff-mhfxv	Running	3/3	0	
+1797971875182	ticketing	edge-gateway-764f6b96ff-ws98p	Running	3/3	0	
+1797971875182	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.10-l5qhb	Succeeded	0/1	0	
+1797971875182	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.11-8kg27	Succeeded	0/1	0	
+1797971875182	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.2-bnxhd	Succeeded	0/1	0	
+1797971875182	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.3-886wc	Succeeded	0/1	0	
+1797971875182	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.4-wkmvl	Succeeded	0/1	0	
+1797971875182	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.5-4r2dp	Succeeded	0/1	0	
+1797971875182	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.6-mqrnk	Succeeded	0/1	0	
+1797971875182	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.7-5ktwx	Succeeded	0/1	0	
+1797971875182	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.8-gqvgt	Succeeded	0/1	0	
+1797971875182	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.9-9rjpn	Succeeded	0/1	0	
+1797971875182	ticketing	inventory-lock-service-666ff4565-4mc9r	Running	1/1	0	
+1797971875182	ticketing	inventory-lock-service-666ff4565-9sd2d	Running	1/1	0	
+1797971875182	ticketing	inventory-lock-service-666ff4565-cqpkv	Running	1/1	0	
+1797971875182	ticketing	inventory-lock-service-666ff4565-jzlpf	Running	1/1	0	
+1797971875182	ticketing	inventory-lock-service-666ff4565-wxlst	Running	1/1	0	
+1797971875182	ticketing	inventory-lock-service-666ff4565-xkx6f	Running	1/1	0	
+1797971875182	ticketing	notification-audit-worker-5db7795bc-7wqwx	Running	1/1	0	
+1797971875182	ticketing	notification-audit-worker-5db7795bc-ckv68	Running	1/1	0	
+1797971875182	ticketing	order-payment-service-56cdd59c77-4ffhk	Running	1/1	0	
+1797971875182	ticketing	order-payment-service-56cdd59c77-7swjw	Running	1/1	0	
+1797971875182	ticketing	order-payment-service-56cdd59c77-c7b4c	Running	1/1	0	
+1797971875182	ticketing	order-payment-service-56cdd59c77-h8gz9	Running	1/1	0	
+1797971875182	ticketing	order-payment-service-56cdd59c77-nqrlp	Running	1/1	0	
+1797971875182	ticketing	order-payment-service-56cdd59c77-px4b6	Running	1/1	0	
+1797971875182	ticketing	queue-service-79684c54c5-8lzcq	Running	1/1	0	
+1797971875182	ticketing	queue-service-79684c54c5-jwksz	Running	1/1	0	
+1797971875182	ticketing	queue-service-79684c54c5-rvnwf	Running	1/1	0	
+1797971875182	ticketing	settlement-ledger-service-5b76898d8d-zgvbj	Running	1/1	1	OOMKilled
+1797971875182	ticketing	settlement-ledger-service-5b76898d8d-zrn2f	Running	1/1	0	
+1797971875182	data	kafka-main-dual-0	Running	1/1	3	Unknown
+1797971875182	data	kafka-main-dual-1	Running	1/1	4	Unknown
+1797971875182	data	kafka-main-dual-2	Running	1/1	3	Unknown
+1797971875182	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	3	Unknown
+1797971875182	data	pg-main-1	Running	1/1	0	
+1797971875182	data	pg-main-2	Running	1/1	2	Completed
+1797971875182	data	pg-main-3	Running	1/1	0	
+1797971875182	data	redis-0	Running	2/2	6	Unknown,Unknown
+1797971875182	data	redis-1	Running	2/2	14	Unknown,Unknown
+1797971875182	data	redis-2	Running	2/2	14	Unknown,Unknown
+1797971893445	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.10-vx9ml	Succeeded	0/1	0	
+1797971893445	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.11-2cbc8	Succeeded	0/1	0	
+1797971893445	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.12-b4rdb	Succeeded	0/1	0	
+1797971893445	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.3-tj5b6	Succeeded	0/1	0	
+1797971893445	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.4-fmhhc	Succeeded	0/1	0	
+1797971893445	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.5-8s59f	Succeeded	0/1	0	
+1797971893445	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.6-bktp4	Succeeded	0/1	0	
+1797971893445	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.7-7t8rq	Succeeded	0/1	0	
+1797971893445	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.8-46k42	Succeeded	0/1	0	
+1797971893445	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.9-kc8x8	Succeeded	0/1	0	
+1797971893445	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.10-jggsq	Succeeded	0/1	0	
+1797971893445	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.11-4wwn7	Succeeded	0/1	0	
+1797971893445	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.3-mbzhh	Succeeded	0/1	0	
+1797971893445	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.4-kw5t6	Succeeded	0/1	0	
+1797971893445	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.5-zfxdf	Succeeded	0/1	0	
+1797971893445	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.6-2hshw	Succeeded	0/1	0	
+1797971893445	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.7-qz4lq	Succeeded	0/1	0	
+1797971893445	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.8-srx66	Succeeded	0/1	0	
+1797971893445	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.9-5zwqh	Succeeded	0/1	0	
+1797971893445	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.1-fjdhh	Succeeded	0/1	0	
+1797971893445	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.10-g2m4j	Succeeded	0/1	0	
+1797971893445	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.2-pxz5f	Succeeded	0/1	0	
+1797971893445	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.3-k8qdl	Succeeded	0/1	0	
+1797971893445	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.4-9ggth	Succeeded	0/1	0	
+1797971893445	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.5-ml5zz	Succeeded	0/1	0	
+1797971893445	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.6-wzthw	Succeeded	0/1	0	
+1797971893445	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.7-jqx2f	Succeeded	0/1	0	
+1797971893445	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.8-jr26j	Succeeded	0/1	0	
+1797971893445	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.9-cmdmk	Succeeded	0/1	0	
+1797971893445	ticketing	catalog-search-service-66cb4b487b-b7mfz	Running	1/1	0	
+1797971893445	ticketing	catalog-search-service-66cb4b487b-ccpj9	Running	1/1	0	
+1797971893445	ticketing	catalog-search-service-66cb4b487b-h4bwc	Running	1/1	0	
+1797971893445	ticketing	catalog-search-service-66cb4b487b-pzzx9	Running	1/1	0	
+1797971893445	ticketing	edge-gateway-764f6b96ff-5fzsg	Running	3/3	0	
+1797971893445	ticketing	edge-gateway-764f6b96ff-g4m6b	Running	3/3	0	
+1797971893445	ticketing	edge-gateway-764f6b96ff-gb6zd	Running	3/3	0	
+1797971893445	ticketing	edge-gateway-764f6b96ff-gczfk	Running	3/3	0	
+1797971893445	ticketing	edge-gateway-764f6b96ff-gwhvb	Running	3/3	0	
+1797971893445	ticketing	edge-gateway-764f6b96ff-jn8hp	Running	3/3	0	
+1797971893445	ticketing	edge-gateway-764f6b96ff-mhfxv	Running	3/3	0	
+1797971893445	ticketing	edge-gateway-764f6b96ff-ws98p	Running	3/3	0	
+1797971893445	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.10-l5qhb	Succeeded	0/1	0	
+1797971893445	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.11-8kg27	Succeeded	0/1	0	
+1797971893445	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.2-bnxhd	Succeeded	0/1	0	
+1797971893445	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.3-886wc	Succeeded	0/1	0	
+1797971893445	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.4-wkmvl	Succeeded	0/1	0	
+1797971893445	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.5-4r2dp	Succeeded	0/1	0	
+1797971893445	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.6-mqrnk	Succeeded	0/1	0	
+1797971893445	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.7-5ktwx	Succeeded	0/1	0	
+1797971893445	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.8-gqvgt	Succeeded	0/1	0	
+1797971893445	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.9-9rjpn	Succeeded	0/1	0	
+1797971893445	ticketing	inventory-lock-service-666ff4565-4mc9r	Running	1/1	0	
+1797971893445	ticketing	inventory-lock-service-666ff4565-9sd2d	Running	1/1	0	
+1797971893445	ticketing	inventory-lock-service-666ff4565-cqpkv	Running	1/1	0	
+1797971893445	ticketing	inventory-lock-service-666ff4565-jzlpf	Running	1/1	0	
+1797971893445	ticketing	inventory-lock-service-666ff4565-wxlst	Running	1/1	0	
+1797971893445	ticketing	inventory-lock-service-666ff4565-xkx6f	Running	1/1	0	
+1797971893445	ticketing	notification-audit-worker-5db7795bc-7wqwx	Running	1/1	0	
+1797971893445	ticketing	notification-audit-worker-5db7795bc-ckv68	Running	1/1	0	
+1797971893445	ticketing	order-payment-service-56cdd59c77-4ffhk	Running	1/1	0	
+1797971893445	ticketing	order-payment-service-56cdd59c77-7swjw	Running	1/1	0	
+1797971893445	ticketing	order-payment-service-56cdd59c77-c7b4c	Running	1/1	0	
+1797971893445	ticketing	order-payment-service-56cdd59c77-h8gz9	Running	1/1	0	
+1797971893445	ticketing	order-payment-service-56cdd59c77-nqrlp	Running	1/1	0	
+1797971893445	ticketing	order-payment-service-56cdd59c77-px4b6	Running	1/1	0	
+1797971893445	ticketing	queue-service-79684c54c5-8lzcq	Running	1/1	0	
+1797971893445	ticketing	queue-service-79684c54c5-jwksz	Running	1/1	0	
+1797971893445	ticketing	queue-service-79684c54c5-rvnwf	Running	1/1	0	
+1797971893445	ticketing	settlement-ledger-service-5b76898d8d-zgvbj	Running	1/1	1	OOMKilled
+1797971893445	ticketing	settlement-ledger-service-5b76898d8d-zrn2f	Running	1/1	0	
+1797971893445	data	kafka-main-dual-0	Running	1/1	3	Unknown
+1797971893445	data	kafka-main-dual-1	Running	1/1	4	Unknown
+1797971893445	data	kafka-main-dual-2	Running	1/1	3	Unknown
+1797971893445	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	3	Unknown
+1797971893445	data	pg-main-1	Running	1/1	0	
+1797971893445	data	pg-main-2	Running	1/1	2	Completed
+1797971893445	data	pg-main-3	Running	1/1	0	
+1797971893445	data	redis-0	Running	2/2	6	Unknown,Unknown
+1797971893445	data	redis-1	Running	2/2	14	Unknown,Unknown
+1797971893445	data	redis-2	Running	2/2	14	Unknown,Unknown
+1797971911179	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.10-vx9ml	Succeeded	0/1	0	
+1797971911179	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.11-2cbc8	Succeeded	0/1	0	
+1797971911179	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.12-b4rdb	Succeeded	0/1	0	
+1797971911179	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.3-tj5b6	Succeeded	0/1	0	
+1797971911179	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.4-fmhhc	Succeeded	0/1	0	
+1797971911179	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.5-8s59f	Succeeded	0/1	0	
+1797971911179	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.6-bktp4	Succeeded	0/1	0	
+1797971911179	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.7-7t8rq	Succeeded	0/1	0	
+1797971911179	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.8-46k42	Succeeded	0/1	0	
+1797971911179	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.9-kc8x8	Succeeded	0/1	0	
+1797971911179	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.10-jggsq	Succeeded	0/1	0	
+1797971911179	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.11-4wwn7	Succeeded	0/1	0	
+1797971911179	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.3-mbzhh	Succeeded	0/1	0	
+1797971911179	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.4-kw5t6	Succeeded	0/1	0	
+1797971911179	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.5-zfxdf	Succeeded	0/1	0	
+1797971911179	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.6-2hshw	Succeeded	0/1	0	
+1797971911179	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.7-qz4lq	Succeeded	0/1	0	
+1797971911179	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.8-srx66	Succeeded	0/1	0	
+1797971911179	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.9-5zwqh	Succeeded	0/1	0	
+1797971911179	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.1-fjdhh	Succeeded	0/1	0	
+1797971911179	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.10-g2m4j	Succeeded	0/1	0	
+1797971911179	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.2-pxz5f	Succeeded	0/1	0	
+1797971911179	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.3-k8qdl	Succeeded	0/1	0	
+1797971911179	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.4-9ggth	Succeeded	0/1	0	
+1797971911179	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.5-ml5zz	Succeeded	0/1	0	
+1797971911179	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.6-wzthw	Succeeded	0/1	0	
+1797971911179	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.7-jqx2f	Succeeded	0/1	0	
+1797971911179	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.8-jr26j	Succeeded	0/1	0	
+1797971911179	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.9-cmdmk	Succeeded	0/1	0	
+1797971911179	ticketing	catalog-search-service-66cb4b487b-b7mfz	Running	1/1	0	
+1797971911179	ticketing	catalog-search-service-66cb4b487b-ccpj9	Running	1/1	0	
+1797971911179	ticketing	catalog-search-service-66cb4b487b-h4bwc	Running	1/1	0	
+1797971911179	ticketing	catalog-search-service-66cb4b487b-pzzx9	Running	1/1	0	
+1797971911179	ticketing	edge-gateway-764f6b96ff-5fzsg	Running	3/3	0	
+1797971911179	ticketing	edge-gateway-764f6b96ff-g4m6b	Running	3/3	0	
+1797971911179	ticketing	edge-gateway-764f6b96ff-gb6zd	Running	3/3	0	
+1797971911179	ticketing	edge-gateway-764f6b96ff-gczfk	Running	3/3	0	
+1797971911179	ticketing	edge-gateway-764f6b96ff-gwhvb	Running	3/3	0	
+1797971911179	ticketing	edge-gateway-764f6b96ff-jn8hp	Running	3/3	0	
+1797971911179	ticketing	edge-gateway-764f6b96ff-mhfxv	Running	3/3	0	
+1797971911179	ticketing	edge-gateway-764f6b96ff-ws98p	Running	3/3	0	
+1797971911179	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.10-l5qhb	Succeeded	0/1	0	
+1797971911179	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.11-8kg27	Succeeded	0/1	0	
+1797971911179	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.2-bnxhd	Succeeded	0/1	0	
+1797971911179	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.3-886wc	Succeeded	0/1	0	
+1797971911179	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.4-wkmvl	Succeeded	0/1	0	
+1797971911179	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.5-4r2dp	Succeeded	0/1	0	
+1797971911179	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.6-mqrnk	Succeeded	0/1	0	
+1797971911179	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.7-5ktwx	Succeeded	0/1	0	
+1797971911179	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.8-gqvgt	Succeeded	0/1	0	
+1797971911179	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.9-9rjpn	Succeeded	0/1	0	
+1797971911179	ticketing	inventory-lock-service-666ff4565-4mc9r	Running	1/1	0	
+1797971911179	ticketing	inventory-lock-service-666ff4565-9sd2d	Running	1/1	0	
+1797971911179	ticketing	inventory-lock-service-666ff4565-cqpkv	Running	1/1	0	
+1797971911179	ticketing	inventory-lock-service-666ff4565-jzlpf	Running	1/1	0	
+1797971911179	ticketing	inventory-lock-service-666ff4565-wxlst	Running	1/1	0	
+1797971911179	ticketing	inventory-lock-service-666ff4565-xkx6f	Running	1/1	0	
+1797971911179	ticketing	notification-audit-worker-5db7795bc-7wqwx	Running	1/1	0	
+1797971911179	ticketing	notification-audit-worker-5db7795bc-ckv68	Running	1/1	0	
+1797971911179	ticketing	order-payment-service-56cdd59c77-4ffhk	Running	1/1	0	
+1797971911179	ticketing	order-payment-service-56cdd59c77-7swjw	Running	1/1	0	
+1797971911179	ticketing	order-payment-service-56cdd59c77-c7b4c	Running	1/1	0	
+1797971911179	ticketing	order-payment-service-56cdd59c77-h8gz9	Running	1/1	0	
+1797971911179	ticketing	order-payment-service-56cdd59c77-nqrlp	Running	1/1	0	
+1797971911179	ticketing	order-payment-service-56cdd59c77-px4b6	Running	1/1	0	
+1797971911179	ticketing	queue-service-79684c54c5-8lzcq	Running	1/1	0	
+1797971911179	ticketing	queue-service-79684c54c5-jwksz	Running	1/1	0	
+1797971911179	ticketing	queue-service-79684c54c5-rvnwf	Running	1/1	0	
+1797971911179	ticketing	settlement-ledger-service-5b76898d8d-zgvbj	Running	1/1	1	OOMKilled
+1797971911179	ticketing	settlement-ledger-service-5b76898d8d-zrn2f	Running	1/1	0	
+1797971911179	data	kafka-main-dual-0	Running	1/1	3	Unknown
+1797971911179	data	kafka-main-dual-1	Running	1/1	4	Unknown
+1797971911179	data	kafka-main-dual-2	Running	1/1	3	Unknown
+1797971911179	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	3	Unknown
+1797971911179	data	pg-main-1	Running	1/1	0	
+1797971911179	data	pg-main-2	Running	1/1	2	Completed
+1797971911179	data	pg-main-3	Running	1/1	0	
+1797971911179	data	redis-0	Running	2/2	6	Unknown,Unknown
+1797971911179	data	redis-1	Running	2/2	14	Unknown,Unknown
+1797971911179	data	redis-2	Running	2/2	14	Unknown,Unknown
+1797971928943	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.10-vx9ml	Succeeded	0/1	0	
+1797971928943	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.11-2cbc8	Succeeded	0/1	0	
+1797971928943	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.12-b4rdb	Succeeded	0/1	0	
+1797971928943	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.3-tj5b6	Succeeded	0/1	0	
+1797971928943	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.4-fmhhc	Succeeded	0/1	0	
+1797971928943	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.5-8s59f	Succeeded	0/1	0	
+1797971928943	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.6-bktp4	Succeeded	0/1	0	
+1797971928943	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.7-7t8rq	Succeeded	0/1	0	
+1797971928943	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.8-46k42	Succeeded	0/1	0	
+1797971928943	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.9-kc8x8	Succeeded	0/1	0	
+1797971928943	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.10-jggsq	Succeeded	0/1	0	
+1797971928943	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.11-4wwn7	Succeeded	0/1	0	
+1797971928943	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.3-mbzhh	Succeeded	0/1	0	
+1797971928943	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.4-kw5t6	Succeeded	0/1	0	
+1797971928943	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.5-zfxdf	Succeeded	0/1	0	
+1797971928943	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.6-2hshw	Succeeded	0/1	0	
+1797971928943	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.7-qz4lq	Succeeded	0/1	0	
+1797971928943	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.8-srx66	Succeeded	0/1	0	
+1797971928943	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.9-5zwqh	Succeeded	0/1	0	
+1797971928943	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.1-fjdhh	Succeeded	0/1	0	
+1797971928943	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.10-g2m4j	Succeeded	0/1	0	
+1797971928943	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.2-pxz5f	Succeeded	0/1	0	
+1797971928943	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.3-k8qdl	Succeeded	0/1	0	
+1797971928943	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.4-9ggth	Succeeded	0/1	0	
+1797971928943	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.5-ml5zz	Succeeded	0/1	0	
+1797971928943	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.6-wzthw	Succeeded	0/1	0	
+1797971928943	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.7-jqx2f	Succeeded	0/1	0	
+1797971928943	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.8-jr26j	Succeeded	0/1	0	
+1797971928943	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.9-cmdmk	Succeeded	0/1	0	
+1797971928943	ticketing	catalog-search-service-66cb4b487b-b7mfz	Running	1/1	0	
+1797971928943	ticketing	catalog-search-service-66cb4b487b-ccpj9	Running	1/1	0	
+1797971928943	ticketing	catalog-search-service-66cb4b487b-h4bwc	Running	1/1	0	
+1797971928943	ticketing	catalog-search-service-66cb4b487b-pzzx9	Running	1/1	0	
+1797971928943	ticketing	edge-gateway-764f6b96ff-5fzsg	Running	3/3	0	
+1797971928943	ticketing	edge-gateway-764f6b96ff-g4m6b	Running	3/3	0	
+1797971928943	ticketing	edge-gateway-764f6b96ff-gb6zd	Running	3/3	0	
+1797971928943	ticketing	edge-gateway-764f6b96ff-gczfk	Running	3/3	0	
+1797971928943	ticketing	edge-gateway-764f6b96ff-gwhvb	Running	3/3	0	
+1797971928943	ticketing	edge-gateway-764f6b96ff-jn8hp	Running	3/3	0	
+1797971928943	ticketing	edge-gateway-764f6b96ff-mhfxv	Running	3/3	0	
+1797971928943	ticketing	edge-gateway-764f6b96ff-ws98p	Running	3/3	0	
+1797971928943	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.10-l5qhb	Succeeded	0/1	0	
+1797971928943	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.11-8kg27	Succeeded	0/1	0	
+1797971928943	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.2-bnxhd	Succeeded	0/1	0	
+1797971928943	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.3-886wc	Succeeded	0/1	0	
+1797971928943	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.4-wkmvl	Succeeded	0/1	0	
+1797971928943	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.5-4r2dp	Succeeded	0/1	0	
+1797971928943	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.6-mqrnk	Succeeded	0/1	0	
+1797971928943	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.7-5ktwx	Succeeded	0/1	0	
+1797971928943	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.8-gqvgt	Succeeded	0/1	0	
+1797971928943	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.9-9rjpn	Succeeded	0/1	0	
+1797971928943	ticketing	inventory-lock-service-666ff4565-4mc9r	Running	1/1	0	
+1797971928943	ticketing	inventory-lock-service-666ff4565-9sd2d	Running	1/1	0	
+1797971928943	ticketing	inventory-lock-service-666ff4565-cqpkv	Running	1/1	0	
+1797971928943	ticketing	inventory-lock-service-666ff4565-jzlpf	Running	1/1	0	
+1797971928943	ticketing	inventory-lock-service-666ff4565-wxlst	Running	1/1	0	
+1797971928943	ticketing	inventory-lock-service-666ff4565-xkx6f	Running	1/1	0	
+1797971928943	ticketing	notification-audit-worker-5db7795bc-7wqwx	Running	1/1	0	
+1797971928943	ticketing	notification-audit-worker-5db7795bc-ckv68	Running	1/1	0	
+1797971928943	ticketing	order-payment-service-56cdd59c77-4ffhk	Running	1/1	0	
+1797971928943	ticketing	order-payment-service-56cdd59c77-7swjw	Running	1/1	0	
+1797971928943	ticketing	order-payment-service-56cdd59c77-c7b4c	Running	1/1	0	
+1797971928943	ticketing	order-payment-service-56cdd59c77-h8gz9	Running	1/1	0	
+1797971928943	ticketing	order-payment-service-56cdd59c77-nqrlp	Running	1/1	0	
+1797971928943	ticketing	order-payment-service-56cdd59c77-px4b6	Running	1/1	0	
+1797971928943	ticketing	queue-service-79684c54c5-8lzcq	Running	1/1	0	
+1797971928943	ticketing	queue-service-79684c54c5-jwksz	Running	1/1	0	
+1797971928943	ticketing	queue-service-79684c54c5-rvnwf	Running	1/1	0	
+1797971928943	ticketing	settlement-ledger-service-5b76898d8d-zgvbj	Running	1/1	1	OOMKilled
+1797971928943	ticketing	settlement-ledger-service-5b76898d8d-zrn2f	Running	1/1	0	
+1797971928943	data	kafka-main-dual-0	Running	1/1	3	Unknown
+1797971928943	data	kafka-main-dual-1	Running	1/1	4	Unknown
+1797971928943	data	kafka-main-dual-2	Running	1/1	3	Unknown
+1797971928943	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	3	Unknown
+1797971928943	data	pg-main-1	Running	1/1	0	
+1797971928943	data	pg-main-2	Running	1/1	2	Completed
+1797971928943	data	pg-main-3	Running	1/1	0	
+1797971928943	data	redis-0	Running	2/2	6	Unknown,Unknown
+1797971928943	data	redis-1	Running	2/2	14	Unknown,Unknown
+1797971928943	data	redis-2	Running	2/2	14	Unknown,Unknown
+1797971947046	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.10-vx9ml	Succeeded	0/1	0	
+1797971947046	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.11-2cbc8	Succeeded	0/1	0	
+1797971947046	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.12-b4rdb	Succeeded	0/1	0	
+1797971947046	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.3-tj5b6	Succeeded	0/1	0	
+1797971947046	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.4-fmhhc	Succeeded	0/1	0	
+1797971947046	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.5-8s59f	Succeeded	0/1	0	
+1797971947046	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.6-bktp4	Succeeded	0/1	0	
+1797971947046	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.7-7t8rq	Succeeded	0/1	0	
+1797971947046	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.8-46k42	Succeeded	0/1	0	
+1797971947046	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.9-kc8x8	Succeeded	0/1	0	
+1797971947046	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.10-jggsq	Succeeded	0/1	0	
+1797971947046	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.11-4wwn7	Succeeded	0/1	0	
+1797971947046	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.3-mbzhh	Succeeded	0/1	0	
+1797971947046	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.4-kw5t6	Succeeded	0/1	0	
+1797971947046	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.5-zfxdf	Succeeded	0/1	0	
+1797971947046	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.6-2hshw	Succeeded	0/1	0	
+1797971947046	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.7-qz4lq	Succeeded	0/1	0	
+1797971947046	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.8-srx66	Succeeded	0/1	0	
+1797971947046	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.9-5zwqh	Succeeded	0/1	0	
+1797971947046	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.1-fjdhh	Succeeded	0/1	0	
+1797971947046	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.10-g2m4j	Succeeded	0/1	0	
+1797971947046	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.2-pxz5f	Succeeded	0/1	0	
+1797971947046	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.3-k8qdl	Succeeded	0/1	0	
+1797971947046	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.4-9ggth	Succeeded	0/1	0	
+1797971947046	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.5-ml5zz	Succeeded	0/1	0	
+1797971947046	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.6-wzthw	Succeeded	0/1	0	
+1797971947046	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.7-jqx2f	Succeeded	0/1	0	
+1797971947046	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.8-jr26j	Succeeded	0/1	0	
+1797971947046	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.9-cmdmk	Succeeded	0/1	0	
+1797971947046	ticketing	catalog-search-service-66cb4b487b-b7mfz	Running	1/1	0	
+1797971947046	ticketing	catalog-search-service-66cb4b487b-ccpj9	Running	1/1	0	
+1797971947046	ticketing	catalog-search-service-66cb4b487b-h4bwc	Running	1/1	0	
+1797971947046	ticketing	catalog-search-service-66cb4b487b-pzzx9	Running	1/1	0	
+1797971947046	ticketing	edge-gateway-764f6b96ff-5fzsg	Running	3/3	0	
+1797971947046	ticketing	edge-gateway-764f6b96ff-g4m6b	Running	3/3	0	
+1797971947046	ticketing	edge-gateway-764f6b96ff-gb6zd	Running	3/3	0	
+1797971947046	ticketing	edge-gateway-764f6b96ff-gczfk	Running	3/3	0	
+1797971947046	ticketing	edge-gateway-764f6b96ff-gwhvb	Running	3/3	0	
+1797971947046	ticketing	edge-gateway-764f6b96ff-jn8hp	Running	3/3	0	
+1797971947046	ticketing	edge-gateway-764f6b96ff-mhfxv	Running	3/3	0	
+1797971947046	ticketing	edge-gateway-764f6b96ff-ws98p	Running	3/3	0	
+1797971947046	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.10-l5qhb	Succeeded	0/1	0	
+1797971947046	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.11-8kg27	Succeeded	0/1	0	
+1797971947046	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.2-bnxhd	Succeeded	0/1	0	
+1797971947046	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.3-886wc	Succeeded	0/1	0	
+1797971947046	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.4-wkmvl	Succeeded	0/1	0	
+1797971947046	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.5-4r2dp	Succeeded	0/1	0	
+1797971947046	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.6-mqrnk	Succeeded	0/1	0	
+1797971947046	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.7-5ktwx	Succeeded	0/1	0	
+1797971947046	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.8-gqvgt	Succeeded	0/1	0	
+1797971947046	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.9-9rjpn	Succeeded	0/1	0	
+1797971947046	ticketing	inventory-lock-service-666ff4565-4mc9r	Running	1/1	0	
+1797971947046	ticketing	inventory-lock-service-666ff4565-9sd2d	Running	1/1	0	
+1797971947046	ticketing	inventory-lock-service-666ff4565-cqpkv	Running	1/1	0	
+1797971947046	ticketing	inventory-lock-service-666ff4565-jzlpf	Running	1/1	0	
+1797971947046	ticketing	inventory-lock-service-666ff4565-wxlst	Running	1/1	0	
+1797971947046	ticketing	inventory-lock-service-666ff4565-xkx6f	Running	1/1	0	
+1797971947046	ticketing	notification-audit-worker-5db7795bc-7wqwx	Running	1/1	0	
+1797971947046	ticketing	notification-audit-worker-5db7795bc-ckv68	Running	1/1	0	
+1797971947046	ticketing	order-payment-service-56cdd59c77-4ffhk	Running	1/1	0	
+1797971947046	ticketing	order-payment-service-56cdd59c77-7swjw	Running	1/1	0	
+1797971947046	ticketing	order-payment-service-56cdd59c77-c7b4c	Running	1/1	0	
+1797971947046	ticketing	order-payment-service-56cdd59c77-h8gz9	Running	1/1	0	
+1797971947046	ticketing	order-payment-service-56cdd59c77-nqrlp	Running	1/1	0	
+1797971947046	ticketing	order-payment-service-56cdd59c77-px4b6	Running	1/1	0	
+1797971947046	ticketing	queue-service-79684c54c5-8lzcq	Running	1/1	0	
+1797971947046	ticketing	queue-service-79684c54c5-jwksz	Running	1/1	0	
+1797971947046	ticketing	queue-service-79684c54c5-rvnwf	Running	1/1	0	
+1797971947046	ticketing	settlement-ledger-service-5b76898d8d-zgvbj	Running	1/1	1	OOMKilled
+1797971947046	ticketing	settlement-ledger-service-5b76898d8d-zrn2f	Running	1/1	0	
+1797971947046	data	kafka-main-dual-0	Running	1/1	3	Unknown
+1797971947046	data	kafka-main-dual-1	Running	1/1	4	Unknown
+1797971947046	data	kafka-main-dual-2	Running	1/1	3	Unknown
+1797971947046	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	3	Unknown
+1797971947046	data	pg-main-1	Running	1/1	0	
+1797971947046	data	pg-main-2	Running	1/1	2	Completed
+1797971947046	data	pg-main-3	Running	1/1	0	
+1797971947046	data	redis-0	Running	2/2	6	Unknown,Unknown
+1797971947046	data	redis-1	Running	2/2	14	Unknown,Unknown
+1797971947046	data	redis-2	Running	2/2	14	Unknown,Unknown
+1797971965672	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.10-vx9ml	Succeeded	0/1	0	
+1797971965672	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.11-2cbc8	Succeeded	0/1	0	
+1797971965672	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.12-b4rdb	Succeeded	0/1	0	
+1797971965672	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.3-tj5b6	Succeeded	0/1	0	
+1797971965672	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.4-fmhhc	Succeeded	0/1	0	
+1797971965672	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.5-8s59f	Succeeded	0/1	0	
+1797971965672	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.6-bktp4	Succeeded	0/1	0	
+1797971965672	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.7-7t8rq	Succeeded	0/1	0	
+1797971965672	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.8-46k42	Succeeded	0/1	0	
+1797971965672	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.9-kc8x8	Succeeded	0/1	0	
+1797971965672	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.10-jggsq	Succeeded	0/1	0	
+1797971965672	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.11-4wwn7	Succeeded	0/1	0	
+1797971965672	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.3-mbzhh	Succeeded	0/1	0	
+1797971965672	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.4-kw5t6	Succeeded	0/1	0	
+1797971965672	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.5-zfxdf	Succeeded	0/1	0	
+1797971965672	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.6-2hshw	Succeeded	0/1	0	
+1797971965672	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.7-qz4lq	Succeeded	0/1	0	
+1797971965672	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.8-srx66	Succeeded	0/1	0	
+1797971965672	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.9-5zwqh	Succeeded	0/1	0	
+1797971965672	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.1-fjdhh	Succeeded	0/1	0	
+1797971965672	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.10-g2m4j	Succeeded	0/1	0	
+1797971965672	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.2-pxz5f	Succeeded	0/1	0	
+1797971965672	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.3-k8qdl	Succeeded	0/1	0	
+1797971965672	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.4-9ggth	Succeeded	0/1	0	
+1797971965672	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.5-ml5zz	Succeeded	0/1	0	
+1797971965672	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.6-wzthw	Succeeded	0/1	0	
+1797971965672	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.7-jqx2f	Succeeded	0/1	0	
+1797971965672	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.8-jr26j	Succeeded	0/1	0	
+1797971965672	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.9-cmdmk	Succeeded	0/1	0	
+1797971965672	ticketing	catalog-search-service-66cb4b487b-b7mfz	Running	1/1	0	
+1797971965672	ticketing	catalog-search-service-66cb4b487b-ccpj9	Running	1/1	0	
+1797971965672	ticketing	catalog-search-service-66cb4b487b-h4bwc	Running	1/1	0	
+1797971965672	ticketing	catalog-search-service-66cb4b487b-pzzx9	Running	1/1	0	
+1797971965672	ticketing	edge-gateway-764f6b96ff-5fzsg	Running	3/3	0	
+1797971965672	ticketing	edge-gateway-764f6b96ff-g4m6b	Running	3/3	0	
+1797971965672	ticketing	edge-gateway-764f6b96ff-gb6zd	Running	3/3	0	
+1797971965672	ticketing	edge-gateway-764f6b96ff-gczfk	Running	3/3	0	
+1797971965672	ticketing	edge-gateway-764f6b96ff-gwhvb	Running	3/3	0	
+1797971965672	ticketing	edge-gateway-764f6b96ff-jn8hp	Running	3/3	0	
+1797971965672	ticketing	edge-gateway-764f6b96ff-mhfxv	Running	3/3	0	
+1797971965672	ticketing	edge-gateway-764f6b96ff-ws98p	Running	3/3	0	
+1797971965672	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.10-l5qhb	Succeeded	0/1	0	
+1797971965672	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.11-8kg27	Succeeded	0/1	0	
+1797971965672	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.2-bnxhd	Succeeded	0/1	0	
+1797971965672	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.3-886wc	Succeeded	0/1	0	
+1797971965672	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.4-wkmvl	Succeeded	0/1	0	
+1797971965672	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.5-4r2dp	Succeeded	0/1	0	
+1797971965672	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.6-mqrnk	Succeeded	0/1	0	
+1797971965672	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.7-5ktwx	Succeeded	0/1	0	
+1797971965672	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.8-gqvgt	Succeeded	0/1	0	
+1797971965672	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.9-9rjpn	Succeeded	0/1	0	
+1797971965672	ticketing	inventory-lock-service-666ff4565-4mc9r	Running	1/1	0	
+1797971965672	ticketing	inventory-lock-service-666ff4565-9sd2d	Running	1/1	0	
+1797971965672	ticketing	inventory-lock-service-666ff4565-cqpkv	Running	1/1	0	
+1797971965672	ticketing	inventory-lock-service-666ff4565-jzlpf	Running	1/1	0	
+1797971965672	ticketing	inventory-lock-service-666ff4565-wxlst	Running	1/1	0	
+1797971965672	ticketing	inventory-lock-service-666ff4565-xkx6f	Running	1/1	0	
+1797971965672	ticketing	notification-audit-worker-5db7795bc-7wqwx	Running	1/1	0	
+1797971965672	ticketing	notification-audit-worker-5db7795bc-ckv68	Running	1/1	0	
+1797971965672	ticketing	order-payment-service-56cdd59c77-4ffhk	Running	1/1	0	
+1797971965672	ticketing	order-payment-service-56cdd59c77-7swjw	Running	1/1	0	
+1797971965672	ticketing	order-payment-service-56cdd59c77-c7b4c	Running	1/1	0	
+1797971965672	ticketing	order-payment-service-56cdd59c77-h8gz9	Running	1/1	0	
+1797971965672	ticketing	order-payment-service-56cdd59c77-nqrlp	Running	1/1	0	
+1797971965672	ticketing	order-payment-service-56cdd59c77-px4b6	Running	1/1	0	
+1797971965672	ticketing	queue-service-79684c54c5-8lzcq	Running	1/1	0	
+1797971965672	ticketing	queue-service-79684c54c5-jwksz	Running	1/1	0	
+1797971965672	ticketing	queue-service-79684c54c5-rvnwf	Running	1/1	0	
+1797971965672	ticketing	settlement-ledger-service-5b76898d8d-zgvbj	Running	1/1	1	OOMKilled
+1797971965672	ticketing	settlement-ledger-service-5b76898d8d-zrn2f	Running	1/1	0	
+1797971965672	data	kafka-main-dual-0	Running	1/1	3	Unknown
+1797971965672	data	kafka-main-dual-1	Running	1/1	4	Unknown
+1797971965672	data	kafka-main-dual-2	Running	1/1	3	Unknown
+1797971965672	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	3	Unknown
+1797971965672	data	pg-main-1	Running	1/1	0	
+1797971965672	data	pg-main-2	Running	1/1	2	Completed
+1797971965672	data	pg-main-3	Running	1/1	0	
+1797971965672	data	redis-0	Running	2/2	6	Unknown,Unknown
+1797971965672	data	redis-1	Running	2/2	14	Unknown,Unknown
+1797971965672	data	redis-2	Running	2/2	14	Unknown,Unknown
+1797971984919	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.10-vx9ml	Succeeded	0/1	0	
+1797971984919	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.11-2cbc8	Succeeded	0/1	0	
+1797971984919	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.12-b4rdb	Succeeded	0/1	0	
+1797971984919	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.3-tj5b6	Succeeded	0/1	0	
+1797971984919	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.4-fmhhc	Succeeded	0/1	0	
+1797971984919	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.5-8s59f	Succeeded	0/1	0	
+1797971984919	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.6-bktp4	Succeeded	0/1	0	
+1797971984919	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.7-7t8rq	Succeeded	0/1	0	
+1797971984919	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.8-46k42	Succeeded	0/1	0	
+1797971984919	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.9-kc8x8	Succeeded	0/1	0	
+1797971984919	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.10-jggsq	Succeeded	0/1	0	
+1797971984919	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.11-4wwn7	Succeeded	0/1	0	
+1797971984919	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.3-mbzhh	Succeeded	0/1	0	
+1797971984919	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.4-kw5t6	Succeeded	0/1	0	
+1797971984919	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.5-zfxdf	Succeeded	0/1	0	
+1797971984919	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.6-2hshw	Succeeded	0/1	0	
+1797971984919	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.7-qz4lq	Succeeded	0/1	0	
+1797971984919	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.8-srx66	Succeeded	0/1	0	
+1797971984919	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.9-5zwqh	Succeeded	0/1	0	
+1797971984919	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.1-fjdhh	Succeeded	0/1	0	
+1797971984919	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.10-g2m4j	Succeeded	0/1	0	
+1797971984919	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.2-pxz5f	Succeeded	0/1	0	
+1797971984919	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.3-k8qdl	Succeeded	0/1	0	
+1797971984919	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.4-9ggth	Succeeded	0/1	0	
+1797971984919	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.5-ml5zz	Succeeded	0/1	0	
+1797971984919	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.6-wzthw	Succeeded	0/1	0	
+1797971984919	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.7-jqx2f	Succeeded	0/1	0	
+1797971984919	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.8-jr26j	Succeeded	0/1	0	
+1797971984919	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.9-cmdmk	Succeeded	0/1	0	
+1797971984919	ticketing	catalog-search-service-66cb4b487b-b7mfz	Running	1/1	0	
+1797971984919	ticketing	catalog-search-service-66cb4b487b-ccpj9	Running	1/1	0	
+1797971984919	ticketing	catalog-search-service-66cb4b487b-h4bwc	Running	1/1	0	
+1797971984919	ticketing	catalog-search-service-66cb4b487b-pzzx9	Running	1/1	0	
+1797971984919	ticketing	edge-gateway-764f6b96ff-5fzsg	Running	3/3	0	
+1797971984919	ticketing	edge-gateway-764f6b96ff-g4m6b	Running	3/3	0	
+1797971984919	ticketing	edge-gateway-764f6b96ff-gb6zd	Running	3/3	0	
+1797971984919	ticketing	edge-gateway-764f6b96ff-gczfk	Running	3/3	0	
+1797971984919	ticketing	edge-gateway-764f6b96ff-gwhvb	Running	3/3	0	
+1797971984919	ticketing	edge-gateway-764f6b96ff-jn8hp	Running	3/3	0	
+1797971984919	ticketing	edge-gateway-764f6b96ff-mhfxv	Running	3/3	0	
+1797971984919	ticketing	edge-gateway-764f6b96ff-ws98p	Running	3/3	0	
+1797971984919	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.10-l5qhb	Succeeded	0/1	0	
+1797971984919	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.11-8kg27	Succeeded	0/1	0	
+1797971984919	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.2-bnxhd	Succeeded	0/1	0	
+1797971984919	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.3-886wc	Succeeded	0/1	0	
+1797971984919	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.4-wkmvl	Succeeded	0/1	0	
+1797971984919	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.5-4r2dp	Succeeded	0/1	0	
+1797971984919	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.6-mqrnk	Succeeded	0/1	0	
+1797971984919	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.7-5ktwx	Succeeded	0/1	0	
+1797971984919	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.8-gqvgt	Succeeded	0/1	0	
+1797971984919	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.9-9rjpn	Succeeded	0/1	0	
+1797971984919	ticketing	inventory-lock-service-666ff4565-4mc9r	Running	1/1	0	
+1797971984919	ticketing	inventory-lock-service-666ff4565-9sd2d	Running	1/1	0	
+1797971984919	ticketing	inventory-lock-service-666ff4565-cqpkv	Running	1/1	0	
+1797971984919	ticketing	inventory-lock-service-666ff4565-jzlpf	Running	1/1	0	
+1797971984919	ticketing	inventory-lock-service-666ff4565-wxlst	Running	1/1	0	
+1797971984919	ticketing	inventory-lock-service-666ff4565-xkx6f	Running	1/1	0	
+1797971984919	ticketing	notification-audit-worker-5db7795bc-7wqwx	Running	1/1	0	
+1797971984919	ticketing	notification-audit-worker-5db7795bc-ckv68	Running	1/1	0	
+1797971984919	ticketing	order-payment-service-56cdd59c77-4ffhk	Running	1/1	0	
+1797971984919	ticketing	order-payment-service-56cdd59c77-7swjw	Running	1/1	0	
+1797971984919	ticketing	order-payment-service-56cdd59c77-c7b4c	Running	1/1	0	
+1797971984919	ticketing	order-payment-service-56cdd59c77-h8gz9	Running	1/1	0	
+1797971984919	ticketing	order-payment-service-56cdd59c77-nqrlp	Running	1/1	0	
+1797971984919	ticketing	order-payment-service-56cdd59c77-px4b6	Running	1/1	0	
+1797971984919	ticketing	queue-service-79684c54c5-8lzcq	Running	1/1	0	
+1797971984919	ticketing	queue-service-79684c54c5-jwksz	Running	1/1	0	
+1797971984919	ticketing	queue-service-79684c54c5-rvnwf	Running	1/1	0	
+1797971984919	ticketing	settlement-ledger-service-5b76898d8d-zgvbj	Running	1/1	1	OOMKilled
+1797971984919	ticketing	settlement-ledger-service-5b76898d8d-zrn2f	Running	1/1	0	
+1797971984919	data	kafka-main-dual-0	Running	1/1	3	Unknown
+1797971984919	data	kafka-main-dual-1	Running	1/1	4	Unknown
+1797971984919	data	kafka-main-dual-2	Running	1/1	3	Unknown
+1797971984919	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	3	Unknown
+1797971984919	data	pg-main-1	Running	1/1	0	
+1797971984919	data	pg-main-2	Running	1/1	2	Completed
+1797971984919	data	pg-main-3	Running	1/1	0	
+1797971984919	data	redis-0	Running	2/2	6	Unknown,Unknown
+1797971984919	data	redis-1	Running	2/2	14	Unknown,Unknown
+1797971984919	data	redis-2	Running	2/2	14	Unknown,Unknown
+1797972004328	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.10-vx9ml	Succeeded	0/1	0	
+1797972004328	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.11-2cbc8	Succeeded	0/1	0	
+1797972004328	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.12-b4rdb	Succeeded	0/1	0	
+1797972004328	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.3-tj5b6	Succeeded	0/1	0	
+1797972004328	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.4-fmhhc	Succeeded	0/1	0	
+1797972004328	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.5-8s59f	Succeeded	0/1	0	
+1797972004328	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.6-bktp4	Succeeded	0/1	0	
+1797972004328	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.7-7t8rq	Succeeded	0/1	0	
+1797972004328	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.8-46k42	Succeeded	0/1	0	
+1797972004328	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.9-kc8x8	Succeeded	0/1	0	
+1797972004328	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.10-jggsq	Succeeded	0/1	0	
+1797972004328	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.11-4wwn7	Succeeded	0/1	0	
+1797972004328	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.3-mbzhh	Succeeded	0/1	0	
+1797972004328	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.4-kw5t6	Succeeded	0/1	0	
+1797972004328	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.5-zfxdf	Succeeded	0/1	0	
+1797972004328	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.6-2hshw	Succeeded	0/1	0	
+1797972004328	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.7-qz4lq	Succeeded	0/1	0	
+1797972004328	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.8-srx66	Succeeded	0/1	0	
+1797972004328	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.9-5zwqh	Succeeded	0/1	0	
+1797972004328	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.1-fjdhh	Succeeded	0/1	0	
+1797972004328	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.10-g2m4j	Succeeded	0/1	0	
+1797972004328	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.2-pxz5f	Succeeded	0/1	0	
+1797972004328	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.3-k8qdl	Succeeded	0/1	0	
+1797972004328	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.4-9ggth	Succeeded	0/1	0	
+1797972004328	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.5-ml5zz	Succeeded	0/1	0	
+1797972004328	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.6-wzthw	Succeeded	0/1	0	
+1797972004328	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.7-jqx2f	Succeeded	0/1	0	
+1797972004328	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.8-jr26j	Succeeded	0/1	0	
+1797972004328	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.9-cmdmk	Succeeded	0/1	0	
+1797972004328	ticketing	catalog-search-service-66cb4b487b-b7mfz	Running	1/1	0	
+1797972004328	ticketing	catalog-search-service-66cb4b487b-ccpj9	Running	1/1	0	
+1797972004328	ticketing	catalog-search-service-66cb4b487b-h4bwc	Running	1/1	0	
+1797972004328	ticketing	catalog-search-service-66cb4b487b-pzzx9	Running	1/1	0	
+1797972004328	ticketing	edge-gateway-764f6b96ff-5fzsg	Running	3/3	0	
+1797972004328	ticketing	edge-gateway-764f6b96ff-g4m6b	Running	3/3	0	
+1797972004328	ticketing	edge-gateway-764f6b96ff-gb6zd	Running	3/3	0	
+1797972004328	ticketing	edge-gateway-764f6b96ff-gczfk	Running	3/3	0	
+1797972004328	ticketing	edge-gateway-764f6b96ff-gwhvb	Running	3/3	0	
+1797972004328	ticketing	edge-gateway-764f6b96ff-jn8hp	Running	3/3	0	
+1797972004328	ticketing	edge-gateway-764f6b96ff-mhfxv	Running	3/3	0	
+1797972004328	ticketing	edge-gateway-764f6b96ff-ws98p	Running	3/3	0	
+1797972004328	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.10-l5qhb	Succeeded	0/1	0	
+1797972004328	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.11-8kg27	Succeeded	0/1	0	
+1797972004328	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.2-bnxhd	Succeeded	0/1	0	
+1797972004328	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.3-886wc	Succeeded	0/1	0	
+1797972004328	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.4-wkmvl	Succeeded	0/1	0	
+1797972004328	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.5-4r2dp	Succeeded	0/1	0	
+1797972004328	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.6-mqrnk	Succeeded	0/1	0	
+1797972004328	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.7-5ktwx	Succeeded	0/1	0	
+1797972004328	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.8-gqvgt	Succeeded	0/1	0	
+1797972004328	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.9-9rjpn	Succeeded	0/1	0	
+1797972004328	ticketing	inventory-lock-service-666ff4565-4mc9r	Running	1/1	0	
+1797972004328	ticketing	inventory-lock-service-666ff4565-9sd2d	Running	1/1	0	
+1797972004328	ticketing	inventory-lock-service-666ff4565-cqpkv	Running	1/1	0	
+1797972004328	ticketing	inventory-lock-service-666ff4565-jzlpf	Running	1/1	0	
+1797972004328	ticketing	inventory-lock-service-666ff4565-wxlst	Running	1/1	0	
+1797972004328	ticketing	inventory-lock-service-666ff4565-xkx6f	Running	1/1	0	
+1797972004328	ticketing	notification-audit-worker-5db7795bc-7wqwx	Running	1/1	0	
+1797972004328	ticketing	notification-audit-worker-5db7795bc-ckv68	Running	1/1	0	
+1797972004328	ticketing	order-payment-service-56cdd59c77-4ffhk	Running	1/1	0	
+1797972004328	ticketing	order-payment-service-56cdd59c77-7swjw	Running	1/1	0	
+1797972004328	ticketing	order-payment-service-56cdd59c77-c7b4c	Running	1/1	0	
+1797972004328	ticketing	order-payment-service-56cdd59c77-h8gz9	Running	1/1	0	
+1797972004328	ticketing	order-payment-service-56cdd59c77-nqrlp	Running	1/1	0	
+1797972004328	ticketing	order-payment-service-56cdd59c77-px4b6	Running	1/1	0	
+1797972004328	ticketing	queue-service-79684c54c5-8lzcq	Running	1/1	0	
+1797972004328	ticketing	queue-service-79684c54c5-jwksz	Running	1/1	0	
+1797972004328	ticketing	queue-service-79684c54c5-rvnwf	Running	1/1	0	
+1797972004328	ticketing	settlement-ledger-service-5b76898d8d-zgvbj	Running	1/1	1	OOMKilled
+1797972004328	ticketing	settlement-ledger-service-5b76898d8d-zrn2f	Running	1/1	0	
+1797972004328	data	kafka-main-dual-0	Running	1/1	3	Unknown
+1797972004328	data	kafka-main-dual-1	Running	1/1	4	Unknown
+1797972004328	data	kafka-main-dual-2	Running	1/1	3	Unknown
+1797972004328	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	3	Unknown
+1797972004328	data	pg-main-1	Running	1/1	0	
+1797972004328	data	pg-main-2	Running	1/1	2	Completed
+1797972004328	data	pg-main-3	Running	1/1	0	
+1797972004328	data	redis-0	Running	2/2	6	Unknown,Unknown
+1797972004328	data	redis-1	Running	2/2	14	Unknown,Unknown
+1797972004328	data	redis-2	Running	2/2	14	Unknown,Unknown
+1797972023563	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.10-vx9ml	Succeeded	0/1	0	
+1797972023563	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.11-2cbc8	Succeeded	0/1	0	
+1797972023563	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.12-b4rdb	Succeeded	0/1	0	
+1797972023563	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.3-tj5b6	Succeeded	0/1	0	
+1797972023563	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.4-fmhhc	Succeeded	0/1	0	
+1797972023563	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.5-8s59f	Succeeded	0/1	0	
+1797972023563	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.6-bktp4	Succeeded	0/1	0	
+1797972023563	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.7-7t8rq	Succeeded	0/1	0	
+1797972023563	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.8-46k42	Succeeded	0/1	0	
+1797972023563	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.9-kc8x8	Succeeded	0/1	0	
+1797972023563	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.10-jggsq	Succeeded	0/1	0	
+1797972023563	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.11-4wwn7	Succeeded	0/1	0	
+1797972023563	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.3-mbzhh	Succeeded	0/1	0	
+1797972023563	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.4-kw5t6	Succeeded	0/1	0	
+1797972023563	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.5-zfxdf	Succeeded	0/1	0	
+1797972023563	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.6-2hshw	Succeeded	0/1	0	
+1797972023563	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.7-qz4lq	Succeeded	0/1	0	
+1797972023563	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.8-srx66	Succeeded	0/1	0	
+1797972023563	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.9-5zwqh	Succeeded	0/1	0	
+1797972023563	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.1-fjdhh	Succeeded	0/1	0	
+1797972023563	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.10-g2m4j	Succeeded	0/1	0	
+1797972023563	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.2-pxz5f	Succeeded	0/1	0	
+1797972023563	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.3-k8qdl	Succeeded	0/1	0	
+1797972023563	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.4-9ggth	Succeeded	0/1	0	
+1797972023563	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.5-ml5zz	Succeeded	0/1	0	
+1797972023563	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.6-wzthw	Succeeded	0/1	0	
+1797972023563	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.7-jqx2f	Succeeded	0/1	0	
+1797972023563	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.8-jr26j	Succeeded	0/1	0	
+1797972023563	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.9-cmdmk	Succeeded	0/1	0	
+1797972023563	ticketing	catalog-search-service-66cb4b487b-b7mfz	Running	1/1	0	
+1797972023563	ticketing	catalog-search-service-66cb4b487b-ccpj9	Running	1/1	0	
+1797972023563	ticketing	catalog-search-service-66cb4b487b-h4bwc	Running	1/1	0	
+1797972023563	ticketing	catalog-search-service-66cb4b487b-pzzx9	Running	1/1	0	
+1797972023563	ticketing	edge-gateway-764f6b96ff-5fzsg	Running	3/3	0	
+1797972023563	ticketing	edge-gateway-764f6b96ff-g4m6b	Running	3/3	0	
+1797972023563	ticketing	edge-gateway-764f6b96ff-gb6zd	Running	3/3	0	
+1797972023563	ticketing	edge-gateway-764f6b96ff-gczfk	Running	3/3	0	
+1797972023563	ticketing	edge-gateway-764f6b96ff-gwhvb	Running	3/3	0	
+1797972023563	ticketing	edge-gateway-764f6b96ff-jn8hp	Running	3/3	0	
+1797972023563	ticketing	edge-gateway-764f6b96ff-mhfxv	Running	3/3	0	
+1797972023563	ticketing	edge-gateway-764f6b96ff-ws98p	Running	3/3	0	
+1797972023563	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.10-l5qhb	Succeeded	0/1	0	
+1797972023563	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.11-8kg27	Succeeded	0/1	0	
+1797972023563	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.2-bnxhd	Succeeded	0/1	0	
+1797972023563	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.3-886wc	Succeeded	0/1	0	
+1797972023563	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.4-wkmvl	Succeeded	0/1	0	
+1797972023563	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.5-4r2dp	Succeeded	0/1	0	
+1797972023563	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.6-mqrnk	Succeeded	0/1	0	
+1797972023563	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.7-5ktwx	Succeeded	0/1	0	
+1797972023563	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.8-gqvgt	Succeeded	0/1	0	
+1797972023563	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.9-9rjpn	Succeeded	0/1	0	
+1797972023563	ticketing	inventory-lock-service-666ff4565-4mc9r	Running	1/1	0	
+1797972023563	ticketing	inventory-lock-service-666ff4565-9sd2d	Running	1/1	0	
+1797972023563	ticketing	inventory-lock-service-666ff4565-cqpkv	Running	1/1	0	
+1797972023563	ticketing	inventory-lock-service-666ff4565-jzlpf	Running	1/1	0	
+1797972023563	ticketing	inventory-lock-service-666ff4565-wxlst	Running	1/1	0	
+1797972023563	ticketing	inventory-lock-service-666ff4565-xkx6f	Running	1/1	0	
+1797972023563	ticketing	notification-audit-worker-5db7795bc-7wqwx	Running	1/1	0	
+1797972023563	ticketing	notification-audit-worker-5db7795bc-ckv68	Running	1/1	0	
+1797972023563	ticketing	order-payment-service-56cdd59c77-4ffhk	Running	1/1	0	
+1797972023563	ticketing	order-payment-service-56cdd59c77-7swjw	Running	1/1	0	
+1797972023563	ticketing	order-payment-service-56cdd59c77-c7b4c	Running	1/1	0	
+1797972023563	ticketing	order-payment-service-56cdd59c77-h8gz9	Running	1/1	0	
+1797972023563	ticketing	order-payment-service-56cdd59c77-nqrlp	Running	1/1	0	
+1797972023563	ticketing	order-payment-service-56cdd59c77-px4b6	Running	1/1	0	
+1797972023563	ticketing	queue-service-79684c54c5-8lzcq	Running	1/1	0	
+1797972023563	ticketing	queue-service-79684c54c5-jwksz	Running	1/1	0	
+1797972023563	ticketing	queue-service-79684c54c5-rvnwf	Running	1/1	0	
+1797972023563	ticketing	settlement-ledger-service-5b76898d8d-zgvbj	Running	1/1	1	OOMKilled
+1797972023563	ticketing	settlement-ledger-service-5b76898d8d-zrn2f	Running	1/1	0	
+1797972023563	data	kafka-main-dual-0	Running	1/1	3	Unknown
+1797972023563	data	kafka-main-dual-1	Running	1/1	4	Unknown
+1797972023563	data	kafka-main-dual-2	Running	1/1	3	Unknown
+1797972023563	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	3	Unknown
+1797972023563	data	pg-main-1	Running	1/1	0	
+1797972023563	data	pg-main-2	Running	1/1	2	Completed
+1797972023563	data	pg-main-3	Running	1/1	0	
+1797972023563	data	redis-0	Running	2/2	6	Unknown,Unknown
+1797972023563	data	redis-1	Running	2/2	14	Unknown,Unknown
+1797972023563	data	redis-2	Running	2/2	14	Unknown,Unknown
+1797972042747	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.10-vx9ml	Succeeded	0/1	0	
+1797972042747	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.11-2cbc8	Succeeded	0/1	0	
+1797972042747	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.12-b4rdb	Succeeded	0/1	0	
+1797972042747	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.3-tj5b6	Succeeded	0/1	0	
+1797972042747	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.4-fmhhc	Succeeded	0/1	0	
+1797972042747	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.5-8s59f	Succeeded	0/1	0	
+1797972042747	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.6-bktp4	Succeeded	0/1	0	
+1797972042747	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.7-7t8rq	Succeeded	0/1	0	
+1797972042747	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.8-46k42	Succeeded	0/1	0	
+1797972042747	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.9-kc8x8	Succeeded	0/1	0	
+1797972042747	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.10-jggsq	Succeeded	0/1	0	
+1797972042747	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.11-4wwn7	Succeeded	0/1	0	
+1797972042747	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.3-mbzhh	Succeeded	0/1	0	
+1797972042747	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.4-kw5t6	Succeeded	0/1	0	
+1797972042747	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.5-zfxdf	Succeeded	0/1	0	
+1797972042747	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.6-2hshw	Succeeded	0/1	0	
+1797972042747	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.7-qz4lq	Succeeded	0/1	0	
+1797972042747	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.8-srx66	Succeeded	0/1	0	
+1797972042747	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.9-5zwqh	Succeeded	0/1	0	
+1797972042747	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.1-fjdhh	Succeeded	0/1	0	
+1797972042747	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.10-g2m4j	Succeeded	0/1	0	
+1797972042747	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.2-pxz5f	Succeeded	0/1	0	
+1797972042747	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.3-k8qdl	Succeeded	0/1	0	
+1797972042747	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.4-9ggth	Succeeded	0/1	0	
+1797972042747	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.5-ml5zz	Succeeded	0/1	0	
+1797972042747	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.6-wzthw	Succeeded	0/1	0	
+1797972042747	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.7-jqx2f	Succeeded	0/1	0	
+1797972042747	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.8-jr26j	Succeeded	0/1	0	
+1797972042747	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.9-cmdmk	Succeeded	0/1	0	
+1797972042747	ticketing	catalog-search-service-66cb4b487b-b7mfz	Running	1/1	0	
+1797972042747	ticketing	catalog-search-service-66cb4b487b-ccpj9	Running	1/1	0	
+1797972042747	ticketing	catalog-search-service-66cb4b487b-h4bwc	Running	1/1	0	
+1797972042747	ticketing	catalog-search-service-66cb4b487b-pzzx9	Running	1/1	0	
+1797972042747	ticketing	edge-gateway-764f6b96ff-5fzsg	Running	3/3	0	
+1797972042747	ticketing	edge-gateway-764f6b96ff-g4m6b	Running	3/3	0	
+1797972042747	ticketing	edge-gateway-764f6b96ff-gb6zd	Running	3/3	0	
+1797972042747	ticketing	edge-gateway-764f6b96ff-gczfk	Running	3/3	0	
+1797972042747	ticketing	edge-gateway-764f6b96ff-gwhvb	Running	3/3	0	
+1797972042747	ticketing	edge-gateway-764f6b96ff-jn8hp	Running	3/3	0	
+1797972042747	ticketing	edge-gateway-764f6b96ff-mhfxv	Running	3/3	0	
+1797972042747	ticketing	edge-gateway-764f6b96ff-ws98p	Running	3/3	0	
+1797972042747	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.10-l5qhb	Succeeded	0/1	0	
+1797972042747	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.11-8kg27	Succeeded	0/1	0	
+1797972042747	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.2-bnxhd	Succeeded	0/1	0	
+1797972042747	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.3-886wc	Succeeded	0/1	0	
+1797972042747	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.4-wkmvl	Succeeded	0/1	0	
+1797972042747	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.5-4r2dp	Succeeded	0/1	0	
+1797972042747	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.6-mqrnk	Succeeded	0/1	0	
+1797972042747	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.7-5ktwx	Succeeded	0/1	0	
+1797972042747	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.8-gqvgt	Succeeded	0/1	0	
+1797972042747	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.9-9rjpn	Succeeded	0/1	0	
+1797972042747	ticketing	inventory-lock-service-666ff4565-4mc9r	Running	1/1	0	
+1797972042747	ticketing	inventory-lock-service-666ff4565-9sd2d	Running	1/1	0	
+1797972042747	ticketing	inventory-lock-service-666ff4565-cqpkv	Running	1/1	0	
+1797972042747	ticketing	inventory-lock-service-666ff4565-jzlpf	Running	1/1	0	
+1797972042747	ticketing	inventory-lock-service-666ff4565-wxlst	Running	1/1	0	
+1797972042747	ticketing	inventory-lock-service-666ff4565-xkx6f	Running	1/1	0	
+1797972042747	ticketing	notification-audit-worker-5db7795bc-7wqwx	Running	1/1	0	
+1797972042747	ticketing	notification-audit-worker-5db7795bc-ckv68	Running	1/1	0	
+1797972042747	ticketing	order-payment-service-56cdd59c77-4ffhk	Running	1/1	0	
+1797972042747	ticketing	order-payment-service-56cdd59c77-7swjw	Running	1/1	0	
+1797972042747	ticketing	order-payment-service-56cdd59c77-c7b4c	Running	1/1	0	
+1797972042747	ticketing	order-payment-service-56cdd59c77-h8gz9	Running	1/1	0	
+1797972042747	ticketing	order-payment-service-56cdd59c77-nqrlp	Running	1/1	0	
+1797972042747	ticketing	order-payment-service-56cdd59c77-px4b6	Running	1/1	0	
+1797972042747	ticketing	queue-service-79684c54c5-8lzcq	Running	1/1	0	
+1797972042747	ticketing	queue-service-79684c54c5-jwksz	Running	1/1	0	
+1797972042747	ticketing	queue-service-79684c54c5-rvnwf	Running	1/1	0	
+1797972042747	ticketing	settlement-ledger-service-5b76898d8d-zgvbj	Running	1/1	1	OOMKilled
+1797972042747	ticketing	settlement-ledger-service-5b76898d8d-zrn2f	Running	1/1	0	
+1797972042747	data	kafka-main-dual-0	Running	1/1	3	Unknown
+1797972042747	data	kafka-main-dual-1	Running	1/1	4	Unknown
+1797972042747	data	kafka-main-dual-2	Running	1/1	3	Unknown
+1797972042747	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	3	Unknown
+1797972042747	data	pg-main-1	Running	1/1	0	
+1797972042747	data	pg-main-2	Running	1/1	2	Completed
+1797972042747	data	pg-main-3	Running	1/1	0	
+1797972042747	data	redis-0	Running	2/2	6	Unknown,Unknown
+1797972042747	data	redis-1	Running	2/2	14	Unknown,Unknown
+1797972042747	data	redis-2	Running	2/2	14	Unknown,Unknown
+1797972062248	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.10-vx9ml	Succeeded	0/1	0	
+1797972062248	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.11-2cbc8	Succeeded	0/1	0	
+1797972062248	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.12-b4rdb	Succeeded	0/1	0	
+1797972062248	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.3-tj5b6	Succeeded	0/1	0	
+1797972062248	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.4-fmhhc	Succeeded	0/1	0	
+1797972062248	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.5-8s59f	Succeeded	0/1	0	
+1797972062248	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.6-bktp4	Succeeded	0/1	0	
+1797972062248	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.7-7t8rq	Succeeded	0/1	0	
+1797972062248	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.8-46k42	Succeeded	0/1	0	
+1797972062248	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.9-kc8x8	Succeeded	0/1	0	
+1797972062248	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.10-jggsq	Succeeded	0/1	0	
+1797972062248	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.11-4wwn7	Succeeded	0/1	0	
+1797972062248	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.3-mbzhh	Succeeded	0/1	0	
+1797972062248	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.4-kw5t6	Succeeded	0/1	0	
+1797972062248	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.5-zfxdf	Succeeded	0/1	0	
+1797972062248	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.6-2hshw	Succeeded	0/1	0	
+1797972062248	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.7-qz4lq	Succeeded	0/1	0	
+1797972062248	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.8-srx66	Succeeded	0/1	0	
+1797972062248	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.9-5zwqh	Succeeded	0/1	0	
+1797972062248	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.1-fjdhh	Succeeded	0/1	0	
+1797972062248	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.10-g2m4j	Succeeded	0/1	0	
+1797972062248	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.2-pxz5f	Succeeded	0/1	0	
+1797972062248	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.3-k8qdl	Succeeded	0/1	0	
+1797972062248	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.4-9ggth	Succeeded	0/1	0	
+1797972062248	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.5-ml5zz	Succeeded	0/1	0	
+1797972062248	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.6-wzthw	Succeeded	0/1	0	
+1797972062248	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.7-jqx2f	Succeeded	0/1	0	
+1797972062248	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.8-jr26j	Succeeded	0/1	0	
+1797972062248	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.9-cmdmk	Succeeded	0/1	0	
+1797972062248	ticketing	catalog-search-service-66cb4b487b-b7mfz	Running	1/1	0	
+1797972062248	ticketing	catalog-search-service-66cb4b487b-ccpj9	Running	1/1	0	
+1797972062248	ticketing	catalog-search-service-66cb4b487b-h4bwc	Running	1/1	0	
+1797972062248	ticketing	catalog-search-service-66cb4b487b-pzzx9	Running	1/1	0	
+1797972062248	ticketing	edge-gateway-764f6b96ff-5fzsg	Running	3/3	0	
+1797972062248	ticketing	edge-gateway-764f6b96ff-g4m6b	Running	3/3	0	
+1797972062248	ticketing	edge-gateway-764f6b96ff-gb6zd	Running	3/3	0	
+1797972062248	ticketing	edge-gateway-764f6b96ff-gczfk	Running	3/3	0	
+1797972062248	ticketing	edge-gateway-764f6b96ff-gwhvb	Running	3/3	0	
+1797972062248	ticketing	edge-gateway-764f6b96ff-jn8hp	Running	3/3	0	
+1797972062248	ticketing	edge-gateway-764f6b96ff-mhfxv	Running	3/3	0	
+1797972062248	ticketing	edge-gateway-764f6b96ff-ws98p	Running	3/3	0	
+1797972062248	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.10-l5qhb	Succeeded	0/1	0	
+1797972062248	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.11-8kg27	Succeeded	0/1	0	
+1797972062248	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.2-bnxhd	Succeeded	0/1	0	
+1797972062248	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.3-886wc	Succeeded	0/1	0	
+1797972062248	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.4-wkmvl	Succeeded	0/1	0	
+1797972062248	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.5-4r2dp	Succeeded	0/1	0	
+1797972062248	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.6-mqrnk	Succeeded	0/1	0	
+1797972062248	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.7-5ktwx	Succeeded	0/1	0	
+1797972062248	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.8-gqvgt	Succeeded	0/1	0	
+1797972062248	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.9-9rjpn	Succeeded	0/1	0	
+1797972062248	ticketing	inventory-lock-service-666ff4565-4mc9r	Running	1/1	0	
+1797972062248	ticketing	inventory-lock-service-666ff4565-9sd2d	Running	1/1	0	
+1797972062248	ticketing	inventory-lock-service-666ff4565-cqpkv	Running	1/1	0	
+1797972062248	ticketing	inventory-lock-service-666ff4565-jzlpf	Running	1/1	0	
+1797972062248	ticketing	inventory-lock-service-666ff4565-wxlst	Running	1/1	0	
+1797972062248	ticketing	inventory-lock-service-666ff4565-xkx6f	Running	1/1	0	
+1797972062248	ticketing	notification-audit-worker-5db7795bc-7wqwx	Running	1/1	0	
+1797972062248	ticketing	notification-audit-worker-5db7795bc-ckv68	Running	1/1	0	
+1797972062248	ticketing	order-payment-service-56cdd59c77-4ffhk	Running	1/1	0	
+1797972062248	ticketing	order-payment-service-56cdd59c77-7swjw	Running	1/1	0	
+1797972062248	ticketing	order-payment-service-56cdd59c77-c7b4c	Running	1/1	0	
+1797972062248	ticketing	order-payment-service-56cdd59c77-h8gz9	Running	1/1	0	
+1797972062248	ticketing	order-payment-service-56cdd59c77-nqrlp	Running	1/1	0	
+1797972062248	ticketing	order-payment-service-56cdd59c77-px4b6	Running	1/1	0	
+1797972062248	ticketing	queue-service-79684c54c5-8lzcq	Running	1/1	0	
+1797972062248	ticketing	queue-service-79684c54c5-jwksz	Running	1/1	0	
+1797972062248	ticketing	queue-service-79684c54c5-rvnwf	Running	1/1	0	
+1797972062248	ticketing	settlement-ledger-service-5b76898d8d-zgvbj	Running	1/1	1	OOMKilled
+1797972062248	ticketing	settlement-ledger-service-5b76898d8d-zrn2f	Running	1/1	0	
+1797972062248	data	kafka-main-dual-0	Running	1/1	3	Unknown
+1797972062248	data	kafka-main-dual-1	Running	1/1	4	Unknown
+1797972062248	data	kafka-main-dual-2	Running	1/1	3	Unknown
+1797972062248	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	3	Unknown
+1797972062248	data	pg-main-1	Running	1/1	0	
+1797972062248	data	pg-main-2	Running	1/1	2	Completed
+1797972062248	data	pg-main-3	Running	1/1	0	
+1797972062248	data	redis-0	Running	2/2	6	Unknown,Unknown
+1797972062248	data	redis-1	Running	2/2	14	Unknown,Unknown
+1797972062248	data	redis-2	Running	2/2	14	Unknown,Unknown
+1797972081249	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.10-vx9ml	Succeeded	0/1	0	
+1797972081249	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.11-2cbc8	Succeeded	0/1	0	
+1797972081249	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.12-b4rdb	Succeeded	0/1	0	
+1797972081249	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.3-tj5b6	Succeeded	0/1	0	
+1797972081249	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.4-fmhhc	Succeeded	0/1	0	
+1797972081249	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.5-8s59f	Succeeded	0/1	0	
+1797972081249	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.6-bktp4	Succeeded	0/1	0	
+1797972081249	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.7-7t8rq	Succeeded	0/1	0	
+1797972081249	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.8-46k42	Succeeded	0/1	0	
+1797972081249	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.9-kc8x8	Succeeded	0/1	0	
+1797972081249	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.10-jggsq	Succeeded	0/1	0	
+1797972081249	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.11-4wwn7	Succeeded	0/1	0	
+1797972081249	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.3-mbzhh	Succeeded	0/1	0	
+1797972081249	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.4-kw5t6	Succeeded	0/1	0	
+1797972081249	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.5-zfxdf	Succeeded	0/1	0	
+1797972081249	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.6-2hshw	Succeeded	0/1	0	
+1797972081249	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.7-qz4lq	Succeeded	0/1	0	
+1797972081249	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.8-srx66	Succeeded	0/1	0	
+1797972081249	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.9-5zwqh	Succeeded	0/1	0	
+1797972081249	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.1-fjdhh	Succeeded	0/1	0	
+1797972081249	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.10-g2m4j	Succeeded	0/1	0	
+1797972081249	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.2-pxz5f	Succeeded	0/1	0	
+1797972081249	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.3-k8qdl	Succeeded	0/1	0	
+1797972081249	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.4-9ggth	Succeeded	0/1	0	
+1797972081249	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.5-ml5zz	Succeeded	0/1	0	
+1797972081249	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.6-wzthw	Succeeded	0/1	0	
+1797972081249	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.7-jqx2f	Succeeded	0/1	0	
+1797972081249	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.8-jr26j	Succeeded	0/1	0	
+1797972081249	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.9-cmdmk	Succeeded	0/1	0	
+1797972081249	ticketing	catalog-search-service-66cb4b487b-b7mfz	Running	1/1	0	
+1797972081249	ticketing	catalog-search-service-66cb4b487b-ccpj9	Running	1/1	0	
+1797972081249	ticketing	catalog-search-service-66cb4b487b-h4bwc	Running	1/1	0	
+1797972081249	ticketing	catalog-search-service-66cb4b487b-pzzx9	Running	1/1	0	
+1797972081249	ticketing	edge-gateway-764f6b96ff-5fzsg	Running	3/3	0	
+1797972081249	ticketing	edge-gateway-764f6b96ff-g4m6b	Running	3/3	0	
+1797972081249	ticketing	edge-gateway-764f6b96ff-gb6zd	Running	3/3	0	
+1797972081249	ticketing	edge-gateway-764f6b96ff-gczfk	Running	3/3	0	
+1797972081249	ticketing	edge-gateway-764f6b96ff-gwhvb	Running	3/3	0	
+1797972081249	ticketing	edge-gateway-764f6b96ff-jn8hp	Running	3/3	0	
+1797972081249	ticketing	edge-gateway-764f6b96ff-mhfxv	Running	3/3	0	
+1797972081249	ticketing	edge-gateway-764f6b96ff-ws98p	Running	3/3	0	
+1797972081249	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.10-l5qhb	Succeeded	0/1	0	
+1797972081249	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.11-8kg27	Succeeded	0/1	0	
+1797972081249	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.2-bnxhd	Succeeded	0/1	0	
+1797972081249	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.3-886wc	Succeeded	0/1	0	
+1797972081249	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.4-wkmvl	Succeeded	0/1	0	
+1797972081249	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.5-4r2dp	Succeeded	0/1	0	
+1797972081249	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.6-mqrnk	Succeeded	0/1	0	
+1797972081249	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.7-5ktwx	Succeeded	0/1	0	
+1797972081249	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.8-gqvgt	Succeeded	0/1	0	
+1797972081249	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.9-9rjpn	Succeeded	0/1	0	
+1797972081249	ticketing	inventory-lock-service-666ff4565-4mc9r	Running	1/1	0	
+1797972081249	ticketing	inventory-lock-service-666ff4565-9sd2d	Running	1/1	0	
+1797972081249	ticketing	inventory-lock-service-666ff4565-cqpkv	Running	1/1	0	
+1797972081249	ticketing	inventory-lock-service-666ff4565-jzlpf	Running	1/1	0	
+1797972081249	ticketing	inventory-lock-service-666ff4565-wxlst	Running	1/1	0	
+1797972081249	ticketing	inventory-lock-service-666ff4565-xkx6f	Running	1/1	0	
+1797972081249	ticketing	notification-audit-worker-5db7795bc-7wqwx	Running	1/1	0	
+1797972081249	ticketing	notification-audit-worker-5db7795bc-ckv68	Running	1/1	0	
+1797972081249	ticketing	order-payment-service-56cdd59c77-4ffhk	Running	1/1	0	
+1797972081249	ticketing	order-payment-service-56cdd59c77-7swjw	Running	1/1	0	
+1797972081249	ticketing	order-payment-service-56cdd59c77-c7b4c	Running	1/1	0	
+1797972081249	ticketing	order-payment-service-56cdd59c77-h8gz9	Running	1/1	0	
+1797972081249	ticketing	order-payment-service-56cdd59c77-nqrlp	Running	1/1	0	
+1797972081249	ticketing	order-payment-service-56cdd59c77-px4b6	Running	1/1	0	
+1797972081249	ticketing	queue-service-79684c54c5-8lzcq	Running	1/1	0	
+1797972081249	ticketing	queue-service-79684c54c5-jwksz	Running	1/1	0	
+1797972081249	ticketing	queue-service-79684c54c5-rvnwf	Running	1/1	0	
+1797972081249	ticketing	settlement-ledger-service-5b76898d8d-zgvbj	Running	1/1	1	OOMKilled
+1797972081249	ticketing	settlement-ledger-service-5b76898d8d-zrn2f	Running	1/1	0	
+1797972081249	data	kafka-main-dual-0	Running	1/1	3	Unknown
+1797972081249	data	kafka-main-dual-1	Running	1/1	4	Unknown
+1797972081249	data	kafka-main-dual-2	Running	1/1	3	Unknown
+1797972081249	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	3	Unknown
+1797972081249	data	pg-main-1	Running	1/1	0	
+1797972081249	data	pg-main-2	Running	1/1	2	Completed
+1797972081249	data	pg-main-3	Running	1/1	0	
+1797972081249	data	redis-0	Running	2/2	6	Unknown,Unknown
+1797972081249	data	redis-1	Running	2/2	14	Unknown,Unknown
+1797972081249	data	redis-2	Running	2/2	14	Unknown,Unknown
+1797972100113	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.10-vx9ml	Succeeded	0/1	0	
+1797972100113	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.11-2cbc8	Succeeded	0/1	0	
+1797972100113	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.12-b4rdb	Succeeded	0/1	0	
+1797972100113	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.3-tj5b6	Succeeded	0/1	0	
+1797972100113	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.4-fmhhc	Succeeded	0/1	0	
+1797972100113	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.5-8s59f	Succeeded	0/1	0	
+1797972100113	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.6-bktp4	Succeeded	0/1	0	
+1797972100113	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.7-7t8rq	Succeeded	0/1	0	
+1797972100113	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.8-46k42	Succeeded	0/1	0	
+1797972100113	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.9-kc8x8	Succeeded	0/1	0	
+1797972100113	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.10-jggsq	Succeeded	0/1	0	
+1797972100113	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.11-4wwn7	Succeeded	0/1	0	
+1797972100113	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.3-mbzhh	Succeeded	0/1	0	
+1797972100113	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.4-kw5t6	Succeeded	0/1	0	
+1797972100113	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.5-zfxdf	Succeeded	0/1	0	
+1797972100113	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.6-2hshw	Succeeded	0/1	0	
+1797972100113	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.7-qz4lq	Succeeded	0/1	0	
+1797972100113	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.8-srx66	Succeeded	0/1	0	
+1797972100113	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.9-5zwqh	Succeeded	0/1	0	
+1797972100113	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.1-fjdhh	Succeeded	0/1	0	
+1797972100113	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.10-g2m4j	Succeeded	0/1	0	
+1797972100113	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.2-pxz5f	Succeeded	0/1	0	
+1797972100113	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.3-k8qdl	Succeeded	0/1	0	
+1797972100113	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.4-9ggth	Succeeded	0/1	0	
+1797972100113	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.5-ml5zz	Succeeded	0/1	0	
+1797972100113	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.6-wzthw	Succeeded	0/1	0	
+1797972100113	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.7-jqx2f	Succeeded	0/1	0	
+1797972100113	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.8-jr26j	Succeeded	0/1	0	
+1797972100113	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.9-cmdmk	Succeeded	0/1	0	
+1797972100113	ticketing	catalog-search-service-66cb4b487b-b7mfz	Running	1/1	0	
+1797972100113	ticketing	catalog-search-service-66cb4b487b-ccpj9	Running	1/1	0	
+1797972100113	ticketing	catalog-search-service-66cb4b487b-h4bwc	Running	1/1	0	
+1797972100113	ticketing	catalog-search-service-66cb4b487b-pzzx9	Running	1/1	0	
+1797972100113	ticketing	edge-gateway-764f6b96ff-5fzsg	Running	3/3	0	
+1797972100113	ticketing	edge-gateway-764f6b96ff-g4m6b	Running	3/3	0	
+1797972100113	ticketing	edge-gateway-764f6b96ff-gb6zd	Running	3/3	0	
+1797972100113	ticketing	edge-gateway-764f6b96ff-gczfk	Running	3/3	0	
+1797972100113	ticketing	edge-gateway-764f6b96ff-gwhvb	Running	3/3	0	
+1797972100113	ticketing	edge-gateway-764f6b96ff-jn8hp	Running	3/3	0	
+1797972100113	ticketing	edge-gateway-764f6b96ff-mhfxv	Running	3/3	0	
+1797972100113	ticketing	edge-gateway-764f6b96ff-ws98p	Running	3/3	0	
+1797972100113	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.10-l5qhb	Succeeded	0/1	0	
+1797972100113	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.11-8kg27	Succeeded	0/1	0	
+1797972100113	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.2-bnxhd	Succeeded	0/1	0	
+1797972100113	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.3-886wc	Succeeded	0/1	0	
+1797972100113	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.4-wkmvl	Succeeded	0/1	0	
+1797972100113	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.5-4r2dp	Succeeded	0/1	0	
+1797972100113	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.6-mqrnk	Succeeded	0/1	0	
+1797972100113	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.7-5ktwx	Succeeded	0/1	0	
+1797972100113	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.8-gqvgt	Succeeded	0/1	0	
+1797972100113	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.9-9rjpn	Succeeded	0/1	0	
+1797972100113	ticketing	inventory-lock-service-666ff4565-4mc9r	Running	1/1	0	
+1797972100113	ticketing	inventory-lock-service-666ff4565-9sd2d	Running	1/1	0	
+1797972100113	ticketing	inventory-lock-service-666ff4565-cqpkv	Running	1/1	0	
+1797972100113	ticketing	inventory-lock-service-666ff4565-jzlpf	Running	1/1	0	
+1797972100113	ticketing	inventory-lock-service-666ff4565-wxlst	Running	1/1	0	
+1797972100113	ticketing	inventory-lock-service-666ff4565-xkx6f	Running	1/1	0	
+1797972100113	ticketing	notification-audit-worker-5db7795bc-7wqwx	Running	1/1	0	
+1797972100113	ticketing	notification-audit-worker-5db7795bc-ckv68	Running	1/1	0	
+1797972100113	ticketing	order-payment-service-56cdd59c77-4ffhk	Running	1/1	0	
+1797972100113	ticketing	order-payment-service-56cdd59c77-7swjw	Running	1/1	0	
+1797972100113	ticketing	order-payment-service-56cdd59c77-c7b4c	Running	1/1	0	
+1797972100113	ticketing	order-payment-service-56cdd59c77-h8gz9	Running	1/1	0	
+1797972100113	ticketing	order-payment-service-56cdd59c77-nqrlp	Running	1/1	0	
+1797972100113	ticketing	order-payment-service-56cdd59c77-px4b6	Running	1/1	0	
+1797972100113	ticketing	queue-service-79684c54c5-8lzcq	Running	1/1	0	
+1797972100113	ticketing	queue-service-79684c54c5-jwksz	Running	1/1	0	
+1797972100113	ticketing	queue-service-79684c54c5-rvnwf	Running	1/1	0	
+1797972100113	ticketing	settlement-ledger-service-5b76898d8d-zgvbj	Running	1/1	1	OOMKilled
+1797972100113	ticketing	settlement-ledger-service-5b76898d8d-zrn2f	Running	1/1	0	
+1797972100113	data	kafka-main-dual-0	Running	1/1	3	Unknown
+1797972100113	data	kafka-main-dual-1	Running	1/1	4	Unknown
+1797972100113	data	kafka-main-dual-2	Running	1/1	3	Unknown
+1797972100113	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	3	Unknown
+1797972100113	data	pg-main-1	Running	1/1	0	
+1797972100113	data	pg-main-2	Running	1/1	2	Completed
+1797972100113	data	pg-main-3	Running	1/1	0	
+1797972100113	data	redis-0	Running	2/2	6	Unknown,Unknown
+1797972100113	data	redis-1	Running	2/2	14	Unknown,Unknown
+1797972100113	data	redis-2	Running	2/2	14	Unknown,Unknown
+1797972118316	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.10-vx9ml	Succeeded	0/1	0	
+1797972118316	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.11-2cbc8	Succeeded	0/1	0	
+1797972118316	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.12-b4rdb	Succeeded	0/1	0	
+1797972118316	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.3-tj5b6	Succeeded	0/1	0	
+1797972118316	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.4-fmhhc	Succeeded	0/1	0	
+1797972118316	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.5-8s59f	Succeeded	0/1	0	
+1797972118316	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.6-bktp4	Succeeded	0/1	0	
+1797972118316	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.7-7t8rq	Succeeded	0/1	0	
+1797972118316	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.8-46k42	Succeeded	0/1	0	
+1797972118316	ticketing	0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.9-kc8x8	Succeeded	0/1	0	
+1797972118316	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.10-jggsq	Succeeded	0/1	0	
+1797972118316	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.11-4wwn7	Succeeded	0/1	0	
+1797972118316	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.3-mbzhh	Succeeded	0/1	0	
+1797972118316	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.4-kw5t6	Succeeded	0/1	0	
+1797972118316	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.5-zfxdf	Succeeded	0/1	0	
+1797972118316	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.6-2hshw	Succeeded	0/1	0	
+1797972118316	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.7-qz4lq	Succeeded	0/1	0	
+1797972118316	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.8-srx66	Succeeded	0/1	0	
+1797972118316	ticketing	5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.9-5zwqh	Succeeded	0/1	0	
+1797972118316	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.1-fjdhh	Succeeded	0/1	0	
+1797972118316	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.10-g2m4j	Succeeded	0/1	0	
+1797972118316	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.2-pxz5f	Succeeded	0/1	0	
+1797972118316	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.3-k8qdl	Succeeded	0/1	0	
+1797972118316	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.4-9ggth	Succeeded	0/1	0	
+1797972118316	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.5-ml5zz	Succeeded	0/1	0	
+1797972118316	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.6-wzthw	Succeeded	0/1	0	
+1797972118316	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.7-jqx2f	Succeeded	0/1	0	
+1797972118316	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.8-jr26j	Succeeded	0/1	0	
+1797972118316	ticketing	828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.9-cmdmk	Succeeded	0/1	0	
+1797972118316	ticketing	catalog-search-service-66cb4b487b-b7mfz	Running	1/1	0	
+1797972118316	ticketing	catalog-search-service-66cb4b487b-ccpj9	Running	1/1	0	
+1797972118316	ticketing	catalog-search-service-66cb4b487b-h4bwc	Running	1/1	0	
+1797972118316	ticketing	catalog-search-service-66cb4b487b-pzzx9	Running	1/1	0	
+1797972118316	ticketing	edge-gateway-764f6b96ff-5fzsg	Running	3/3	0	
+1797972118316	ticketing	edge-gateway-764f6b96ff-g4m6b	Running	3/3	0	
+1797972118316	ticketing	edge-gateway-764f6b96ff-gb6zd	Running	3/3	0	
+1797972118316	ticketing	edge-gateway-764f6b96ff-gczfk	Running	3/3	0	
+1797972118316	ticketing	edge-gateway-764f6b96ff-gwhvb	Running	3/3	0	
+1797972118316	ticketing	edge-gateway-764f6b96ff-jn8hp	Running	3/3	0	
+1797972118316	ticketing	edge-gateway-764f6b96ff-mhfxv	Running	3/3	0	
+1797972118316	ticketing	edge-gateway-764f6b96ff-ws98p	Running	3/3	0	
+1797972118316	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.10-l5qhb	Succeeded	0/1	0	
+1797972118316	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.11-8kg27	Succeeded	0/1	0	
+1797972118316	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.2-bnxhd	Succeeded	0/1	0	
+1797972118316	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.3-886wc	Succeeded	0/1	0	
+1797972118316	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.4-wkmvl	Succeeded	0/1	0	
+1797972118316	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.5-4r2dp	Succeeded	0/1	0	
+1797972118316	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.6-mqrnk	Succeeded	0/1	0	
+1797972118316	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.7-5ktwx	Succeeded	0/1	0	
+1797972118316	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.8-gqvgt	Succeeded	0/1	0	
+1797972118316	ticketing	f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.9-9rjpn	Succeeded	0/1	0	
+1797972118316	ticketing	inventory-lock-service-666ff4565-4mc9r	Running	1/1	0	
+1797972118316	ticketing	inventory-lock-service-666ff4565-9sd2d	Running	1/1	0	
+1797972118316	ticketing	inventory-lock-service-666ff4565-cqpkv	Running	1/1	0	
+1797972118316	ticketing	inventory-lock-service-666ff4565-jzlpf	Running	1/1	0	
+1797972118316	ticketing	inventory-lock-service-666ff4565-wxlst	Running	1/1	0	
+1797972118316	ticketing	inventory-lock-service-666ff4565-xkx6f	Running	1/1	0	
+1797972118316	ticketing	notification-audit-worker-5db7795bc-7wqwx	Running	1/1	0	
+1797972118316	ticketing	notification-audit-worker-5db7795bc-ckv68	Running	1/1	0	
+1797972118316	ticketing	order-payment-service-56cdd59c77-4ffhk	Running	1/1	0	
+1797972118316	ticketing	order-payment-service-56cdd59c77-7swjw	Running	1/1	0	
+1797972118316	ticketing	order-payment-service-56cdd59c77-c7b4c	Running	1/1	0	
+1797972118316	ticketing	order-payment-service-56cdd59c77-h8gz9	Running	1/1	0	
+1797972118316	ticketing	order-payment-service-56cdd59c77-nqrlp	Running	1/1	0	
+1797972118316	ticketing	order-payment-service-56cdd59c77-px4b6	Running	1/1	0	
+1797972118316	ticketing	queue-service-79684c54c5-8lzcq	Running	1/1	0	
+1797972118316	ticketing	queue-service-79684c54c5-jwksz	Running	1/1	0	
+1797972118316	ticketing	queue-service-79684c54c5-rvnwf	Running	1/1	0	
+1797972118316	ticketing	settlement-ledger-service-5b76898d8d-zgvbj	Running	1/1	1	OOMKilled
+1797972118316	ticketing	settlement-ledger-service-5b76898d8d-zrn2f	Running	1/1	0	
+1797972118316	data	kafka-main-dual-0	Running	1/1	3	Unknown
+1797972118316	data	kafka-main-dual-1	Running	1/1	4	Unknown
+1797972118316	data	kafka-main-dual-2	Running	1/1	3	Unknown
+1797972118316	data	kafka-main-entity-operator-78f5d59cb6-x8tpc	Running	1/1	3	Unknown
+1797972118316	data	pg-main-1	Running	1/1	0	
+1797972118316	data	pg-main-2	Running	1/1	2	Completed
+1797972118316	data	pg-main-3	Running	1/1	0	
+1797972118316	data	redis-0	Running	2/2	6	Unknown,Unknown
+1797972118316	data	redis-1	Running	2/2	14	Unknown,Unknown
+1797972118316	data	redis-2	Running	2/2	14	Unknown,Unknown
