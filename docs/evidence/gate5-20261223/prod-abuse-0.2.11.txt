@@ -1,0 +1,10 @@
+# prod 2026-12-23 01:10:30 event=evt-price-1797955830 images: inventory-lock-service:0.2.11 order-payment-service:0.2.11 
+stock VIP=10
+[1장 0.01원] {"code":"PRICE_MISMATCH","message":"amount does not match the item price"} HTTP 422
+[2장에 1장 값] {"code":"PRICE_MISMATCH","message":"amount does not match the item price"} HTTP 422
+[통화 VND] {"code":"PRICE_MISMATCH","message":"amount does not match the item price"} HTTP 422
+[단가 없는 상품] {"code":"PRICE_NOT_SET","message":"this item has no price and cannot be ordered"} HTTP 422
+stock VIP=10
+[정상 금액] {"amount":220000.00,"sku":"VIP","quantity":1,"eventId":"evt-price-1797955830","orderId":"27d6e1a4-d192-3578-bcaf-297315da8a14","status":"PAID"} HTTP 201
+stock VIP=9
+forged XFF burst 180: 200=149 429=31 other=0 in 481ms

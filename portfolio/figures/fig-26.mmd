@@ -6,7 +6,7 @@ flowchart LR
     G2["Gate 2: 서킷브레이커 503 · Trivy 14<br/>→ 재검증 PASS (12-05)"] -.-> GV
     G3["Gate 3: 계약 누락 · fail-open"] -.-> GV
     G4["Gate 4: Tempo OOM · 트레이스 단절<br/>→ 재검증 PASS (12-05)"] -.-> GV
-    G5["Gate 5: 12-05 FAIL → 12-06 재검증도 FAIL<br/>(원래 목표 유지)"] -.-> GV
+    G5["Gate 5: 12-05 · 12-06 · 12-23 모두 FAIL<br/>(원래 목표 유지)"] -.-> GV
     style G2 fill:#d5f5e3,stroke:#1e8449
     style G4 fill:#d5f5e3,stroke:#1e8449
     style G5 fill:#fadbd8,stroke:#c0392b

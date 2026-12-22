@@ -1,0 +1,2 @@
+hit_delta=1768 miss_delta=17 l1_delta=477 (l1 is a subset of hit)
+cache_hit_ratio=0.9905

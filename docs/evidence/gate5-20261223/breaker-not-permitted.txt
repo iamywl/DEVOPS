@@ -1,0 +1,129 @@
+# 게이트웨이 0.2.11 차단기 지표(2026-12-23 02:03 KST). 파드 시작 이후 누적값으로 step2-threads-prescale-a·b 두 실행을 포함. not_permitted 합 8869+7309+4422+7869=28469, failed 0.
+11:#   gateway-cb.tsv  epoch pod route cb_open(1/0) failed_buffered not_permitted_total bulkhead_available   (G1: 서킷브레이커·bulkhead)
+53:      END { for (n in open) printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\n", t, p, n, open[n], failed[n], np[n], bh[n] }' >> "$OUT/gateway-cb.tsv"
+1797958504325	edge-gateway-55f465b857-6b82q	orders	0.0	0.0	8869.0	8.0
+1797958504325	edge-gateway-55f465b857-dks4h	orders	0.0	0.0	7309.0	167.0
+1797958504325	edge-gateway-55f465b857-n5d59	orders	0.0	0.0	4422.0	21.0
+1797958504325	edge-gateway-55f465b857-twkf8	orders	0.0	0.0	7869.0	9.0
+1797958528125	edge-gateway-55f465b857-6b82q	orders	0.0	0.0	8869.0	200.0
+1797958528125	edge-gateway-55f465b857-dks4h	orders	0.0	0.0	7309.0	200.0
+1797958528125	edge-gateway-55f465b857-n5d59	orders	0.0	0.0	4422.0	200.0
+1797958528125	edge-gateway-55f465b857-twkf8	orders	0.0	0.0	7869.0	200.0
+1797958532483	edge-gateway-55f465b857-6b82q	orders	0.0	0.0	8869.0	200.0
+1797958532483	edge-gateway-55f465b857-dks4h	orders	0.0	0.0	7309.0	200.0
+1797958532483	edge-gateway-55f465b857-n5d59	orders	0.0	0.0	4422.0	200.0
+1797958532483	edge-gateway-55f465b857-twkf8	orders	0.0	0.0	7869.0	200.0
+pod/edge-gateway-55f465b857-6b82q
+resilience4j_bulkhead_available_concurrent_calls{application="edge-gateway",group="orders",name="orders"} 200.0
+resilience4j_bulkhead_max_allowed_concurrent_calls{application="edge-gateway",group="orders",name="orders"} 200.0
+resilience4j_circuitbreaker_calls_seconds_count{application="edge-gateway",group="orders",kind="failed",name="orders"} 0
+resilience4j_circuitbreaker_calls_seconds_count{application="edge-gateway",group="orders",kind="ignored",name="orders"} 55
+resilience4j_circuitbreaker_calls_seconds_count{application="edge-gateway",group="orders",kind="successful",name="orders"} 23028
+resilience4j_circuitbreaker_not_permitted_calls_total{application="edge-gateway",group="orders",kind="not_permitted",name="orders"} 8869.0
+resilience4j_circuitbreaker_slow_calls{application="edge-gateway",group="orders",kind="failed",name="orders"} 0.0
+resilience4j_circuitbreaker_slow_calls{application="edge-gateway",group="orders",kind="successful",name="orders"} 12.0
+pod/edge-gateway-55f465b857-dks4h
+resilience4j_bulkhead_available_concurrent_calls{application="edge-gateway",group="orders",name="orders"} 200.0
+resilience4j_bulkhead_max_allowed_concurrent_calls{application="edge-gateway",group="orders",name="orders"} 200.0
+resilience4j_circuitbreaker_calls_seconds_count{application="edge-gateway",group="orders",kind="failed",name="orders"} 0
+resilience4j_circuitbreaker_calls_seconds_count{application="edge-gateway",group="orders",kind="ignored",name="orders"} 13
+resilience4j_circuitbreaker_calls_seconds_count{application="edge-gateway",group="orders",kind="successful",name="orders"} 25380
+resilience4j_circuitbreaker_not_permitted_calls_total{application="edge-gateway",group="orders",kind="not_permitted",name="orders"} 7309.0
+resilience4j_circuitbreaker_slow_calls{application="edge-gateway",group="orders",kind="failed",name="orders"} 0.0
+resilience4j_circuitbreaker_slow_calls{application="edge-gateway",group="orders",kind="successful",name="orders"} 1.0
+pod/edge-gateway-55f465b857-n5d59
+resilience4j_bulkhead_available_concurrent_calls{application="edge-gateway",group="orders",name="orders"} 200.0
+resilience4j_bulkhead_max_allowed_concurrent_calls{application="edge-gateway",group="orders",name="orders"} 200.0
+resilience4j_circuitbreaker_calls_seconds_count{application="edge-gateway",group="orders",kind="failed",name="orders"} 0
+resilience4j_circuitbreaker_calls_seconds_count{application="edge-gateway",group="orders",kind="ignored",name="orders"} 143
+resilience4j_circuitbreaker_calls_seconds_count{application="edge-gateway",group="orders",kind="successful",name="orders"} 11125
+resilience4j_circuitbreaker_not_permitted_calls_total{application="edge-gateway",group="orders",kind="not_permitted",name="orders"} 4422.0
+resilience4j_circuitbreaker_slow_calls{application="edge-gateway",group="orders",kind="failed",name="orders"} 0.0
+resilience4j_circuitbreaker_slow_calls{application="edge-gateway",group="orders",kind="successful",name="orders"} 10.0
+pod/edge-gateway-55f465b857-twkf8
+resilience4j_bulkhead_available_concurrent_calls{application="edge-gateway",group="orders",name="orders"} 200.0
+resilience4j_bulkhead_max_allowed_concurrent_calls{application="edge-gateway",group="orders",name="orders"} 200.0
+resilience4j_circuitbreaker_calls_seconds_count{application="edge-gateway",group="orders",kind="failed",name="orders"} 0
+resilience4j_circuitbreaker_calls_seconds_count{application="edge-gateway",group="orders",kind="ignored",name="orders"} 3
+resilience4j_circuitbreaker_calls_seconds_count{application="edge-gateway",group="orders",kind="successful",name="orders"} 23263
+resilience4j_circuitbreaker_not_permitted_calls_total{application="edge-gateway",group="orders",kind="not_permitted",name="orders"} 7869.0
+resilience4j_circuitbreaker_slow_calls{application="edge-gateway",group="orders",kind="failed",name="orders"} 0.0
+resilience4j_circuitbreaker_slow_calls{application="edge-gateway",group="orders",kind="successful",name="orders"} 13.0
+53:10 201 <3s 143
+53:15 201 <3s 793
+53:20 201 <3s 1023
+53:20 201 >3s 7
+53:25 201 <3s 863
+53:25 201 >3s 233
+53:25 503 fast 8
+53:25 503 <3s 1
+53:30 201 <3s 996
+53:30 201 >3s 374
+53:30 503 fast 1
+53:30 503 <3s 1
+53:35 201 <3s 872
+53:35 201 >3s 452
+53:35 503 fast 8
+53:35 503 <3s 3
+53:40 201 <3s 378
+53:40 201 >3s 752
+53:40 503 fast 148
+53:40 503 <3s 216
+53:45 201 <3s 71
+53:45 201 >3s 334
+53:45 503 fast 402
+53:45 503 <3s 160
+53:50 201 <3s 23
+53:50 503 fast 692
+53:55 201 <3s 713
+53:55 503 fast 8
+54:0 201 <3s 323
+54:0 201 >3s 515
+54:0 503 fast 150
+54:0 503 <3s 208
+54:5 201 >3s 422
+54:5 503 fast 288
+54:5 503 <3s 350
+54:10 201 <3s 245
+54:10 503 fast 468
+54:15 201 <3s 1037
+54:15 201 >3s 1
+54:15 503 fast 6
+54:20 201 <3s 264
+54:20 201 >3s 656
+54:20 503 fast 98
+54:20 503 <3s 363
+54:25 201 <3s 2
+54:25 201 >3s 299
+54:25 503 fast 379
+54:25 503 <3s 178
+54:30 201 <3s 145
+54:30 503 fast 583
+54:35 201 <3s 1109
+54:35 503 fast 4
+54:40 201 <3s 567
+54:40 201 >3s 540
+54:40 503 fast 110
+54:40 503 <3s 287
+54:45 201 <3s 875
+54:45 201 >3s 215
+54:45 503 fast 289
+54:45 503 <3s 95
+54:50 201 <3s 1079
+54:50 503 fast 304
+54:50 503 <3s 116
+54:55 201 <3s 1120
+54:55 201 >3s 1
+55:0 201 <3s 1216
+55:0 201 >3s 85
+55:0 503 fast 3
+55:5 201 <3s 1106
+55:5 201 >3s 82
+55:5 409 <3s 418
+55:10 201 <3s 32
+55:10 201 >3s 37
+55:10 402 >3s 2
+55:10 409 fast 4
+55:10 409 <3s 120
+55:10 503 <3s 2
+55:15 409 <3s 1

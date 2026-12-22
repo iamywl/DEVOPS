@@ -1,0 +1,33 @@
+# prod PG 를 임시 DB bench_tmp 에서 pgbench 로 잰 출력(2026-12-23 01:3x KST, 끝나고 DB 삭제). 운영 설정은 바꾸지 않았고 synchronous_commit 은 시험 세션에만 적용. disk0 줄은 호스트 iostat.
+primary pg-main-1
+CREATE DATABASE
+CREATE TABLE
+sync=on c=1 fsync/s=62 latency average = 16.147 ms tps = 61.929813 (without initial connection time) 
+sync=on c=20 fsync/s=71 latency average = 41.501 ms tps = 481.920559 (without initial connection time) 
+sync=on c=60 fsync/s=80 latency average = 36.846 ms tps = 1628.386973 (without initial connection time) 
+sync=on c=120 fsync/s=79 latency average = 38.059 ms tps = 3152.996678 (without initial connection time) 
+sync=local c=60 fsync/s=79 latency average = 25.059 ms tps = 2394.332545 (without initial connection time) 
+sync=off c=60 fsync/s=28 latency average = 1.077 ms tps = 55726.311597 (without initial connection time) 
+on,commit_delay=1000 c=120 fsync/s=78 latency average = 31.785 ms tps = 3775.371970 (without initial connection time) 
+on,commit_delay=3000 c=120 fsync/s=67 latency average = 27.720 ms tps = 4328.939816 (without initial connection time) 
+on,commit_delay=8000 c=120 fsync/s=43 latency average = 23.678 ms tps = 5067.957169 (without initial connection time) 
+sync=on again c=120 fsync/s=79 latency average = 35.696 ms tps = 3361.714229 (without initial connection time) 
+disk0  ;KB/t tps MB/s;12.98 201 2.54;11.91 4536 52.77;7.71 4395 33.09;7.87 4905 37.69;9.12 3706 33.01;7.65 4142 30.92;7.43 4680 33.96;9.76 3664 34.93;9.17 4887 43.75;8.86 5383 46.58;9.35 4015 36.66;8.40 4733 38.81;11.21 5249 57.48;14.55 4649 66.05;8.86 4672 40.44;8.31 5499 44.61;41.01 4656 186.45;46.45 4007 181.75;45.92 5289 237.18;26.03 5810 147.69;disk0  ;KB/t tps MB/s;10.72 5079 53.19;9.18 5229 46.88;15.39 6469 97.19;10.53 6096 62.72;11.95 5335 62.27;14.34 5621 78.70;12.40 5483 66.40;12.82 4348 54.44;12.42 6281 76.20;10.71 6469 67.66;9.12 7176 63.92;
+DROP DATABASE
+ 1:37  up 42 days, 17:16, 6 users, load averages: 4.01 8.59 12.48
+
+# 실행한 명령
+cd <repo>; S=<scratch>; k(){ kubectl --kubeconfig infra/cluster/kubeconfig/prod.yaml "$@"; }
+P=$(k -n data get cluster pg-main -o jsonpath='{.status.currentPrimary}'); echo primary $P; x(){ k -n data exec -i $P -c postgres -- "$@"; }
+until [ "$(k -n ticketing get deploy order-payment-service -o jsonpath='{.status.replicas}')" -le 5 ]; do sleep 10; done
+x psql -XAtc "select 1 from pg_database where datname='bench_tmp'"; x psql -Xc 'create database bench_tmp'; x psql -Xd bench_tmp -c 'create table t(id bigserial primary key, p text)'
+echo "insert into t(p) values (repeat('x',400));" | x tee /tmp/b.sql >/dev/null 2>&1 || echo "insert into t(p) values (repeat('x',400));" | x tee /var/lib/postgresql/data/b.sql >/dev/null
+F=$(x sh -c 'ls /tmp/b.sql 2>/dev/null || echo /var/lib/postgresql/data/b.sql')
+iostat -d -w 5 disk0 > $S/iostat.txt & IO=$!
+r(){ a=$(x psql -XAtc 'select wal_sync from pg_stat_wal'); o=$(k -n data exec $P -c postgres -- env PGOPTIONS="$3" pgbench -n -M prepared -f $F -c $1 -j 4 -T 15 bench_tmp 2>/dev/null | grep -E 'latency average|^tps' | tr '\n' ' '); b=$(x psql -XAtc 'select wal_sync from pg_stat_wal'); echo "$2 c=$1 fsync/s=$(( (b-a)/15 )) $o"; }
+for c in 1 20 60 120; do r $c "sync=on" ""; done
+r 60 "sync=local" "-c synchronous_commit=local"; r 60 "sync=off" "-c synchronous_commit=off"
+for d in 1000 3000 8000; do r 120 "on,commit_delay=$d" "-c commit_delay=$d -c commit_siblings=5"; done
+r 120 "sync=on again" ""
+kill $IO; tail -45 $S/iostat.txt | awk '{print $1,$2,$3}' | tr '\n' ';'; echo
+x psql -Xc 'drop database bench_tmp'; x rm -f $F; uptime

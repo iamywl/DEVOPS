@@ -1,0 +1,1298 @@
+1797965239395|audit_app|idle|Client/ClientRead|4
+1797965239395|catalog_app|idle|Client/ClientRead|4
+1797965239395|inventory_app|idle|Client/ClientRead|18
+1797965239395|ledger_app|idle|Client/ClientRead|6
+1797965239395|order_app|idle|Client/ClientRead|12
+1797965242602|audit_app|idle|Client/ClientRead|4
+1797965242602|catalog_app|idle|Client/ClientRead|4
+1797965242602|inventory_app|idle|Client/ClientRead|18
+1797965242602|ledger_app|idle|Client/ClientRead|6
+1797965242602|order_app|idle|Client/ClientRead|12
+1797965245784|audit_app|idle|Client/ClientRead|4
+1797965245784|catalog_app|idle|Client/ClientRead|4
+1797965245784|inventory_app|idle|Client/ClientRead|18
+1797965245784|ledger_app|idle|Client/ClientRead|6
+1797965245784|order_app|idle in transaction|Client/ClientRead|1
+1797965245784|order_app|idle|Client/ClientRead|11
+1797965248948|audit_app|idle|Client/ClientRead|4
+1797965248948|catalog_app|idle|Client/ClientRead|4
+1797965248948|inventory_app|idle in transaction|-/-|1
+1797965248948|inventory_app|idle|Client/ClientRead|17
+1797965248948|ledger_app|idle|Client/ClientRead|6
+1797965248948|order_app|idle|Client/ClientRead|12
+1797965252106|audit_app|idle|Client/ClientRead|4
+1797965252106|catalog_app|idle|Client/ClientRead|4
+1797965252106|inventory_app|idle|Client/ClientRead|18
+1797965252106|ledger_app|idle|Client/ClientRead|6
+1797965252106|order_app|idle|Client/ClientRead|12
+1797965256792|audit_app|idle|Client/ClientRead|4
+1797965256792|catalog_app|idle|Client/ClientRead|4
+1797965256792|inventory_app|idle|Client/ClientRead|18
+1797965256792|ledger_app|idle|Client/ClientRead|6
+1797965256792|order_app|idle|Client/ClientRead|12
+1797965260032|audit_app|idle|Client/ClientRead|4
+1797965260032|catalog_app|idle|Client/ClientRead|4
+1797965260032|inventory_app|idle|Client/ClientRead|18
+1797965260032|ledger_app|idle|Client/ClientRead|6
+1797965260032|order_app|idle|Client/ClientRead|12
+1797965263228|audit_app|idle|Client/ClientRead|4
+1797965263228|catalog_app|idle|Client/ClientRead|4
+1797965263228|inventory_app|idle|Client/ClientRead|18
+1797965263228|ledger_app|idle|Client/ClientRead|6
+1797965263228|order_app|idle|Client/ClientRead|12
+1797965266402|audit_app|idle|Client/ClientRead|4
+1797965266402|catalog_app|idle|Client/ClientRead|4
+1797965266402|inventory_app|idle|Client/ClientRead|18
+1797965266402|ledger_app|idle|Client/ClientRead|6
+1797965266402|order_app|idle|Client/ClientRead|12
+1797965269594|audit_app|idle|Client/ClientRead|4
+1797965269594|catalog_app|idle|Client/ClientRead|4
+1797965269594|inventory_app|idle|Client/ClientRead|18
+1797965269594|ledger_app|idle|Client/ClientRead|6
+1797965269594|order_app|idle|Client/ClientRead|12
+1797965272755|audit_app|idle|Client/ClientRead|4
+1797965272755|catalog_app|idle|Client/ClientRead|4
+1797965272755|inventory_app|idle|Client/ClientRead|18
+1797965272755|ledger_app|idle|Client/ClientRead|6
+1797965272755|order_app|idle|Client/ClientRead|12
+1797965275975|audit_app|idle|Client/ClientRead|4
+1797965275975|catalog_app|idle|Client/ClientRead|4
+1797965275975|inventory_app|idle|Client/ClientRead|18
+1797965275975|ledger_app|idle|Client/ClientRead|6
+1797965275975|order_app|idle|Client/ClientRead|12
+1797965279146|audit_app|idle|Client/ClientRead|4
+1797965279146|catalog_app|idle|Client/ClientRead|4
+1797965279146|inventory_app|idle|Client/ClientRead|18
+1797965279146|ledger_app|idle|Client/ClientRead|6
+1797965279146|order_app|idle|Client/ClientRead|12
+1797965282334|audit_app|idle|Client/ClientRead|4
+1797965282334|catalog_app|idle|Client/ClientRead|4
+1797965282334|inventory_app|idle|Client/ClientRead|18
+1797965282334|ledger_app|idle|Client/ClientRead|6
+1797965282334|order_app|idle|Client/ClientRead|12
+1797965285489|audit_app|idle|Client/ClientRead|4
+1797965285489|catalog_app|idle|Client/ClientRead|4
+1797965285489|inventory_app|idle in transaction|Client/ClientRead|1
+1797965285489|inventory_app|idle|Client/ClientRead|17
+1797965285489|ledger_app|idle|Client/ClientRead|6
+1797965285489|order_app|idle|Client/ClientRead|12
+1797965288701|audit_app|idle|Client/ClientRead|4
+1797965288701|catalog_app|idle|Client/ClientRead|4
+1797965288701|inventory_app|idle|Client/ClientRead|18
+1797965288701|ledger_app|idle|Client/ClientRead|6
+1797965288701|order_app|idle|Client/ClientRead|12
+1797965291890|audit_app|idle|Client/ClientRead|4
+1797965291890|catalog_app|idle|Client/ClientRead|4
+1797965291890|inventory_app|idle|Client/ClientRead|18
+1797965291890|ledger_app|idle|Client/ClientRead|6
+1797965291890|order_app|idle|Client/ClientRead|12
+1797965295048|audit_app|idle|Client/ClientRead|4
+1797965295048|catalog_app|idle|Client/ClientRead|4
+1797965295048|inventory_app|idle|Client/ClientRead|18
+1797965295048|ledger_app|idle|Client/ClientRead|6
+1797965295048|order_app|idle|Client/ClientRead|12
+1797965298201|audit_app|idle|Client/ClientRead|4
+1797965298201|catalog_app|idle|Client/ClientRead|4
+1797965298201|inventory_app|idle|Client/ClientRead|18
+1797965298201|ledger_app|idle|Client/ClientRead|6
+1797965298201|order_app|active|IO/WalSync|1
+1797965298201|order_app|active|LWLock/WALWrite|2
+1797965298201|order_app|idle|Client/ClientRead|16
+1797965301618|audit_app|idle|Client/ClientRead|4
+1797965301618|catalog_app|idle|Client/ClientRead|4
+1797965301618|inventory_app|active|IO/DataFileRead|5
+1797965301618|inventory_app|active|IPC/SyncRep|3
+1797965301618|inventory_app|idle in transaction|-/-|1
+1797965301618|inventory_app|idle in transaction|Client/ClientRead|3
+1797965301618|inventory_app|idle|Client/ClientRead|47
+1797965301618|ledger_app|idle|Client/ClientRead|6
+1797965301618|order_app|active|IO/DataFileRead|4
+1797965301618|order_app|active|IO/WalSync|1
+1797965301618|order_app|active|IPC/SyncRep|5
+1797965301618|order_app|active|LWLock/WALWrite|10
+1797965301618|order_app|idle in transaction|Client/ClientRead|17
+1797965301618|order_app|idle|Client/ClientRead|46
+1797965305069|audit_app|active|LWLock/LockManager|2
+1797965305069|audit_app|active|LWLock/WALInsert|2
+1797965305069|audit_app|active|LWLock/WALWrite|2
+1797965305069|catalog_app|idle|Client/ClientRead|4
+1797965305069|inventory_app|active|-/-|2
+1797965305069|inventory_app|active|IO/DataFileRead|1
+1797965305069|inventory_app|active|IPC/SyncRep|4
+1797965305069|inventory_app|active|LWLock/WALInsert|2
+1797965305069|inventory_app|active|LWLock/WALWrite|9
+1797965305069|inventory_app|idle in transaction|Client/ClientRead|11
+1797965305069|inventory_app|idle|Client/ClientRead|42
+1797965305069|ledger_app|active|-/-|1
+1797965305069|ledger_app|active|IPC/SyncRep|1
+1797965305069|ledger_app|idle in transaction|Client/ClientRead|4
+1797965305069|ledger_app|idle|Client/ClientRead|2
+1797965305069|order_app|active|-/-|3
+1797965305069|order_app|active|IO/WalSync|1
+1797965305069|order_app|active|IPC/SyncRep|18
+1797965305069|order_app|active|LWLock/BufferContent|4
+1797965305069|order_app|active|LWLock/LockManager|4
+1797965305069|order_app|active|LWLock/WALInsert|3
+1797965305069|order_app|active|LWLock/WALWrite|14
+1797965305069|order_app|idle in transaction|Client/ClientRead|18
+1797965305069|order_app|idle|Client/ClientRead|25
+1797965309187|audit_app|active|IO/DataFileRead|1
+1797965309187|audit_app|active|IPC/SyncRep|4
+1797965309187|audit_app|idle in transaction|Client/ClientRead|1
+1797965309187|audit_app|idle|Client/ClientRead|2
+1797965309187|catalog_app|idle|Client/ClientRead|4
+1797965309187|inventory_app|active|-/-|1
+1797965309187|inventory_app|active|IPC/SyncRep|18
+1797965309187|inventory_app|active|LWLock/WALWrite|2
+1797965309187|inventory_app|idle in transaction|Client/ClientRead|8
+1797965309187|inventory_app|idle|Client/ClientRead|54
+1797965309187|ledger_app|active|IPC/SyncRep|1
+1797965309187|ledger_app|idle in transaction|Client/ClientRead|5
+1797965309187|ledger_app|idle|Client/ClientRead|3
+1797965309187|order_app|active|IO/WalSync|1
+1797965309187|order_app|active|IPC/SyncRep|31
+1797965309187|order_app|active|LWLock/WALWrite|6
+1797965309187|order_app|idle in transaction|Client/ClientRead|29
+1797965309187|order_app|idle|Client/ClientRead|23
+1797965313338|audit_app|active|-/-|1
+1797965313338|audit_app|active|IPC/SyncRep|2
+1797965313338|audit_app|active|LWLock/WALWrite|1
+1797965313338|audit_app|idle|Client/ClientRead|4
+1797965313338|catalog_app|idle|Client/ClientRead|4
+1797965313338|inventory_app|active|LWLock/WALWrite|2
+1797965313338|inventory_app|idle|Client/ClientRead|88
+1797965313338|ledger_app|active|IO/DataFileRead|1
+1797965313338|ledger_app|active|IPC/SyncRep|2
+1797965313338|ledger_app|active|LWLock/WALWrite|1
+1797965313338|ledger_app|idle|Client/ClientRead|6
+1797965313338|order_app|active|-/-|1
+1797965313338|order_app|active|IO/WalSync|1
+1797965313338|order_app|active|IPC/SyncRep|5
+1797965313338|order_app|active|LWLock/WALWrite|9
+1797965313338|order_app|idle in transaction|-/-|1
+1797965313338|order_app|idle in transaction|Client/ClientRead|2
+1797965313338|order_app|idle|-/-|1
+1797965313338|order_app|idle|Client/ClientRead|70
+1797965316974|audit_app|active|-/-|1
+1797965316974|audit_app|active|LWLock/WALWrite|2
+1797965316974|audit_app|idle|Client/ClientRead|4
+1797965316974|audit_app|idle|LWLock/WALWrite|1
+1797965316974|catalog_app|idle|Client/ClientRead|4
+1797965316974|inventory_app|active|Client/ClientRead|4
+1797965316974|inventory_app|active|IPC/SyncRep|3
+1797965316974|inventory_app|active|LWLock/WALInsert|1
+1797965316974|inventory_app|active|LWLock/WALWrite|4
+1797965316974|inventory_app|idle in transaction|Client/ClientRead|2
+1797965316974|inventory_app|idle in transaction|IPC/SyncRep|1
+1797965316974|inventory_app|idle in transaction|LWLock/WALWrite|1
+1797965316974|inventory_app|idle|Client/ClientRead|72
+1797965316974|inventory_app|idle|LWLock/WALWrite|2
+1797965316974|ledger_app|active|Client/ClientRead|2
+1797965316974|ledger_app|idle in transaction|Client/ClientRead|2
+1797965316974|ledger_app|idle|-/-|1
+1797965316974|ledger_app|idle|Client/ClientRead|5
+1797965316974|order_app|active|Client/ClientRead|21
+1797965316974|order_app|active|IPC/SyncRep|3
+1797965316974|order_app|active|LWLock/WALInsert|1
+1797965316974|order_app|idle in transaction|Client/ClientRead|8
+1797965316974|order_app|idle in transaction|IO/WalSync|1
+1797965316974|order_app|idle in transaction|IPC/SyncRep|1
+1797965316974|order_app|idle in transaction|LWLock/BufferContent|1
+1797965316974|order_app|idle in transaction|LWLock/WALWrite|1
+1797965316974|order_app|idle|Client/ClientRead|45
+1797965316974|order_app|idle|IPC/SyncRep|3
+1797965316974|order_app|idle|LWLock/WALWrite|5
+1797965320733|audit_app|active|LWLock/WALInsert|4
+1797965320733|audit_app|idle in transaction|Client/ClientRead|2
+1797965320733|audit_app|idle|Client/ClientRead|2
+1797965320733|catalog_app|idle|Client/ClientRead|4
+1797965320733|inventory_app|active|-/-|2
+1797965320733|inventory_app|active|IPC/SyncRep|1
+1797965320733|inventory_app|active|LWLock/WALInsert|7
+1797965320733|inventory_app|idle in transaction|-/-|1
+1797965320733|inventory_app|idle in transaction|Client/ClientRead|3
+1797965320733|inventory_app|idle|Client/ClientRead|76
+1797965320733|ledger_app|active|LWLock/WALInsert|3
+1797965320733|ledger_app|idle in transaction|Client/ClientRead|4
+1797965320733|ledger_app|idle|Client/ClientRead|3
+1797965320733|order_app|active|-/-|2
+1797965320733|order_app|active|IO/DataFileExtend|1
+1797965320733|order_app|active|LWLock/WALInsert|32
+1797965320733|order_app|idle in transaction|-/-|1
+1797965320733|order_app|idle in transaction|Client/ClientRead|17
+1797965320733|order_app|idle|Client/ClientRead|37
+1797965324533|audit_app|active|IPC/SyncRep|4
+1797965324533|audit_app|active|LWLock/WALWrite|2
+1797965324533|audit_app|idle|Client/ClientRead|2
+1797965324533|catalog_app|idle|Client/ClientRead|4
+1797965324533|inventory_app|active|IPC/SyncRep|8
+1797965324533|inventory_app|active|LWLock/WALWrite|14
+1797965324533|inventory_app|idle in transaction|Client/ClientRead|2
+1797965324533|inventory_app|idle in transaction|LWLock/WALWrite|1
+1797965324533|inventory_app|idle|Client/ClientRead|65
+1797965324533|ledger_app|active|IO/DataFileRead|1
+1797965324533|ledger_app|active|IPC/SyncRep|2
+1797965324533|ledger_app|active|LWLock/WALWrite|1
+1797965324533|ledger_app|idle in transaction|-/-|1
+1797965324533|ledger_app|idle|Client/ClientRead|5
+1797965324533|order_app|active|-/-|1
+1797965324533|order_app|active|IO/WalSync|1
+1797965324533|order_app|active|IPC/SyncRep|17
+1797965324533|order_app|active|LWLock/WALWrite|21
+1797965324533|order_app|idle in transaction|Client/ClientRead|5
+1797965324533|order_app|idle|Client/ClientRead|45
+1797965328249|audit_app|active|IPC/SyncRep|1
+1797965328249|audit_app|active|LWLock/WALWrite|2
+1797965328249|audit_app|idle|Client/ClientRead|5
+1797965328249|catalog_app|idle|Client/ClientRead|4
+1797965328249|inventory_app|active|-/-|2
+1797965328249|inventory_app|active|IPC/SyncRep|5
+1797965328249|inventory_app|active|LWLock/WALWrite|7
+1797965328249|inventory_app|idle in transaction|Client/ClientRead|12
+1797965328249|inventory_app|idle|Client/ClientRead|64
+1797965328249|ledger_app|active|-/-|2
+1797965328249|ledger_app|active|IPC/SyncRep|1
+1797965328249|ledger_app|idle in transaction|Client/ClientRead|1
+1797965328249|ledger_app|idle|Client/ClientRead|6
+1797965328249|order_app|active|-/-|2
+1797965328249|order_app|active|IPC/SyncRep|3
+1797965328249|order_app|active|LWLock/WALWrite|10
+1797965328249|order_app|idle in transaction|Client/ClientRead|21
+1797965328249|order_app|idle in transaction|LWLock/WALWrite|1
+1797965328249|order_app|idle|Client/ClientRead|53
+1797965331860|audit_app|active|-/-|1
+1797965331860|audit_app|active|IO/DataFileRead|1
+1797965331860|audit_app|active|LWLock/WALWrite|1
+1797965331860|audit_app|idle in transaction|-/-|1
+1797965331860|audit_app|idle in transaction|LWLock/WALWrite|1
+1797965331860|audit_app|idle|Client/ClientRead|3
+1797965331860|catalog_app|idle|Client/ClientRead|4
+1797965331860|inventory_app|active|LWLock/WALWrite|2
+1797965331860|inventory_app|idle in transaction|Client/ClientRead|1
+1797965331860|inventory_app|idle|Client/ClientRead|87
+1797965331860|ledger_app|active|-/-|1
+1797965331860|ledger_app|active|Client/ClientRead|1
+1797965331860|ledger_app|active|IO/DataFileRead|1
+1797965331860|ledger_app|idle in transaction|Client/ClientRead|2
+1797965331860|ledger_app|idle|Client/ClientRead|5
+1797965331860|order_app|active|-/-|2
+1797965331860|order_app|active|Client/ClientRead|2
+1797965331860|order_app|active|IO/DataFileRead|1
+1797965331860|order_app|active|IO/WalSync|2
+1797965331860|order_app|active|IPC/SyncRep|1
+1797965331860|order_app|active|LWLock/BufferContent|11
+1797965331860|order_app|active|LWLock/WALWrite|23
+1797965331860|order_app|idle in transaction|-/-|3
+1797965331860|order_app|idle in transaction|Client/ClientRead|14
+1797965331860|order_app|idle in transaction|LWLock/BufferContent|1
+1797965331860|order_app|idle in transaction|LWLock/WALWrite|4
+1797965331860|order_app|idle|Client/ClientRead|22
+1797965331860|order_app|idle|LWLock/BufferContent|2
+1797965331860|order_app|idle|LWLock/WALWrite|2
+1797965335525|audit_app|active|IO/DataFileRead|1
+1797965335525|audit_app|active|LWLock/WALWrite|4
+1797965335525|audit_app|idle in transaction|-/-|1
+1797965335525|audit_app|idle|Client/ClientRead|2
+1797965335525|catalog_app|idle|Client/ClientRead|4
+1797965335525|inventory_app|active|IPC/SyncRep|4
+1797965335525|inventory_app|active|LWLock/SyncRep|5
+1797965335525|inventory_app|active|LWLock/WALWrite|9
+1797965335525|inventory_app|idle in transaction|-/-|1
+1797965335525|inventory_app|idle in transaction|Client/ClientRead|6
+1797965335525|inventory_app|idle|-/-|1
+1797965335525|inventory_app|idle|Client/ClientRead|67
+1797965335525|ledger_app|active|-/-|1
+1797965335525|ledger_app|active|IO/DataFileRead|1
+1797965335525|ledger_app|active|LWLock/WALWrite|1
+1797965335525|ledger_app|idle in transaction|Client/ClientRead|3
+1797965335525|ledger_app|idle|Client/ClientRead|4
+1797965335525|order_app|active|-/-|2
+1797965335525|order_app|active|IO/WalSync|1
+1797965335525|order_app|active|IPC/SyncRep|26
+1797965335525|order_app|active|LWLock/SyncRep|18
+1797965335525|order_app|active|LWLock/WALWrite|9
+1797965335525|order_app|idle in transaction|-/-|1
+1797965335525|order_app|idle in transaction|Client/ClientRead|12
+1797965335525|order_app|idle|-/-|1
+1797965335525|order_app|idle|Client/ClientRead|20
+1797965338926|audit_app|active|IO/DataFileRead|1
+1797965338926|audit_app|active|LWLock/WALWrite|1
+1797965338926|audit_app|idle in transaction|-/-|1
+1797965338926|audit_app|idle in transaction|Client/ClientRead|1
+1797965338926|audit_app|idle|Client/ClientRead|4
+1797965338926|catalog_app|idle|Client/ClientRead|4
+1797965338926|inventory_app|active|LWLock/WALWrite|10
+1797965338926|inventory_app|idle in transaction|-/-|1
+1797965338926|inventory_app|idle in transaction|Client/ClientRead|5
+1797965338926|inventory_app|idle in transaction|LWLock/WALWrite|1
+1797965338926|inventory_app|idle|Client/ClientRead|76
+1797965338926|ledger_app|active|-/-|1
+1797965338926|ledger_app|active|IO/DataFileRead|2
+1797965338926|ledger_app|idle in transaction|Client/ClientRead|2
+1797965338926|ledger_app|idle|Client/ClientRead|5
+1797965338926|order_app|active|-/-|4
+1797965338926|order_app|active|IO/WalSync|1
+1797965338926|order_app|active|IPC/SyncRep|4
+1797965338926|order_app|active|LWLock/BufferContent|20
+1797965338926|order_app|active|LWLock/WALWrite|6
+1797965338926|order_app|idle in transaction|-/-|1
+1797965338926|order_app|idle in transaction|Client/ClientRead|9
+1797965338926|order_app|idle|-/-|1
+1797965338926|order_app|idle|Client/ClientRead|44
+1797965342636|audit_app|active|-/-|1
+1797965342636|audit_app|active|IPC/SyncRep|3
+1797965342636|audit_app|idle|-/-|1
+1797965342636|audit_app|idle|Client/ClientRead|3
+1797965342636|catalog_app|idle|Client/ClientRead|4
+1797965342636|inventory_app|active|-/-|2
+1797965342636|inventory_app|active|IO/WalSync|1
+1797965342636|inventory_app|active|IPC/SyncRep|16
+1797965342636|inventory_app|active|LWLock/WALWrite|4
+1797965342636|inventory_app|idle in transaction|-/-|1
+1797965342636|inventory_app|idle in transaction|Client/ClientRead|15
+1797965342636|inventory_app|idle|Client/ClientRead|54
+1797965342636|ledger_app|active|IPC/SyncRep|1
+1797965342636|ledger_app|idle in transaction|Client/ClientRead|4
+1797965342636|ledger_app|idle|Client/ClientRead|5
+1797965342636|order_app|active|IPC/SyncRep|43
+1797965342636|order_app|active|LWLock/WALWrite|10
+1797965342636|order_app|idle in transaction|-/-|1
+1797965342636|order_app|idle in transaction|Client/ClientRead|19
+1797965342636|order_app|idle in transaction|LWLock/WALWrite|2
+1797965342636|order_app|idle|Client/ClientRead|14
+1797965342636|order_app|idle|LWLock/WALWrite|1
+1797965346601|audit_app|active|IO/DataFileRead|1
+1797965346601|audit_app|active|IPC/SyncRep|5
+1797965346601|audit_app|idle|Client/ClientRead|2
+1797965346601|catalog_app|idle|Client/ClientRead|4
+1797965346601|inventory_app|active|-/-|5
+1797965346601|inventory_app|active|IO/DataFileRead|1
+1797965346601|inventory_app|active|IO/WalSync|1
+1797965346601|inventory_app|active|IPC/SyncRep|34
+1797965346601|inventory_app|active|LWLock/WALWrite|12
+1797965346601|inventory_app|idle in transaction|-/-|1
+1797965346601|inventory_app|idle in transaction|Client/ClientRead|16
+1797965346601|inventory_app|idle|Client/ClientRead|23
+1797965346601|ledger_app|active|-/-|1
+1797965346601|ledger_app|active|IO/DataFileRead|2
+1797965346601|ledger_app|active|IPC/SyncRep|1
+1797965346601|ledger_app|active|LWLock/WALWrite|1
+1797965346601|ledger_app|idle in transaction|Client/ClientRead|2
+1797965346601|ledger_app|idle|Client/ClientRead|3
+1797965346601|order_app|active|IPC/SyncRep|40
+1797965346601|order_app|active|LWLock/WALWrite|6
+1797965346601|order_app|idle in transaction|Client/ClientRead|8
+1797965346601|order_app|idle|Client/ClientRead|36
+1797965350461|audit_app|active|IPC/SyncRep|4
+1797965350461|audit_app|idle in transaction|Client/ClientRead|1
+1797965350461|audit_app|idle|Client/ClientRead|3
+1797965350461|catalog_app|idle|Client/ClientRead|4
+1797965350461|inventory_app|active|-/-|1
+1797965350461|inventory_app|active|IO/WalSync|1
+1797965350461|inventory_app|active|IPC/SyncRep|18
+1797965350461|inventory_app|active|LWLock/WALWrite|7
+1797965350461|inventory_app|idle in transaction|-/-|1
+1797965350461|inventory_app|idle in transaction|Client/ClientRead|5
+1797965350461|inventory_app|idle|Client/ClientRead|60
+1797965350461|ledger_app|active|IO/DataFileRead|1
+1797965350461|ledger_app|active|IPC/SyncRep|2
+1797965350461|ledger_app|idle in transaction|-/-|1
+1797965350461|ledger_app|idle in transaction|Client/ClientRead|2
+1797965350461|ledger_app|idle|Client/ClientRead|4
+1797965350461|order_app|active|-/-|1
+1797965350461|order_app|active|IPC/SyncRep|44
+1797965350461|order_app|active|LWLock/WALWrite|18
+1797965350461|order_app|idle in transaction|-/-|2
+1797965350461|order_app|idle in transaction|Client/ClientRead|12
+1797965350461|order_app|idle|-/-|4
+1797965350461|order_app|idle|Client/ClientRead|9
+1797965354552|audit_app|active|IPC/SyncRep|2
+1797965354552|audit_app|active|LWLock/SyncRep|1
+1797965354552|audit_app|active|LWLock/WALWrite|1
+1797965354552|audit_app|idle in transaction|Client/ClientRead|1
+1797965354552|audit_app|idle|Client/ClientRead|3
+1797965354552|catalog_app|idle|Client/ClientRead|4
+1797965354552|inventory_app|active|-/-|3
+1797965354552|inventory_app|active|Client/ClientRead|1
+1797965354552|inventory_app|active|IPC/SyncRep|26
+1797965354552|inventory_app|active|LWLock/SyncRep|14
+1797965354552|inventory_app|active|LWLock/WALWrite|8
+1797965354552|inventory_app|idle in transaction|-/-|1
+1797965354552|inventory_app|idle in transaction|Client/ClientRead|21
+1797965354552|inventory_app|idle|-/-|3
+1797965354552|inventory_app|idle|Client/ClientRead|16
+1797965354552|ledger_app|active|-/-|1
+1797965354552|ledger_app|active|IO/DataFileRead|1
+1797965354552|ledger_app|active|IPC/SyncRep|1
+1797965354552|ledger_app|active|LWLock/WALWrite|2
+1797965354552|ledger_app|idle in transaction|-/-|1
+1797965354552|ledger_app|idle in transaction|Client/ClientRead|1
+1797965354552|ledger_app|idle|Client/ClientRead|3
+1797965354552|order_app|active|-/-|1
+1797965354552|order_app|active|IO/WalSync|1
+1797965354552|order_app|active|IPC/SyncRep|20
+1797965354552|order_app|active|LWLock/SyncRep|19
+1797965354552|order_app|active|LWLock/WALWrite|23
+1797965354552|order_app|idle in transaction|-/-|1
+1797965354552|order_app|idle in transaction|Client/ClientRead|5
+1797965354552|order_app|idle|-/-|2
+1797965354552|order_app|idle|Client/ClientRead|18
+1797965357961|audit_app|active|LWLock/SyncRep|1
+1797965357961|audit_app|active|LWLock/WALWrite|2
+1797965357961|audit_app|idle in transaction|IO/DataFileRead|1
+1797965357961|audit_app|idle|Client/ClientRead|4
+1797965357961|catalog_app|idle|Client/ClientRead|4
+1797965357961|inventory_app|active|-/-|1
+1797965357961|inventory_app|active|Client/ClientRead|2
+1797965357961|inventory_app|active|LWLock/WALWrite|2
+1797965357961|inventory_app|idle|Client/ClientRead|90
+1797965357961|ledger_app|active|IO/DataFileRead|1
+1797965357961|ledger_app|active|LWLock/WALWrite|3
+1797965357961|ledger_app|idle in transaction|-/-|1
+1797965357961|ledger_app|idle|Client/ClientRead|5
+1797965357961|order_app|active|Client/ClientRead|5
+1797965357961|order_app|active|IO/WalSync|1
+1797965357961|order_app|active|IPC/SyncRep|1
+1797965357961|order_app|active|LWLock/SyncRep|2
+1797965357961|order_app|active|LWLock/WALWrite|9
+1797965357961|order_app|idle in transaction|Client/ClientRead|8
+1797965357961|order_app|idle|Client/ClientRead|66
+1797965361730|audit_app|active|IPC/SyncRep|4
+1797965361730|audit_app|active|LWLock/WALWrite|1
+1797965361730|audit_app|idle in transaction|Client/ClientRead|1
+1797965361730|audit_app|idle|Client/ClientRead|2
+1797965361730|catalog_app|idle|Client/ClientRead|4
+1797965361730|inventory_app|active|-/-|1
+1797965361730|inventory_app|active|IO/WalSync|1
+1797965361730|inventory_app|active|IPC/SyncRep|11
+1797965361730|inventory_app|active|LWLock/BufferContent|2
+1797965361730|inventory_app|active|LWLock/WALInsert|1
+1797965361730|inventory_app|active|LWLock/WALWrite|5
+1797965361730|inventory_app|idle in transaction|-/-|2
+1797965361730|inventory_app|idle in transaction|Client/ClientRead|3
+1797965361730|inventory_app|idle|Client/ClientRead|69
+1797965361730|ledger_app|active|-/-|1
+1797965361730|ledger_app|active|IPC/SyncRep|4
+1797965361730|ledger_app|active|LWLock/WALInsert|1
+1797965361730|ledger_app|idle|Client/ClientRead|4
+1797965361730|order_app|active|-/-|1
+1797965361730|order_app|active|IPC/SyncRep|40
+1797965361730|order_app|active|LWLock/BufferContent|1
+1797965361730|order_app|active|LWLock/WALInsert|3
+1797965361730|order_app|active|LWLock/WALWrite|10
+1797965361730|order_app|idle in transaction|Client/ClientRead|13
+1797965361730|order_app|idle|Client/ClientRead|24
+1797965365200|audit_app|active|IO/DataFileRead|1
+1797965365200|audit_app|active|IPC/SyncRep|3
+1797965365200|audit_app|active|LWLock/WALWrite|2
+1797965365200|audit_app|idle|Client/ClientRead|2
+1797965365200|catalog_app|idle|Client/ClientRead|4
+1797965365200|inventory_app|active|IPC/SyncRep|37
+1797965365200|inventory_app|active|LWLock/WALWrite|9
+1797965365200|inventory_app|idle|Client/ClientRead|53
+1797965365200|ledger_app|active|IO/DataFileRead|2
+1797965365200|ledger_app|active|IPC/SyncRep|3
+1797965365200|ledger_app|idle in transaction|Client/ClientRead|2
+1797965365200|ledger_app|idle|Client/ClientRead|3
+1797965365200|order_app|active|-/-|1
+1797965365200|order_app|active|Client/ClientRead|2
+1797965365200|order_app|active|IO/WalSync|1
+1797965365200|order_app|active|IPC/SyncRep|63
+1797965365200|order_app|active|LWLock/WALWrite|12
+1797965365200|order_app|idle in transaction|-/-|1
+1797965365200|order_app|idle in transaction|Client/ClientRead|9
+1797965365200|order_app|idle|Client/ClientRead|3
+1797965368583|audit_app|active|IO/DataFileRead|1
+1797965368583|audit_app|active|IPC/SyncRep|2
+1797965368583|audit_app|active|LWLock/WALWrite|1
+1797965368583|audit_app|idle|Client/ClientRead|4
+1797965368583|catalog_app|idle|Client/ClientRead|4
+1797965368583|inventory_app|active|IPC/SyncRep|4
+1797965368583|inventory_app|active|LWLock/WALWrite|5
+1797965368583|inventory_app|idle|Client/ClientRead|93
+1797965368583|ledger_app|active|IO/DataFileRead|1
+1797965368583|ledger_app|active|IPC/SyncRep|1
+1797965368583|ledger_app|active|LWLock/WALWrite|2
+1797965368583|ledger_app|idle in transaction|Client/ClientRead|1
+1797965368583|ledger_app|idle|Client/ClientRead|5
+1797965368583|order_app|active|-/-|1
+1797965368583|order_app|active|IO/WalSync|1
+1797965368583|order_app|active|IPC/SyncRep|17
+1797965368583|order_app|active|LWLock/WALWrite|31
+1797965368583|order_app|idle in transaction|Client/ClientRead|9
+1797965368583|order_app|idle|Client/ClientRead|34
+1797965372362|audit_app|active|LWLock/WALWrite|2
+1797965372362|audit_app|idle|Client/ClientRead|6
+1797965372362|catalog_app|idle|Client/ClientRead|4
+1797965372362|inventory_app|active|IPC/SyncRep|1
+1797965372362|inventory_app|idle in transaction|Client/ClientRead|3
+1797965372362|inventory_app|idle|Client/ClientRead|100
+1797965372362|ledger_app|active|-/-|1
+1797965372362|ledger_app|active|IPC/SyncRep|1
+1797965372362|ledger_app|idle in transaction|Client/ClientRead|2
+1797965372362|ledger_app|idle|Client/ClientRead|6
+1797965372362|order_app|active|-/-|1
+1797965372362|order_app|active|IO/WalSync|1
+1797965372362|order_app|active|IPC/SyncRep|15
+1797965372362|order_app|active|LWLock/WALWrite|27
+1797965372362|order_app|idle in transaction|Client/ClientRead|16
+1797965372362|order_app|idle|Client/ClientRead|47
+1797965376344|audit_app|active|IO/WalSync|1
+1797965376344|audit_app|active|IPC/SyncRep|1
+1797965376344|audit_app|active|LWLock/WALWrite|3
+1797965376344|audit_app|idle|Client/ClientRead|3
+1797965376344|catalog_app|idle|Client/ClientRead|4
+1797965376344|inventory_app|active|IPC/SyncRep|1
+1797965376344|inventory_app|active|LWLock/WALWrite|60
+1797965376344|inventory_app|idle in transaction|Client/ClientRead|17
+1797965376344|inventory_app|idle|Client/ClientRead|28
+1797965376344|ledger_app|active|IPC/SyncRep|2
+1797965376344|ledger_app|active|LWLock/WALWrite|3
+1797965376344|ledger_app|idle in transaction|Client/ClientRead|1
+1797965376344|ledger_app|idle|Client/ClientRead|4
+1797965376344|order_app|active|-/-|2
+1797965376344|order_app|active|IPC/SyncRep|7
+1797965376344|order_app|active|LWLock/WALWrite|59
+1797965376344|order_app|idle in transaction|Client/ClientRead|14
+1797965376344|order_app|idle|-/-|1
+1797965376344|order_app|idle|Client/ClientRead|24
+1797965380091|audit_app|active|IO/DataFileRead|1
+1797965380091|audit_app|active|IPC/SyncRep|1
+1797965380091|audit_app|active|LWLock/SyncRep|1
+1797965380091|audit_app|active|LWLock/WALWrite|1
+1797965380091|audit_app|idle in transaction|Client/ClientRead|1
+1797965380091|audit_app|idle|Client/ClientRead|3
+1797965380091|catalog_app|idle|Client/ClientRead|4
+1797965380091|inventory_app|active|-/-|1
+1797965380091|inventory_app|active|IPC/SyncRep|6
+1797965380091|inventory_app|active|LWLock/WALWrite|4
+1797965380091|inventory_app|idle in transaction|Client/ClientRead|11
+1797965380091|inventory_app|idle|Client/ClientRead|86
+1797965380091|ledger_app|active|-/-|1
+1797965380091|ledger_app|active|IO/DataFileRead|1
+1797965380091|ledger_app|active|IPC/SyncRep|3
+1797965380091|ledger_app|idle in transaction|Client/ClientRead|1
+1797965380091|ledger_app|idle|Client/ClientRead|4
+1797965380091|order_app|active|IO/WalSync|1
+1797965380091|order_app|active|IPC/SyncRep|28
+1797965380091|order_app|active|LWLock/SyncRep|2
+1797965380091|order_app|active|LWLock/WALWrite|13
+1797965380091|order_app|idle in transaction|-/-|3
+1797965380091|order_app|idle in transaction|Client/ClientRead|22
+1797965380091|order_app|idle|-/-|1
+1797965380091|order_app|idle|Client/ClientRead|37
+1797965383696|audit_app|active|LWLock/SyncRep|4
+1797965383696|audit_app|idle|Client/ClientRead|4
+1797965383696|catalog_app|idle|Client/ClientRead|4
+1797965383696|inventory_app|active|IPC/SyncRep|14
+1797965383696|inventory_app|active|LWLock/SyncRep|43
+1797965383696|inventory_app|active|LWLock/WALWrite|2
+1797965383696|inventory_app|idle in transaction|-/-|1
+1797965383696|inventory_app|idle in transaction|Client/ClientRead|6
+1797965383696|inventory_app|idle|Client/ClientRead|42
+1797965383696|ledger_app|active|-/-|1
+1797965383696|ledger_app|active|IPC/SyncRep|2
+1797965383696|ledger_app|active|LWLock/SyncRep|1
+1797965383696|ledger_app|active|LWLock/WALWrite|1
+1797965383696|ledger_app|idle in transaction|Client/ClientRead|2
+1797965383696|ledger_app|idle|Client/ClientRead|3
+1797965383696|order_app|active|IO/WalSync|1
+1797965383696|order_app|active|IPC/SyncRep|12
+1797965383696|order_app|active|LWLock/LockManager|1
+1797965383696|order_app|active|LWLock/SyncRep|55
+1797965383696|order_app|active|LWLock/WALWrite|7
+1797965383696|order_app|idle in transaction|Client/ClientRead|4
+1797965383696|order_app|idle|Client/ClientRead|27
+1797965387490|audit_app|active|LWLock/WALInsert|3
+1797965387490|audit_app|idle|Client/ClientRead|5
+1797965387490|catalog_app|idle|Client/ClientRead|4
+1797965387490|inventory_app|active|-/-|1
+1797965387490|inventory_app|active|IPC/SyncRep|2
+1797965387490|inventory_app|active|LWLock/BufferContent|1
+1797965387490|inventory_app|active|LWLock/SyncRep|29
+1797965387490|inventory_app|active|LWLock/WALInsert|7
+1797965387490|inventory_app|active|LWLock/WALWrite|7
+1797965387490|inventory_app|active|Lock/transactionid|17
+1797965387490|inventory_app|active|Lock/tuple|5
+1797965387490|inventory_app|idle in transaction|Client/ClientRead|10
+1797965387490|inventory_app|idle|-/-|3
+1797965387490|inventory_app|idle|Client/ClientRead|26
+1797965387490|ledger_app|active|-/-|1
+1797965387490|ledger_app|active|LWLock/SyncRep|4
+1797965387490|ledger_app|idle|Client/ClientRead|5
+1797965387490|order_app|active|-/-|2
+1797965387490|order_app|active|IPC/SyncRep|3
+1797965387490|order_app|active|LWLock/BufferContent|2
+1797965387490|order_app|active|LWLock/SyncRep|48
+1797965387490|order_app|active|LWLock/WALInsert|12
+1797965387490|order_app|active|LWLock/WALWrite|4
+1797965387490|order_app|idle in transaction|-/-|1
+1797965387490|order_app|idle in transaction|Client/ClientRead|10
+1797965387490|order_app|idle|Client/ClientRead|34
+1797965391283|audit_app|active|IPC/SyncRep|3
+1797965391283|audit_app|active|LWLock/WALWrite|1
+1797965391283|audit_app|idle|Client/ClientRead|4
+1797965391283|catalog_app|idle|Client/ClientRead|4
+1797965391283|inventory_app|active|Lock/transactionid|8
+1797965391283|inventory_app|active|Lock/tuple|28
+1797965391283|inventory_app|idle|Client/ClientRead|72
+1797965391283|ledger_app|active|LWLock/WALWrite|4
+1797965391283|ledger_app|idle|Client/ClientRead|6
+1797965391283|order_app|active|IPC/SyncRep|2
+1797965391283|order_app|active|LWLock/WALWrite|3
+1797965391283|order_app|idle in transaction|Client/ClientRead|4
+1797965391283|order_app|idle|Client/ClientRead|111
+1797965394738|audit_app|active|IO/DataFileRead|1
+1797965394738|audit_app|active|IPC/SyncRep|5
+1797965394738|audit_app|idle|Client/ClientRead|2
+1797965394738|catalog_app|idle|Client/ClientRead|4
+1797965394738|inventory_app|active|-/-|1
+1797965394738|inventory_app|active|IO/WalSync|1
+1797965394738|inventory_app|active|Lock/transactionid|3
+1797965394738|inventory_app|active|Lock/tuple|2
+1797965394738|inventory_app|idle in transaction|Client/ClientRead|5
+1797965394738|inventory_app|idle|-/-|1
+1797965394738|inventory_app|idle|Client/ClientRead|95
+1797965394738|ledger_app|active|-/-|1
+1797965394738|ledger_app|active|IPC/SyncRep|1
+1797965394738|ledger_app|idle|Client/ClientRead|8
+1797965394738|order_app|idle|Client/ClientRead|120
+1797965398391|audit_app|active|IPC/SyncRep|2
+1797965398391|audit_app|active|LWLock/WALWrite|2
+1797965398391|audit_app|idle|Client/ClientRead|4
+1797965398391|catalog_app|idle|Client/ClientRead|4
+1797965398391|inventory_app|idle|Client/ClientRead|108
+1797965398391|ledger_app|active|IO/WalSync|1
+1797965398391|ledger_app|active|IPC/SyncRep|3
+1797965398391|ledger_app|active|LWLock/WALWrite|1
+1797965398391|ledger_app|idle|Client/ClientRead|5
+1797965398391|order_app|idle|Client/ClientRead|120
+1797965402224|audit_app|active|IO/DataFileRead|3
+1797965402224|audit_app|active|IPC/SyncRep|1
+1797965402224|audit_app|active|LWLock/WALWrite|2
+1797965402224|audit_app|idle|Client/ClientRead|2
+1797965402224|catalog_app|idle|Client/ClientRead|4
+1797965402224|inventory_app|idle|Client/ClientRead|108
+1797965402224|ledger_app|active|IO/DataFileRead|1
+1797965402224|ledger_app|active|IO/WalSync|1
+1797965402224|ledger_app|active|IPC/SyncRep|4
+1797965402224|ledger_app|idle|Client/ClientRead|4
+1797965402224|order_app|idle|Client/ClientRead|120
+1797965405982|audit_app|active|IO/DataFileRead|1
+1797965405982|audit_app|active|IPC/SyncRep|2
+1797965405982|audit_app|active|LWLock/WALWrite|2
+1797965405982|audit_app|idle|Client/ClientRead|3
+1797965405982|catalog_app|idle|Client/ClientRead|4
+1797965405982|inventory_app|idle|Client/ClientRead|108
+1797965405982|ledger_app|active|IO/WalSync|1
+1797965405982|ledger_app|active|IPC/SyncRep|2
+1797965405982|ledger_app|active|LWLock/WALWrite|2
+1797965405982|ledger_app|idle|Client/ClientRead|5
+1797965405982|order_app|idle|Client/ClientRead|120
+1797965409955|audit_app|active|IO/WalSync|1
+1797965409955|audit_app|active|IPC/SyncRep|4
+1797965409955|audit_app|active|LWLock/WALWrite|1
+1797965409955|audit_app|idle|Client/ClientRead|2
+1797965409955|catalog_app|idle|Client/ClientRead|4
+1797965409955|inventory_app|idle|Client/ClientRead|108
+1797965409955|ledger_app|active|IPC/SyncRep|5
+1797965409955|ledger_app|idle in transaction|Client/ClientRead|1
+1797965409955|ledger_app|idle|Client/ClientRead|4
+1797965409955|order_app|idle|Client/ClientRead|120
+1797965413210|audit_app|active|IO/DataFileRead|1
+1797965413210|audit_app|active|IO/WalSync|1
+1797965413210|audit_app|active|IPC/SyncRep|1
+1797965413210|audit_app|idle|Client/ClientRead|5
+1797965413210|catalog_app|idle|Client/ClientRead|4
+1797965413210|inventory_app|idle|Client/ClientRead|108
+1797965413210|ledger_app|active|IPC/SyncRep|1
+1797965413210|ledger_app|idle in transaction|Client/ClientRead|1
+1797965413210|ledger_app|idle|Client/ClientRead|8
+1797965413210|order_app|idle|Client/ClientRead|120
+1797965416806|audit_app|active|IPC/SyncRep|2
+1797965416806|audit_app|active|LWLock/WALWrite|3
+1797965416806|audit_app|idle|Client/ClientRead|3
+1797965416806|catalog_app|idle|Client/ClientRead|4
+1797965416806|inventory_app|idle|Client/ClientRead|108
+1797965416806|ledger_app|active|IO/WalSync|1
+1797965416806|ledger_app|active|LWLock/WALWrite|2
+1797965416806|ledger_app|idle|Client/ClientRead|7
+1797965416806|order_app|idle|Client/ClientRead|120
+1797965420833|audit_app|active|IO/DataFileRead|1
+1797965420833|audit_app|active|LWLock/WALWrite|2
+1797965420833|audit_app|idle|Client/ClientRead|5
+1797965420833|catalog_app|idle|Client/ClientRead|4
+1797965420833|inventory_app|idle|Client/ClientRead|108
+1797965420833|ledger_app|active|IO/WalSync|1
+1797965420833|ledger_app|active|IPC/SyncRep|3
+1797965420833|ledger_app|active|LWLock/WALWrite|1
+1797965420833|ledger_app|idle|Client/ClientRead|5
+1797965420833|order_app|idle|Client/ClientRead|120
+1797965424642|audit_app|active|IO/DataFileRead|2
+1797965424642|audit_app|active|IO/WalSync|1
+1797965424642|audit_app|active|LWLock/WALWrite|3
+1797965424642|audit_app|idle|Client/ClientRead|2
+1797965424642|catalog_app|idle|Client/ClientRead|4
+1797965424642|inventory_app|idle|Client/ClientRead|108
+1797965424642|ledger_app|active|IO/DataFileRead|1
+1797965424642|ledger_app|active|LWLock/WALWrite|3
+1797965424642|ledger_app|idle|Client/ClientRead|6
+1797965424642|order_app|idle|Client/ClientRead|120
+1797965428941|audit_app|active|IO/WalSync|1
+1797965428941|audit_app|active|IPC/SyncRep|1
+1797965428941|audit_app|active|LWLock/WALWrite|1
+1797965428941|audit_app|idle|Client/ClientRead|1
+1797965428941|catalog_app|idle|Client/ClientRead|4
+1797965428941|inventory_app|idle|Client/ClientRead|108
+1797965428941|ledger_app|active|IPC/SyncRep|2
+1797965428941|ledger_app|active|LWLock/WALWrite|4
+1797965428941|ledger_app|idle|Client/ClientRead|4
+1797965428941|order_app|idle|Client/ClientRead|120
+1797965432810|catalog_app|idle|Client/ClientRead|4
+1797965432810|inventory_app|idle|Client/ClientRead|108
+1797965432810|ledger_app|active|IO/DataFileRead|1
+1797965432810|ledger_app|active|IPC/SyncRep|4
+1797965432810|ledger_app|idle in transaction|Client/ClientRead|1
+1797965432810|ledger_app|idle|Client/ClientRead|4
+1797965432810|order_app|idle|Client/ClientRead|120
+1797965436797|catalog_app|idle|Client/ClientRead|4
+1797965436797|inventory_app|idle|Client/ClientRead|108
+1797965436797|ledger_app|active|IO/WalSync|1
+1797965436797|ledger_app|active|IPC/SyncRep|1
+1797965436797|ledger_app|active|LWLock/WALWrite|4
+1797965436797|ledger_app|idle|Client/ClientRead|4
+1797965436797|order_app|idle|Client/ClientRead|120
+1797965440106|catalog_app|idle|Client/ClientRead|4
+1797965440106|inventory_app|idle|Client/ClientRead|108
+1797965440106|ledger_app|active|IO/WalSync|1
+1797965440106|ledger_app|active|IPC/SyncRep|2
+1797965440106|ledger_app|active|LWLock/WALWrite|1
+1797965440106|ledger_app|idle in transaction|-/-|1
+1797965440106|ledger_app|idle in transaction|Client/ClientRead|1
+1797965440106|ledger_app|idle|Client/ClientRead|4
+1797965440106|order_app|idle|-/-|1
+1797965440106|order_app|idle|Client/ClientRead|119
+1797965443906|audit_app|idle|Client/ClientRead|2
+1797965443906|catalog_app|idle|Client/ClientRead|4
+1797965443906|inventory_app|idle|Client/ClientRead|108
+1797965443906|ledger_app|active|IO/WalSync|1
+1797965443906|ledger_app|active|IPC/SyncRep|1
+1797965443906|ledger_app|active|LWLock/WALWrite|4
+1797965443906|ledger_app|idle|Client/ClientRead|4
+1797965443906|order_app|idle|Client/ClientRead|120
+1797965447749|audit_app|idle|Client/ClientRead|3
+1797965447749|catalog_app|idle|Client/ClientRead|4
+1797965447749|inventory_app|idle|Client/ClientRead|108
+1797965447749|ledger_app|active|Client/ClientRead|1
+1797965447749|ledger_app|active|IO/DataFileRead|1
+1797965447749|ledger_app|active|IO/WalSync|1
+1797965447749|ledger_app|active|IPC/SyncRep|3
+1797965447749|ledger_app|idle|Client/ClientRead|4
+1797965447749|order_app|idle|Client/ClientRead|120
+1797965451580|audit_app|idle|Client/ClientRead|6
+1797965451580|catalog_app|idle|Client/ClientRead|4
+1797965451580|inventory_app|idle|Client/ClientRead|108
+1797965451580|ledger_app|active|IO/WalSync|1
+1797965451580|ledger_app|active|IPC/SyncRep|2
+1797965451580|ledger_app|active|LWLock/WALWrite|3
+1797965451580|ledger_app|idle|Client/ClientRead|4
+1797965451580|order_app|idle|Client/ClientRead|120
+1797965455111|audit_app|idle|Client/ClientRead|6
+1797965455111|catalog_app|idle|Client/ClientRead|4
+1797965455111|inventory_app|idle|Client/ClientRead|108
+1797965455111|ledger_app|active|IPC/SyncRep|4
+1797965455111|ledger_app|active|LWLock/WALWrite|1
+1797965455111|ledger_app|idle|Client/ClientRead|5
+1797965455111|order_app|idle|Client/ClientRead|120
+1797965458986|audit_app|idle|Client/ClientRead|6
+1797965458986|catalog_app|idle|Client/ClientRead|4
+1797965458986|inventory_app|idle|Client/ClientRead|108
+1797965458986|ledger_app|active|IO/WalSync|1
+1797965458986|ledger_app|active|IPC/SyncRep|4
+1797965458986|ledger_app|idle in transaction|Client/ClientRead|2
+1797965458986|ledger_app|idle|Client/ClientRead|3
+1797965458986|order_app|idle|Client/ClientRead|120
+1797965462803|audit_app|idle|Client/ClientRead|6
+1797965462803|catalog_app|idle|Client/ClientRead|4
+1797965462803|inventory_app|idle|Client/ClientRead|108
+1797965462803|ledger_app|active|IO/WalSync|1
+1797965462803|ledger_app|active|IPC/SyncRep|1
+1797965462803|ledger_app|active|LWLock/WALWrite|4
+1797965462803|ledger_app|idle|Client/ClientRead|4
+1797965462803|order_app|idle|Client/ClientRead|120
+1797965466702|audit_app|idle|Client/ClientRead|9
+1797965466702|catalog_app|idle|Client/ClientRead|4
+1797965466702|inventory_app|idle|Client/ClientRead|108
+1797965466702|ledger_app|active|IO/DataFileRead|1
+1797965466702|ledger_app|active|IO/WalSync|1
+1797965466702|ledger_app|active|LWLock/WALWrite|3
+1797965466702|ledger_app|idle|Client/ClientRead|5
+1797965466702|order_app|idle|Client/ClientRead|120
+1797965470898|audit_app|idle|Client/ClientRead|9
+1797965470898|catalog_app|idle|Client/ClientRead|4
+1797965470898|inventory_app|idle|Client/ClientRead|108
+1797965470898|ledger_app|active|IO/WalSync|1
+1797965470898|ledger_app|active|IPC/SyncRep|1
+1797965470898|ledger_app|active|LWLock/WALWrite|1
+1797965470898|ledger_app|idle|-/-|2
+1797965470898|ledger_app|idle|Client/ClientRead|5
+1797965470898|order_app|idle|Client/ClientRead|120
+1797965474899|audit_app|idle|Client/ClientRead|12
+1797965474899|catalog_app|idle|Client/ClientRead|4
+1797965474899|inventory_app|idle|Client/ClientRead|108
+1797965474899|ledger_app|active|IPC/SyncRep|5
+1797965474899|ledger_app|idle in transaction|Client/ClientRead|1
+1797965474899|ledger_app|idle|Client/ClientRead|4
+1797965474899|order_app|idle|Client/ClientRead|120
+1797965478447|audit_app|active|IO/WalSync|1
+1797965478447|audit_app|active|IPC/SyncRep|2
+1797965478447|audit_app|idle|Client/ClientRead|10
+1797965478447|catalog_app|idle|Client/ClientRead|4
+1797965478447|inventory_app|idle|Client/ClientRead|108
+1797965478447|ledger_app|active|IPC/SyncRep|1
+1797965478447|ledger_app|idle in transaction|-/-|1
+1797965478447|ledger_app|idle in transaction|Client/ClientRead|1
+1797965478447|ledger_app|idle|Client/ClientRead|7
+1797965478447|order_app|idle|Client/ClientRead|120
+1797965482356|audit_app|active|IO/WalSync|1
+1797965482356|audit_app|active|IPC/SyncRep|7
+1797965482356|audit_app|active|LWLock/WALWrite|1
+1797965482356|audit_app|idle|Client/ClientRead|6
+1797965482356|catalog_app|idle|Client/ClientRead|4
+1797965482356|inventory_app|idle|Client/ClientRead|108
+1797965482356|ledger_app|active|IPC/SyncRep|5
+1797965482356|ledger_app|active|LWLock/WALWrite|1
+1797965482356|ledger_app|idle|Client/ClientRead|4
+1797965482356|order_app|idle|Client/ClientRead|120
+1797965486167|audit_app|active|IO/WalSync|1
+1797965486167|audit_app|active|IPC/SyncRep|6
+1797965486167|audit_app|active|LWLock/WALWrite|1
+1797965486167|audit_app|idle|Client/ClientRead|7
+1797965486167|catalog_app|idle|Client/ClientRead|4
+1797965486167|inventory_app|idle|Client/ClientRead|108
+1797965486167|ledger_app|active|IPC/SyncRep|6
+1797965486167|ledger_app|idle|Client/ClientRead|4
+1797965486167|order_app|idle|Client/ClientRead|120
+1797965490727|audit_app|active|IO/DataFileRead|1
+1797965490727|audit_app|active|IO/WalSync|1
+1797965490727|audit_app|active|IPC/SyncRep|6
+1797965490727|audit_app|active|LWLock/WALWrite|1
+1797965490727|audit_app|idle|Client/ClientRead|6
+1797965490727|catalog_app|idle|Client/ClientRead|4
+1797965490727|inventory_app|idle|Client/ClientRead|108
+1797965490727|ledger_app|active|IPC/SyncRep|6
+1797965490727|ledger_app|idle|Client/ClientRead|4
+1797965490727|order_app|idle|Client/ClientRead|120
+1797965494496|audit_app|active|IO/WalSync|1
+1797965494496|audit_app|active|IPC/SyncRep|6
+1797965494496|audit_app|active|LWLock/WALWrite|2
+1797965494496|audit_app|idle|Client/ClientRead|6
+1797965494496|catalog_app|idle|Client/ClientRead|4
+1797965494496|inventory_app|idle in transaction|Client/ClientRead|1
+1797965494496|inventory_app|idle|Client/ClientRead|107
+1797965494496|ledger_app|active|IPC/SyncRep|6
+1797965494496|ledger_app|idle|Client/ClientRead|4
+1797965494496|order_app|idle|Client/ClientRead|120
+1797965498384|audit_app|active|IPC/SyncRep|1
+1797965498384|audit_app|active|LWLock/WALWrite|2
+1797965498384|audit_app|idle|Client/ClientRead|12
+1797965498384|catalog_app|idle|Client/ClientRead|4
+1797965498384|inventory_app|idle|Client/ClientRead|108
+1797965498384|ledger_app|active|IO/WalSync|1
+1797965498384|ledger_app|active|LWLock/WALWrite|4
+1797965498384|ledger_app|idle|Client/ClientRead|5
+1797965498384|order_app|idle|Client/ClientRead|120
+1797965501850|audit_app|active|IO/WalSync|1
+1797965501850|audit_app|active|IPC/SyncRep|3
+1797965501850|audit_app|active|LWLock/WALWrite|7
+1797965501850|audit_app|idle|Client/ClientRead|4
+1797965501850|catalog_app|idle|Client/ClientRead|4
+1797965501850|inventory_app|idle|Client/ClientRead|108
+1797965501850|ledger_app|active|LWLock/WALWrite|6
+1797965501850|ledger_app|idle|Client/ClientRead|4
+1797965501850|order_app|idle|Client/ClientRead|120
+1797965505697|audit_app|active|IPC/SyncRep|1
+1797965505697|audit_app|active|LWLock/WALWrite|10
+1797965505697|audit_app|idle in transaction|Client/ClientRead|1
+1797965505697|audit_app|idle|Client/ClientRead|4
+1797965505697|catalog_app|idle|Client/ClientRead|4
+1797965505697|inventory_app|idle|Client/ClientRead|108
+1797965505697|ledger_app|active|IO/WalSync|1
+1797965505697|ledger_app|active|LWLock/WALWrite|5
+1797965505697|ledger_app|idle|Client/ClientRead|4
+1797965505697|order_app|idle|Client/ClientRead|120
+1797965509361|audit_app|active|IO/DataFileRead|1
+1797965509361|audit_app|active|IPC/SyncRep|1
+1797965509361|audit_app|active|LWLock/WALWrite|10
+1797965509361|audit_app|idle|Client/ClientRead|4
+1797965509361|catalog_app|idle|Client/ClientRead|4
+1797965509361|inventory_app|idle|Client/ClientRead|108
+1797965509361|ledger_app|active|IO/WalSync|1
+1797965509361|ledger_app|active|LWLock/WALWrite|5
+1797965509361|ledger_app|idle|Client/ClientRead|4
+1797965509361|order_app|idle|Client/ClientRead|120
+1797965513327|audit_app|active|Client/ClientRead|1
+1797965513327|audit_app|active|IO/WalSync|1
+1797965513327|audit_app|active|IPC/SyncRep|2
+1797965513327|audit_app|active|LWLock/WALWrite|5
+1797965513327|audit_app|idle in transaction|-/-|1
+1797965513327|audit_app|idle in transaction|Client/ClientRead|2
+1797965513327|audit_app|idle|Client/ClientRead|4
+1797965513327|catalog_app|idle|Client/ClientRead|4
+1797965513327|inventory_app|idle|Client/ClientRead|108
+1797965513327|ledger_app|active|IPC/SyncRep|2
+1797965513327|ledger_app|idle in transaction|Client/ClientRead|4
+1797965513327|ledger_app|idle|Client/ClientRead|4
+1797965513327|order_app|idle|Client/ClientRead|120
+1797965517092|audit_app|active|IO/WalSync|1
+1797965517092|audit_app|active|IPC/SyncRep|7
+1797965517092|audit_app|active|LWLock/WALWrite|4
+1797965517092|audit_app|idle|Client/ClientRead|4
+1797965517092|catalog_app|idle|Client/ClientRead|4
+1797965517092|inventory_app|idle|Client/ClientRead|108
+1797965517092|ledger_app|active|IPC/SyncRep|3
+1797965517092|ledger_app|idle in transaction|-/-|2
+1797965517092|ledger_app|idle in transaction|Client/ClientRead|1
+1797965517092|ledger_app|idle|Client/ClientRead|4
+1797965517092|order_app|idle|Client/ClientRead|120
+1797965520741|audit_app|active|-/-|1
+1797965520741|audit_app|active|Client/ClientRead|1
+1797965520741|audit_app|active|IO/DataFileRead|1
+1797965520741|audit_app|active|IO/WalSync|1
+1797965520741|audit_app|active|IPC/SyncRep|3
+1797965520741|audit_app|active|LWLock/WALWrite|4
+1797965520741|audit_app|idle in transaction|Client/ClientRead|1
+1797965520741|audit_app|idle|Client/ClientRead|4
+1797965520741|catalog_app|idle|Client/ClientRead|4
+1797965520741|inventory_app|idle|Client/ClientRead|108
+1797965520741|ledger_app|active|IPC/SyncRep|3
+1797965520741|ledger_app|active|LWLock/WALWrite|3
+1797965520741|ledger_app|idle in transaction|Client/ClientRead|1
+1797965520741|ledger_app|idle|Client/ClientRead|3
+1797965520741|order_app|idle|Client/ClientRead|120
+1797965524443|audit_app|active|IO/WalSync|1
+1797965524443|audit_app|active|IPC/SyncRep|7
+1797965524443|audit_app|active|LWLock/WALWrite|4
+1797965524443|audit_app|idle|Client/ClientRead|4
+1797965524443|catalog_app|idle|Client/ClientRead|4
+1797965524443|inventory_app|idle|Client/ClientRead|108
+1797965524443|ledger_app|active|IPC/SyncRep|4
+1797965524443|ledger_app|active|LWLock/WALWrite|2
+1797965524443|ledger_app|idle|Client/ClientRead|4
+1797965524443|order_app|idle|Client/ClientRead|120
+1797965528203|audit_app|active|IPC/SyncRep|1
+1797965528203|audit_app|active|LWLock/WALWrite|11
+1797965528203|audit_app|idle|Client/ClientRead|4
+1797965528203|catalog_app|idle|Client/ClientRead|4
+1797965528203|inventory_app|idle|Client/ClientRead|108
+1797965528203|ledger_app|active|IO/WalSync|1
+1797965528203|ledger_app|active|LWLock/WALWrite|2
+1797965528203|ledger_app|idle in transaction|LWLock/WALWrite|3
+1797965528203|ledger_app|idle|Client/ClientRead|4
+1797965528203|order_app|idle|Client/ClientRead|120
+1797965532029|audit_app|active|IO/WalSync|1
+1797965532029|audit_app|active|IPC/SyncRep|9
+1797965532029|audit_app|active|LWLock/WALWrite|2
+1797965532029|audit_app|idle|Client/ClientRead|4
+1797965532029|catalog_app|idle|Client/ClientRead|4
+1797965532029|inventory_app|idle|Client/ClientRead|108
+1797965532029|ledger_app|active|IPC/SyncRep|6
+1797965532029|ledger_app|idle in transaction|Client/ClientRead|1
+1797965532029|ledger_app|idle|Client/ClientRead|3
+1797965532029|order_app|idle|Client/ClientRead|120
+1797965535954|audit_app|active|IPC/SyncRep|5
+1797965535954|audit_app|active|LWLock/WALWrite|6
+1797965535954|audit_app|idle in transaction|-/-|1
+1797965535954|audit_app|idle|Client/ClientRead|4
+1797965535954|catalog_app|idle|Client/ClientRead|4
+1797965535954|inventory_app|idle|Client/ClientRead|108
+1797965535954|ledger_app|active|IPC/SyncRep|3
+1797965535954|ledger_app|active|LWLock/WALWrite|2
+1797965535954|ledger_app|idle|Client/ClientRead|5
+1797965535954|order_app|idle|Client/ClientRead|120
+1797965539950|audit_app|active|IPC/SyncRep|1
+1797965539950|audit_app|active|LWLock/WALWrite|11
+1797965539950|audit_app|idle|Client/ClientRead|4
+1797965539950|catalog_app|idle|Client/ClientRead|4
+1797965539950|inventory_app|idle|Client/ClientRead|108
+1797965539950|ledger_app|active|IO/WalSync|1
+1797965539950|ledger_app|active|LWLock/WALWrite|1
+1797965539950|ledger_app|idle|Client/ClientRead|8
+1797965539950|order_app|idle|Client/ClientRead|120
+1797965543843|audit_app|active|IO/WalSync|1
+1797965543843|audit_app|idle|Client/ClientRead|15
+1797965543843|catalog_app|idle|Client/ClientRead|4
+1797965543843|inventory_app|idle|Client/ClientRead|108
+1797965543843|ledger_app|idle|Client/ClientRead|10
+1797965543843|order_app|idle|Client/ClientRead|120
+1797965547601|audit_app|active|Client/ClientRead|1
+1797965547601|audit_app|active|IO/DataFileRead|2
+1797965547601|audit_app|active|IO/WalSync|1
+1797965547601|audit_app|active|IPC/SyncRep|1
+1797965547601|audit_app|active|LWLock/WALWrite|5
+1797965547601|audit_app|idle in transaction|Client/ClientRead|1
+1797965547601|audit_app|idle|-/-|1
+1797965547601|audit_app|idle|Client/ClientRead|4
+1797965547601|catalog_app|idle|Client/ClientRead|4
+1797965547601|inventory_app|idle|Client/ClientRead|108
+1797965547601|ledger_app|idle|Client/ClientRead|10
+1797965547601|order_app|idle|Client/ClientRead|120
+1797965551168|audit_app|active|IO/WalSync|1
+1797965551168|audit_app|active|IPC/SyncRep|7
+1797965551168|audit_app|active|LWLock/WALWrite|4
+1797965551168|audit_app|idle|Client/ClientRead|4
+1797965551168|catalog_app|idle|Client/ClientRead|4
+1797965551168|inventory_app|idle|Client/ClientRead|108
+1797965551168|ledger_app|idle|Client/ClientRead|10
+1797965551168|order_app|idle|Client/ClientRead|120
+1797965554913|audit_app|active|IO/WalSync|1
+1797965554913|audit_app|active|IPC/SyncRep|3
+1797965554913|audit_app|active|LWLock/WALWrite|8
+1797965554913|audit_app|idle|Client/ClientRead|4
+1797965554913|catalog_app|idle|Client/ClientRead|4
+1797965554913|inventory_app|idle|Client/ClientRead|108
+1797965554913|ledger_app|idle|Client/ClientRead|10
+1797965554913|order_app|idle|Client/ClientRead|120
+1797965559717|audit_app|active|IO/WalSync|1
+1797965559717|audit_app|active|IPC/SyncRep|8
+1797965559717|audit_app|active|LWLock/WALWrite|3
+1797965559717|audit_app|idle|Client/ClientRead|4
+1797965559717|catalog_app|idle|Client/ClientRead|4
+1797965559717|inventory_app|idle|Client/ClientRead|108
+1797965559717|ledger_app|idle|Client/ClientRead|10
+1797965559717|order_app|idle|Client/ClientRead|120
+1797965563311|audit_app|active|IO/WalSync|1
+1797965563311|audit_app|active|IPC/SyncRep|9
+1797965563311|audit_app|idle|Client/ClientRead|6
+1797965563311|catalog_app|idle|Client/ClientRead|4
+1797965563311|inventory_app|idle|Client/ClientRead|108
+1797965563311|ledger_app|idle|Client/ClientRead|10
+1797965563311|order_app|idle|Client/ClientRead|120
+1797965567171|audit_app|active|IPC/SyncRep|12
+1797965567171|audit_app|idle|Client/ClientRead|4
+1797965567171|catalog_app|idle|Client/ClientRead|4
+1797965567171|inventory_app|idle|Client/ClientRead|108
+1797965567171|ledger_app|idle|Client/ClientRead|10
+1797965567171|order_app|idle|Client/ClientRead|120
+1797965571025|audit_app|active|IO/WalSync|1
+1797965571025|audit_app|active|IPC/SyncRep|8
+1797965571025|audit_app|active|LWLock/WALWrite|3
+1797965571025|audit_app|idle|Client/ClientRead|4
+1797965571025|catalog_app|idle|Client/ClientRead|4
+1797965571025|inventory_app|idle|Client/ClientRead|108
+1797965571025|ledger_app|idle|Client/ClientRead|10
+1797965571025|order_app|idle|Client/ClientRead|120
+1797965574819|audit_app|active|IO/WalSync|1
+1797965574819|audit_app|active|IPC/SyncRep|10
+1797965574819|audit_app|idle|Client/ClientRead|5
+1797965574819|catalog_app|idle|Client/ClientRead|4
+1797965574819|inventory_app|idle|Client/ClientRead|108
+1797965574819|ledger_app|idle|Client/ClientRead|10
+1797965574819|order_app|idle|Client/ClientRead|120
+1797965578857|audit_app|active|IO/WalSync|1
+1797965578857|audit_app|active|IPC/SyncRep|3
+1797965578857|audit_app|active|LWLock/WALWrite|8
+1797965578857|audit_app|idle|Client/ClientRead|4
+1797965578857|catalog_app|idle|Client/ClientRead|4
+1797965578857|inventory_app|idle|Client/ClientRead|108
+1797965578857|ledger_app|idle|Client/ClientRead|10
+1797965578857|order_app|idle|Client/ClientRead|120
+1797965582490|audit_app|active|IO/WalSync|1
+1797965582490|audit_app|active|IPC/SyncRep|1
+1797965582490|audit_app|active|LWLock/WALWrite|10
+1797965582490|audit_app|idle|Client/ClientRead|4
+1797965582490|catalog_app|idle|Client/ClientRead|4
+1797965582490|inventory_app|idle|Client/ClientRead|108
+1797965582490|ledger_app|idle|Client/ClientRead|10
+1797965582490|order_app|idle|Client/ClientRead|120
+1797965586324|audit_app|active|-/-|1
+1797965586324|audit_app|active|IPC/SyncRep|6
+1797965586324|audit_app|active|LWLock/WALWrite|5
+1797965586324|audit_app|idle|Client/ClientRead|4
+1797965586324|catalog_app|idle|Client/ClientRead|4
+1797965586324|inventory_app|idle|Client/ClientRead|108
+1797965586324|ledger_app|idle|Client/ClientRead|10
+1797965586324|order_app|idle|Client/ClientRead|120
+1797965590203|audit_app|active|IO/WalSync|1
+1797965590203|audit_app|active|IPC/SyncRep|1
+1797965590203|audit_app|active|LWLock/WALWrite|10
+1797965590203|audit_app|idle|Client/ClientRead|4
+1797965590203|catalog_app|idle|Client/ClientRead|4
+1797965590203|inventory_app|idle|Client/ClientRead|108
+1797965590203|ledger_app|idle|Client/ClientRead|10
+1797965590203|order_app|idle|Client/ClientRead|120
+1797965594270|audit_app|active|IO/WalSync|1
+1797965594270|audit_app|active|IPC/SyncRep|9
+1797965594270|audit_app|active|LWLock/WALWrite|2
+1797965594270|audit_app|idle|Client/ClientRead|4
+1797965594270|catalog_app|idle|Client/ClientRead|4
+1797965594270|inventory_app|idle|Client/ClientRead|108
+1797965594270|ledger_app|idle|Client/ClientRead|10
+1797965594270|order_app|idle|Client/ClientRead|120
+1797965598295|audit_app|active|IO/WalSync|1
+1797965598295|audit_app|active|IPC/SyncRep|4
+1797965598295|audit_app|active|LWLock/WALWrite|7
+1797965598295|audit_app|idle|Client/ClientRead|4
+1797965598295|catalog_app|idle|Client/ClientRead|4
+1797965598295|inventory_app|idle|Client/ClientRead|108
+1797965598295|ledger_app|idle|Client/ClientRead|10
+1797965598295|order_app|idle|Client/ClientRead|120
+1797965602422|audit_app|active|IO/WalSync|1
+1797965602422|audit_app|active|IPC/SyncRep|8
+1797965602422|audit_app|active|LWLock/WALWrite|3
+1797965602422|audit_app|idle|Client/ClientRead|4
+1797965602422|catalog_app|idle|Client/ClientRead|4
+1797965602422|inventory_app|idle|Client/ClientRead|108
+1797965602422|ledger_app|idle|Client/ClientRead|10
+1797965602422|order_app|idle|Client/ClientRead|120
+1797965607257|audit_app|active|IO/WalSync|1
+1797965607257|audit_app|active|IPC/SyncRep|1
+1797965607257|audit_app|active|LWLock/WALWrite|10
+1797965607257|audit_app|idle|Client/ClientRead|4
+1797965607257|catalog_app|idle|Client/ClientRead|4
+1797965607257|inventory_app|idle|Client/ClientRead|108
+1797965607257|ledger_app|idle|Client/ClientRead|10
+1797965607257|order_app|idle|Client/ClientRead|120
+1797965611451|audit_app|active|IPC/SyncRep|1
+1797965611451|audit_app|idle|Client/ClientRead|15
+1797965611451|catalog_app|idle|Client/ClientRead|4
+1797965611451|inventory_app|idle|Client/ClientRead|108
+1797965611451|ledger_app|idle|Client/ClientRead|10
+1797965611451|order_app|idle|Client/ClientRead|120
+1797965614952|audit_app|active|IO/WalSync|1
+1797965614952|audit_app|active|IPC/SyncRep|1
+1797965614952|audit_app|active|LWLock/WALWrite|10
+1797965614952|audit_app|idle|Client/ClientRead|4
+1797965614952|catalog_app|idle|Client/ClientRead|4
+1797965614952|inventory_app|idle|Client/ClientRead|108
+1797965614952|ledger_app|idle|Client/ClientRead|10
+1797965614952|order_app|idle|Client/ClientRead|120
+1797965618763|audit_app|active|IO/WalSync|1
+1797965618763|audit_app|active|IPC/SyncRep|10
+1797965618763|audit_app|idle|Client/ClientRead|5
+1797965618763|catalog_app|idle|Client/ClientRead|4
+1797965618763|inventory_app|idle|Client/ClientRead|108
+1797965618763|ledger_app|idle|Client/ClientRead|10
+1797965618763|order_app|idle in transaction|Client/ClientRead|1
+1797965618763|order_app|idle|Client/ClientRead|119
+1797965623063|audit_app|active|IO/WalSync|1
+1797965623063|audit_app|active|IPC/SyncRep|2
+1797965623063|audit_app|active|LWLock/WALWrite|9
+1797965623063|audit_app|idle|Client/ClientRead|4
+1797965623063|catalog_app|idle|Client/ClientRead|4
+1797965623063|inventory_app|idle|Client/ClientRead|108
+1797965623063|ledger_app|idle|Client/ClientRead|10
+1797965623063|order_app|idle|Client/ClientRead|120
+1797965626864|audit_app|active|IO/WalSync|1
+1797965626864|audit_app|active|IPC/SyncRep|10
+1797965626864|audit_app|active|LWLock/WALWrite|1
+1797965626864|audit_app|idle|Client/ClientRead|4
+1797965626864|catalog_app|idle|Client/ClientRead|4
+1797965626864|inventory_app|idle|Client/ClientRead|108
+1797965626864|ledger_app|idle|Client/ClientRead|10
+1797965626864|order_app|idle|Client/ClientRead|120
+1797965630419|audit_app|active|IO/WalSync|1
+1797965630419|audit_app|active|IPC/SyncRep|11
+1797965630419|audit_app|idle|Client/ClientRead|4
+1797965630419|catalog_app|idle|Client/ClientRead|4
+1797965630419|inventory_app|idle|Client/ClientRead|108
+1797965630419|ledger_app|idle|Client/ClientRead|10
+1797965630419|order_app|idle|Client/ClientRead|120
+1797965634081|audit_app|active|IO/WalSync|1
+1797965634081|audit_app|active|IPC/SyncRep|11
+1797965634081|audit_app|idle|Client/ClientRead|4
+1797965634081|catalog_app|idle|Client/ClientRead|4
+1797965634081|inventory_app|idle|Client/ClientRead|108
+1797965634081|ledger_app|idle|Client/ClientRead|10
+1797965634081|order_app|idle|Client/ClientRead|120
+1797965638522|audit_app|active|IO/WalSync|1
+1797965638522|audit_app|active|IPC/SyncRep|10
+1797965638522|audit_app|active|LWLock/WALWrite|1
+1797965638522|audit_app|idle|Client/ClientRead|4
+1797965638522|catalog_app|idle|Client/ClientRead|4
+1797965638522|inventory_app|idle|Client/ClientRead|108
+1797965638522|ledger_app|idle|Client/ClientRead|10
+1797965638522|order_app|idle|Client/ClientRead|120
+1797965642192|audit_app|active|IO/WalSync|1
+1797965642192|audit_app|active|IPC/SyncRep|5
+1797965642192|audit_app|active|LWLock/WALWrite|5
+1797965642192|audit_app|idle|Client/ClientRead|5
+1797965642192|catalog_app|idle|Client/ClientRead|4
+1797965642192|inventory_app|idle|Client/ClientRead|108
+1797965642192|ledger_app|idle|Client/ClientRead|10
+1797965642192|order_app|idle|Client/ClientRead|120
+1797965645776|audit_app|active|IO/WalSync|1
+1797965645776|audit_app|active|IPC/SyncRep|8
+1797965645776|audit_app|idle|Client/ClientRead|7
+1797965645776|catalog_app|idle|Client/ClientRead|4
+1797965645776|inventory_app|idle|Client/ClientRead|108
+1797965645776|ledger_app|idle|Client/ClientRead|10
+1797965645776|order_app|idle|Client/ClientRead|120
+1797965649381|audit_app|active|IO/WalSync|1
+1797965649381|audit_app|active|IPC/SyncRep|1
+1797965649381|audit_app|active|LWLock/WALWrite|6
+1797965649381|audit_app|idle|Client/ClientRead|8
+1797965649381|catalog_app|idle|Client/ClientRead|4
+1797965649381|inventory_app|idle|Client/ClientRead|108
+1797965649381|ledger_app|idle|Client/ClientRead|10
+1797965649381|order_app|idle|Client/ClientRead|120
+1797965654116|audit_app|active|IO/WalSync|1
+1797965654116|audit_app|active|IPC/SyncRep|5
+1797965654116|audit_app|idle|Client/ClientRead|10
+1797965654116|catalog_app|idle|Client/ClientRead|4
+1797965654116|inventory_app|idle|Client/ClientRead|108
+1797965654116|ledger_app|idle|Client/ClientRead|10
+1797965654116|order_app|idle|Client/ClientRead|120
+1797965657795|audit_app|active|IO/WalSync|1
+1797965657795|audit_app|active|IPC/SyncRep|3
+1797965657795|audit_app|active|LWLock/WALWrite|1
+1797965657795|audit_app|idle|Client/ClientRead|11
+1797965657795|catalog_app|idle|Client/ClientRead|4
+1797965657795|inventory_app|idle|Client/ClientRead|108
+1797965657795|ledger_app|idle|Client/ClientRead|10
+1797965657795|order_app|idle|Client/ClientRead|120
+1797965661515|audit_app|active|Client/ClientRead|1
+1797965661515|audit_app|active|IO/WalSync|1
+1797965661515|audit_app|active|IPC/SyncRep|1
+1797965661515|audit_app|active|LWLock/WALWrite|1
+1797965661515|audit_app|idle|Client/ClientRead|12
+1797965661515|catalog_app|idle|Client/ClientRead|4
+1797965661515|inventory_app|idle|Client/ClientRead|108
+1797965661515|ledger_app|idle|Client/ClientRead|10
+1797965661515|order_app|idle|Client/ClientRead|120
+1797965665173|audit_app|idle|Client/ClientRead|16
+1797965665173|catalog_app|idle|Client/ClientRead|4
+1797965665173|inventory_app|idle in transaction|Client/ClientRead|1
+1797965665173|inventory_app|idle|Client/ClientRead|107
+1797965665173|ledger_app|idle|Client/ClientRead|10
+1797965665173|order_app|idle|Client/ClientRead|120
+1797965668864|audit_app|idle|Client/ClientRead|16
+1797965668864|catalog_app|idle|Client/ClientRead|4
+1797965668864|inventory_app|idle|Client/ClientRead|108
+1797965668864|ledger_app|idle|Client/ClientRead|10
+1797965668864|order_app|idle|Client/ClientRead|120
+1797965672068|audit_app|idle|Client/ClientRead|16
+1797965672068|catalog_app|idle|Client/ClientRead|4
+1797965672068|inventory_app|idle|Client/ClientRead|108
+1797965672068|ledger_app|idle|Client/ClientRead|10
+1797965672068|order_app|idle|Client/ClientRead|120
+1797965675240|audit_app|idle|Client/ClientRead|16
+1797965675240|catalog_app|idle|Client/ClientRead|4
+1797965675240|inventory_app|idle|Client/ClientRead|108
+1797965675240|ledger_app|idle|Client/ClientRead|10
+1797965675240|order_app|idle|Client/ClientRead|120
+1797965678450|audit_app|idle|Client/ClientRead|16
+1797965678450|catalog_app|idle|Client/ClientRead|4
+1797965678450|inventory_app|idle|Client/ClientRead|108
+1797965678450|ledger_app|idle|Client/ClientRead|10
+1797965678450|order_app|idle|Client/ClientRead|120
+1797965681667|audit_app|idle|Client/ClientRead|16
+1797965681667|catalog_app|idle|Client/ClientRead|4
+1797965681667|inventory_app|idle|Client/ClientRead|108
+1797965681667|ledger_app|idle|Client/ClientRead|10
+1797965681667|order_app|idle|Client/ClientRead|120
+1797965684821|audit_app|idle|Client/ClientRead|16
+1797965684821|catalog_app|idle|Client/ClientRead|4
+1797965684821|inventory_app|idle|Client/ClientRead|108
+1797965684821|ledger_app|idle|Client/ClientRead|10
+1797965684821|order_app|idle|Client/ClientRead|120

@@ -1,0 +1,28 @@
+[pod/0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.4-fmhhc/probe] host=catalog-search-service-canary.ticketing.svc:8080 requests=8 non200=0 error_percent=0 p95_seconds=0.353986 elapsed_s=0
+[pod/0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.4-fmhhc/probe] OK
+[pod/0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.6-bktp4/probe] host=catalog-search-service-canary.ticketing.svc:8080 requests=8 non200=0 error_percent=0 p95_seconds=0.248763 elapsed_s=0
+[pod/0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.6-bktp4/probe] OK
+[pod/0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.8-46k42/probe] host=catalog-search-service-canary.ticketing.svc:8080 requests=8 non200=0 error_percent=0 p95_seconds=0.246152 elapsed_s=1
+[pod/0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.8-46k42/probe] OK
+[pod/0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.12-b4rdb/probe] host=catalog-search-service-canary.ticketing.svc:8080 requests=8 non200=0 error_percent=0 p95_seconds=0.208146 elapsed_s=1
+[pod/0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.12-b4rdb/probe] OK
+[pod/0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.5-8s59f/probe] host=catalog-search-service-canary.ticketing.svc:8080 requests=8 non200=0 error_percent=0 p95_seconds=0.300778 elapsed_s=0
+[pod/0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.5-8s59f/probe] OK
+[pod/d7899943-c614-4a5b-9aae-b6b76a04512b.canary-http-probe.1-5md2z/probe] host=catalog-search-service-canary.ticketing.svc:8080 requests=8 non200=0 error_percent=0 p95_seconds=1.654976 elapsed_s=1
+[pod/d7899943-c614-4a5b-9aae-b6b76a04512b.canary-http-probe.1-5md2z/probe] FAIL p95
+[pod/e154be5c-0747-463a-88c6-774b83a545a2.canary-http-probe.1-w5wvt/probe] host=catalog-search-service-canary.ticketing.svc:8080 requests=8 non200=0 error_percent=0 p95_seconds=1.202185 elapsed_s=2
+[pod/e154be5c-0747-463a-88c6-774b83a545a2.canary-http-probe.1-w5wvt/probe] FAIL p95
+[pod/0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.3-tj5b6/probe] host=catalog-search-service-canary.ticketing.svc:8080 requests=8 non200=0 error_percent=0 p95_seconds=0.264435 elapsed_s=1
+[pod/0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.3-tj5b6/probe] OK
+[pod/0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.11-2cbc8/probe] host=catalog-search-service-canary.ticketing.svc:8080 requests=8 non200=0 error_percent=0 p95_seconds=0.303155 elapsed_s=1
+[pod/0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.11-2cbc8/probe] OK
+[pod/0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.7-7t8rq/probe] host=catalog-search-service-canary.ticketing.svc:8080 requests=8 non200=0 error_percent=0 p95_seconds=0.198956 elapsed_s=0
+[pod/0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.7-7t8rq/probe] OK
+[pod/0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.9-kc8x8/probe] host=catalog-search-service-canary.ticketing.svc:8080 requests=8 non200=0 error_percent=0 p95_seconds=0.397149 elapsed_s=0
+[pod/0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.9-kc8x8/probe] OK
+[pod/055aa6fd-0e12-48e2-a75d-3bfcb1d04d6d.canary-http-probe.1-z7bgv/probe] host=catalog-search-service-canary.ticketing.svc:8080 requests=8 non200=0 error_percent=0 p95_seconds=1.136032 elapsed_s=2
+[pod/055aa6fd-0e12-48e2-a75d-3bfcb1d04d6d.canary-http-probe.1-z7bgv/probe] FAIL p95
+[pod/20239fdd-7e9a-4661-a38e-6c71befcc955.canary-http-probe.1-n4lkk/probe] host=catalog-search-service-canary.ticketing.svc:8080 requests=8 non200=8 error_percent=100 p95_seconds=2.000 elapsed_s=2
+[pod/20239fdd-7e9a-4661-a38e-6c71befcc955.canary-http-probe.1-n4lkk/probe] FAIL error rate
+[pod/0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.10-vx9ml/probe] host=catalog-search-service-canary.ticketing.svc:8080 requests=8 non200=0 error_percent=0 p95_seconds=0.272902 elapsed_s=0
+[pod/0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.10-vx9ml/probe] OK

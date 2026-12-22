@@ -70,19 +70,19 @@ fig.suptitle("PG primary 종료: 0.2.7 이 평균 4.1 s 길다 (원인은 조사
 save(fig, "r-chart-e3-versions.png")
 
 # 3. 선착순 쓰기 TPS 변화 (목표 500~1,000)
-# 출처: PROGRESS.md §3-5 · §3-6 · §3-7 · §3-8 의 mermaid 와 TS-125. 버전마다 조건이 다르다(단일 IP 호스트 k6 / 분산 생성기).
-steps = ["0.1.x\nbulkhead 25", "0.1.4\n재고 DB 풀", "0.2.0\n행 잠금", "0.2.2\n16 버킷", "0.2.5\n주문 풀 6", "0.2.6 풀 15\n(호스트 k6)", "0.2.6 풀 15\n(분산 20파드)"]
-lo = [12.15, 5.59, 4.9, 30, 48.5, 49.3, 87.2]
-hi = [12.15, 5.59, 7.7, 48, 48.5, 49.3, 87.2]
-labels = ["12.15", "5.59", "4.9~7.7", "30~48", "48.5", "49.3", "87.2"]
-fig, ax = plt.subplots(figsize=(9, 3.6))
+# 출처: PROGRESS.md §3-5 · §3-6 · §3-7 · §3-8 의 mermaid 와 §3-8-6. 버전마다 조건이 다르다(단일 IP 호스트 k6 / 분산 생성기).
+steps = ["0.1.x\nbulkhead 25", "0.1.4\n재고 DB 풀", "0.2.0\n행 잠금", "0.2.2\n16 버킷", "0.2.5\n주문 풀 6", "0.2.6 풀 15\n(호스트 k6)", "0.2.6 풀 15\n(분산 20파드)", "0.2.9\n(분산)", "0.2.13 차단기\n(분산, 2회)"]
+lo = [12.15, 5.59, 4.9, 30, 48.5, 49.3, 87.2, 138.9, 192.7]
+hi = [12.15, 5.59, 7.7, 48, 48.5, 49.3, 87.2, 138.9, 238.8]
+labels = ["12.15", "5.59", "4.9~7.7", "30~48", "48.5", "49.3", "87.2", "138.9", "192.7 / 238.8"]
+fig, ax = plt.subplots(figsize=(10.5, 3.6))
 for i, (a, b, t) in enumerate(zip(lo, hi, labels)):
     ax.bar(i, a, 0.55, color=R if i < 6 else O)
     if b > a:
         ax.bar(i, b - a, 0.55, bottom=a, color=R, alpha=0.45)
     ax.text(i, b + 8, t, ha="center", fontsize=9)
 ax.axhline(500, color=GR, ls="--", lw=1)
-ax.text(6.4, 512, "목표 500~1,000 TPS", ha="right", color=GR, fontsize=8)
+ax.text(8.4, 512, "목표 500~1,000 TPS", ha="right", color=GR, fontsize=8)
 ax.set_ylim(0, 600)
 ax.set_xticks(range(len(steps))); ax.set_xticklabels(steps, fontsize=8)
 ax.set_ylabel("TPS", fontsize=9)

@@ -27,7 +27,7 @@ patches:
       name: pg-main
     patch: |-
       - {op: replace, path: /spec/managed/roles/0/connectionLimit, value: 54}
-      - {op: replace, path: /spec/managed/roles/1/connectionLimit, value: 63}
+      - {op: replace, path: /spec/managed/roles/1/connectionLimit, value: 135}
       - {op: replace, path: /spec/managed/roles/2/connectionLimit, value: 135}
       - {op: replace, path: /spec/managed/roles/3/connectionLimit, value: 20}
       - {op: replace, path: /spec/managed/roles/4/connectionLimit, value: 20}

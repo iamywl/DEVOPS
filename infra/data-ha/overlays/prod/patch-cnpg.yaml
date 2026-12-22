@@ -17,7 +17,7 @@ spec:
       memory: 3Gi
   postgresql:
     parameters:
-      max_connections: "300"   # TS-121: 200→300 (order 풀 6→15)
+      max_connections: "400"   # TS-121: 200→300 (order 풀 6→15), TS-135: 300→400 (inventory 풀 7→15)
       shared_buffers: 512MB
       effective_cache_size: 1GB
       work_mem: 8MB

@@ -197,7 +197,7 @@ public class OrderService {
                         outbox.save(Topics.PAYMENT_FAILED, event(Topics.PAYMENT_FAILED, "PaymentFailed", orderId, traceparent, failed));
                     }
                 }
-                idempotency.complete(key, httpStatus, responseBody, orderId);
+                idempotency.complete(key, req.hash(), httpStatus, responseBody, orderId);
             });
         } catch (DuplicateKeyException e) {
             // a taken-over (zombie) execution lost the race against the winner's commit: serve the winner's result

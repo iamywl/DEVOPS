@@ -39,10 +39,10 @@ variable "quotas" {
     }
     prod = {
       ticketing = {
-        requests_cpu     = "10"
-        requests_memory  = "16Gi"
-        limits_cpu       = "40"
-        limits_memory    = "28Gi"
+        requests_cpu     = "13"
+        requests_memory  = "20Gi"
+        limits_cpu       = "56"
+        limits_memory    = "40Gi"
         pods             = 60
         pvcs             = 0
         requests_storage = "0"

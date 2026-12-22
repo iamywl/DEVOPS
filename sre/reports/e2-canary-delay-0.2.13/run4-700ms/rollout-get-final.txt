@@ -1,0 +1,52 @@
+Name:            catalog-search-service
+Namespace:       ticketing
+Status:          ✖ Degraded
+Message:         RolloutAborted: Rollout aborted update to revision 62: Background analysis phase error/failed: Metric "canary-http-probe" assessed Failed due to failed (1) > failureLimit (0)
+Strategy:        Canary
+  Step:          0/4
+  SetWeight:     0
+  ActualWeight:  0
+Images:          192.168.67.28:30500/ticketing/catalog-search-service:0.2.11 (stable)
+Replicas:
+  Desired:       4
+  Current:       4
+  Updated:       0
+  Ready:         4
+  Available:     4
+
+NAME                                                                  KIND         STATUS        AGE    INFO
+⟳ catalog-search-service                                              Rollout      ✖ Degraded    18d    
+├──# revision:62                                                                                        
+│  ├──⧉ catalog-search-service-845ffd998c                             ReplicaSet   • ScaledDown  54s    canary
+│  └──α catalog-search-service-845ffd998c-62                          AnalysisRun  ✖ Failed      38s    ✖ 1
+│     └──⊞ 20239fdd-7e9a-4661-a38e-6c71befcc955.canary-http-probe.1   Job          ✖ Failed      38s    
+├──# revision:61                                                                                        
+│  └──⧉ catalog-search-service-66cb4b487b                             ReplicaSet   ✔ Healthy     5h28m  stable
+│     ├──□ catalog-search-service-66cb4b487b-b7mfz                    Pod          ✔ Running     5h28m  ready:1/1
+│     ├──□ catalog-search-service-66cb4b487b-pzzx9                    Pod          ✔ Running     5h27m  ready:1/1
+│     ├──□ catalog-search-service-66cb4b487b-h4bwc                    Pod          ✔ Running     5h27m  ready:1/1
+│     └──□ catalog-search-service-66cb4b487b-ccpj9                    Pod          ✔ Running     4h14m  ready:1/1
+├──# revision:60                                                                                        
+│  ├──⧉ catalog-search-service-65b767f6f8                             ReplicaSet   • ScaledDown  3m25s  
+│  └──α catalog-search-service-65b767f6f8-60                          AnalysisRun  ✖ Failed      3m9s   ✖ 1
+│     └──⊞ d7899943-c614-4a5b-9aae-b6b76a04512b.canary-http-probe.1   Job          ✖ Failed      3m9s   
+├──# revision:58                                                                                        
+│  ├──⧉ catalog-search-service-5ff4799b95                             ReplicaSet   • ScaledDown  5m53s  
+│  └──α catalog-search-service-5ff4799b95-58                          AnalysisRun  ✖ Failed      5m37s  ✖ 1
+│     └──⊞ e154be5c-0747-463a-88c6-774b83a545a2.canary-http-probe.1   Job          ✖ Failed      5m37s  
+├──# revision:56                                                                                        
+│  ├──⧉ catalog-search-service-64b5cbd5c4                             ReplicaSet   • ScaledDown  8m23s  
+│  └──α catalog-search-service-64b5cbd5c4-56                          AnalysisRun  ✖ Failed      8m7s   ✖ 1
+│     └──⊞ 055aa6fd-0e12-48e2-a75d-3bfcb1d04d6d.canary-http-probe.1   Job          ✖ Failed      8m7s   
+└──# revision:55                                                                                        
+   └──α catalog-search-service-66cb4b487b-55                          AnalysisRun  ✔ Successful  5h28m  ✔ 12
+      ├──⊞ 0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.3   Job          ✔ Successful  5h27m  
+      ├──⊞ 0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.4   Job          ✔ Successful  5h27m  
+      ├──⊞ 0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.5   Job          ✔ Successful  5h27m  
+      ├──⊞ 0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.6   Job          ✔ Successful  5h27m  
+      ├──⊞ 0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.7   Job          ✔ Successful  5h27m  
+      ├──⊞ 0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.8   Job          ✔ Successful  5h27m  
+      ├──⊞ 0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.9   Job          ✔ Successful  5h27m  
+      ├──⊞ 0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.10  Job          ✔ Successful  5h26m  
+      ├──⊞ 0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.11  Job          ✔ Successful  5h26m  
+      └──⊞ 0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.12  Job          ✔ Successful  5h26m  

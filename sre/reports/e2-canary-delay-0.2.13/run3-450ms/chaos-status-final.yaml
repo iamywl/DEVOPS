@@ -1,0 +1,57 @@
+apiVersion: chaos-mesh.org/v1alpha1
+kind: NetworkChaos
+metadata:
+  annotations:
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"chaos-mesh.org/v1alpha1","kind":"NetworkChaos","metadata":{"annotations":{},"labels":{"app.kubernetes.io/component":"chaos-experiment","app.kubernetes.io/name":"sre-chaos","app.kubernetes.io/part-of":"ticketing"},"name":"net-delay-canary-700ms","namespace":"chaos-mesh"},"spec":{"action":"delay","delay":{"correlation":"0","jitter":"0ms","latency":"450ms"},"direction":"to","duration":"180s","mode":"all","selector":{"pods":{"ticketing":["catalog-search-service-65b767f6f8-7l7dh"]}}}}
+  creationTimestamp: "2026-12-22T21:32:54Z"
+  finalizers:
+  - chaos-mesh/records
+  generation: 7
+  labels:
+    app.kubernetes.io/component: chaos-experiment
+    app.kubernetes.io/name: sre-chaos
+    app.kubernetes.io/part-of: ticketing
+  name: net-delay-canary-700ms
+  namespace: chaos-mesh
+  resourceVersion: "940084"
+  uid: 71a8624d-4158-4b15-9f6e-6c11d002a19f
+spec:
+  action: delay
+  delay:
+    correlation: "0"
+    jitter: 0ms
+    latency: 450ms
+  direction: to
+  duration: 180s
+  mode: all
+  selector:
+    namespaces:
+    - chaos-mesh
+    pods:
+      ticketing:
+      - catalog-search-service-65b767f6f8-7l7dh
+status:
+  conditions:
+  - status: "True"
+    type: Selected
+  - status: "True"
+    type: AllInjected
+  - status: "False"
+    type: AllRecovered
+  - status: "False"
+    type: Paused
+  experiment:
+    containerRecords:
+    - events:
+      - operation: Apply
+        timestamp: "2026-12-22T21:32:54Z"
+        type: Succeeded
+      id: ticketing/catalog-search-service-65b767f6f8-7l7dh
+      injectedCount: 1
+      phase: Injected
+      recoveredCount: 0
+      selectorKey: .
+    desiredPhase: Run
+  instances:
+    ticketing/catalog-search-service-65b767f6f8-7l7dh: 1

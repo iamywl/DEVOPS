@@ -1,0 +1,8 @@
+NAME                        REFERENCE                              TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+catalog-search-service      Rollout/catalog-search-service         cpu: 0%/50%   4         8         4          18d
+edge-gateway                Deployment/edge-gateway                cpu: 0%/70%   4         8         4          18d
+inventory-lock-service      Deployment/inventory-lock-service      cpu: 8%/70%   6         8         6          18d
+notification-audit-worker   Deployment/notification-audit-worker   cpu: 5%/70%   2         4         2          18d
+order-payment-service       Deployment/order-payment-service       cpu: 2%/70%   6         8         6          18d
+queue-service               Deployment/queue-service               cpu: 1%/70%   3         10        3          18d
+settlement-ledger-service   Deployment/settlement-ledger-service   cpu: 5%/70%   2         3         2          18d

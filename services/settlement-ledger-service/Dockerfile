@@ -2,8 +2,8 @@
 # Reusable multi-stage pattern for every service. Build context = services/ :
 #   docker build -f settlement-ledger-service/Dockerfile -t ${REGISTRY:-192.168.67.28:30500}/ticketing/settlement-ledger-service:0.1.3 .
 # Stages: agents (verified OTel + Scouter javaagents) | build (Gradle bootJar + layer extraction) | runtime (JRE, USER 10001)
-ARG JDK_IMAGE=eclipse-temurin:21.0.13_9-jdk-noble
-ARG JRE_IMAGE=eclipse-temurin:21.0.13_9-jre-noble
+ARG JDK_IMAGE=eclipse-temurin:21.0.13.1_2-jdk-noble
+ARG JRE_IMAGE=eclipse-temurin:21.0.13.1_2-jre-noble
 
 # ---------------------------------------------------------------- agents
 FROM ${JDK_IMAGE} AS agents
@@ -42,6 +42,10 @@ RUN --mount=type=cache,target=/root/.gradle \
 FROM ${JRE_IMAGE} AS runtime
 ARG MODULE=settlement-ledger-service
 LABEL org.opencontainers.image.title="${MODULE}" org.opencontainers.image.version="0.1.3"
+# TS-137: the base image still ships login/passwd with CVE-2026-150246; upgrade just those until it catches up.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends --only-upgrade login passwd \
+ && rm -rf /var/lib/apt/lists/*
 RUN groupadd --gid 10001 app && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin app
 WORKDIR /app
 COPY --from=agents --chown=10001:10001 /opt/agents /opt/agents

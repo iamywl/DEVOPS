@@ -7,6 +7,8 @@ import java.math.BigDecimal;
 import java.net.http.HttpClient;
 import java.time.Instant;
 import java.util.Map;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import java.util.function.Supplier;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
@@ -65,8 +67,12 @@ public class InventoryClient {
     private final Retry retry;
 
     public InventoryClient(RestClient.Builder builder, OrderProperties props, CircuitBreaker inventoryBreaker, Retry inventoryRetry) {
-        HttpClient http = HttpClient.newBuilder().connectTimeout(props.inventory().connectTimeout()).build();
-        JdkClientHttpRequestFactory rf = new JdkClientHttpRequestFactory(http);
+        // TS-135: the default factory starts a platform thread per request body (3,125 thread starts in 80 s under load) and
+        // the default client offers an h2c upgrade on every plain-HTTP call. Virtual threads and HTTP/1.1 avoid both.
+        Executor executor = Executors.newVirtualThreadPerTaskExecutor();
+        HttpClient http = HttpClient.newBuilder().version(HttpClient.Version.HTTP_1_1).executor(executor)
+                .connectTimeout(props.inventory().connectTimeout()).build();
+        JdkClientHttpRequestFactory rf = new JdkClientHttpRequestFactory(http, executor);
         rf.setReadTimeout(props.inventory().readTimeout());
         this.client = builder.baseUrl(props.inventory().baseUrl()).requestFactory(rf).build();
         this.breaker = inventoryBreaker;

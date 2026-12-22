@@ -1,0 +1,78 @@
+Name:            catalog-search-service
+Namespace:       ticketing
+Status:          ✖ Degraded
+Message:         RolloutAborted: Rollout aborted update to revision 56: Background analysis phase error/failed: Metric "canary-http-probe" assessed Failed due to failed (1) > failureLimit (0)
+Strategy:        Canary
+  Step:          0/4
+  SetWeight:     0
+  ActualWeight:  0
+Images:          192.168.67.28:30500/ticketing/catalog-search-service:0.2.11 (stable)
+Replicas:
+  Desired:       4
+  Current:       4
+  Updated:       0
+  Ready:         4
+  Available:     4
+
+NAME                                                                  KIND         STATUS          AGE    INFO
+⟳ catalog-search-service                                              Rollout      ✖ Degraded      18d    
+├──# revision:56                                                                                          
+│  ├──⧉ catalog-search-service-64b5cbd5c4                             ReplicaSet   • ScaledDown    54s    canary
+│  └──α catalog-search-service-64b5cbd5c4-56                          AnalysisRun  ✖ Failed        38s    ✖ 1
+│     └──⊞ 055aa6fd-0e12-48e2-a75d-3bfcb1d04d6d.canary-http-probe.1   Job          ✖ Failed        38s    
+├──# revision:55                                                                                          
+│  ├──⧉ catalog-search-service-66cb4b487b                             ReplicaSet   ✔ Healthy       5h21m  stable
+│  │  ├──□ catalog-search-service-66cb4b487b-b7mfz                    Pod          ✔ Running       5h21m  ready:1/1
+│  │  ├──□ catalog-search-service-66cb4b487b-pzzx9                    Pod          ✔ Running       5h20m  ready:1/1
+│  │  ├──□ catalog-search-service-66cb4b487b-h4bwc                    Pod          ✔ Running       5h19m  ready:1/1
+│  │  └──□ catalog-search-service-66cb4b487b-ccpj9                    Pod          ✔ Running       4h7m   ready:1/1
+│  └──α catalog-search-service-66cb4b487b-55                          AnalysisRun  ✔ Successful    5h20m  ✔ 12
+│     ├──⊞ 0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.3   Job          ✔ Successful    5h20m  
+│     ├──⊞ 0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.4   Job          ✔ Successful    5h20m  
+│     ├──⊞ 0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.5   Job          ✔ Successful    5h20m  
+│     ├──⊞ 0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.6   Job          ✔ Successful    5h19m  
+│     ├──⊞ 0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.7   Job          ✔ Successful    5h19m  
+│     ├──⊞ 0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.8   Job          ✔ Successful    5h19m  
+│     ├──⊞ 0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.9   Job          ✔ Successful    5h19m  
+│     ├──⊞ 0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.10  Job          ✔ Successful    5h19m  
+│     ├──⊞ 0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.11  Job          ✔ Successful    5h19m  
+│     └──⊞ 0d07381e-6a60-4143-a2b8-b27ad2d4fda5.canary-http-probe.12  Job          ✔ Successful    5h18m  
+├──# revision:54                                                                                          
+│  ├──⧉ catalog-search-service-65ddf4f9c                              ReplicaSet   • ScaledDown    6h28m  
+│  └──α catalog-search-service-65ddf4f9c-54                           AnalysisRun  ✔ Successful    6h27m  ✔ 11
+│     ├──⊞ f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.2   Job          ✔ Successful    6h27m  
+│     ├──⊞ f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.3   Job          ✔ Successful    6h27m  
+│     ├──⊞ f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.4   Job          ✔ Successful    6h27m  
+│     ├──⊞ f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.5   Job          ✔ Successful    6h27m  
+│     ├──⊞ f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.6   Job          ✔ Successful    6h26m  
+│     ├──⊞ f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.7   Job          ✔ Successful    6h26m  
+│     ├──⊞ f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.8   Job          ✔ Successful    6h26m  
+│     ├──⊞ f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.9   Job          ✔ Successful    6h26m  
+│     ├──⊞ f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.10  Job          ✔ Successful    6h26m  
+│     └──⊞ f55e1591-d990-43e7-87a1-7fc0f5857989.canary-http-probe.11  Job          ✔ Successful    6h26m  
+├──# revision:53                                                                                          
+│  ├──⧉ catalog-search-service-9cb5d785d                              ReplicaSet   • ScaledDown    6h38m  
+│  └──α catalog-search-service-9cb5d785d-53                           AnalysisRun  ? Inconclusive  6h38m  ✔ 11,? 1
+│     ├──⊞ 5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.3   Job          ✔ Successful    6h37m  
+│     ├──⊞ 5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.4   Job          ✔ Successful    6h37m  
+│     ├──⊞ 5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.5   Job          ✔ Successful    6h37m  
+│     ├──⊞ 5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.6   Job          ✔ Successful    6h37m  
+│     ├──⊞ 5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.7   Job          ✔ Successful    6h37m  
+│     ├──⊞ 5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.8   Job          ✔ Successful    6h36m  
+│     ├──⊞ 5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.9   Job          ✔ Successful    6h36m  
+│     ├──⊞ 5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.10  Job          ✔ Successful    6h36m  
+│     ├──⊞ 5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.11  Job          ✔ Successful    6h36m  
+│     └──⊞ 5bafe2d5-0246-4cf4-8c36-407aad1bb256.canary-http-probe.12  Job          ? Inconclusive  6h36m  
+└──# revision:52                                                                                          
+   ├──⧉ catalog-search-service-65768f64bd                             ReplicaSet   • ScaledDown    16d    
+   └──α catalog-search-service-65768f64bd-52                          AnalysisRun  ✔ Successful    16d    ✔ 10
+      ├──⊞ 828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.1   Job          ✔ Successful    16d    
+      ├──⊞ 828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.2   Job          ✔ Successful    16d    
+      ├──⊞ 828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.3   Job          ✔ Successful    16d    
+      ├──⊞ 828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.4   Job          ✔ Successful    16d    
+      ├──⊞ 828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.5   Job          ✔ Successful    16d    
+      ├──⊞ 828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.6   Job          ✔ Successful    16d    
+      ├──⊞ 828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.7   Job          ✔ Successful    16d    
+      ├──⊞ 828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.8   Job          ✔ Successful    16d    
+      ├──⊞ 828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.9   Job          ✔ Successful    16d    
+      └──⊞ 828bc664-c8ed-4a35-b814-afc97b355bc1.canary-http-probe.10  Job          ✔ Successful    16d    

@@ -1,0 +1,7 @@
+== dev
+alloy-metrics-645f9f7476-j6mc4       1/1     Running   16 (7h6m ago)   17d
+alloy-metrics-7cbd97f846-vckcb       1/1     Running   0               14s
+alloy-metrics-645f9f7476-j6mc4       7m           295Mi           
+== prod
+alloy-metrics-7c8cb5ff56-f7w5c       1/1     Running   0              71m
+alloy-metrics-7c8cb5ff56-f7w5c       12m          369Mi           

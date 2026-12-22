@@ -17,25 +17,25 @@ replicas:
 images:
 - name: registry.local:5000/ticketing/edge-gateway
   newName: 192.168.67.28:30500/ticketing/edge-gateway
-  newTag: 0.2.7
+  newTag: 0.2.12
 - name: registry.local:5000/ticketing/queue-service
   newName: 192.168.67.28:30500/ticketing/queue-service
-  newTag: 0.2.9
+  newTag: 0.2.11
 - name: registry.local:5000/ticketing/catalog-search-service
   newName: 192.168.67.28:30500/ticketing/catalog-search-service
-  newTag: 0.2.9
+  newTag: 0.2.11
 - name: registry.local:5000/ticketing/inventory-lock-service
   newName: 192.168.67.28:30500/ticketing/inventory-lock-service
-  newTag: 0.2.9
+  newTag: 0.2.11
 - name: registry.local:5000/ticketing/order-payment-service
   newName: 192.168.67.28:30500/ticketing/order-payment-service
-  newTag: 0.2.9
+  newTag: 0.2.13
 - name: registry.local:5000/ticketing/settlement-ledger-service
   newName: 192.168.67.28:30500/ticketing/settlement-ledger-service
-  newTag: 0.2.9
+  newTag: 0.2.11
 - name: registry.local:5000/ticketing/notification-audit-worker
   newName: 192.168.67.28:30500/ticketing/notification-audit-worker
-  newTag: 0.2.9
+  newTag: 0.2.11
 configMapGenerator:
 - name: app-jvm
   behavior: merge
@@ -67,6 +67,9 @@ patches:
             - name: JVM_AGENT_OPTS
               valueFrom: null
               value: "-javaagent:/opt/agents/opentelemetry-javaagent.jar"
+            # TS-135: 라우트별 동시 호출. 초과분은 order 의 Tomcat 이 줄 세운다(800 VU ÷ 게이트웨이 최소 4파드 = 200)
+            - name: GATEWAY_BULKHEAD_MAX_CONCURRENT
+              value: "200"
             - name: JVM_BASE_OPTS
               valueFrom: null
               value: "-XX:MaxRAMPercentage=55 -XX:MaxDirectMemorySize=128m -XX:ReservedCodeCacheSize=96m -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp"
@@ -164,7 +167,9 @@ patches:
               labelSelector: {matchLabels: {app.kubernetes.io/name: catalog-search-service}}
 - target: {kind: HorizontalPodAutoscaler, name: inventory-lock-service}
   patch: |-
-    - {op: replace, path: /spec/minReplicas, value: 3}
+    # TS-135: 부하 중에 뜨는 JVM 은 컴파일로 CPU 를 먹어 처리량을 떨어뜨린다 → 미리 6파드를 데워 둔다
+    - {op: replace, path: /spec/minReplicas, value: 6}
+    - {op: add, path: /spec/behavior/scaleUp/policies/-, value: {type: Pods, value: 4, periodSeconds: 15}}
 - target: {kind: PodDisruptionBudget, name: inventory-lock-service}
   patch: |-
     - {op: replace, path: /spec/minAvailable, value: 2}
@@ -188,7 +193,9 @@ patches:
               labelSelector: {matchLabels: {app.kubernetes.io/name: inventory-lock-service}}
 - target: {kind: HorizontalPodAutoscaler, name: order-payment-service}
   patch: |-
-    - {op: replace, path: /spec/minReplicas, value: 3}
+    # TS-135: 부하 중에 뜨는 JVM 은 컴파일로 CPU 를 먹어 처리량을 떨어뜨린다 → 미리 6파드를 데워 둔다
+    - {op: replace, path: /spec/minReplicas, value: 6}
+    - {op: add, path: /spec/behavior/scaleUp/policies/-, value: {type: Pods, value: 4, periodSeconds: 15}}
 - target: {kind: PodDisruptionBudget, name: order-payment-service}
   patch: |-
     - {op: replace, path: /spec/minAvailable, value: 2}
@@ -256,6 +263,35 @@ patches:
             podAffinityTerm:
               topologyKey: kubernetes.io/hostname
               labelSelector: {matchLabels: {app.kubernetes.io/name: notification-audit-worker}}
+# TS-135: 확정 트랜잭션은 재고 버킷 행을 동기 복제 커밋이 끝날 때까지 잠근다 → 이벤트당 확정 TPS 상한 = 버킷 수 ÷ 커밋 시간.
+# 버킷 16→128, 풀 7→15 (롤 connectionLimit 135 = 9×15). 버킷 수는 재고를 적재할 때 정해진다(기존 이벤트는 그대로).
+- target: {kind: Deployment, name: inventory-lock-service}
+  patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata: {name: inventory-lock-service}
+    spec:
+      template:
+        spec:
+          containers:
+          - name: inventory-lock-service
+            env:
+            - {name: DB_POOL_MAX, value: "15"}
+            - {name: INVENTORY_BUCKETS, value: "128"}
+            - {name: TOMCAT_MAX_THREADS, value: "48"}
+# TS-135: 스레드 200 개가 연결 15 개를 다투면 3초 연결 대기 초과 → 주문이 환불로 끝난다. 풀의 약 3배로 묶고 나머지는 Tomcat 이 줄 세운다.
+- target: {kind: Deployment, name: order-payment-service}
+  patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata: {name: order-payment-service}
+    spec:
+      template:
+        spec:
+          containers:
+          - name: order-payment-service
+            env:
+            - {name: TOMCAT_MAX_THREADS, value: "48"}
 # TS-101 후속: Sentinel 페일오버 후 옛 master 유실 쓰기로 부풀려진 Redis 재고 카운터를 내린다(내리기만 함, PG 버킷이 최종 방어선).
 # SentinelSwitchGuard 의 RedisMasterSwitched 이벤트에 즉시 반응하고, 평시에는 30s 주기로 점검한다.
 - target: {kind: Deployment, name: inventory-lock-service}

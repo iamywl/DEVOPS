@@ -1,0 +1,66 @@
+# step3-breaker-jfr-on 실행 중 주문·재고 파드 각 1개를 80초 프로파일링한 요약.
+-rw-r--r--@ 1 <user>  8725169 Dec 23 02:13 <scratch>/jfr/order-payment-service.jfr
+-rw-r--r--@ 1 <user>  8680830 Dec 23 02:13 <scratch>/jfr/inventory-lock-service.jfr
+PAYMENT_FAILED|INVENTORY_CONFIRM_FAILED|332|2.1
+PAID||19997|125.5
+SOLD_OUT||724|113.0
+10:15|27 10:20|69 10:25|55 10:30|39 10:35|31 10:40|31 10:45|78 10:50|81 10:55|99 11:00|74 11:05|79 11:10|81 11:15|124 11:20|102 11:25|147 11:30|98 11:35|114 11:40|145 11:45|163 11:50|161 11:55|178 12:00|163 12:05|211 12:10|182 12:15|193 12:20|180 12:25|201 12:30|175 12:35|191 12:40|219 12:45|223 12:50|69 12:55|1 
+exceeded quota events: 51
+notification-audit-worker replicas max 4 cpu% max 96
+inventory-lock-service replicas max 8 cpu% max 221
+order-payment-service replicas max 8 cpu% max 248
+edge-gateway replicas max 8 cpu% max 140
+settlement-ledger-service replicas max 2 cpu% max 48
+kafka-main=677m settlement-ledger=86m catalog-search=16m pg-main=962m inventory-lock=850m queue-service=234m order-payment=950m edge-gateway=1058m redis-0=213m redis-1=73m redis-2=66m notification-audit=217m 
+prod-cp 432m mem% 75
+prod-w1 4912m mem% 87
+prod-w2 4870m mem% 79
+prod-w3 4682m mem% 80
+합계: 요청 29529  200(조회) 0  429 0 (0.00%)  5xx/503 4201 (14.23%)  기타/neterr 0  dropped_iterations 0
+p95(ms) 파드별 min/median/max = 7916.4 / 8071.5 / 8603.6 ; 요청수 가중 평균(근사, 진짜 합산 분포 아님) 8154.4
+SUMMARY oversell=0 duplicate_charge_rows=0 ledger_diff=0.00 redis_conservation_delta=0
+RESULT PASS
+##### order-payment-service
+ Start: 2026-12-22 17:10:59 (UTC)
+ Duration: 80 s
+ jdk.ThreadStart                          3125         52107
+ jdk.NativeMethodSample                   1730         23094
+ jdk.ExecutionSample                       400          5436
+ jdk.ContainerCPUThrottling                  3            63
+ jdk.ProcessStart                            0             0
+ jdk.VirtualThreadStart                      0             0
+  machineTotal = 98.12%
+  jvmUser = 5.96%
+  jvmSystem = 1.26%
+  machineTotal = 97.83%
+  jvmUser = 7.41%
+  jvmSystem = 1.36%
+  machineTotal = 99.61%
+  jvmUser = 6.54%
+  jvmSystem = 1.54%
+  machineTotal = 98.46%
+samples 400 inclusive %: [('tomcat', 74.5), ('spring', 71.0), ('otel-agent', 22.0), ('scouter', 21.8), ('micrometer', 16.5), ('hikari', 15.0), ('jdk-httpclient', 14.2), ('pg-jdbc', 11.0), ('kafka', 4.5), ('jackson', 2.5), ('logback', 1.5)]
+threads [('http-nio-N-exec-N', 73.2), ('HttpClient-N-Worker-N', 8.5), ('kafka-producer-network-thread | order-payment-service-producer-N', 3.5), ('HttpClient-N-SelectorManager', 2.8), ('scheduling-N', 2.2), ('SimpleAsyncTaskExecutor-N', 2.0), ('http-nio-N-Poller', 1.8), ('Thread-N', 1.2), ('okhttp-dispatch-N', 1.0)]
+top [('scouter.agent.wrapper.async.WrTask.run() ', 31), ('org.postgresql.util.internal.PgBufferedOutputStream.flushBuffer() ', 7), ('io.opentelemetry.javaagent.shaded.io.opentelemetry.context.ThreadLocalContextStorage.current() ', 7), ('org.springframework.http.client.JdkClientHttpRequest.executeInternal(HttpHeaders, StreamingHttpOutputMessage$Body) ', 6), ('org.apache.tomcat.util.net.NioEndpoint$Poller.run() ', 5), ('io.opentelemetry.javaagent.bootstrap.CallDepthThreadLocalMap.getCallDepth(Class) ', 5), ('org.springframework.transaction.support.TransactionSynchronizationManager.doGetResource(Object) ', 5), ('org.springframework.http.client.observation.DefaultClientRequestObservationConvention.extractPath(String) ', 4), ('org.postgresql.core.VisibleBufferedInputStream.readMore(int, boolean) ', 4), ('io.opentelemetry.javaagent.shaded.io.opentelemetry.context.ArrayBasedContext.get(ContextKey) ', 4), ('scouter.agent.util.SimpleLru.put(Object, Object) ', 3), ('io.opentelemetry.api.internal.AutoValue_ImmutableSpanContext.equals(Object) ', 3)]
+##### inventory-lock-service
+ Start: 2026-12-22 17:10:27 (UTC)
+ Duration: 97 s
+ jdk.NativeMethodSample                                              2543         33722
+ jdk.ExecutionSample                                                  606          8218
+ jdk.ThreadStart                                                       23           375
+ jdk.ContainerCPUThrottling                                             3            63
+ jdk.ProcessStart                                                       0             0
+ jdk.VirtualThreadStart                                                 0             0
+  machineTotal = 97.70%
+  jvmUser = 4.19%
+  jvmSystem = 0.50%
+  machineTotal = 49.41%
+  jvmUser = 6.07%
+  jvmSystem = 1.05%
+  machineTotal = 98.33%
+  jvmUser = 6.50%
+  jvmSystem = 0.85%
+  machineTotal = 97.26%
+samples 606 inclusive %: [('spring', 55.8), ('tomcat', 54.5), ('redisson/lettuce/netty', 36.1), ('otel-agent', 27.9), ('micrometer', 13.9), ('scouter', 13.7), ('hikari', 8.4), ('pg-jdbc', 7.6), ('kafka', 5.3), ('logback', 1.0), ('jackson', 0.8)]
+threads [('http-nio-N-exec-N', 55.1), ('redisson-netty-N-N', 19.0), ('lettuce-nioEventLoop-N-N', 8.6), ('org.springframework.kafka.KafkaListenerEndpointContainer#N-N-C-N', 5.9), ('scheduling-N', 3.3), ('http-nio-N-Poller', 1.5), ('okhttp-dispatch-N', 1.2), ('redisson-timer-N-N', 0.8), ('kafka-producer-network-thread | inventory-lock-service-producer-N', 0.7)]
+top [('org.redisson.client.protocol.decoder.StringMapDataDecoder$1.decode(ByteBuf, State) ', 20), ('org.postgresql.core.VisibleBufferedInputStream.readMore(int, boolean) ', 9), ('com.devops.ticketing.common.idempotency.Hashes.deterministicUuid(String) ', 9), ('org.apache.tomcat.util.http.Rfc6265CookieProcessor.generateHeader(Cookie, HttpServletRequest) ', 8), ('org.apache.tomcat.util.net.NioEndpoint$Poller.run() ', 6), ('io.netty.channel.nio.SelectedSelectionKeySetSelector.select(long) ', 5), ('org.postgresql.util.internal.PgBufferedOutputStream.flushBuffer() ', 5), ('io.micrometer.common.KeyValues.toKeyValues(KeyValue[]) ', 4), ('io.opentelemetry.javaagent.bootstrap.CallDepthThreadLocalMap.getCallDepth(Class) ', 4), ('io.opentelemetry.javaagent.shaded.io.opentelemetry.context.ArrayBasedContext.get(ContextKey) ', 4), ('org.redisson.connection.ConnectionsHolder.pollConnection(RedisCommand) ', 4), ('org.springframework.core.io.ClassPathResource.resolveURL() ', 4)]

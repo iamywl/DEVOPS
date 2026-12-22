@@ -15,7 +15,7 @@
 | **Phase 2** | 7개 MSA 빌드·테스트·이미지·클러스터 배포 | `backend-tx` + `infra-mw` | `gate-verifier` | ✅ DONE | **GATE 2: PASS** (2026-12-05 재검증, ALL PASS, 앱 0.2.5). 직전 FAIL ③ 해소: Spring Boot 4.0.10 / Framework 7.0.11 마이그레이션으로 서비스 이미지 7개 Trivy **CRITICAL 0 · HIGH 0**, nginx-exporter 사이드카 1.5.1 → 1.5.3 (CRITICAL 1 → 0, TS-095). 테스트 150 (unit 52 + integration 98) 실패 0. 상세 §3-1-1. 문제 5건(TS-016~020) + 개발 단계 TS-061~068·100~112 |
 | **Phase 3** | DevSecOps & GitOps (Terraform · Gatekeeper · CiliumNetworkPolicy · Trivy Operator · Vault · Argo Rollouts · ArgoCD · CI) | `devsecops` + `infra-mw` | `gate-verifier` | ✅ DONE | **GATE 3: PASS** (2026-12-04). ArgoCD 는 클러스터 내부 임시 Git 소스 기준(미푸시라 GitHub Sync 미수행). 미수행: Istio mTLS · Keycloak · 서비스의 Vault 실사용 (`data` NS 네트워크 정책은 이후 dev·prod 에 적용됨 — TS-090, `secops/README.md` §4-1). 문제 16건(TS-021~027, 030~038; 028·029 는 결번) |
 | **Phase 4** | 5-Pillar Observability (Prometheus·Grafana·AlertManager·Loki·Tempo·OTel Collector·Scouter·Alloy·Hubble) | `observability` | `gate-verifier` | ✅ DONE | **GATE 4: PASS** (2026-12-05 재검증, ALL PASS). 직전 FAIL 사유 해소: ① Tempo OOM(TS-045) → limit 2Gi, restart 0·OOMKilled 0 ② Kafka 경계 trace 단절(TS-042/065/068/111) → 앱 0.2.3 에서 수정, prod 201 주문 표본 40/40 CONNECTED. 대시보드 쿼리 107 · 빈 결과 0 · 오류 0, 규칙 5그룹 58개 lastError 0. 알림 외부 발송 없음(수신자 `null`) |
-| **Phase 5** | 부하(k6) · Chaos Mesh · MTTR · 런북 | `sre-chaos` | `gate-verifier` | 🔴 **GATE 5: FAIL** (2026-12-05 독립 검증, **2026-12-06 재검증도 FAIL** — §3-8-2) | **정합성은 통과**: 앱 0.2.5 에서 초과판매·중복결제·원장 차이 0 (검증자 직접 재실행 포함), Redis 장애 초과판매 214 → 0. **목표 미달로 FAIL**: ① 쓰기 처리량 **48.5 TPS** vs 목표 500~1,000 ② HPA 연쇄 확장 미입증 ③ 읽기 스파이크 1,222 RPS vs 2,000~5,000 (nginx 속도 제한·단일 발생기). 충족: MTTR(PG 20~23 초, WAS 5.6~8.2 초), 카나리 자동 롤백 8.4~14.3 초(재측정, Ready 후 주입 한정). 상세 §3-7. **12-06 주간(0.2.7 + TS-129): 읽기 2,000 RPS 503 0건·p95 90 ms, 3,500 RPS 503 7.71%, 03 503 3.36%, PG MTTR 24~27 초 — §3-8-3. 쓰기는 49~87 TPS 그대로** |
+| **Phase 5** | 부하(k6) · Chaos Mesh · MTTR · 런북 | `sre-chaos` | `gate-verifier` | 🔴 **GATE 5: FAIL** (2026-12-05 독립 검증, **2026-12-06 재검증도 FAIL** — §3-8-2) | **정합성은 통과**: 앱 0.2.5 에서 초과판매·중복결제·원장 차이 0 (검증자 직접 재실행 포함), Redis 장애 초과판매 214 → 0. **목표 미달로 FAIL**: ① 쓰기 처리량 **48.5 TPS** vs 목표 500~1,000 ② HPA 연쇄 확장 미입증 ③ 읽기 스파이크 1,222 RPS vs 2,000~5,000 (nginx 속도 제한·단일 발생기). 충족: MTTR(PG 20~23 초, WAS 5.6~8.2 초), 카나리 자동 롤백 8.4~14.3 초(재측정, Ready 후 주입 한정). 상세 §3-7. **12-06 주간(0.2.7 + TS-129): 읽기 2,000 RPS 503 0건·p95 90 ms, 3,500 RPS 503 7.71%, 03 503 3.36%, PG MTTR 24~27 초 — §3-8-3. 쓰기는 49~87 TPS 그대로** **12-23(0.2.13): 쓰기 192.7 / 238.8 TPS, 읽기 5,000 RPS 503 0건(엣지 캐시), HPA 는 4개 서비스만 확장 — §3-8-6, 독립 검증 FAIL** |
 | **Phase 6** | 포트폴리오 (README · 보고서 · 슬라이드) | `portfolio-architect` | `gate-verifier` | ✅ DONE | **GATE 6: ALL PASS** (2026-12-06, 조건부). PDF 29쪽 넘침 0, 링크 437개 오류 0, 수치 약 55개 문맥 대조 불일치 0, `portfolio/build.sh` 로 재생성. 2026-12-23 에 덱을 고쳐 다시 만들었고(PDF 30쪽) PPTX 는 LibreOffice 렌더로 전 쪽을 봤다. **미확인**: PowerPoint·Keynote 화면. 관찰 2건(슬라이드 3·4 그림 글자 작음, 22쪽 제목 줄바꿈)은 미용 수준 |
 
 ---
@@ -64,11 +64,11 @@
 | 동일 멱등키 20 동시 요청 | 주문 1건 | **1건** (`OrderIdempotencyIT`) | 2026-12-04 | 같은 경로 |
 | 원장 100건 대사 | 차이 0 | **0** (`LedgerPostingIT`) | 2026-12-04 | 같은 경로 |
 | Trivy (7개 이미지 `0.1.3`, 이미지당) | CRITICAL 0 | **CRITICAL 4~8 → 2, HIGH 7~11 → 0** (합계 CRITICAL 14) — 잔여는 Spring Framework 6.2.19(수정 버전 7.0.9 뿐). **기준 미충족** | 2026-12-04 | [`docs/evidence/phase2/trivy/`](./docs/evidence/phase2/trivy/) |
-| 검색/조회 처리량 (Read) | 2,000~5,000+ RPS, p95 < 50ms | 2,000 RPS **503 0건 · p95 90.2 ms — 미달**, 3,500 RPS 503 7.71%(1회), 5,000 미측정 (§3-8-3) | 2026-12-06 | [`sre/reports/01-read-spike-ts129/`](./sre/reports/01-read-spike-ts129/) |
-| Cache Hit Ratio | > 95% | **1.0000** (Gate 5 재검증, §3-8-3) | 2026-12-06 | [`sre/reports/`](./sre/reports/) |
-| 선착순 주문/결제 (Write) | 500~1,000+ TPS | **12.15 TPS → 게이트웨이 수정 후 5.59 TPS — 미달** (병목이 재고 서비스 DB 풀로 이동, §3-6) | 2026-12-04 | [`docs/performance/bottleneck-analysis.md`](./docs/performance/bottleneck-analysis.md) |
-| 클러스터 E2E 초과판매 / 중복결제 / 원장 오차 | 0 / 0 / 0 | 평시 부하 **0 / 0 / 0.00** · **Redis 장애 중 초과판매 214** | 2026-12-04 | [`sre/reports/`](./sre/reports/) |
-| CNPG Primary Failover MTTR | < 30s | **20.31 / 23.18 / 20.27 초** (3회, 유실 0) | 2026-12-04 | [`sre/reports/e3-cnpg-kill/`](./sre/reports/e3-cnpg-kill/) |
+| 검색/조회 처리량 (Read) | 2,000~5,000+ RPS, p95 < 50ms | 엣지 캐시 포함 **5,000 RPS 503 0건 · p95 중앙 2.8~4.1 ms**. 캐시를 끄면 2,000 RPS p95 47.1~128.0 ms, 3,500 RPS 503 13.78% — **서비스 기준 미달** (§3-8-6) | 2026-12-23 | [`sre/reports/01-read-spike-edge-cache/`](./sre/reports/01-read-spike-edge-cache/README.md) |
+| Cache Hit Ratio (카탈로그 L1+Redis) | > 95% | **0.9905~0.9911** (§3-8-6) | 2026-12-23 | [`sre/reports/`](./sre/reports/) |
+| 선착순 주문/결제 (Write) | 500~1,000+ TPS | 12.15(12-04) → 138.9(0.2.9) → **192.7 / 238.8 TPS**(0.2.13) — **미달** (§3-8-6) | 2026-12-23 | [`sre/reports/02-write-0.2.13/`](./sre/reports/02-write-0.2.13/README.md) |
+| 클러스터 E2E 초과판매 / 중복결제 / 원장 오차 | 0 / 0 / 0 | 평시 부하 **0 / 0 / 0.00** · **Redis 장애 중 초과판매 214** → 이후 수정, 재측정 0 (TS-062) | 2026-12-04 | [`sre/reports/`](./sre/reports/) |
+| CNPG Primary Failover MTTR | < 30s | 20.31 / 23.18 / 20.27 초(12-04) → **24.41 / 27.27 / 24.31 초**(현재, 유실 0) | 2026-12-23 | [`sre/reports/e3-cnpg-kill-0.2.13/`](./sre/reports/e3-cnpg-kill-0.2.13/README.md) |
 | Argo Rollouts Canary 자동 롤백 | < 60s | **20.2 ~ 21.9 초 (6회, 불량 유형 1종 · 20% 단계)** | 2026-12-04 | [`docs/evidence/phase3/cicd/`](./docs/evidence/phase3/cicd/) |
 | Gatekeeper 위반 차단 | 100% 거부 | **위반 5종 중 5종 거부** — Gatekeeper 4종 · PodSecurity 1종(privileged Pod, TS-024), 정상 1종 통과 (`ticketing` NS 강제) | 2026-12-04 | [`docs/evidence/phase3/secops/`](./docs/evidence/phase3/secops/) |
 | 5-Pillar Trace ↔ Log ↔ APM 연동 | 100% | **미달** — 동기 구간만 연결, Kafka 이후 끊김 (§3-3) | 2026-12-04 | [`docs/evidence/phase4/`](./docs/evidence/phase4/) |
@@ -398,6 +398,29 @@ flowchart TD
 - 0.2.8 은 dev 에만 잠시 올렸다가 CRITICAL 1 때문에 0.2.9 로 대체했다.
 - 단가 없이 적재된 상품은 주문이 거절된다. prod 의 상시 상품 `evt-1001/VIP` 는 smoke 가 단가를 넣었고, 부하 시험용 옛 상품은 다시 쓰려면 단가를 적재해야 한다.
 - 다음에 할 일: 베이스 이미지 갱신(HIGH 5), 게이트웨이 연결 수명 10초에서 2,000 RPS 재측정, 게이트웨이 bulkhead 재산정(max 8 파드 기준).
+
+#### 3-8-6. Gate 5 재도전과 HIGH 취약점 제거 (2026-12-23, 앱 0.2.13 · 게이트웨이 0.2.12)
+
+**결론**: 쓰기는 138.9 → **192.7 / 238.8 TPS** 로 올랐지만 목표 500 TPS 에 못 미치고, HPA 연쇄도 7개 중 4개만 늘어 미달이다. 읽기는 엣지 캐시를 두고 5,000 RPS 를 실패 없이 처리했지만 대부분 Nginx 가 답한 값이고, 캐시를 끄면 3,500 RPS 에서 13.78% 가 503 이라 서비스 기준으로는 미달이다. HIGH 취약점은 7개 이미지 모두 0 이다. **Gate 5: FAIL**(12-23 독립 검증).
+
+| 항목 | 결과 | 근거 |
+|---|---|---|
+| 쓰기 (800 VU · 재고 20,000) | 138.9 → 192.7 / 238.8 TPS, 503 27.51% → 0.98% / 0.92%. **목표 미달** | [`02-write-0.2.13/`](./sre/reports/02-write-0.2.13/README.md) |
+| 정합성 | 모든 쓰기·HPA 실행에서 초과판매 0 · 중복결제 0 · 원장 차이 0 | 각 폴더 `verify.txt` |
+| 읽기, 캐시 없음 (2,000 RPS, 연결 수명 10초) | 503 0건, p95 중앙 128.0 / 85.9 ms | [`01-read-spike-edge-cache/`](./sre/reports/01-read-spike-edge-cache/README.md) |
+| 읽기, 현재 버전에서 캐시만 끔 | 2,000 RPS 503 0건, p95 189.3 → 81.1 → 47.1 ms. 3,500 RPS 503 13.78%. **미달** | 같은 폴더 `nocache-*` |
+| PG primary 종료 (3회) | 주문 중단 24.41 / 27.27 / 24.31초, 201 주문 143건 유실 0. 목표 30초 충족 | [`e3-cnpg-kill-0.2.13/`](./sre/reports/e3-cnpg-kill-0.2.13/README.md) |
+| 카나리 자동 롤백 (4회) | 5.2~9.6초, 사용자 실패 0. 목표 60초 충족 | [`e2-canary-delay-0.2.13/`](./sre/reports/e2-canary-delay-0.2.13/README.md) |
+| 읽기, 1초 엣지 캐시 | 2,000 · 3,500 · 5,000 RPS 모두 503 0건, 5,000 에서 p95 중앙 4.1 / 2.8 ms. **대부분 Nginx 가 응답한 값** | 같은 폴더 |
+| HPA 연쇄 | 주문 10% 부하에서 주문·재고 6→8, 게이트웨이 4→5, 알림 2→4. 대기열·카탈로그는 그대로, 정산은 3→2. **미입증** | [`03-hpa-edge-cache/`](./sre/reports/03-hpa-edge-cache/README.md) |
+| Trivy HIGH · CRITICAL | 이미지당 HIGH 5 → **0**, CRITICAL 0 | [`pipeline-0.2.11/`](./docs/evidence/gate5-20261223/pipeline-0.2.11/) 외 |
+| 테스트 | 단위 62(건너뜀 1) · 통합 110(건너뜀 3), 실패 0 | [`tests.txt`](./docs/evidence/gate5-20261223/tests.txt) |
+| prod 배포 중 조회 | 1,143 / 1,143 이 200 | [`rollout-prod-probe.txt`](./docs/evidence/gate5-20261223/rollout-prod-probe.txt) |
+| 최종 점검 | `smoke.sh` dev·prod 각 40 PASS, `verify.sh prod` PASS | [`smoke-prod-final.txt`](./docs/evidence/gate5-20261223/smoke-prod-final.txt) · [`verify-prod-final.txt`](./docs/evidence/gate5-20261223/verify-prod-final.txt) |
+
+- 원인과 수정: TS-135(차단기), TS-136(쿼터), TS-137(패키지), TS-138(메트릭 수집기 OOM). TS-125 의 "PG 커밋이 병목" 결론은 정정했다.
+- 엣지 캐시의 대가: 조회가 보통 1~2초 늦고 캐시 응답은 trace 와 카탈로그 지표에 남지 않는다([한계 14](./docs/known-limitations.md#l14)).
+- 0.2.9 쓰기는 1회만, 쓰기 워밍업 없이 쟀다. 상승분 일부는 워밍업 효과일 수 있다.
 
 ## 4. 실측 트러블슈팅 로그 인덱스
 
