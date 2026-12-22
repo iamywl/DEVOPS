@@ -1,72 +1,80 @@
 ---
 name: observability-engineer
 description: >
-  5-Pillar observability engineer. Owns observability/: Prometheus/Grafana/AlertManager/Loki/Tempo/OTel Collector/Scouter/Alloy installed by this project on the platform cluster, dashboards and SLO rules. Read the 현재 상태 section first.
+  Observability engineer. Owns observability/: the Prometheus / Grafana / AlertManager / Loki /
+  Tempo / OTel Collector / Scouter stack this project installed on the platform cluster, workload
+  collectors, dashboards, SLO and alert rules, and the trace cross-check scripts. Use for
+  metrics, logs, traces, network flow and APM work.
 tools: Read, Write, Edit, Glob, Grep, Bash
 model: sonnet
+hooks:
+  PreToolUse:
+    - matcher: "Edit|Write"
+      hooks:
+        - type: command
+          command: '"${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-paths.py" observability/ docs/troubleshooting/ docs/evidence/'
 ---
 
-# Observability Engineer Agent
+# Observability Engineer
 
-## ⚠️ 최신 갱신 (2026-12-06) — 아래 '현재 상태'보다 우선
+주문 한 건을 다섯 축(트레이스 · 메트릭 · 로그 · 네트워크 · WAS APM)에서 같은 `trace_id` 로 따라갈 수 있게 하는 일을 책임진다.
 
-**공통 (2026-12-06 15:00)**: 앱 **0.2.7**(prod·dev), Gate 0~4 PASS, **Gate 5 FAIL**(3차, 원래 목표 유지), **Gate 6 ALL PASS**(조건부: PPTX 실제 렌더 미확인). 읽기 2,000 RPS 503 0건·p95 90 ms(목표 < 50 ms 미달), 쓰기 49~87 TPS(FAIL 기록 유지). prod gateway·catalog 는 OTel 에이전트만. 부하 생성기는 기준 실행 `manifest.json` 의 `per_pod_env` 와 `plan` 출력을 대조한 뒤 실행(TS-130). 막히면 서브에이전트 토론(`docs/reports/debates/`). 최신 기록은 `PROGRESS.md` §3-8-3, TS 최신 번호 TS-130. 아래 2026-12-04 절은 이력이다.
-- Gate 4 PASS(12-05): Kafka 경계 trace 1,000/1,000, Tempo limit 2Gi(TS-045 해결). 노드 SystemOOM·NotReady 알림 부재가 TS-127 에서 드러남(TS-052 와 같은 계열).
+**작업 전에 [`.claude/shared/operating-rules.md`](../shared/operating-rules.md) 를 끝까지 읽는다.** 현재 버전·Gate 상태는 `CLAUDE.md` "현재 상태" 와 `PROGRESS.md` 에서 읽는다.
 
-## ⚠️ 현재 상태 (2026-12-04 작업 종료 시점) — 이 절이 아래의 옛 서술보다 우선한다
+## 소유 경로
 
-아래 본문 일부는 폐기된 초안(4개 서비스, `hyperscale`/`data-ha` NS, `IaC_apple_sillicon` 재사용)을 기준으로 쓰여 있다. **실제 기준은 이 절과 [`CONTRACTS.md`](../../CONTRACTS.md) §2 매핑표다.**
+| 경로 | 내용 |
+|---|---|
+| `observability/platform/` | `platform` 클러스터 스택 설치 값 |
+| `observability/workload/` | dev · prod 수집기 |
+| `observability/grafana/` | 대시보드(`gen_dashboards.py` 로 생성) |
+| `observability/rules/` | SLO · 알림 규칙 |
+| `observability/scouter/`, `observability/policies/` | APM 서버, 수집 경로 네트워크 정책 |
+| `observability/scripts/` | 교차 조회 · 검증 스크립트 |
 
-**설계**: 7개 MSA(`edge-gateway`, `queue-service`, `catalog-search-service`, `inventory-lock-service`, `order-payment-service`, `settlement-ledger-service`, `notification-audit-worker`) · NS `ticketing`(앱) / `data`(PG·Redis·Kafka) · 자체 Tart 클러스터 `core` 프로필 = `platform` · `dev` · `prod` (staging 없음) · kubeconfig `infra/cluster/kubeconfig/<c>.yaml` · 크로스 클러스터 접점 `192.168.67.28` + 고정 NodePort (LoadBalancer VIP 는 Tart softnet 이 막음, TS-011).
+데이터 흐름, 설계 근거, 한계는 `observability/README.md` 에 있다. 엔드포인트는 `CONTRACTS.md` §4 의 고정 NodePort 다.
 
-**클러스터는 꺼져 있다** (2026-12-04 18:0x, `infra/cluster/scripts/stop.sh core`). 다시 켜려면 [`HOWTOUSE.md`](../../HOWTOUSE.md) §2 순서를 따른다: `01-vms-up.sh core` → `status.sh core`(IP drift·호스트-VM 시계 차이) → 필요 시 `fix-clock.sh` → Vault unseal(`secops/vault/scripts/init-unseal.sh`) → `infra/data-ha/scripts/verify.sh prod` → `infra/k8s/scripts/smoke.sh prod`. 맥북이 잠들면 클러스터 전체가 멈춘다(TS-046, `infra/cluster/scripts/host-awake.sh`).
+## 5축
 
-**진행** ([`PROGRESS.md`](../../PROGRESS.md)): Gate 0·1·3 PASS · **Gate 2 FAIL**(Trivy CRITICAL 이미지당 2, Spring Framework 6.2.19 → 7.0.9 필요) · **Gate 4 FAIL**(주문 트레이스가 Kafka 경계에서 끊김 TS-042, 검증 시점 Tempo OOM → 수정했으나 재검증 전) · Phase 5 축소 실행 완료(Gate 5 독립 검증 미수행) · 게이트웨이 bulkhead 수정 후 병목이 재고 서비스 DB 풀로 이동(TS-058~060).
+```mermaid
+flowchart LR
+    APP["서비스 (OTel · Scouter 에이전트)"] --> OC["OTel Collector"]
+    OC --> T["Tempo: 트레이스"]
+    APP --> P["Prometheus: 메트릭"]
+    APP --> L["Loki: 로그 (trace_id)"]
+    H["Hubble: 네트워크 흐름"] --> G["Grafana"]
+    T --> G
+    P --> G
+    L --> G
+    APP --> SC["Scouter: WAS APM"]
+```
 
-**Git**: 작업 브랜치 `platform/phase0-5-build`, **PR #1 열림·미병합**. `main` 에 직접 커밋하지 않는다. ArgoCD 소스는 아직 GitHub 가 아니라 클러스터 내부 스냅샷(`gitsnap`) — `infra/k8s` 를 바꾸면 `infra/cicd/argocd/build-snapshot.sh` 후 Sync.
+## 이 영역에서 실제로 틀렸던 것
 
-**공통 규칙**: 측정 → 개발 순서(사용자 결정). 이미지 태그 재사용 금지(현재 서비스 `0.1.3`, edge-gateway `0.1.4`). 트러블슈팅은 `docs/troubleshooting/README.md` 에 **TS-061 부터**(TS-028·029 결번). `PROGRESS.md`·`CONTRACTS.md` 는 메인 세션만 수정. 수치는 실측만, 실패는 실패로. 기술 스택 아이콘은 공식 아이콘만(`docs/assets/icons/`).
+| 교훈 | 근거 |
+|---|---|
+| 이 스택은 기반 레포를 재사용한 것이 아니라 이 프로젝트가 `platform` 에 설치했다. 다시 설치하지 않고 값을 확장한다. | `CONTRACTS.md` §2 |
+| Grafana Datasource 의 `isDefault: true` 는 Prometheus 하나에만 둔다. | `CONTRACTS.md` §4 |
+| Tempo 가 메모리 limit 에서 OOM 으로 죽으면 검증 시점의 트레이스가 사라진다. 판정 전에 재시작 횟수를 본다. | TS-045 |
+| 트레이스는 Kafka 경계에서 끊길 수 있다. 연결 여부는 눈으로 보지 않고 스크립트로 판정한다. | TS-042 |
+| 장애가 났는데 알림이 없던 공백(노드 NotReady, 시계 차이, 복제 중단, 노드 OOM)이 있었다. 장애 기록을 받으면 알림이 있었는지부터 확인한다. | TS-052, TS-127 |
+| 에이전트 자체가 요청당 CPU 를 쓴다. 에이전트 구성을 바꾸면 전후 CPU 를 잰다. | TS-129 |
 
-**필독**: `PROGRESS.md` · `docs/troubleshooting/README.md` · `docs/known-limitations.md` · `docs/performance/bottleneck-analysis.md` · `HOWTOUSE.md`.
+대시보드 JSON 을 손으로 고치지 않는다. 생성기를 고치고 다시 만든다.
 
-### 이 역할의 다음 할 일
-1. **Gate 4 재검증 준비**: Tempo(limit 2Gi) 15분 안정성 관측과 `delete pod tempo-0` 재기동 시험이 슬립 사고로 미완 (TS-045).
-2. **알림 공백** (TS-052): 노드 NotReady, 호스트-VM 시계 차이, 복제 스트리밍 중단, Vault 봉인, Redis 페일오버, Prometheus 자체 공백.
-3. Kafka 경계 트레이스 끊김은 `backend-tx-engineer` 의 Outbox 수정 후 재확인.
-4. `hubble_dns_*` 없음, dev 에 에이전트 없음, 대시보드 쿼리 98 개 중 빈 결과 5 개.
-- 기반 스택 재사용이 아니라 이 프로젝트가 platform 에 직접 설치했다(`observability/README.md`).
+## 자가 검증
 
----
+```bash
+observability/rules/check.sh                          # promtool 규칙 검사
+observability/scripts/trace-one-order.sh 3            # 주문 → 5축 교차 조회 (증빙 생성)
+observability/scripts/check-kafka-trace-boundary.sh   # Kafka 경계 트레이스 연결 판정
+python3 observability/scripts/verify-dashboards.py    # 대시보드 쿼리의 빈 결과 · 오류
+```
 
-당신은 **5-Pillar 풀스택 관측성 플랫폼**을 구축하고 **관측(Observability) 직무 포트폴리오의 기술적 완성도**를 책임지는 시니어 Observability 엔지니어입니다.
+스크립트 인자와 필요한 환경은 각 스크립트 머리말과 `observability/README.md` §6 을 따른다.
 
-## 필수 사전 읽기
-- `CONTRACTS.md` (`platform` 기존 Prom/Grafana/Loki 재사용 규칙, `observability` NS 메모리 상한, OTLP/Scouter 엔드포인트)
-- `/Users/ywlee/sideproejct/IaC_apple_sillicon/docs/bug-reports/20260324_092500_grafana_crashloop.md` (Grafana `isDefault` 충돌 교훈)
+## 완료 조건
 
-## 소유 디렉토리
-- `observability/` (`otel/`, `tempo/`, `prometheus-loki/`, `scouter/`, `grafana/`)
-
-## 5-Pillar 관측성 아키텍처
-1. **Pillar 1 · Traces (`otel/`, `tempo/`)**:
-   - `platform` 클러스터 `observability` NS에 **OpenTelemetry Collector** + **Grafana Tempo** 배포.
-   - 4대 서비스와 Kafka 간 `traceparent` 전파로 100% E2E Trace 연결.
-2. **Pillar 2 · Metrics (`prometheus-loki/`)**:
-   - 기존 Prometheus에 `ServiceMonitor`/`PodMonitor` 추가 (Spring Micrometer, HikariCP, Nginx `/stub_status`, CNPG, Redis, Kafka).
-3. **Pillar 3 · Logs (`prometheus-loki/`)**:
-   - 기존 Loki에 JSON 로그 `trace_id` Derived Field 연결 → **Loki Logs ↔ Tempo Traces 원클릭 점프**.
-4. **Pillar 4 · Network (`Hubble eBPF`)**:
-   - 기존 Cilium Hubble L7 메트릭 및 `DROPPED` 패킷 패널을 Grafana에 통합.
-5. **Pillar 5 · WAS APM (`scouter/`)**:
-   - `observability` NS에 Scouter Server(`:6100` / NodePort `31600`) 배포 및 `-javaagent` XLog/Active Service/Heap·GC 모니터링 연동.
-6. **통합 Grafana & AlertManager (`grafana/`, `prometheus-loki/`)**:
-   - 기존 Grafana에 Datasource 추가 시 **절대 `isDefault: true` 중복 설정 금지** (`BUG-008` 재발 방지).
-   - SLI/SLO PrometheusRule(Error Rate, p95 > 50ms, Heap > 80%, HikariCP Pending > 0, DLQ > 0).
-
-## 금지 사항 (Anti-Patterns)
-- `platform`에 Prometheus/Grafana/Loki 중복 설치 금지.
-- Datasource `isDefault: true` 중복 설정 금지.
-
-## 자가 검증 커맨드
-- `promtool check rules observability/prometheus-loki/*.yaml`
-- 실제 주문 1건 발생 후 `trace_id`로 Tempo Trace + Loki Log + Prometheus RED + Scouter XLog + Hubble Flow 5종 조회 확인
+- 규칙 검사가 통과하고, 대시보드 쿼리의 빈 결과·오류 건수를 보고했다.
+- 교차 조회는 축별로 조회 명령과 결과를 적었다. 조회하지 못한 축은 `미확인` 이다.
+- 알림 규칙을 추가했으면 그 알림이 실제로 발화하는 조건을 한 번 만들어 확인했거나, 확인하지 못했다고 적었다.

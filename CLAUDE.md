@@ -18,7 +18,7 @@
 ## 2. 절대 준수 원칙 (Anti-Patterns & Guardrails)
 
 1. **계약 준수 (`CONTRACTS.md` 우선)**:
-   - 포트, 네임스페이스, 서비스 DNS명, 토픽명, Vault 경로, 클러스터 배치, LB IP는 반드시 [`CONTRACTS.md`](./CONTRACTS.md)와 [`docs/platform-contract.md`](./docs/platform-contract.md)를 따른다. 에이전트 정의에 옛 이름(4개 서비스·`hyperscale`·`data-ha`)이 남아 있으면 `CONTRACTS.md` §2 매핑표가 우선한다.
+   - 포트, 네임스페이스, 서비스 DNS명, 토픽명, Vault 경로, 클러스터 배치, LB IP는 반드시 [`CONTRACTS.md`](./CONTRACTS.md)와 [`docs/platform-contract.md`](./docs/platform-contract.md)를 따른다. 어떤 문서에든 옛 초안의 이름(4개 서비스·`hyperscale`·`data-ha`)이 남아 있으면 `CONTRACTS.md` §2 매핑표가 우선한다.
    - 클러스터는 `infra/cluster`(Tart, `core` 프로필)로 자체 구축하며, `platform` 클러스터의 관측/GitOps 스택은 **한 번만 설치하고 이후에는 확장**한다(중복 설치 금지).
 2. **실측 원칙 (No Fake Metrics · No Mocked Gates)**:
    - `PROGRESS.md`, `sre/reports/`, `portfolio/`에는 실제 명령 실행 출력에서 관측한 수치만 기록한다.
@@ -57,3 +57,20 @@
 3. 구현 완료 후 반드시 읽기 전용 **`gate-verifier`** 에이전트를 호출해 `/verify-gate <N>` 항목을 독립 검증한다.
 4. `gate-verifier`가 **ALL PASS**를 보고할 때만 메인 세션이 `PROGRESS.md`를 `DONE`과 실측 수치로 갱신한다. FAIL이 있으면 원인 수정 후 재검증한다.
 5. 사용자에게 결과와 검증 출력을 보고하고 커밋/푸시 여부를 확인받는다.
+
+---
+
+## 5. 에이전트 정의 관리
+
+```mermaid
+flowchart LR
+    S["변하는 상태<br/>CLAUDE.md '현재 상태' · PROGRESS.md"] -. "읽는다" .-> A[".claude/agents/*.md<br/>역할 · 소유 경로 · 교훈 · 완료 조건"]
+    R[".claude/shared/operating-rules.md<br/>공통 규칙 (한 곳)"] -. "읽는다" .-> A
+    H[".claude/hooks/<br/>소유 경로 · 읽기 전용 가드"] --> A
+    L[".claude/scripts/check-agents.py"] -- "드리프트 검사" --> A
+```
+
+- **에이전트 정의에는 상태를 쓰지 않는다.** 버전, 날짜, Gate 판정, 할 일 목록은 위 "현재 상태" 와 `PROGRESS.md` 에만 둔다. 세션을 마칠 때 에이전트 파일에 상태 블록을 덧붙이지 않는다.
+- 모든 에이전트에 공통인 규칙은 [`.claude/shared/operating-rules.md`](./.claude/shared/operating-rules.md) 한 곳에만 쓴다. 같은 지시를 두 번째로 쓰게 되면 글이 아니라 훅이나 검사 스크립트로 옮긴다.
+- 실행 에이전트의 Edit·Write 는 소유 경로 밖에서 차단되고(`guard-paths.py`), `gate-verifier` 의 Bash 는 변경 명령이 차단된다(`guard-readonly-bash.py`). 소유 경로를 바꾸면 §3 매트릭스와 해당 에이전트의 훅 인자를 함께 고친다.
+- `.claude/` 를 고친 뒤에는 `.claude/scripts/check-agents.py` 를 실행한다(옛 이름, 상태 스냅샷, 없는 경로, 훅 누락 검사). 에이전트 정의는 세션 시작 때 읽히므로 변경은 다음 세션부터 적용된다.
