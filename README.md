@@ -14,7 +14,7 @@
 | 3 | DevSecOps · GitOps | Gate 3 **PASS** — 카나리 자동 롤백 0.1.x 20.2~21.9 s → 0.2.5 재측정 8.4~14.3 s(카나리 Ready 이후 주입 한정) |
 | 4 | 5-Pillar 관측 | Gate 4 **PASS**(2026-12-05 재검증) — Tempo limit 2Gi 재시작 0, Kafka 경계 trace 40/40 연결, 대시보드 쿼리 107 · 빈 결과 0 · 규칙 58. 알림 외부 발송 없음 |
 | 5 | 부하 · 카오스 · MTTR | Gate 5 **FAIL**(12-05, 12-06 오전, 12-06 오후 재검증 모두 FAIL, 원래 목표 기준) — 쓰기 **49~87 TPS**(목표 500~1,000, 동기복제 유지 결정) · 읽기 p95 **81~105 ms**(목표 < 50 ms 미달) · 3,500 RPS 503 7.71%(1회)·5,000 미측정 · HPA 연쇄 부분 입증. **개선**: 2,000 RPS 503 37.28% → **0건**(p95 중앙 2,630.6 → 90.2 ms, TS-129), HPA 03 503 20.80% → 3.36%. **통과**: 초과판매 0 · 중복결제 0 · 원장 0.00, PG 종료 쓰기 중단 24.36 / 24.28 / 27.29 s(0.2.7; 0.1.x 20.31 / 23.18 / 20.27 s), WAS kill 5.6~8.2 s. [`sre/reports/`](./sre/reports/README.md) |
-| 6 | 포트폴리오 | 보고서 [`portfolio/README.md`](./portfolio/README.md) · 슬라이드 [`portfolio/slides.md`](./portfolio/slides.md)(29장, PDF·HTML·PPTX) — 2026-12-06 오후(앱 0.2.7) 반영. Gate 6 검증 전 |
+| 6 | 포트폴리오 | 보고서 [`portfolio/README.md`](./portfolio/README.md) · 슬라이드 [`portfolio/slides.md`](./portfolio/slides.md)(29장, PDF·HTML·PPTX) — 2026-12-06 오후(앱 0.2.7) 반영. Gate 6 **ALL PASS**(조건부: PPTX 실제 렌더 미확인) |
 | 계획 밖 | 호스트 슬립으로 VM 9대 약 15분 정지 (TS-046, 12-05 08:55 에 1회 더 — 자동 복구) · 작업자 실수 2건: 3,500 RPS 측정 중 노드 OOM(TS-127, 해당 측정 무효), 생성기 `--set` 옵션 누락으로 03 1차 노드 OOM(TS-130, 해당 실행 무효) | 해결 — wake 후 노드 9분 · prod 15분 · dev 20분 · 완전 정상화 34분, 데이터 유실 없음, 수동 조치 4건 |
 
 ## 아키텍처
