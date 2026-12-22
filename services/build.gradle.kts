@@ -18,6 +18,8 @@ subprojects {
     apply(plugin = "io.spring.dependency-management")
 
     extra["testcontainers.version"] = testcontainersVersion
+    // CVE-2026-118028 (CRITICAL, fixed in 11.0.29); drop once the Boot version we use manages Tomcat >= 11.0.29.
+    extra["tomcat.version"] = "11.0.29"
     // Boot 4.0.10 manages Framework 7.0.11, Tomcat 11.0.27, Netty 4.2.20, PostgreSQL 42.7.14: the Boot 3.5 pins (tomcat/netty/jackson/postgresql) are gone.
 
     configure<io.spring.gradle.dependencymanagement.dsl.DependencyManagementExtension> {

@@ -2,6 +2,7 @@
 
 > 대상: 맥북 한 대(Apple M4 Max · 128GB) 위에 직접 만든 쿠버네티스 3개 클러스터와 그 위의 서비스 7개.
 > 기준일: **2026-12-06 14:20 KST** (앱 0.2.7, prod). Gate 0·1·2·3·4 는 **PASS**, **Gate 5 는 독립 검증을 두 번(2026-12-05, 12-06 오전) 받았고 둘 다 FAIL 이었으며, 12-06 오후 측정 뒤의 세 번째 재검증(`gate-verifier`)도 FAIL 이다(원래 목표 기준)**. 사용자가 원래 목표를 유지하기로 결정했으므로 미달은 FAIL 로 기록한다. 2026-12-04 의 앱 0.1.x 실행 결과는 "이력"으로 표시해 함께 남겼다.
+> **갱신 (2026-12-23)**: prod·dev 를 앱 **0.2.9**(게이트웨이 0.2.7)로 올렸다. 결제 금액 조작 4종이 모두 거절되고(TS-131), 위조 IP 요청도 제한에 걸리며(TS-132), Tomcat CRITICAL 1 → 0(TS-133), 배포 중 조회 503 은 prod 전체 재시작에서 0/1,831 이다(TS-134). 부하·장애 수치는 0.2.7 이하의 측정이며 0.2.9 로 다시 재지 않았다. 근거: [`PROGRESS.md`](../PROGRESS.md) §3-8-5.
 > 읽는 법: 모든 절은 결론이 먼저다. 수치에는 증빙 링크와 한계 조건을 붙였다. 측정하지 않은 것은 "미측정", 실패는 "FAIL" 이라고 적었다.
 > 수치 표기: **측정** = 실행 출력에서 읽은 값 · **목표/설정** = 계획서·매니페스트에 적힌 값(성과 아님) · **예시** = 설명용 가상 값.
 
@@ -94,7 +95,7 @@ flowchart LR
 | 0 | 클러스터 구축 | **PASS** | kubectl 클라이언트 v1.32.1 ↔ 서버 v1.35.11 차이, `shellcheck` 미설치 |
 | 1 | 데이터·메시징 HA | **PASS** | 복구(restore)·페일오버 미검증 |
 | 2 | 서비스 빌드·배포 | **PASS** (2026-12-05 재검증, 앱 0.2.5) — 직전 FAIL(Trivy CRITICAL 14) 해소 | 사이드카 HIGH 잔존(nginx-edge 26 · exporter 8) |
-| 3 | DevSecOps · GitOps | **PASS** | Vault 서비스 연동·Istio mTLS·Keycloak·`data` NS 정책 미수행 |
+| 3 | DevSecOps · GitOps | **PASS** | Vault 서비스 연동·Istio mTLS·Keycloak 미수행 |
 | 4 | 5-Pillar 관측 | **PASS** (2026-12-05 재검증) — 직전 FAIL(Tempo OOM, 트레이스 단절) 해소 | 알림 외부 발송 없음(수신자 `null`), Tempo 부하 검증은 약한 부하(최대 57.7 req/s) |
 | 5 | 부하·카오스 | **FAIL** — 12-05, 12-06 오전, **12-06 오후 `gate-verifier` 재검증** 모두 원래 목표 기준 FAIL(원래 목표 유지). 오후 재검증: 문서와 원본 수치 불일치 0건, Gate 4 회귀 없음(0.2.7·에이전트 변경 후 주문 trace 60건 중 CONNECTED 54 · NO_PUBLISH 6 · BROKEN 0) | 쓰기 49~87 TPS vs 500~1,000(**FAIL 유지**, 동기복제 유지 사용자 결정) · 읽기 2,000 RPS 503 0건 · p95 중앙 90.2 ms vs < 50 ms(**미달**) · 3,500 RPS 503 7.71%(1회) · 5,000 미실행 · HPA 연쇄 부분(03: 503 3.36%). PASS: 초과판매 0·중복결제 0·원장 0.00 · E4d partition1 I3 만료 후 0 · MTTR(PG 24.3~27.3 s on 0.2.7, WAS 5.6~8.2 s) · 카나리 롤백. 결과는 [`sre/reports/`](../sre/reports/README.md) |
 
@@ -251,11 +252,11 @@ flowchart LR
 
 **Figure 5** — 패치 가능한 라이브러리를 BOM 재정의로 올려 HIGH 는 0 이 됐지만 CRITICAL 2(이미지당)는 Spring Framework 6.2.19 에서 막혀 남았다. 데이터: [TS-007](../docs/troubleshooting/README.md#ts-007--trivy-critical-공급망), 증빙 [`trivy/`](../docs/evidence/phase2/trivy/).
 
-![카나리 롤백 6회](./figures/chart-rollback.png)
+![카나리 자동 롤백 5회](./figures/chart-rollback.png)
 
-**Figure 6** — 롤백은 6회 모두 20~22초에 끝났다. 계획 목표(60초) 안이지만 **불량 유형 1종("기동은 되나 API 404")·20% 단계**에서만 측정했다. 데이터: `drill-bad-run{1,2a,3,4,5}-summary.json` 5회 + 검증자 재실행 1회([`PROGRESS.md`](../PROGRESS.md) §3-2).
+**Figure 6** — 응답 지연(300·450·700 ms)을 넣은 카나리를 5회 모두 8.4~14.3초에 자동으로 중단했다(0.2.5, 목표 60초). 카나리가 Ready 된 뒤 주입한 경우만 쟀다. 데이터: [`e2-canary-delay-v2/`](../sre/reports/e2-canary-delay-v2/). 이력: 0.1.x 에서 "기동은 되나 API 404" 불량은 배포부터 20.2~21.9초(6회)였다. 불량 유형과 측정 시작점이 달라 두 값을 비교해 "줄였다"고 하지 않는다([`PROGRESS.md`](../PROGRESS.md) §3-2).
 
-> **갱신 (2026-12-05, 앱 0.2.5)**: Figure 4 의 Trivy 게이트는 0.2.x 에서 서비스 이미지 CRITICAL 0 · HIGH 0 으로 통과 조건을 만족한다(Gate 2 검증자 실행). 다만 0.2.x 로 CI 파이프라인 전체를 다시 돌린 기록은 `PROGRESS.md` 에 없어 이 보고서는 Figure 4 를 새로 그리지 않았다 — **미확인**. 카나리 롤백은 0.2.5 재측정에서 8.4~14.3 s(Table 1)이며 Figure 6 의 20~22 s 는 0.1.x 값이다. 원본: [`PROGRESS.md`](../PROGRESS.md) §3-1-1·§3-7.
+> **갱신 (2026-12-05, 앱 0.2.5)**: Figure 4 의 Trivy 게이트는 0.2.x 에서 서비스 이미지 CRITICAL 0 · HIGH 0 으로 통과 조건을 만족한다(Gate 2 검증자 실행). 0.2.7 로 파이프라인을 다시 돌린 결과는 dry-run PASS(301 s, push 단계 제외)다([`pipeline.console`](../docs/evidence/phase5-0.2.7/pipeline.console)). 이후 2026-12-22 재스캔에서 새 CRITICAL 1건(Tomcat)이 나와 0.2.9 에서 고쳤다(TS-133). 원본: [`PROGRESS.md`](../PROGRESS.md) §3-1-1·§3-7.
 
 아래 Table 5 에 정리했다.
 
@@ -265,7 +266,7 @@ flowchart LR
 |---|---|---|
 | Terraform | `fmt`·`validate` 통과, apply 24 리소스, 재 plan "No changes" | — |
 | Gatekeeper (prod) | 템플릿 3 · 제약 6. `ticketing`(deny) 위반 0, 위반 매니페스트 5종 전부 거부(Gatekeeper 4 · PodSecurity 1, TS-024) · 정상 1종 통과 | `data`(dryrun) 위반 12 = Strimzi Kafka 라벨(TS-016). 웹훅 `failurePolicy: Ignore` |
-| CiliumNetworkPolicy | dev 9 · prod 9 (Ingress + Egress + `kube-dns :53`), 허용/차단 **18 / 18**, 실제 파드에서 외부 `1.1.1.1:443`·타 서비스 직접 호출 차단, Hubble `Policy denied DROPPED` 관측 | `data` NS 정책은 미수행 |
+| CiliumNetworkPolicy | dev 9 · prod 9 (Ingress + Egress + `kube-dns :53`), 허용/차단 **18 / 18**, 실제 파드에서 외부 `1.1.1.1:443`·타 서비스 직접 호출 차단, Hubble `Policy denied DROPPED` 관측 | `data` NS 정책도 dev·prod 에 적용(TS-090) |
 | Trivy Operator | 서비스 이미지 7종 각 CRITICAL 2 / HIGH 0 (로컬 스캔과 일치) | (0.1.x) nginx 사이드카 CRITICAL 3 / HIGH 33, curl 프로브 이미지 CRITICAL 5 / HIGH 16(TS-027). **0.2.5 재검증: nginx-edge CRITICAL 0 / HIGH 26, exporter 1.5.3 CRITICAL 0 / HIGH 8, curl 프로브 이미지는 재스캔 기록 없음** |
 | Vault | 동적 DB 계정 → SELECT 성공 · INSERT 거부(RO) → revoke·TTL 만료 후 접속 실패 | 대상은 `catalog` DB 1개. **서비스의 Vault 실사용 미수행.** unseal 키·root 토큰을 한 파일(git 제외)에 보관 |
 | 카나리 롤백 | 분석 실패 감지 → 복귀 0.8~1.6 s, 그동안 게이트웨이 1 req/s 실패 응답 0. 정상 승격 87.4 / 93.8 s (비-200 0) | 분할은 파드 수 비율, 분석은 Prometheus 가 아닌 job 프로브 |
@@ -548,7 +549,7 @@ flowchart LR
 
 ![E3 MTTR](./figures/chart-e3-mttr.png)
 
-**Figure 17b** — 쓰기 중단 20.31 / 23.18 / 20.27 s(평균 21.25), 승격(`currentPrimary` 변경) 21.9~22.3 s. 목표 30 s 에 7~10 s 여유. **조건**: 컨트롤 플레인이 살아 있을 때(한계 9, CP 장애는 미실행)·동기 복제 any 1·n=3·프로브 해상도 1 s(쓰기 실패는 3 s 타임아웃). 데이터: [`e3-cnpg-kill/*/mttr.json`](../sre/reports/e3-cnpg-kill/). 같은 구간 읽기·대기열은 200 을 유지했다. **유실 0**: 201 로 응답한 프로브 주문 55+46+47=148건이 새 primary 에 전부 있다(소량 1Hz 쓰기 한정, 대량 쓰기 중 유실은 미측정). 타임라인 분기(TS-047)는 재현되지 않았다.
+**Figure 17b** — 쓰기 중단은 0.1.x 20.31 / 23.18 / 20.27 s(평균 21.25), 0.2.7 24.36 / 24.28 / 27.29 s(평균 25.31)다. 둘 다 목표 30 s 안이지만 0.2.7 이 평균 약 4.1 s 길고 이유는 조사하지 않았다. **조건**: 컨트롤 플레인이 살아 있을 때(한계 9, CP 장애는 미실행)·동기 복제 any 1·버전마다 n=3·프로브 해상도 1 s(쓰기 실패는 3 s 타임아웃). 데이터: [`e3-cnpg-kill/`](../sre/reports/e3-cnpg-kill/), [`e3-cnpg-kill-0.2.7/`](../sre/reports/e3-cnpg-kill-0.2.7/). 같은 구간 읽기·대기열은 200 을 유지했다. **유실 0**(0.1.x): 201 로 응답한 프로브 주문 55+46+47=148건이 새 primary 에 전부 있다(소량 1Hz 쓰기 한정, 대량 쓰기 중 유실은 미측정). 타임라인 분기(TS-047)는 재현되지 않았다.
 
 **Redis master 장애 (E4) — 가장 중요한 결과.**
 
@@ -556,7 +557,7 @@ flowchart LR
 
 ![재고 대비 PAID](./figures/chart-oversell.png)
 
-**Figure 17c** — 정상 부하(02)는 재고 1,000 에 PAID 985 로 한도를 넘지 않지만, 페일오버 중(E4d)에는 재고 600 에 PAID 814 로 **214건 초과**다. 데이터: [`02-flash-sale/verify.txt`](../sre/reports/02-flash-sale/verify.txt), [`E4d verify.txt`](../sre/reports/e4-redis-kill/d-podfailure-600-oversell/verify.txt).
+**Figure 17c** — Redis master 를 45초 멈춘 같은 조건에서 0.1.x 는 재고 600 에 PAID 814 로 **214건 초과**, 0.2.5 는 두 번 모두 600/600 으로 **초과 0** 이다. 데이터: [`E4d verify.txt`](../sre/reports/e4-redis-kill/d-podfailure-600-oversell/verify.txt), [`e4-redis-kill-v5/`](../sre/reports/e4-redis-kill-v5/) run1·run2. 정상 부하(02)는 0.1.x 에서도 재고 1,000 에 PAID 985 로 한도를 넘지 않았다.
 
 E4d 는 60 VU x25, 재고 600, master `pod-failure 45s` 를 부하 시작 +12.2 s 에 주입했다. Sentinel 은 T0+2.79 s 에 redis-2 → redis-1 로 승격했고 PAID 814, DB sold 826 > total 600(I4b FAIL), 보존식 I3 +251 이었다. **초과판매된 주문도 원장에는 정확히 대응**했다(중복결제 0, 장부차 0.00) — 돈과 장부는 맞고 재고만 한도를 넘었다. 재고 3,000(E4b) 에서는 +204 가 보였으나 한도를 넘지 않았으니 재고 여유가 적을수록 초과판매로 바뀐다. 비교로 파드를 단순 kill 한 E4a 는 7초 만에 복귀해 승격이 일어나지 않았고 유실이 없었다. **한계·미규명**: 주입이 `pod-failure`(이미지 교체 45 s)이지 실제 노드·프로세스 장애와의 동등성은 가정이며, +204/+251 이 사라진 메커니즘(복제 지연 대 AOF)은 레플리카 offset 을 캡처하지 않아 확정하지 못했다. 표본은 승격 2회(b, d). 재연결(TS-051)은 이번에 재현되지 않았다. 한계 3(고립)은 NetworkChaos 미시험으로 미실행이다.
 
@@ -572,7 +573,7 @@ E4d 는 60 VU x25, 재고 600, master `pod-failure 45s` 를 부하 시작 +12.2 
 | 04 소크 (30 분, 50 RPS) | 초과판매 0 · 원장 차이 0 · 재시작 0. notification-audit 힙 +14~17% | 통과(30 분 한정, 2 시간 소크 아님) |
 | E1 WAS kill | Ready 복귀 5.59 s(유휴) / 8.18 s(부하). 부하 중 고아 주문 1건(한계 4) | MTTR PASS (0.2.0) |
 | E2 카나리 지연 주입 | 주입 → abort 8.4 / 14.32 / 8.93 s(300 ms), 8.69 s(450 ms), 10.06 s(700 ms), n=5 | **PASS(조건부)** — Ready 이후 주입 한정, 정상 배포 3회 오탐 0. 이전 96.6 / 110.0 s, 700 ms 미롤백 |
-| E3 PG primary 종료 | **0.2.7: 24.36 / 24.28 / 27.29 s**(조회 중단 없음) · 0.1.x: 20.31 / 23.18 / 20.27 s(유실 0) | PASS (목표 < 30 s, 0.2.7 에서 3~4 s 길어졌고 이유 미조사) |
+| E3 PG primary 종료 | **0.2.7: 24.36 / 24.28 / 27.29 s**(조회 중단 없음) · 0.1.x: 20.31 / 23.18 / 20.27 s(유실 0) | PASS (목표 < 30 s, 0.2.7 에서 평균 4.1 s 길어졌고 이유 미조사) |
 | E4d Redis master 장애 45 s | 0.2.5: PAID 600/600 ×2 · **초과판매 0** · 승격 2.1~2.2 s. 0.2.6: 초과판매 0 · I3 직후 +3 / +2 → 만료 후 0. partition1: I3 직후 +12 → **hold 만료 후 0**, 클라이언트 503 0 | PASS. +12 는 PG 확정·Redis 미확정 hold 12건(clamp `ignored=12`). 정확한 소멸 시각은 측정하지 않음 |
 | E5 Kafka broker kill | 4,800 발행 = 4,800 소비 · ISR 복구 17.83 s · outbox 적체 550 → 0(71 s) | PASS (0.2.2) |
 | E6 Redis 네트워크 고립 | 승격 7.59 s · Redis 보존식 +59(한계 3) | 한계 재현 (0.2.0) |
@@ -646,14 +647,14 @@ E4d 는 60 VU x25, 재고 600, master `pod-failure 45s` 를 부하 시작 +12.2 
 | TS-050 | 4 | Vault 가 슬립 후 봉인/무응답 | 해결 |
 | TS-051 | 4 | Redis 페일오버 후 카탈로그 일부 파드가 새 master 미추종 | 해결 (파드 재시작) |
 | TS-052 | 4 | 알림이 슬립 사고의 핵심 증상을 거의 못 잡음 | **미해결** — 제안만 |
-| TS-053 | 5 | 부하에서 환불된 주문의 좌석이 팔린 채 남음(한계 5, 4~15건) | **미해결** — 기록만 |
+| TS-053 | 5 | 부하에서 환불된 주문의 좌석이 팔린 채 남음(한계 5, 4~15건) | 해결(TS-063) — 재측정 잔존 0 |
 | [TS-054](../docs/troubleshooting/README.md#ts-054--redis-페일오버-중-초과판매-214건-한계-2) | 5 | Redis 페일오버 중 재고 600 에 PAID 814, 초과판매 214(한계 2) | 기록 당시 미해결 → **0.2.5 E4d 에서 초과판매 0** · **심층 §4.7** |
 | TS-055 | 5 | 게이트웨이 bulkhead(파드당 25)가 503 원인, 02 에서 시도의 72%(G1) | 해결(TS-058). 이후 병목은 재고 DB 풀 → 주문 DB·PG 커밋 → 게이트웨이·catalog 로 이동 |
 | TS-056 | 5 | `verify.sh prod` Kafka 라운드트립 20s 타임아웃(부하 후 토픽 증가, 스크립트 한계) | 해결(오프셋 기반 교체, TS-072) |
 | TS-057 | 5 | `measure-mttr.sh redis-kill` 승격 없는 파드 복귀에서 180s 대기, pod-kill 로는 승격 안 됨 | 해결 (pod-failure 우회) |
 | TS-058 | 5 | 반응형 CircuitBreaker 가 숨은 bulkhead(25)를 강제하고 그 거절을 서킷 실패로 셈 | 해결(한도 100 + 거절 무시) |
 | TS-060 | 5 | 게이트웨이를 고치자 02 의 201 이 985 → 405 로 감소(재고 서비스 Hikari 고갈) | 병목 이동. 이후 재고 버킷화(TS-100·110)로 잠금 대기 0 |
-| TS-062 · 063 | dev | Redis 페일오버 초과판매의 총 좌석 권위값 부재 · 확정 응답 유실 후 환불됐는데 좌석 팔림 | 코드 수정. 0.2.5 E4d 초과판매 0 (한계 5 의 0.2.x 재측정 값은 이 보고서에서 미확인) |
+| TS-062 · 063 | dev | Redis 페일오버 초과판매의 총 좌석 권위값 부재 · 확정 응답 유실 후 환불됐는데 좌석 팔림 | 코드 수정. 0.2.5 E4d 초과판매 0 (한계 5 재측정 잔존 0) |
 | TS-065 · 068 · 111 | dev | Outbox 릴레이·Kafka 스팬이 원 trace 를 복원하지 못함 | 해결 (Gate 4 재검증) |
 | TS-066 | dev | Spring Framework 6.2.19 CRITICAL → Boot 4.0.10 / Framework 7.0.11 | 해결 (Gate 2 재검증) |
 | TS-073 | infra | E2 카나리 자동 롤백 96.6~110.0 s: 분석 주기·순차 측정 | 해결 — 재측정 8.4~14.3 s (판정식 불변) |
@@ -1057,7 +1058,7 @@ flowchart LR
 | 유효 측정 없음 · 미실행 | 읽기 **5,000 RPS**(미실행) · 게이트웨이 단일 파드 처리량 · 1,000~2,000 RPS 사이의 한계 RPS · 읽기 p95 < 50 ms 달성 여부. 3,500 RPS 는 12-05 두 시도가 무효(TS-127)였고 12-06 에 **1회**만 유효하게 쟀다(503 7.71%) · 토론이 정한 "주문 1,000건 trace 연결 재검증"은 이 문서에서 확인하지 못했다(Gate 5 재검증의 회귀 확인은 최근 주문 trace **60건**: CONNECTED 54 · NO_PUBLISH 6 · BROKEN 0) |
 | 부분 입증 | HPA 연쇄 확장(12-06 분산 40파드: gateway 4→8 · queue 3→4, catalog 4 유지, 쓰기 서비스 미확장) |
 | 미수행 (Phase 3) | Istio mTLS · Keycloak · 서비스의 Vault 실사용 · `data` NS 네트워크 정책 · ArgoCD 의 GitHub Sync(소스는 클러스터 내부 스냅샷) |
-| 미확인 | 백업 restore(PROGRESS 에 실행 기록 없음) · 0.2.x CI 파이프라인 전체 재실행 · 알림 외부 발송(수신자 `null`) · curl 프로브 이미지 재스캔 |
+| 미확인 | 백업 restore(PROGRESS 에 실행 기록 없음) · 알림 외부 발송(수신자 `null`) · curl 프로브 이미지 재스캔 |
 | 이전 판에서 "미실행" 이었으나 이후 실행 | 읽기 스파이크(01) · HPA(03) · 소크(04) · E1 · E2 · E5 · E6 · PDB · 캐시 적중률 — Table 7 |
 
 아래 Table 12 에 정리했다.
@@ -1113,10 +1114,10 @@ flowchart LR
 
 - 로컬 이미지가 있으므로 `--allow-local-files` 가 필요하다. HTML 은 이미지를 상대 경로로 참조하므로 `portfolio/` 안에서 열어야 한다.
 - `marp` 는 stdin 이 열려 있으면 멈춘 일이 있어 `</dev/null` 로 실행한다(이 세션에서 2분 넘게 응답 없음을 겪었다).
-- 쪽수 확인: `python3 -c "import pypdf;print(len(pypdf.PdfReader('portfolio/DEVOPS_Portfolio.pdf').pages))"` — 이 값이 `slides.md` 슬라이드 수(29)와 같아야 한다(macOS `mdls` 는 이 파일에서 `(null)` 을 돌려줬다).
+- 쪽수 확인: `python3 -c "import pypdf;print(len(pypdf.PdfReader('portfolio/DEVOPS_Portfolio.pdf').pages))"` — 이 값이 `slides.md` 슬라이드 수(30)와 같아야 한다(macOS `mdls` 는 이 파일에서 `(null)` 을 돌려줬다).
 - `python-pptx` 는 이 호스트의 기본 `python3`(anaconda, 1.0.2)에 이미 설치돼 있어 venv 를 만들지 않았다. 없으면 `python3 -m venv portfolio/.venv && portfolio/.venv/bin/pip install python-pptx pillow` 후 `PY=portfolio/.venv/bin/python portfolio/build.sh` (`.venv/` 는 커밋하지 않는다).
-- 슬라이드 15~19 가 TS-129(L1 가설 오류 · 토론 · dev A/B · 결과 차트 · HPA)를 다룬다. 이전의 "catalog L1 결과 반영 예정" 자리표시는 실측으로 교체했다. 새 그림은 `figures/s-ts129-debate.mmd`(build.sh 가 PNG 로 변환)와 `figures/chart-ts129-503.png`(`make_charts.py`)다.
-- **미확인**: PPTX 를 PowerPoint·Keynote 에서 열어 레이아웃(글자 넘침 등)을 눈으로 확인하지 못했다(LibreOffice 미설치). 정본은 PDF/HTML 이다.
+- 슬라이드 13~17 과 부록 A·B 가 읽기 경로(TS-124~129)를 다룬다. 이전의 "catalog L1 결과 반영 예정" 자리표시는 실측으로 교체했다. 새 그림은 `figures/s-ts129-debate.mmd`(build.sh 가 PNG 로 변환)와 `figures/chart-ts129-503.png`(`make_charts.py`)다.
+- **확인 범위**: PPTX 는 LibreOffice(Docker)로 렌더해 전 쪽을 눈으로 봤다(2026-12-22). PowerPoint·Keynote 는 미확인이다.
 
 ### 7.2 직무별 덱 4종 (PPTX) 다시 만들기
 
@@ -1126,8 +1127,8 @@ flowchart LR
 |---|---|---|---|
 | 관측 | [`roles/slides-observability.md`](./roles/slides-observability.md) | `roles/DEVOPS_Portfolio_Observability.pptx` | 15 |
 | DevOps · DevSecOps | [`roles/slides-devsecops.md`](./roles/slides-devsecops.md) | `roles/DEVOPS_Portfolio_DevSecOps.pptx` | 15 |
-| SRE | [`roles/slides-sre.md`](./roles/slides-sre.md) | `roles/DEVOPS_Portfolio_SRE.pptx` | 18 |
-| 미들웨어 | [`roles/slides-middleware.md`](./roles/slides-middleware.md) | `roles/DEVOPS_Portfolio_Middleware.pptx` | 16 |
+| SRE | [`roles/slides-sre.md`](./roles/slides-sre.md) | `roles/DEVOPS_Portfolio_SRE.pptx` | 19 |
+| 미들웨어 | [`roles/slides-middleware.md`](./roles/slides-middleware.md) | `roles/DEVOPS_Portfolio_Middleware.pptx` | 17 |
 
 | 단계 | 명령 (저장소 루트에서) |
 |---|---|
@@ -1137,7 +1138,7 @@ flowchart LR
 
 - 직무 전용 그림: `roles/figures/r-*.mmd`(mmdc) 와 `roles/figures/make_role_charts.py`(matplotlib 3종). 나머지는 `portfolio/figures/` 를 재사용한다. 새 아이콘은 추가하지 않았다.
 - `roles/generate_role_ppt.py` 는 `generate_ppt.py` 의 파서를 재사용하고, 글꼴 폭으로 줄 수를 추정해 표·목록 높이를 계산한다.
-- **미확인**: 이 호스트에는 PowerPoint·Keynote·LibreOffice 가 없어 PPTX 를 실제로 열어 보지 못했다. `check_pptx.py` 의 검사와 간이 배치 그림은 시뮬레이션이다.
+- **확인 범위**: LibreOffice(Docker)로 렌더해 전 쪽을 눈으로 봤다(2026-12-22). PowerPoint·Keynote 는 미확인이다. 발표용 모음과 검토 기록은 [`HUMAN/`](../HUMAN/README.md) 에 있다.
 
 ---
 

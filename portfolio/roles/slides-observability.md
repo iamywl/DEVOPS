@@ -3,7 +3,7 @@ marp: true
 theme: default
 paginate: true
 size: 16:9
-footer: "선착순 티켓팅 플랫폼 · 관측(Observability) 포트폴리오 · 기준 2026-12-06 (앱 0.2.7, prod)"
+footer: "선착순 티켓팅 플랫폼 · 관측(Observability) 포트폴리오 · 기준 2026-12-22 (앱 0.2.9, prod)"
 style: |
   section { font-family: "Apple SD Gothic Neo", "Noto Sans KR", "Helvetica Neue", sans-serif; font-size: 23px; padding: 36px 52px 48px 52px; color: #1c2833; }
   section h1 { font-size: 33px; margin: 0 0 10px 0; color: #17202a; border-bottom: 3px solid #2e5c8a; padding-bottom: 6px; }
@@ -32,7 +32,7 @@ style: |
 
 ![h:46 icon](../../docs/assets/icons/prometheus.png)![h:46 icon](../../docs/assets/icons/grafana.png)![h:46 icon](../../docs/assets/icons/grafana-tempo.png)![h:46 icon](../../docs/assets/icons/grafana-loki.png)![h:46 icon](../../docs/assets/icons/opentelemetry.png)![h:46 icon](../../docs/assets/icons/scouter.png)![h:46 icon](../../docs/assets/icons/cilium.png)![h:46 icon](../../docs/assets/icons/kubernetes.png)
 
-<small>기준일 2026-12-06 · 앱 0.2.7. 수치는 `PROGRESS.md`·`docs/troubleshooting/README.md`·`sre/reports/` 의 실행 출력만 인용. 아이콘 출처: docs/assets/icons/SOURCES.md. Hubble·Alloy 는 텍스트 표기.</small>
+<small>기준일 2026-12-22 · 앱 0.2.9(부하·장애 측정은 12-04~06). 수치는 `PROGRESS.md`·`docs/troubleshooting/README.md`·`sre/reports/` 의 실행 출력만 인용. 아이콘 출처: docs/assets/icons/SOURCES.md. Hubble·Alloy 는 텍스트 표기.</small>
 
 ---
 
@@ -40,10 +40,10 @@ style: |
 
 > 선착순 티켓팅·주문·결제·정산 플랫폼(서비스 7개)을 맥북 한 대의 Tart VM 9대 위, 직접 만든 Kubernetes 3개에 올렸다. 목표는 관측·DevOps/DevSecOps·SRE·미들웨어 4개 직무를 실측 데이터로 증명하는 것이다.
 
-![h:320](../figures/fig-02.png)
+![h:320](../figures/s-arch.png)
 
-- 주문 1건이 서비스 5개와 Kafka 를 지나므로 "어디서 느려지고 어디서 끊기는가"를 보려면 신호를 한곳에 모아야 한다
-- 현재 상태: 앱 0.2.7 · Gate 0~4 PASS · **Gate 5 FAIL**(독립 검증 3회, 원래 목표 유지) · Gate 6 ALL PASS(조건부) · PR #1 병합(merge commit 67e1cd9)
+- 주문 1건의 trace 에 서비스 5개와 Kafka 가 잡히므로 "어디서 느려지고 어디서 끊기는가"를 보려면 신호를 한곳에 모아야 한다
+- 현재 상태: 앱 0.2.9(게이트웨이 0.2.7) · Gate 0~4 PASS · **Gate 5 FAIL**(3회, 목표를 낮추지 않음) · Gate 6 조건부 PASS. Gate = 단계별 완료 검사
 
 <small>**Figure 1** — Tart VM 9대 위 3개 클러스터. 관측 스택은 `platform` 에 한 번만 설치했다. 노드 합계 36 vCPU / 71GB, 호스트 128GB. 출처: CONTRACTS.md §3~4, PROGRESS.md §2.</small>
 
@@ -56,7 +56,7 @@ style: |
 | 영역 | 내가 한 일 | 실측 (검증자 재현) |
 |---|---|---|
 | 수집 | Alloy 로 메트릭·로그, OTel javaagent + Scouter 로 trace·APM | prod `up == 0` 0건, Loki 스트림 prod 96 · dev 6 |
-| trace | Kafka 경계 단절(TS-042) 수정, 판정 스크립트 | prod 201 주문 **40/40** 연결, 부하 02 **1,000/1,000** |
+| trace | Kafka 경계 단절(TS-042) 수정, 판정 스크립트 | prod 201 주문 **40/40** 연결, 선착순 주문 부하 **1,000/1,000** |
 | 대시보드 | 5종, 쿼리 검증 스크립트 | 쿼리 **107** 실행 · 빈 결과 **0** · 오류 **0** |
 | 알림 | 규칙 4파일 + 사고 공백 규칙 11개 | 규칙 **58**(25+16+6+11), health≠ok **0**, 외부 발송은 **없음** |
 | 안정성 | Tempo OOM 수정, 자체 감시 규칙 | limit 2Gi, 클러스터 OOMKilled **0**, `delete pod` 후 Ready +73 s |
@@ -115,7 +115,7 @@ style: |
 |---|---|---|
 | 12-04 (0.1.x) | 주문 3건 | 동기 구간만(32~36 스팬, 3서비스) · Kafka 이후 **끊김** |
 | 12-05 Gate 4 (0.2.4) | 최근 1h prod 201 trace 40건 | **CONNECTED 40 / BROKEN 0** |
-| 12-05 부하 02 (0.2.4) | 201 주문 1,000건 | 첫 조회 270 + Tempo NOT_FOUND 730 을 재조회, **1,000 / 1,000 CONNECTED** |
+| 12-05 선착순 주문 부하 (0.2.4) | 201 주문 1,000건 | 첫 조회 270 + Tempo NOT_FOUND 730 을 재조회, **1,000 / 1,000 CONNECTED** |
 | 12-06 Gate 5 재검증 (0.2.7, 에이전트 변경 후) | 주문 trace 60건 | CONNECTED **54** · NO_PUBLISH **6** · BROKEN **0** |
 
 - `NO_PUBLISH` 는 outbox INSERT·inventory 스팬이 모두 없을 때만 부여한다. 발행 대상인데 Kafka 스팬이 0 이면 BROKEN 으로 남긴다(기준 완화 아님, 코드 검토)
@@ -156,15 +156,15 @@ style: |
 
 # 9. 관측의 비용 — dev A/B 로 요청당 CPU 를 에이전트별로 분해했다
 
-> 에이전트 둘을 끄면 catalog −40.5% · gateway −25.7%. 15% 규칙을 통과한 Scouter 제거 근거는 **catalog 뿐**이다(gateway 는 OTel 만 남기면 −9.4%).
+> 에이전트 둘을 끄면 catalog −40.5% · gateway −25.7%. CPU 가 15% 이상 줄 때만 채택하기로 했고, 이를 넘은 Scouter 제거는 **catalog 뿐**이다(gateway 는 OTel 만 남기면 −9.4%).
 
-![h:215](./figures/r-chart-dev-ab.png)
+![h:200](./figures/r-chart-dev-ab.png)
 
 - prod 적용: gateway·catalog 는 OTel 만(trace 100%), 나머지 5개 서비스는 두 에이전트 유지. **대가**: 이 둘은 prod 에서 Scouter 가 없다
 - 에이전트 자체 비용(12-04): 파드 메모리 +100~130 Mi, 기동 +3~4 s, 재시작·OOM 0
-- **한계**: gateway 근거가 약하다(검증자 지적). prod 개선은 용량·연결 변경과 묶어 적용해 교란됐고 변형은 1회씩이다. 기준선 잡음 0.002 / 0.040 ms
+- **한계**: gateway 근거가 약하다. prod 개선은 용량·연결 변경과 묶어 적용해 따로 떼어 볼 수 없다
 
-<small>**Figure 6** — dev 파드 1개, 평탄 504 rps. 출처: sre/reports/ts129-dev-ab-20261206/, docs/reports/debates/ts129-round2-decision.md, PROGRESS.md §3-8-3.</small>
+<small>**Figure 6** — dev 파드 1개, 평탄 504 rps 의 비중이며 prod 로 환산하지 않는다. 변형은 1회씩, 기준선 3회의 잡음 0.009 / 0.068 ms. 출처: sre/reports/ts129-dev-ab-20261206/, docs/reports/debates/ts129-round2-decision.md, PROGRESS.md §3-8-3.</small>
 
 ---
 
@@ -185,7 +185,7 @@ style: |
 
 # 11. 트러블슈팅 — 관측에서 가장 가르침이 컸던 5건
 
-> 전부 symptom → cause → fix → 측정으로 기록했다(docs/troubleshooting/README.md).
+> 전부 증상 → 원인 → 수정 → 측정 순서로 기록했다(docs/troubleshooting/README.md).
 
 | TS | 증상 → 원인 | 수정 · 전→후 |
 |---|---|---|
@@ -217,10 +217,10 @@ style: |
 
 # 13. 다음에 할 일
 
-> 사용자 방침은 "측정 후 개발"이다. 관측 쪽 남은 일은 증명 범위를 넓히는 것이다.
+> 내가 정한 원칙은 "측정 후 개발"이다. 관측 쪽 남은 일은 증명 범위를 넓히는 것이다.
 
 - 알림 수신자 연결(Slack 등)과 실제 사고 재현(노드 정지·Vault 봉인·Redis 페일오버)으로 공백 규칙 11개를 검증
-- 주문 1,000건 trace 연결 재검증(0.2.7, 에이전트 변경 후), Tempo 24시간·부하 중 재기동 안정성
+- 주문 1,000건 trace 연결 재검증(에이전트 변경 후), Tempo 24시간·부하 중 재기동 안정성
 - gateway 의 Scouter 제외가 정당한지 재측정(현재 −9.4% 는 15% 규칙 미달)
 - 호스트-VM 시계를 직접 재는 지표, Vault 메트릭 수집 추가
 - 대시보드 일괄 적용 시 Grafana 무응답(TS-083)의 원인 확정 — limit 상향 전후 비교
@@ -231,7 +231,7 @@ style: |
 
 # 14. 어떻게 검증했나 — 구현자와 검증자를 분리했다
 
-> 구현 에이전트의 완료 보고가 아니라 읽기 전용 `gate-verifier` 의 독립 재실행으로만 Gate 를 통과시켰다. Gate 4 는 FAIL(Tempo OOM) → 수정 → PASS.
+> 구현·측정·재검증에 AI 코딩 에이전트를 썼고, 목표·설계 결정·승인은 내가 했다. 완료 여부는 수정 권한이 없는 별도 검증 에이전트의 재실행으로만 Gate 를 통과시켰다. Gate 4 는 FAIL(Tempo OOM) → 수정 → PASS.
 
 | 증거 | 위치 |
 |---|---|
@@ -239,6 +239,6 @@ style: |
 | 원본 캡처·CSV·스크립트 출력 | docs/evidence/phase4/ (스크린샷 · tempo-oom · host-sleep) |
 | 트러블슈팅 전문 | docs/troubleshooting/README.md (TS-042·045·052·061·081~086·111) |
 
-<small>**Figure 8** — Gate 루프. 출처: PROGRESS.md §1, CLAUDE.md §4. 이 덱의 PPTX 는 PowerPoint·Keynote 로 열어 보지 못했다(정적 검사 + 배치 시뮬레이션만).</small>
+<small>**Figure 8** — Gate 루프. 출처: PROGRESS.md §1, CLAUDE.md §4. 이 덱은 LibreOffice 로 전 쪽을 확인했다(PowerPoint·Keynote 미확인).</small>
 
 ![bg right:42% fit](../figures/fig-26.png)

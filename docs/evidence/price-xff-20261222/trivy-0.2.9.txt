@@ -1,0 +1,7 @@
+# trivy, DB 2026-12-22, CRITICAL/HIGH. 0.2.7 은 Tomcat 을 쓰는 6개 서비스 모두 CRITICAL 1 (CVE-2026-118028)
+0.2.9 inventory-lock-service CRITICAL=0 HIGH=5
+0.2.9 order-payment-service CRITICAL=0 HIGH=5
+0.2.9 queue-service CRITICAL=0 HIGH=5
+0.2.9 catalog-search-service CRITICAL=0 HIGH=5
+0.2.9 settlement-ledger-service CRITICAL=0 HIGH=5
+0.2.9 notification-audit-worker CRITICAL=0 HIGH=5

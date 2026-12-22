@@ -3,7 +3,7 @@ marp: true
 theme: default
 paginate: true
 size: 16:9
-footer: "선착순 티켓팅 플랫폼 · DevOps · DevSecOps 포트폴리오 · 기준 2026-12-06 (앱 0.2.7, prod)"
+footer: "선착순 티켓팅 플랫폼 · DevOps · DevSecOps 포트폴리오 · 기준 2026-12-22 (앱 0.2.9, prod)"
 style: |
   section { font-family: "Apple SD Gothic Neo", "Noto Sans KR", "Helvetica Neue", sans-serif; font-size: 23px; padding: 36px 52px 48px 52px; color: #1c2833; }
   section h1 { font-size: 33px; margin: 0 0 10px 0; color: #17202a; border-bottom: 3px solid #2e5c8a; padding-bottom: 6px; }
@@ -28,11 +28,11 @@ style: |
 # 선착순 티켓팅 플랫폼
 ## DevOps · DevSecOps 포트폴리오 — 클러스터부터 배포 게이트까지 직접 만들고 막아 봤다
 
-> 맥북 한 대 위에 Kubernetes 3개를 코드로 올리고, Trivy·Gatekeeper·네트워크 정책이 실제로 배포를 막는 것을 실측했다. 파이프라인이 CRITICAL 14건에서 스스로 멈췄고, 고친 뒤 0건이 됐다.
+> 맥북 한 대 위에 Kubernetes 3개를 코드로 올리고, Trivy·Gatekeeper·네트워크 정책이 실제로 배포를 막는 것을 실측했다. 파이프라인이 CRITICAL 14건에서 스스로 멈췄고, 고친 뒤 0건이 됐다. 16일 뒤 재스캔에서 다시 나온 1건도 패치했다.
 
 ![h:46 icon](../../docs/assets/icons/kubernetes.png)![h:46 icon](../../docs/assets/icons/cilium.png)![h:46 icon](../../docs/assets/icons/helm.png)![h:46 icon](../../docs/assets/icons/ansible.png)![h:46 icon](../../docs/assets/icons/terraform.png)![h:46 icon](../../docs/assets/icons/trivy.png)![h:46 icon](../../docs/assets/icons/open-policy-agent.png)![h:46 icon](../../docs/assets/icons/vault.png)![h:46 icon](../../docs/assets/icons/argo.png)
 
-<small>기준일 2026-12-06 · 앱 0.2.7. 수치는 `PROGRESS.md`·`docs/troubleshooting/README.md`·`secops/`·`infra/cicd/` 의 실행 출력만 인용. 아이콘 출처: docs/assets/icons/SOURCES.md. Spring·GitHub 는 텍스트 표기.</small>
+<small>기준일 2026-12-22 · 앱 0.2.9(부하·장애 측정은 12-04~06). 수치는 `PROGRESS.md`·`docs/troubleshooting/README.md`·`secops/`·`infra/cicd/` 의 실행 출력만 인용. 아이콘 출처: docs/assets/icons/SOURCES.md. Spring·GitHub 는 텍스트 표기.</small>
 
 ---
 
@@ -40,10 +40,10 @@ style: |
 
 > 선착순 티켓팅·주문·결제·정산 플랫폼(서비스 7개)을 맥북 한 대의 Tart VM 9대 위, 직접 만든 Kubernetes 3개에 올렸다. 목표는 관측·DevOps/DevSecOps·SRE·미들웨어 4개 직무를 실측 데이터로 증명하는 것이다.
 
-![h:320](../figures/fig-02.png)
+![h:320](../figures/s-arch.png)
 
 - 공용 도구(레지스트리·ArgoCD·Vault)는 `platform` 에 한 번만 설치하고 서비스·데이터는 `dev`·`prod` 에 둔다. 모든 `kubectl`·`helm`·`terraform`·`trivy` 는 macOS 호스트에서 실행
-- 현재 상태: 앱 0.2.7 · Gate 0~4 PASS · **Gate 5 FAIL**(3회, 원래 목표 유지) · Gate 6 ALL PASS(조건부) · PR #1 병합(merge commit 67e1cd9)
+- 현재 상태: 앱 0.2.9(게이트웨이 0.2.7) · Gate 0~4 PASS · **Gate 5 FAIL**(3회, 목표를 낮추지 않음) · Gate 6 조건부 PASS. Gate = 단계별 완료 검사
 
 <small>**Figure 1** — 3개 클러스터와 고정 NodePort 접점. 노드 합계 36 vCPU / 71GB. 출처: CONTRACTS.md §3~4, PROGRESS.md §2.</small>
 
@@ -51,15 +51,15 @@ style: |
 
 # 2. 내 역할 한 장 — 만들고, 막고, 되돌리는 경로 전체
 
-> 클러스터 IaC · CI/공급망 · admission·네트워크 정책 · 시크릿 · GitOps/카나리까지 소유했다. Gate 0·3 PASS, Gate 2 는 FAIL(Trivy CRITICAL 14) → 재검증 PASS.
+> 클러스터 IaC · CI/공급망 · admission·네트워크 정책 · 시크릿 · GitOps/카나리까지 소유했다. 구현·측정·재검증에 AI 코딩 에이전트를 썼고, 목표·설계 결정·승인은 내가 했다.
 
 | 영역 | 내가 한 일 | 실측 |
 |---|---|---|
-| IaC | Tart VM → kubeadm → Cilium 을 스크립트·Ansible·Terraform 으로 선언 | 노드 **9/9 Ready**, Terraform apply 24 → 재 plan "No changes" |
-| CI·공급망 | `pipeline.sh`, Trivy fail-closed, 불변 이미지 태그 | 0.1.x CRITICAL **14** 로 중단 → 서비스 이미지 7개 **CRITICAL 0 · HIGH 0** |
+| IaC | VM · kubeadm · Cilium 을 코드로 선언 | 노드 **9/9 Ready**, Terraform apply 24 → 재 plan "No changes" |
+| CI·공급망 | `pipeline.sh`, Trivy fail-closed, 불변 이미지 태그 | CRITICAL **14** 로 중단 → **0**. 0.2.9 는 CRITICAL 0 · HIGH 5 |
 | 정책 | Gatekeeper · CiliumNetworkPolicy(양방향) · PodSecurity | 위반 매니페스트 5종 **전부 거부**(Gatekeeper 4 · PodSecurity 1), 정상 1종 통과, 허용/차단 **18/18** |
 | 시크릿 | Vault 동적 DB 자격증명 | 발급 → SELECT 성공 · INSERT 거부 → revoke 후 접속 실패 |
-| GitOps·배포 | ArgoCD · Argo Rollouts 카나리 | 불량 배포 자동 롤백 **8.4~14.3 s**, 정상 승격 87.4 / 93.8 s |
+| GitOps·배포 | ArgoCD · Argo Rollouts 카나리 | 불량 배포 자동 롤백 **8.4~14.3 s**. 0.2.9 를 dev → prod 순으로 배포 |
 
 <small>**Table 1** — 출처: PROGRESS.md §1·§3-1-1·§3-2·§3-7, secops/README.md, infra/cicd/README.md. 롤백 수치는 카나리 Ready 이후 주입에 한정한다.</small>
 
@@ -83,7 +83,7 @@ style: |
 
 # 4. CI 파이프라인 — Trivy 에서 실제로 멈췄고, 임계는 낮추지 않았다
 
-> lint → build → test → image → Trivy → push → propose. 0.1.x 에서는 CRITICAL 14건으로 Trivy 단계에서 중단됐고, 0.2.7 dry-run 은 전 단계 PASS(총 301 s)다.
+> lint → build → test → image → Trivy → push → propose. 0.1.x 에서는 CRITICAL 14건으로 Trivy 단계에서 중단됐고, 0.2.7 dry-run 은 push 를 뺀 전 단계 PASS(총 301 s)다.
 
 ![w:1150](../figures/fig-04.png)
 
@@ -97,14 +97,16 @@ style: |
 
 ---
 
-# 5. 공급망 — CRITICAL 14 가 0 이 되기까지 스캔 3회와 프레임워크 교체
+# 5. 공급망 — CRITICAL 14 → 0, 16일 뒤 다시 1, 다시 0
 
 > 패치 가능한 라이브러리를 BOM 재정의로 올려 HIGH 는 0 이 됐고, 남은 CRITICAL 2(이미지당)는 Spring Framework 6.2.19 에서 막혔다. Boot 4.0.10 / Framework 7.0.11 로 올려 0 이 됐다(Gate 2 PASS, 12-05).
 
 - 0.1.x: 이미지당 CRITICAL 4~8 → 2, HIGH 7~11 → 0 (합계 CRITICAL 14)
-- 0.2.5 재검증: 서비스 이미지 7개 **CRITICAL 0 · HIGH 0**, 테스트 150(단위 52 + 통합 98) 실패 0
+- 0.2.5: 서비스 이미지 7개 **CRITICAL 0 · HIGH 0**
+- **12-22 재스캔**: 같은 0.2.7 이미지 6개에서 CRITICAL 1(Tomcat, CVE-2026-118028) → Tomcat 11.0.29 로 고정한 0.2.9 는 **0**. 테스트 169건 실패 0 · 건너뜀 4
 - 사이드카: nginx-exporter 1.5.1(CRITICAL 1 / HIGH 44) → 공식 1.5.3(**0 / 8**, TS-095). nginx 는 파생 이미지 `nginx-edge`(**0 / 26**)로 교체(TS-091)
-- 남은 것: `nginx-edge` HIGH 26 · exporter HIGH 8
+- 남은 것: 서비스 이미지 HIGH 5(OS 패키지) · `nginx-edge` HIGH 26 · exporter HIGH 8(12-06 스캔)
+- 교훈: 이미지는 그대로여도 취약점 DB 가 바뀐다 → 배포할 때만이 아니라 주기적으로 스캔해야 한다
 
 <small>**Figure 4** — 스캔 3회 변화(0.1.x 기록). 데이터: docs/evidence/phase2/trivy/, TS-007·091·095. 0.2.5 값은 PROGRESS.md §3-1-1 의 검증자 재현.</small>
 
@@ -121,7 +123,7 @@ style: |
 | 항목 | 실측 (Gate 3, 12-04) |
 |---|---|
 | Gatekeeper (prod) | 템플릿 3 · 제약 6. `ticketing`(deny) 위반 **0**, `data`(dryrun) 위반 12 (전부 Strimzi 라벨, TS-016) |
-| CiliumNetworkPolicy | dev 9 · prod 9. 허용/차단 **18/18**. catalog 파드의 외부 `1.1.1.1:443`·타 서비스 직접 호출 차단, Hubble `DROPPED` 관측 |
+| CiliumNetworkPolicy | dev 9 · prod 9. 허용/차단 **18/18**. catalog 파드의 외부·타 서비스 직접 호출 차단 확인 |
 
 <small>**Figure 5 / Table 4** — 출처: secops/README.md §2, PROGRESS.md §3-2, TS-016·025. data NS 정책은 Phase 3 후속(TS-090·094)에서 dev·prod 에 적용.</small>
 
@@ -150,22 +152,22 @@ style: |
 ![h:230](./figures/r-dso-gitops.png)
 
 - 대상 클러스터 ServiceAccount 는 Secret 을 읽지 못한다(최소권한, TS-031 에서 403 을 고침). 자동 Sync·prune·selfHeal 없음
-- `infra/k8s` 를 바꾸면 `build-snapshot.sh` 로 스냅샷을 다시 만들고 Sync 한다. 이미지 태그는 재사용하지 않는다(TS-020, 0.1.3 → … → 0.2.7)
+- `infra/k8s` 를 바꾸면 `build-snapshot.sh` 로 스냅샷을 다시 만들고 Sync 한다. 이미지 태그는 재사용하지 않는다(TS-020, 0.1.3 → … → 0.2.9)
 - prod `catalog-search-service` 만 Rollout 이다. 정상 카나리 승격 **87.4 s / 93.8 s**, 그동안 `GET /api/catalog/events` 173건 중 비-200 0건
 
 <small>**Figure 6** — GitOps 흐름. 출처: infra/cicd/README.md, PROGRESS.md §3-2. 트래픽 분할은 파드 수 비율이라 정밀 가중치가 아니다(서비스 메시 없음).</small>
 
 ---
 
-# 9. 카나리 자동 롤백 — 20.2~21.9 s 에서 8.4~14.3 s 로 줄였다
+# 9. 카나리 자동 롤백 — 두 가지 불량 모두 목표 60초 안에 되돌렸다
 
-> 목표 60 s 안에서 0.2.5 재측정 **8.4~14.3 s**(지연 주입 300·450·700 ms, n=5). 이전 0.1.x 는 20.2~21.9 s(6회). 판정식은 그대로 두고 분석 주기만 바꿨다(TS-073).
+> 응답 지연 불량은 주입 후 **8.4~14.3 s**(5회), API 404 불량은 배포 후 **20.2~21.9 s**(6회)에 되돌렸다. 시작점이 달라 둘을 비교해 "줄였다"고 하지 않는다.
 
-- 지연 주입 최초 측정은 96.6 s · 110.0 s 였고 700 ms 는 롤백되지 않았다(TS-105: readiness 프로브가 먼저 카나리를 막아 분석이 정상 파드를 봤다) → 분석 interval 10 s → 5 s, 8요청 동시
+- 지연 불량의 첫 측정은 96.6 · 110.0 s 였고(약 51 s 는 파드 기동) 700 ms 는 롤백되지 않았다(TS-105)
+- 임계값은 그대로 두고 분석 주기 10 → 5 s, 8요청 동시, curl 타임아웃 3 → 2 s 로 바꿨다. 주입 시점도 카나리 Ready 뒤로 옮겼다
 - **한정**: 카나리 Ready 이후 주입만. Ready 이전 경로는 progressDeadline 180 s(최대 약 180 s)로 **미시험**
-- 불량 유형: 0.1.x 는 1종(기동은 되나 API 404), 0.2.5 는 지연 주입
 
-<small>**Figure 7** — 롤백 6회(0.1.x). 데이터: docs/evidence/phase3/cicd/ 의 drill-bad-run*-summary.json + 검증자 재실행 1회. 0.2.5 재측정: sre/reports/e2-canary-delay-v2/. 임계: p95 ≤ 1.0 s · 오류율 ≤ 10% · failureLimit 0.</small>
+<small>**Figure 7** — 지연 주입 후 abort 까지(0.2.5, n=5). 데이터: sre/reports/e2-canary-delay-v2/. 404 불량: docs/evidence/phase3/cicd/ 의 drill-bad-run*-summary.json + 검증자 1회. 임계: p95 ≤ 1.0 s · 오류율 ≤ 10% · failureLimit 0.</small>
 
 ![bg right:46% fit](../figures/chart-rollback.png)
 
@@ -183,7 +185,7 @@ style: |
 | v1 (1Gi · 힙 75% 그대로) | 24.18% | 5,863.3 ms | 2 |
 | **v2 (1Gi · 힙 564Mi 적용)** | **7.04%** | **1,097.1 ms** | **0** |
 
-<small>**Figure 8 / Table 6** — v2 에서 `MaxHeapSize = 591396864` 를 같은 컨테이너에서 확인. 0.2.7 에서 dev catalog `MaxRAMPercentage = 70 {environment}` 가 처음 실제 적용됨. 교훈: 매니페스트가 아니라 실행 중 프로세스의 실효값으로 확인. 출처: TS-124·126.</small>
+<small>**Figure 8 / Table 6** — VU 상한이 다르다(기준 20/150, v1·v2 200/2,000, TS-130). v2 에서 `MaxHeapSize = 591396864` 를 같은 컨테이너에서 확인. 0.2.7 에서 dev catalog `MaxRAMPercentage = 70 {environment}` 가 처음 실제 적용됨. 교훈: 매니페스트가 아니라 실행 중 프로세스의 실효값으로 확인. 출처: TS-124·126.</small>
 
 ---
 
@@ -210,10 +212,9 @@ style: |
 | 구분 | 내용 |
 |---|---|
 | 미수행 | Istio STRICT mTLS · Keycloak OIDC · 서비스 파드의 Vault 실사용 · `catalog` 외 DB 4개의 동적 자격증명 · ArgoCD 의 GitHub Sync |
-| 잔존 취약점 | `nginx-edge` HIGH 26 · exporter HIGH 8 (CRITICAL 은 0) |
+| 잔존 취약점 | 서비스 이미지 HIGH 5 · `nginx-edge` HIGH 26 · exporter HIGH 8. 정기 재스캔 자동화 없음 |
 | 운영 실수 | TS-126: 이미지 ENV 가 매니페스트 설정을 덮어쓴 것을 v1 측정 뒤에야 확인. TS-033: 같은 태그 재푸시(정책 위반) |
 | 근거 한정 | 롤백 8.4~14.3 s 는 Ready 이후 주입 한정(n=5), 트래픽 분할은 파드 수 비율, Gatekeeper `failurePolicy: Ignore` |
-| 기록 불일치 (정정함) | PROGRESS §1 Gate 3 행이 `data` NS 정책을 "미수행"으로 적고 있었다. 실제로는 dev·prod 에 적용됐다(TS-090, secops/README). 12-07 에 PROGRESS 를 정정 |
 
 <small>**Table 8** — 출처: secops/README.md §8, PROGRESS.md §1·§3-2·§3-7, TS-033·126. 파생 nginx 이미지는 베이스 갱신 시 수동 재빌드가 필요하다(자동화 없음).</small>
 
@@ -221,9 +222,9 @@ style: |
 
 # 13. 다음에 할 일
 
-> 사용자 방침은 "측정 후 개발"이다. 보안·배포 쪽 남은 일은 운영 수준으로 올리는 것이다.
+> 내가 정한 원칙은 "측정 후 개발"이다. 보안·배포 쪽 남은 일은 운영 수준으로 올리는 것이다.
 
-- ArgoCD 소스를 GitHub 로 전환하고 자동 Sync 여부 결정 (PR #1 병합으로 `main` 은 갱신됨)
+- ArgoCD 소스를 GitHub 로 전환하고 자동 Sync 여부 결정
 - 서비스 파드에 Vault Agent 주입(Kubernetes auth 크로스 클러스터 설계) · 나머지 DB 의 동적 자격증명
 - Ready 이전 주입 경로(progressDeadline 180 s)의 롤백 시간 측정
 - 파생 nginx 이미지 자동 재빌드, 남은 HIGH 정리, Vault unseal 키 보관 방식 개선
@@ -235,7 +236,7 @@ style: |
 
 # 14. 어떻게 검증했나 — 구현자와 검증자를 분리했다
 
-> 구현 에이전트의 완료 보고가 아니라 읽기 전용 `gate-verifier` 의 독립 재실행으로만 Gate 를 통과시켰다. Gate 2 는 FAIL(Trivy 14) → 수정 → PASS.
+> 구현·측정·재검증에 AI 코딩 에이전트를 썼고, 목표·설계 결정·승인은 내가 했다. 완료 여부는 수정 권한이 없는 별도 검증 에이전트의 재실행으로만 Gate 를 통과시켰다. Gate 2 는 FAIL(Trivy 14) → 수정 → PASS.
 
 | 증거 | 위치 |
 |---|---|
@@ -243,6 +244,6 @@ style: |
 | 파이프라인·카나리 드릴 | docs/evidence/phase3/cicd/ · phase5-0.2.7/ · sre/reports/e2-canary-delay-v2/ |
 | 설계 문서 · 트러블슈팅 | secops/README.md, infra/cicd/README.md, docs/troubleshooting/README.md |
 
-<small>**Figure 9** — Gate 루프. 출처: PROGRESS.md §1, CLAUDE.md §4. 이 덱의 PPTX 는 PowerPoint·Keynote 로 열어 보지 못했다(정적 검사 + 배치 시뮬레이션만).</small>
+<small>**Figure 9** — Gate 루프. 출처: PROGRESS.md §1, CLAUDE.md §4. 이 덱은 LibreOffice 로 전 쪽을 확인했다(PowerPoint·Keynote 미확인).</small>
 
 ![bg right:42% fit](../figures/fig-26.png)

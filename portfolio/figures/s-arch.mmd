@@ -1,0 +1,20 @@
+flowchart LR
+    U["사용자 · k6"] -->|HTTPS| GW
+    subgraph PROD["prod 클러스터 (VM 4대)"]
+        GW["게이트웨이<br/>nginx + Spring"] --> SVC["서비스 6개<br/>대기열 · 카탈로그 · 재고<br/>주문 · 정산 · 알림"]
+        SVC --> DATA[("PostgreSQL · Redis · Kafka<br/>각 3벌")]
+    end
+    subgraph DEV["dev 클러스터 (VM 2대)"]
+        D["같은 서비스 7개<br/>1벌씩, 먼저 배포"]
+    end
+    subgraph PLAT["platform 클러스터 (VM 3대)"]
+        OBS["관측<br/>Prometheus · Loki · Tempo"]
+        OPS["배포 · 비밀<br/>ArgoCD · 레지스트리 · Vault"]
+    end
+    SVC -. 신호 .-> OBS
+    D -. 신호 .-> OBS
+    OPS -. 배포 .-> SVC
+    OPS -. 배포 .-> D
+    style PROD fill:#eaf2f8,stroke:#2e5c8a
+    style DEV fill:#eafaf1,stroke:#1e8449
+    style PLAT fill:#f4f6f6,stroke:#7f8c8d

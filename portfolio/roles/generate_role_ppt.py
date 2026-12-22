@@ -72,7 +72,7 @@ def count_lines(text, size, width_in, bold=False):
 
 
 def text_h(text, size, width_in, bold=False, pad=0.08):
-    return count_lines(text, size, width_in - 0.2, bold) * size * LINE / 72 + pad
+    return count_lines(text, size, (width_in - 0.2) * 0.88, bold) * size * LINE / 72 + pad
 
 
 def add_text(slide, x, y, w, h, text, size=14, bold=False, color=DARK, fill=None,
@@ -102,22 +102,33 @@ def bullets_h(items, size, width_in):
     return sum(text_h("• " + it, size, width_in, pad=0.0) + 4 / 72 for it in items) + 0.1
 
 
-def col_widths(rows, width_in):
+def col_widths(rows, width_in, size=12):
     nc = max(len(r) for r in rows)
     lens = [max((len(rows[r][c]) if c < len(rows[r]) else 0) for r in range(len(rows))) for c in range(nc)]
     lens = [min(max(l, 6), 44) for l in lens]
     tot = sum(lens)
-    return [width_in * l / tot for l in lens]
+    cws = [width_in * l / tot for l in lens]
+    # 가장 긴 어절이 칸 안에서 쪼개지지 않게 최소 폭을 준다(예: "100·110"). 모자란 폭은 넓은 칸에서 뺀다.
+    need = []
+    for c in range(nc):
+        toks = [(t, ri == 0) for ri, r in enumerate(rows) if c < len(r) for t in r[c].split(" ")]
+        w = max((_font(size, b).getlength(t) / SC / 72 for t, b in toks), default=0) / 0.82 + 0.22
+        need.append(min(w, width_in * 0.25))
+    lack = sum(max(0, n - w) for n, w in zip(need, cws))
+    spare = sum(max(0, w - n) for n, w in zip(need, cws))
+    if lack and spare > lack:
+        cws = [n if w < n else w - (w - n) * lack / spare for n, w in zip(need, cws)]
+    return cws
 
 
 def table_heights(rows, size, width_in):
-    cws = col_widths(rows, width_in)
+    cws = col_widths(rows, width_in, size)
     hs = []
     for ri, r in enumerate(rows):
         mx = 1
         for c, cw in enumerate(cws):
             txt = r[c] if c < len(r) else ""
-            mx = max(mx, count_lines(txt, size, cw - 0.1 - 0.12, bold=(ri == 0)))
+            mx = max(mx, count_lines(txt, size, (cw - 0.1 - 0.12) * 0.82, bold=(ri == 0)))  # 글꼴 대체 여유 18%
         hs.append(mx * size * LINE / 72 + 0.09)
     return cws, hs
 
@@ -207,9 +218,9 @@ def build(src: Path, out: Path, footer: str):
         is_title = idx == 0
         # 제목 (최대 2줄, 크기 단계 축소)
         tsz = 40 if is_title else 28
-        while not is_title and count_lines(sl["title"], tsz, CW - 0.2, True) > 2 and tsz > 22:
+        while not is_title and count_lines(sl["title"], tsz, (CW - 0.2) * 0.86, True) > 2 and tsz > 22:
             tsz -= 2
-        th = max(0.8, count_lines(sl["title"], tsz, CW - 0.2, True) * tsz * LINE / 72 + 0.12)
+        th = max(0.8, count_lines(sl["title"], tsz, (CW - 0.2) * 0.86, True) * tsz * LINE / 72 + 0.12)
         add_text(s, MARGIN, 0.25, CW, th, sl["title"], size=tsz, bold=True, anchor=MSO_ANCHOR.MIDDLE)
         y = 0.25 + th + 0.04
         bar = s.shapes.add_shape(1, Inches(MARGIN + 0.1), Inches(y), Inches(CW - 0.2), Inches(0.04))
@@ -229,7 +240,7 @@ def build(src: Path, out: Path, footer: str):
             y += lh + 0.1
         # 캡션(하단 고정)
         cap_h = text_h(sl["caption"], 10, CW) if sl["caption"] else 0.0
-        bottom = H - 0.5 - cap_h
+        bottom = H - 0.6 - cap_h
         # 아이콘 행
         for row, label in sl["icons"]:
             n = len(row)
@@ -251,7 +262,7 @@ def build(src: Path, out: Path, footer: str):
 
         if sl["split"]:
             colw = CW * 0.47
-            tsize, bsize = 12, 14
+            tsize, bsize = 14, 17
             while True:
                 th_ = (sum(table_heights(sl["table"], tsize, colw)[1]) + 0.1) if sl["table"] else 0.0
                 bh_ = bullets_h(sl["bullets"], bsize, colw) if sl["bullets"] else 0.0
@@ -270,8 +281,8 @@ def build(src: Path, out: Path, footer: str):
             if sl["bullets"]:
                 add_bullets(s, MARGIN, cy, colw, bh_, sl["bullets"], bsize)
         else:
-            tsize = 12 if (sl["table"] and len(sl["table"]) <= 6) else 11
-            bsize = 14
+            # 그림이 없으면 크게 시작해 들어갈 때까지 줄인다(빈 화면 방지)
+            tsize, bsize = (13, 15) if sl["images"] else (18, 19)
             sizes = [img_size(p, base) for p in sl["images"]]
             if any(z is None for z in sizes):
                 for p, z in zip(sl["images"], sizes):
@@ -314,7 +325,7 @@ def build(src: Path, out: Path, footer: str):
             if sl["bullets"]:
                 add_bullets(s, MARGIN, cy, CW, bh_, sl["bullets"], bsize)
         if cap_h:
-            add_text(s, MARGIN, H - 0.45 - cap_h, CW, cap_h, sl["caption"], size=10, color=GRAY)
+            add_text(s, MARGIN, H - 0.5 - cap_h, CW, cap_h, sl["caption"], size=10, color=GRAY)
         add_text(s, MARGIN, H - 0.4, CW, 0.3, f"{footer}   {idx + 1}/{len(slides)}", size=9,
                  color=RGBColor(0x7F, 0x8C, 0x8D))
         if sl["caption"]:

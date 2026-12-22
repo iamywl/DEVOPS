@@ -84,6 +84,10 @@ spec:
                 key: password
           - name: KAFKA_BOOTSTRAP_SERVERS
             value: "kafka-main-kafka-bootstrap.data.svc:9092"
+        # TS-134: 엔드포인트에서 빠진 뒤에도 옛 연결로 오는 요청을 받도록 종료를 늦춘다 (게이트웨이 연결 수명 10s 보다 길게)
+        lifecycle:
+          preStop:
+            sleep: {seconds: 15}
         startupProbe:
           httpGet: {path: /actuator/health/liveness, port: 8081}
           periodSeconds: 5

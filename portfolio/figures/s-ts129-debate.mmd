@@ -1,7 +1,7 @@
 flowchart TB
   subgraph ROW1[" "]
     direction LR
-    A["가설 (메인 세션)<br/>JSON 변환이 CPU → L1 캐시"] -->|"prod 응답 376 B<br/>503 7.04% → 13.84%"| B["가설 기각 (TS-129)<br/>요청당 CPU 약 1.2 ms"]
+    A["첫 가설<br/>JSON 변환이 CPU → L1 캐시"] -->|"prod 응답 376 B<br/>503 7.04% → 13.84%"| B["가설 기각 (TS-129)<br/>요청당 CPU 약 1.2 ms"]
     B --> C1["backend<br/>에이전트 2개 약 1 ms (추정)"]
     B --> C2["observability<br/>텔레메트리 15~35% (추정)"]
     B --> C3["infra<br/>램프 용량 · 연결 수명<br/>최소 6+6 제안"]
