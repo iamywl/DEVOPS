@@ -1,7 +1,7 @@
 # edudoc — 학부 4학년을 위한 "선착순 티켓팅 플랫폼" 해설서
 
 > **이 문서 묶음의 결론부터**: 이 프로젝트는 "1,000명이 동시에 100장 남은 표를 살 때, **한 장도 더 팔지 않고**, **돈을 두 번 받지 않고**, **서버가 죽어도 다시 살아나는** 시스템을 직접 만들고, 진짜로 그런지 **측정으로 확인**"하는 작업이다.
-> 이 교재 본문은 **2026-12-04 시점**에 썼다. 처리량·복구 시간·장애 중 정확성은 그 뒤에 측정했으므로 최신 값은 [`PROGRESS.md`](../PROGRESS.md) 와 [`portfolio/README.md`](../portfolio/README.md) 를 본다. 코드를 대조해 찾은 **설계상 한계**도 숨기지 않고 적었다([알려진 한계](../docs/known-limitations.md)).
+> 이 교재는 **2026-12-04** 에 처음 쓰고 **2026-12-22** 에 측정 결과를 반영했다. 정확성은 지켜졌고(초과판매·중복결제·장부 차이 0), 복구 시간 목표도 달성했지만, **처리량은 목표에 못 미쳤다.** 본문에서 "최초(12-04)"라고 적은 값은 처음 실행했을 때의 기록이다. 원본은 [`PROGRESS.md`](../PROGRESS.md) 다. 코드를 대조해 찾은 **설계상 한계**도 숨기지 않고 적었다([알려진 한계](../docs/known-limitations.md)).
 
 ## 누구를 위한 문서인가
 
@@ -46,7 +46,7 @@ flowchart LR
 
 | 종류 | 예 | 알아보는 법 |
 |---|---|---|
-| **측정값** | 단위 테스트 35/35, 통합 테스트 23/23, CRITICAL 2 | 근거 파일 링크(`docs/evidence/…`)가 붙어 있다 |
+| **측정값** | 단위 테스트 61건·통합 테스트 108건 실패 0, 이미지당 CRITICAL 0 | 근거 파일 링크(`docs/evidence/…`)가 붙어 있다 |
 | **설정 기본값** | 1초에 50명 입장, 입장권 5분, 예약 300초 | "기본값"·"설정"이라고 적혀 있다. 성능 수치가 아니다 |
 | **설명용 예시** | 137명 초과판매, 22만 원 두 번 결제, 100,000원 주문 | 사고 장면을 그리기 위한 가상의 숫자다 |
 
@@ -58,7 +58,7 @@ flowchart LR
 |---|---|
 | 초록 칸 | 정상 결과, 또는 실행해서 확인된 것 |
 | 빨강 칸 | 사고·실패 |
-| 주황 칸 | 수정 조치, 주의, 부분 해결 |
+| 주황 칸 | 수정 조치, 주의, 부분 해결, 재 봤지만 목표에 못 미친 것 |
 | 파랑 칸 | 중립 강조(주인공 구성 요소) |
 | 회색 점선 칸 | 아직 하지 않은 것(미측정·미검증) |
 | 실선 화살표 `-->` | 지금 답을 기다리는 호출(동기) 또는 처리 순서 |
@@ -85,15 +85,16 @@ flowchart LR
 |---|---|---|
 | 7개 서비스 빌드 + 단위 테스트 61건 | ✅ 실패 0 (건너뜀 1) | [`tests.txt`](../docs/evidence/price-xff-20261222/tests.txt) |
 | 동시성 통합 테스트 108건 (실제 PostgreSQL·Redis·Kafka 컨테이너) | ✅ 실패 0 (건너뜀 3). 최초 23건은 1차 17/23 → 수정 후 23/23 | 같은 경로 |
-| 컨테이너 이미지 7개 + 취약점 스캔 | ✅ 서비스 이미지 CRITICAL 0 · HIGH 0 (Spring Boot 4 이후) | [TS-007](../docs/troubleshooting/README.md) |
+| 컨테이너 이미지 7개 + 취약점 스캔 | ✅ CRITICAL 0 · 이미지당 HIGH 5(OS 패키지). 2026-12-22 에 0.2.9 이미지 6개를 스캔했다. 게이트웨이(0.2.7)는 12-06 스캔에서 CRITICAL 0 | [`trivy-0.2.9.txt`](../docs/evidence/price-xff-20261222/trivy-0.2.9.txt), [TS-133](../docs/troubleshooting/README.md) |
 | 쿠버네티스 클러스터 3개(VM 9대) 구축 | ✅ 9개 노드 전부 Ready, 독립 검증 통과(Gate 0) | [`docs/evidence/phase0/`](../docs/evidence/phase0/), [`PROGRESS.md`](../PROGRESS.md) |
 | 데이터 계층(PostgreSQL·Redis·Kafka 3벌 배치, 자동 승격) | ✅ Gate 1 통과 · 자동 승격 실측 | [`PROGRESS.md`](../PROGRESS.md) |
-| 7개 서비스를 클러스터에 올려 이어 붙인 전체 흐름 | ✅ dev·prod 스모크 통과(0.2.7) | [`PROGRESS.md`](../PROGRESS.md) §3-8-3 |
-| 초당 처리 건수(RPS/TPS) · 장애 복구 시간(MTTR) | ⚠️ 복구 24~27초로 목표 달성, **처리량은 목표 미달**(쓰기 49~87 TPS, Gate 5 FAIL) | [`sre/reports/`](../sre/reports/README.md) |
+| 7개 서비스를 클러스터에 올려 이어 붙인 전체 흐름 | ✅ dev·prod 스모크 통과(앱 0.2.9, 게이트웨이는 0.2.7). dev 1차는 배포 직후 503 때문에 실패했고 2차에 통과했다 | [prod](../docs/evidence/price-xff-20261222/smoke-prod-0.2.9-PASS.txt), [dev 1차](../docs/evidence/price-xff-20261222/smoke-dev-0.2.9-run1-FAIL.txt), [dev 2차](../docs/evidence/price-xff-20261222/smoke-dev-0.2.9-run2-PASS.txt) |
+| 초당 처리 건수(RPS/TPS) · 장애 복구 시간(MTTR) | ⚠️ PostgreSQL 주 교체 24~27초로 목표(30초 미만) 달성. **처리량은 목표 미달**: 쓰기 49~87 TPS(목표 500 이상), 읽기 2,000 RPS 에서 503 0건이지만 p95 90ms(목표 50ms 미만). Gate 5 FAIL | [`sre/reports/`](../sre/reports/README.md) |
 | 장애 중(예: Redis 주 교체) 초과판매 0 유지 | ✅ 처음엔 214건 초과판매, 수정 후 재측정 0 | [한계 2](../docs/known-limitations.md#l2) |
+| 결제 금액 조작 · 요청 제한 우회(2026-12-22 발견) | ✅ 수정. 금액을 바꾼 주문 4종이 dev·prod 모두 422 로 거절된다 | [전](../docs/evidence/price-xff-20261222/dev-before-0.2.7.txt), [dev 후](../docs/evidence/price-xff-20261222/dev-after-0.2.9.txt), [prod 후](../docs/evidence/price-xff-20261222/prod-after-0.2.9.txt) |
 
-> 본문의 성능 수치 칸은 집필 당시(2026-12-04) 비어 있던 그대로다. 측정값은 위 근거 문서에 있다.
+**Gate 란?** 단계(Phase)마다 두는 합격 검사다. 만든 쪽이 아닌 검증자가 명령을 직접 다시 돌려 PASS 나 FAIL 을 매긴다. 지금은 Gate 0~4 PASS, **Gate 5(부하·장애) FAIL**, Gate 6(산출물) 조건부 PASS 다.
 
 ## 이 판에서 다루지 않는 것
 
-이 프로젝트는 네 가지 직무(미들웨어·DevOps/DevSecOps·관측·SRE)를 목표로 하지만, 이 해설서가 다루는 범위는 **지금까지 실제로 만든 부분**(인프라 구축, 데이터 계층 설계, 서비스의 트랜잭션 패턴, 테스트, 트러블슈팅)이다. 관측(지표·로그·추적), 정책 차단(DevSecOps), 부하·장애 실험(SRE)은 아직 착수 전이라 장이 없다.
+네 가지 직무(미들웨어·DevOps/DevSecOps·관측·SRE)를 모두 구현했지만, 이 해설서가 자세히 다루는 범위는 **인프라 구축, 데이터 계층, 서비스의 트랜잭션 패턴, 테스트, 트러블슈팅**이다. 관측(지표·로그·추적)과 정책 차단은 따로 장이 없고, 부하·장애 실험은 결과만 5장에 요약했다. 자세한 내용은 [`observability/`](../observability/), [`secops/`](../secops/), [`sre/reports/`](../sre/reports/README.md) 에 있다.

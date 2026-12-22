@@ -16,7 +16,7 @@
 
 ```mermaid
 flowchart LR
-    T["통합 테스트 23건의 공통 조건\n저장소 1대, 죽지 않음\n서비스 1개씩, 프로세스 죽지 않음"] --> OK["그 조건 안에서는 불변식 성립\n(실행으로 확인)"]
+    T["통합 테스트의 공통 조건\n저장소 1대, 죽지 않음\n서비스 1개씩, 프로세스 죽지 않음"] --> OK["그 조건 안에서는 불변식 성립\n(실행으로 확인)"]
     T -.->|"조건 밖"| G1["저장소가 교체되는 순간\n한계 2 · 3 · 9"]
     T -.->|"조건 밖"| G2["프로세스가 중간에 죽는 순간\n한계 4 · 5"]
     T -.->|"조건 밖"| G3["서비스와 서비스 사이\n한계 1 · 6 · 7"]
@@ -70,13 +70,13 @@ flowchart LR
 
 > **수정됨** — PG 의 좌석 버킷이 `CHECK (sold <= capacity)` 로 확정을 최종 방어하고, 초과분은 `CAPACITY_EXCEEDED` 로 거절·환불한다(`V2`·`V3` 마이그레이션, `ReservationService.confirm`). Redis 카운터 재구성(`rebuildStock`)도 추가됐다. 같은 조건의 E4d 재측정 2회: 재고 600 에 PAID 599 / 600, 초과판매 0(`sre/reports/README.md` §6). Redis 의 비동기 복제 유실 자체는 남아 있다.
 
-**결론**: "초과판매 0"은 **Redis 가 응답한 쓰기를 잃지 않는 동안**에만 성립한다. 복제는 비동기이고 디스크 기록은 1초 간격이라, 주가 죽어 교체되면 직전 차감·예약이 사라지고 그만큼 재고가 되살아난다. PostgreSQL 기록은 현재 방어선이 아니다.
+**결론**: "초과판매 0"은 **Redis 가 응답한 쓰기를 잃지 않는 동안**에만 성립한다. 복제는 비동기이고 디스크 기록은 1초 간격이라, 주가 죽어 교체되면 직전 차감·예약이 사라지고 그만큼 재고가 되살아난다. **그래서 앱 0.2.0 부터 PostgreSQL 의 총좌석 상한이 초과분의 확정을 거절하고 환불한다**(TS-062, 같은 실험에서 초과판매 214 → 0). 아래 근거와 영향은 고치기 전(12-04, 앱 0.1.x) 기준이다.
 
-- **근거**
+- **근거 (수정 전)**
   - `appendonly yes` / `appendfsync everysec` — `infra/data-ha/base/redis/scripts/init.sh:16-17` (Redis 복제는 기본적으로 비동기이며 이를 바꾸는 설정이 없다)
   - PG 의 재고 표는 `total_quantity`, `sold_quantity` 각각 `>= 0` 검사만 있고 둘을 비교하는 제약이 없다 — `services/inventory-lock-service/src/main/resources/db/migration/V1__inventory_schema.sql:5-6`
   - 확정 경로는 `total_quantity` 를 0 으로 넣고 `sold_quantity` 만 더한다 — `ReservationService.java:86-87`
-  - PG 기록으로 Redis 재고를 다시 세우는 코드는 저장소에 없다(검색으로 확인: 재고 적재는 `POST /internal/inventory/stock` 수동 호출뿐)
+  - PG 기록으로 Redis 재고를 다시 세우는 코드가 없었다. 지금은 `ReservationService.rebuildStock` 이 있다
 - **영향**: 페일오버 직전 약 1초 안에 성공 응답을 받은 예약 수만큼 초과판매가 가능하다. 실제 규모는 **미측정**(장애 주입 실험 필요).
 - **고치려면**: ① 총 좌석 수를 PG 에 권위 있는 값으로 저장하고 `sold_quantity <= total_quantity` 제약으로 **확정 시점에 최종 방어**한다(초과분은 확정 실패 → 환불). ② 페일오버 감지 시 `남은 재고 = 총 좌석 − 확정 판매 − 살아 있는 예약` 으로 Redis 를 재구성하는 절차를 둔다. ③ 예약 응답 전에 `WAIT 1 <ms>` 로 복제 확인을 기다리는 방법도 있다(지연 증가와 맞바꾼다).
 - **실험 결과(2026-12-04)**: **재현됨.** 재고 600·60 VU 에 master `pod-failure 45s` 를 부하 중 주입(Sentinel 승격 T0+2.79s) → PAID 814, **초과판매 214**, DB sold 826, 중복결제 0·장부차 0. 재고 3,000 실행은 보존식 +204(판매 한도는 안 넘음). 파드를 단순 kill 하면 7초 만에 복귀해 승격이 안 일어나 유실 없음. `sre/reports/README.md` 3.5, `sre/reports/e4-redis-kill/`. 메커니즘(복제 지연 가설)은 미확정.

@@ -393,7 +393,7 @@ flowchart TD
 | `smoke.sh dev` (0.2.9) | 1차 **FAIL**(배포 직후 카탈로그 첫 요청 503, TS-134) → 2차 38 PASS | [1차](./docs/evidence/price-xff-20261222/smoke-dev-0.2.9-run1-FAIL.txt) · [2차](./docs/evidence/price-xff-20261222/smoke-dev-0.2.9-run2-PASS.txt) |
 | prod 0.2.9 배포 (12-22 23:50~23:52) | 금액 조작 4종 **전부 422**, 위조 헤더 180건 중 429 **15건**, `smoke.sh prod` **38 PASS**, `verify.sh prod` PASS | [공격](./docs/evidence/price-xff-20261222/prod-after-0.2.9.txt) · [smoke](./docs/evidence/price-xff-20261222/smoke-prod-0.2.9-PASS.txt) · [verify](./docs/evidence/price-xff-20261222/verify-prod-0.2.9-PASS.txt) |
 | 배포 중 503 (TS-134) | dev 재시작 28/290 → **0/820**, prod 전체 재시작 **0/1,831**. 적용 후 `smoke.sh prod` 38 PASS | [`graceful-drain-20261222/`](./docs/evidence/graceful-drain-20261222/) |
-| 발표 덱 6종 | [`HUMAN/`](./HUMAN/README.md) 에 모아 페르소나 3명이 검토, 지적을 반영해 재생성. LibreOffice 로 전 쪽 확인 | [`HUMAN/reviews/`](./HUMAN/reviews/) |
+| 발표 덱 7종 | [`HUMAN/`](./HUMAN/README.md) 에 모아 페르소나 3명이 검토, 지적을 반영해 재생성. LibreOffice 로 전 쪽 확인 | [`HUMAN/reviews/`](./HUMAN/reviews/) |
 
 - 0.2.8 은 dev 에만 잠시 올렸다가 CRITICAL 1 때문에 0.2.9 로 대체했다.
 - 단가 없이 적재된 상품은 주문이 거절된다. prod 의 상시 상품 `evt-1001/VIP` 는 smoke 가 단가를 넣었고, 부하 시험용 옛 상품은 다시 쓰려면 단가를 적재해야 한다.
