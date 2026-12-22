@@ -1,0 +1,7 @@
+flowchart LR
+  A["--set 누락"] --> B["01: 파드당 VU 200 사전할당 / 상한 2,000<br/>(기준: 20 / 150)"]
+  A --> C["03: VU 300 / 3,000 · 주문 10% · POOL 100<br/>(기준: 20 / 150 · 1% · 20)"]
+  B --> D["서버가 느려지면 VU 가 쌓여 k6 메모리 급증<br/>→ TS-127 의 k6 OOM (가능성 높음, 재현 확인 안 함)"]
+  C --> E["12:58 prod-w2 SystemOOM 9건 (k6 8 · alloy 1)<br/>Job 실패 · 집계 0 · 2400초 대기"]
+  style A fill:#fadbd8,stroke:#c0392b
+  style E fill:#fdebd0,stroke:#b9770e

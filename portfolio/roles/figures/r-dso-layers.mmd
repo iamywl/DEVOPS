@@ -1,0 +1,16 @@
+flowchart LR
+  subgraph B["빌드 · 공급망"]
+    CI["CI pipeline.sh<br/>lint · build · test · image"] --> TV["Trivy<br/>CRITICAL 이면 중단"]
+    TF["Terraform<br/>Quota · LimitRange · RBAC"]
+  end
+  subgraph A["admission (prod)"]
+    PSA["PodSecurity baseline"] --> GK["Gatekeeper 3 템플릿 · 6 제약<br/>:latest · 라벨 · privileged"]
+  end
+  subgraph R["런타임"]
+    CNP["CiliumNetworkPolicy<br/>default-deny + Ingress/Egress 대칭"]
+    HUB["Hubble DROPPED 관측"]
+    VLT["Vault 동적 DB 자격증명"]
+  end
+  TV --> GK --> CNP --> HUB
+  CNP -.-> VLT
+  style TV fill:#fadbd8,stroke:#c0392b

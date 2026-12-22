@@ -1,0 +1,4 @@
+flowchart LR
+  A["TS-060<br/>게이트웨이를 열자<br/>4번째 파드부터 too many connections"] --> B["TS-070<br/>풀 × 최대 파드 vs 롤 한도 40<br/>풀 축소 · 롤 한도 재설정<br/>primary 합 175 ≤ 가용 약 189"]
+  B --> C["TS-121<br/>주문 풀 6 → 15 · 롤 한도 54 → 135<br/>합 256 · max_connections 200 → 300<br/>PG limit 2Gi → 3Gi"]
+  C --> D["TS-125<br/>쓰기 49.3 TPS (호스트 k6) / 87.2 TPS (분산)<br/>병목 = PG 커밋"]

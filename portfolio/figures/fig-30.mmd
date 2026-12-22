@@ -1,0 +1,17 @@
+flowchart LR
+  A["가설 (메인 세션)<br/>catalog 적중 경로의 JSON 변환이 CPU<br/>→ L1 캐시 0.2.7"] -->|"prod 응답 376 B<br/>503 7.04% → 13.84%"| B["가설 기각 (TS-129)<br/>요청당 CPU 약 1.2 ms 그대로"]
+  B --> R1
+  subgraph R1["1라운드: 세 서브에이전트의 독립안 (전부 추정)"]
+    C1["backend<br/>javaagent 2개가 약 1 ms (추정)"]
+    C2["observability<br/>텔레메트리 15~35% (추정)<br/>CFS 스로틀링 catalog 최대 53%"]
+    C3["infra<br/>램프 용량 공백 · 연결 수명<br/>최소 6+6 제안"]
+  end
+  R1 --> R2["2라운드: 반론 교환<br/>infra 6+6 → 4+4 (노드 메모리 불가)<br/>backend '약 1 ms' → '비중 미측정'<br/>observability '<0.4 ms' → '0.3~0.8 ms 추정'"]
+  R2 --> D["결론: 추정을 믿지 않고<br/>dev A/B 로 CPU/요청 분해<br/>채택 = 잡음 초과 + 15% 이상 감소"]
+  D --> E["dev 실측<br/>에이전트 둘 다 끔: catalog −40.5% · gateway −25.7%<br/>샘플러 5% · nginx 로그 · 히스토그램: 효과 없음"]
+  E --> F["prod 적용 → 2,000 RPS<br/>503 37.28% → 0 요청 (0.00%)"]
+  style A fill:#fdebd0,stroke:#b9770e
+  style B fill:#fadbd8,stroke:#c0392b
+  style D fill:#d6eaf8,stroke:#2e86c1
+  style E fill:#d5f5e3,stroke:#1e8449
+  style F fill:#d5f5e3,stroke:#1e8449

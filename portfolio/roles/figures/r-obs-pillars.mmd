@@ -1,0 +1,12 @@
+flowchart TB
+  ORDER(["주문 1건 (trace_id)"])
+  ORDER --> T["Tempo<br/>5 서비스 49 스팬 · Kafka 스팬 11<br/>한 trace"]
+  ORDER --> P["Prometheus<br/>exemplar 로 trace 점프"]
+  ORDER --> S["Scouter XLog<br/>traceparent 문자열 매칭"]
+  ORDER --> L["Loki<br/>trace_id 조회는 부분 (edge 2줄)"]
+  ORDER --> H["Hubble<br/>시간창·워크로드 상관만 (L7 0)"]
+  style T fill:#d5f5e3,stroke:#1e8449
+  style P fill:#d5f5e3,stroke:#1e8449
+  style S fill:#d5f5e3,stroke:#1e8449
+  style L fill:#fdebd0,stroke:#b9770e
+  style H fill:#fdebd0,stroke:#b9770e

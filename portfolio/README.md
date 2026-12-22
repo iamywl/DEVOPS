@@ -34,7 +34,7 @@ flowchart LR
         A1["테스트 150 (단위 52 + 통합 98) 실패 0<br/>초과판매 0 · 중복결제 0 · 원장 0.00 (0.2.5)"]
         A2["PG primary 종료 쓰기 중단 24.3~27.3 s (0.2.7)<br/>20.3~23.2 s (0.1.x) · WAS kill 5.6~8.2 s"]
         A3["카나리 자동 롤백 8.4~14.3 s (0.2.5)"]
-        A4["Trivy 서비스 이미지 CRITICAL 0 · HIGH 0<br/>Gatekeeper 5/5 · 네트워크 정책 18/18"]
+        A4["Trivy 서비스 이미지 CRITICAL 0 · HIGH 0<br/>정책 위반 5/5 거부 · 네트워크 정책 18/18"]
         A5["Kafka 경계 trace 40/40 연결<br/>대시보드 쿼리 107 · 빈 결과 0"]
         A6["E4d partition1: I3 +12 → 만료 후 0<br/>호스트 슬립 2회 모두 유실 0"]
     end
@@ -72,7 +72,7 @@ flowchart LR
 | 클러스터 동시 주문 (dev) | 초과판매 0 | **초과판매 0**, 201×20 · 409×5 · **503×35** | 재고 20 / 주문 60건. 정합성 확인용이며 처리량 아님 | [gate2](../docs/evidence/phase2/gate2/) |
 | Trivy (서비스 이미지 7개) | CRITICAL 0 | **CRITICAL 0 · HIGH 0** (0.2.5, Gate 2 재검증) | Spring Boot 4.0.10 / Framework 7.0.11 마이그레이션 후. 이전(0.1.x) CRITICAL 4~8 → 2(합계 14). **사이드카**: `nginx-edge` CRITICAL 0 / HIGH 26, `nginx-prometheus-exporter:1.5.3` CRITICAL 0 / HIGH 8 — HIGH 는 남아 있다 | [`PROGRESS.md`](../PROGRESS.md) §3-1-1 · [trivy(이전)](../docs/evidence/phase2/trivy/) |
 | 카나리 자동 롤백 | < 60 s | **8.4 ~ 14.3 s** (0.2.5 재측정, 지연 주입 300·450·700 ms, n=5) | **카나리 Ready 이후 주입에 한정**(Ready 이전은 progressDeadline 180 s 경로로 미시험, 최대 약 180 s). 판정식 불변·분석 주기만 변경(TS-073). 이전 0.1.x: 20.2 ~ 21.9 s(6회, 불량 유형 1종) | [`e2-canary-delay-v2/`](../sre/reports/e2-canary-delay-v2/) · [cicd(이전)](../docs/evidence/phase3/cicd/) |
-| Gatekeeper 거부 | 100% | **5종 중 5종** | `ticketing` NS 강제, 웹훅 `failurePolicy: Ignore` | [secops](../docs/evidence/phase3/secops/) |
+| Gatekeeper 거부 | 100% | **5종 중 5종** (Gatekeeper 4 · PodSecurity 1) | `ticketing` NS 강제, 웹훅 `failurePolicy: Ignore` | [secops](../docs/evidence/phase3/secops/) |
 | 네트워크 정책 허용/차단 | — | **18 / 18** (dev, prod) | 정책 9개씩, Ingress + Egress + kube-dns :53 | 〃 |
 | 5-Pillar 트레이스 연결 | 100% | **prod 201 주문 표본 40 / 40 연결**, 부하 02 에서 1,000 / 1,000 연결(0.2.4) | Gate 4 재검증. 앱 0.2.3 에서 Kafka 경계 단절 수정(TS-065·068·111). 이전(0.1.x)은 Kafka 이후 별도 trace(TS-042) | [`PROGRESS.md`](../PROGRESS.md) §3-3-1 |
 | Read 처리량 · p95 | 2,000~5,000+ RPS · p95 < 50 ms | **p95 목표 미달**: 1,000 RPS 는 503 0.24% 로 통과. **2,000 RPS(12-05 와 같은 옵션, 0.2.7 + 합의안): 503 0 / 321,761(0.00%) · dropped 4 · p95 중앙값 90.2 ms** (12-05: 503 37.28% · dropped 17,772 · p95 2,630.6 ms). **3,500 RPS: 503 43,411 / 563,332 (7.71%) · p95 1,048.4 ms**(첫 유효 측정). 5,000 RPS 미실행 | 분산 생성기, **조건마다 1회**(3,500 은 44파드, 2,000 은 25파드). 같은 설정에서도 파드 나이 3분 vs 1시간이 503 13.84% vs 3.56% 라 잡음 폭이 크다. 변경 4개를 묶어 적용해 개별 기여는 prod 에서 분리하지 않았다(Figure 31) | [`01-read-spike-ts129/`](../sre/reports/01-read-spike-ts129/README.md) · [`01-read-spike-0.2.7/`](../sre/reports/01-read-spike-0.2.7/README.md) · [`01-read-spike-after-ts124/`](../sre/reports/01-read-spike-after-ts124/README.md) |
@@ -233,7 +233,7 @@ flowchart LR
     IMG --> TRIVY{"Trivy 게이트<br/>CRITICAL 0 ?"}
     TRIVY -->|"CRITICAL 14 → FAIL"| STOP["push · propose 미실행<br/>(의도된 동작)"]
     TRIVY -. "통과 시" .-> ARGO["ArgoCD 수동 Sync"]
-    ARGO --> GK["Gatekeeper 5/5 거부<br/>+ Cilium 18/18"]
+    ARGO --> GK["위반 5/5 거부 (GK 4 · PSA 1)<br/>+ Cilium 18/18"]
     GK --> RO["Rollout 카나리 20→50→100%"]
     RO --> AN{"분석 통과?"}
     AN -->|"아니오"| RB["자동 abort 20.2~21.9 s"]
@@ -264,7 +264,7 @@ flowchart LR
 | 항목 | 실측 | 한계 · 타협 |
 |---|---|---|
 | Terraform | `fmt`·`validate` 통과, apply 24 리소스, 재 plan "No changes" | — |
-| Gatekeeper (prod) | 템플릿 3 · 제약 6. `ticketing`(deny) 위반 0, 위반 매니페스트 5종 전부 거부 · 정상 1종 통과 | `data`(dryrun) 위반 12 = Strimzi Kafka 라벨(TS-016). 웹훅 `failurePolicy: Ignore` |
+| Gatekeeper (prod) | 템플릿 3 · 제약 6. `ticketing`(deny) 위반 0, 위반 매니페스트 5종 전부 거부(Gatekeeper 4 · PodSecurity 1, TS-024) · 정상 1종 통과 | `data`(dryrun) 위반 12 = Strimzi Kafka 라벨(TS-016). 웹훅 `failurePolicy: Ignore` |
 | CiliumNetworkPolicy | dev 9 · prod 9 (Ingress + Egress + `kube-dns :53`), 허용/차단 **18 / 18**, 실제 파드에서 외부 `1.1.1.1:443`·타 서비스 직접 호출 차단, Hubble `Policy denied DROPPED` 관측 | `data` NS 정책은 미수행 |
 | Trivy Operator | 서비스 이미지 7종 각 CRITICAL 2 / HIGH 0 (로컬 스캔과 일치) | (0.1.x) nginx 사이드카 CRITICAL 3 / HIGH 33, curl 프로브 이미지 CRITICAL 5 / HIGH 16(TS-027). **0.2.5 재검증: nginx-edge CRITICAL 0 / HIGH 26, exporter 1.5.3 CRITICAL 0 / HIGH 8, curl 프로브 이미지는 재스캔 기록 없음** |
 | Vault | 동적 DB 계정 → SELECT 성공 · INSERT 거부(RO) → revoke·TTL 만료 후 접속 실패 | 대상은 `catalog` DB 1개. **서비스의 Vault 실사용 미수행.** unseal 키·root 토큰을 한 파일(git 제외)에 보관 |
@@ -1117,6 +1117,27 @@ flowchart LR
 - `python-pptx` 는 이 호스트의 기본 `python3`(anaconda, 1.0.2)에 이미 설치돼 있어 venv 를 만들지 않았다. 없으면 `python3 -m venv portfolio/.venv && portfolio/.venv/bin/pip install python-pptx pillow` 후 `PY=portfolio/.venv/bin/python portfolio/build.sh` (`.venv/` 는 커밋하지 않는다).
 - 슬라이드 15~19 가 TS-129(L1 가설 오류 · 토론 · dev A/B · 결과 차트 · HPA)를 다룬다. 이전의 "catalog L1 결과 반영 예정" 자리표시는 실측으로 교체했다. 새 그림은 `figures/s-ts129-debate.mmd`(build.sh 가 PNG 로 변환)와 `figures/chart-ts129-503.png`(`make_charts.py`)다.
 - **미확인**: PPTX 를 PowerPoint·Keynote 에서 열어 레이아웃(글자 넘침 등)을 눈으로 확인하지 못했다(LibreOffice 미설치). 정본은 PDF/HTML 이다.
+
+### 7.2 직무별 덱 4종 (PPTX) 다시 만들기
+
+**결론**: 관측 · DevOps/DevSecOps · SRE · 미들웨어 각각, 처음 보는 면접관에게 "이 프로젝트에서 무엇을 했는가"를 직무 관점으로 설명하는 독립 덱을 `portfolio/roles/` 에 두었다. 제출물은 **PPTX 4개**이며 PDF 는 남기지 않는다. 통합 덱(`slides.md`)은 그대로다.
+
+| 직무 | 원본 (Marp) | 산출물 | 슬라이드 |
+|---|---|---|---|
+| 관측 | [`roles/slides-observability.md`](./roles/slides-observability.md) | `roles/DEVOPS_Portfolio_Observability.pptx` | 15 |
+| DevOps · DevSecOps | [`roles/slides-devsecops.md`](./roles/slides-devsecops.md) | `roles/DEVOPS_Portfolio_DevSecOps.pptx` | 15 |
+| SRE | [`roles/slides-sre.md`](./roles/slides-sre.md) | `roles/DEVOPS_Portfolio_SRE.pptx` | 18 |
+| 미들웨어 | [`roles/slides-middleware.md`](./roles/slides-middleware.md) | `roles/DEVOPS_Portfolio_Middleware.pptx` | 16 |
+
+| 단계 | 명령 (저장소 루트에서) |
+|---|---|
+| 4개 전체 재생성 | `portfolio/roles/build.sh` (추가 차트 → Mermaid → PPTX 순) |
+| 넘침 눈 확인(선택) | `CHECK_PDF=1 portfolio/roles/build.sh` — 임시 디렉터리에 PDF 를 만들어 쪽수만 비교하고 지운다 |
+| PPTX 정적 검사 | `python3 portfolio/roles/check_pptx.py portfolio/roles/slides-sre.md portfolio/roles/DEVOPS_Portfolio_SRE.pptx [--png 디렉터리]` |
+
+- 직무 전용 그림: `roles/figures/r-*.mmd`(mmdc) 와 `roles/figures/make_role_charts.py`(matplotlib 3종). 나머지는 `portfolio/figures/` 를 재사용한다. 새 아이콘은 추가하지 않았다.
+- `roles/generate_role_ppt.py` 는 `generate_ppt.py` 의 파서를 재사용하고, 글꼴 폭으로 줄 수를 추정해 표·목록 높이를 계산한다.
+- **미확인**: 이 호스트에는 PowerPoint·Keynote·LibreOffice 가 없어 PPTX 를 실제로 열어 보지 못했다. `check_pptx.py` 의 검사와 간이 배치 그림은 시뮬레이션이다.
 
 ---
 

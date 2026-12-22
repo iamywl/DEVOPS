@@ -261,7 +261,7 @@ footer { font-size: 13px; color: #7f8c8d; }
 </tr>
 <tr>
 <td>DevOps · DevSecOps</td>
-<td>서비스 이미지 7개 <strong>CRITICAL 0 · HIGH 0</strong> · Gatekeeper 5/5 · 네트워크 정책 18/18</td>
+<td>서비스 이미지 7개 <strong>CRITICAL 0 · HIGH 0</strong> · 정책 위반 5/5 거부 · 네트워크 정책 18/18</td>
 <td>7~8</td>
 </tr>
 <tr>
@@ -492,7 +492,7 @@ footer { font-size: 13px; color: #7f8c8d; }
 </blockquote>
 <p><img src="./figures/fig-04.png" alt="" style="width:1150px;" /></p>
 <ul>
-<li>Gatekeeper 위반 매니페스트 5종 전부 거부, Cilium 정책 허용/차단 18/18 (dev, prod)</li>
+<li>위반 매니페스트 5종 전부 거부(Gatekeeper 4 · PodSecurity 1), Cilium 정책 허용/차단 18/18 (dev, prod)</li>
 <li>한계: 사이드카 <code>nginx-edge</code> HIGH 26 · exporter HIGH 8 잔존, 0.2.x CI 파이프라인 전체 재실행 기록 <strong>미확인</strong></li>
 </ul>
 <p><small><strong>Figure 5</strong> — CI 파이프라인(0.1.x 시점). Trivy 에서 멈추고(빨강) 이후 단계는 클러스터에서 별도 실증했다. 출처: infra/cicd/README.md, PROGRESS.md §3-2.</small></p>
