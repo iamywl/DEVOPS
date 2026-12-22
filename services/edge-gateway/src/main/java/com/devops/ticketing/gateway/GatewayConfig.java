@@ -45,7 +45,9 @@ class GatewayConfig {
                         .slidingWindowSize(30)
                         .minimumNumberOfCalls(15)
                         .failureRateThreshold(50)
-                        .slowCallDurationThreshold(Duration.ofSeconds(3))
+                        // TS-135: orders queue behind the DB pool in a rush. A 201 that took 4 s is a success, not a sick
+                        // downstream; with 3 s the breaker rejected every order for 10 s although 0 calls had failed.
+                        .slowCallDurationThreshold("orders".equals(id) ? Duration.ofSeconds(10) : Duration.ofSeconds(3))
                         .slowCallRateThreshold(80)
                         .waitDurationInOpenState(Duration.ofSeconds(10))
                         .permittedNumberOfCallsInHalfOpenState(5)

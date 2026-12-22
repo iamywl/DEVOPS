@@ -131,6 +131,7 @@ class OrderIdempotencyIT {
     static final AtomicBoolean declineAll = new AtomicBoolean();
     static final AtomicInteger charges = new AtomicInteger();
     static final AtomicInteger refunds = new AtomicInteger();
+    static volatile Runnable afterCharge = () -> {};
 
     @TestConfiguration
     static class TestGateway {
@@ -140,10 +141,12 @@ class OrderIdempotencyIT {
             Map<String, PaymentGateway.Result> byOrder = new ConcurrentHashMap<>();
             return new PaymentGateway() {
                 @Override public Result charge(String orderId, BigDecimal amount) {
-                    return byOrder.computeIfAbsent(orderId, id -> {
+                    Result r = byOrder.computeIfAbsent(orderId, id -> {
                         charges.incrementAndGet();
                         return declineAll.get() ? new Result(false, null, "DECLINED_TEST") : new Result(true, "ref-" + id, null);
                     });
+                    afterCharge.run();
+                    return r;
                 }
                 @Override public void refund(String ref) { refunds.incrementAndGet(); }
             };
@@ -175,6 +178,7 @@ class OrderIdempotencyIT {
         holdStatus.clear();
         confirmMode = "OK";
         refunds.set(0);
+        afterCharge = () -> {};
         priceMissing = false;
     }
 
@@ -205,6 +209,35 @@ class OrderIdempotencyIT {
         var other = new OrderRequest("evt-1001", "VIP", 2, new BigDecimal("440000.00"), "KRW", "u1");
         assertThat(service.place("k-422", other).status()).isEqualTo(422);
         assertThat(count("orders")).isEqualTo(1);
+    }
+
+    /** TS-135: the claim commits without waiting for the replica, so a failover may drop it; the finished order must still replay. */
+    @Test
+    void claimLostInAFailover_completionRecreatesIt_andTheRetryReplaysWithoutASecondCharge() {
+        stock.set(5);
+        afterCharge = () -> jdbc.update("DELETE FROM idempotency_keys WHERE idempotency_key = 'k-lost'");
+        assertThat(service.place("k-lost", req("u1")).status()).isEqualTo(201);
+        afterCharge = () -> {};
+
+        var retry = service.place("k-lost", req("u1"));
+        assertThat(retry.status()).isEqualTo(201);
+        assertThat(retry.replay()).isTrue();
+        assertThat(charges.get()).isEqualTo(1);
+        assertThat(count("orders")).isEqualTo(1);
+        assertThat(count("outbox")).isEqualTo(2);
+        var other = new OrderRequest("evt-1001", "VIP", 2, new BigDecimal("440000.00"), "KRW", "u1");
+        assertThat(service.place("k-lost", other).status()).as("request hash was restored too").isEqualTo(422);
+    }
+
+    /** TS-135: only the claim statement may skip the replica wait; the setting must not stick to the pooled connection. */
+    @Test
+    void asyncCommitOfTheClaimDoesNotLeakIntoTheConnection() {
+        jdbc.execute((java.sql.Connection c) -> {
+            var one = new JdbcTemplate(new org.springframework.jdbc.datasource.SingleConnectionDataSource(c, true));
+            assertThat(new IdempotencyStore(one, null).claim("k-leak", "h").claim()).isEqualTo(IdempotencyStore.Claim.ACQUIRED);
+            assertThat(one.queryForObject("SHOW synchronous_commit", String.class)).isEqualTo("on");
+            return null;
+        });
     }
 
     /** known-limitations 12: a client-chosen amount is refused before anything is held or charged, and the key stays usable. */

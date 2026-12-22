@@ -212,8 +212,8 @@ flowchart LR
 
 | 대상 | 현재 사용(실측) | 설정값 | 산정 근거 |
 |---|---|---|---|
-| prod `ticketing` requests CPU / 메모리 | 4850m / 9408Mi | **10 / 16Gi** | HPA max 합계(12 CPU / 23Gi)는 노드 용량(워커 3×6 CPU, 3×11.5Gi)의 80% 룰로 어차피 도달 불가 → 노드 80% 에서 `data`·시스템 몫을 뺀 현실적 상한(≈2× 현재) |
-| prod `ticketing` limits CPU / 메모리 | 20500m / 18048Mi | 40 / 28Gi | 롤링 업데이트 surge 여유 |
+| prod `ticketing` requests CPU / 메모리 | 4850m / 9408Mi | **13 / 20Gi** (이전 10 / 16Gi, TS-136) | 쓰기 최대 구성(주문 8 · 재고 8 · 감사 4 · 정산 3 · 게이트웨이 4 · catalog 4 · queue 4 = 10.0 CPU / 18.4Gi)이 들어가야 한다. HPA max 전체 합계(15.2 CPU / 26.3Gi)는 노드 용량(워커 3×6 CPU, 3×11.5Gi)의 80% 룰로 어차피 도달 불가 → 노드 80% 에서 `data`·시스템 몫을 뺀 현실적 상한(≈2× 현재) |
+| prod `ticketing` limits CPU / 메모리 | 20500m / 18048Mi | 56 / 40Gi (이전 40 / 28Gi, TS-136) | 같은 구성 34Gi + 롤링 업데이트 surge 여유. 이전 값에서는 게이트웨이가 8파드가 되면 주문·재고 파드가 하나도 늘지 못했다 |
 | prod `data` requests CPU / 메모리 | 3575m / 9552Mi | 6 / 14Gi | Kafka·PG 스케일/롤링 여유 |
 | prod `data` limits / pods / storage | 17600m·16800Mi / 10 / 111Gi | 24·24Gi / 40 / **200Gi** | storage 는 150Gi→200Gi 로 1회 상향(현재 111Gi = 74% 라 여유 부족) |
 | dev `ticketing` requests | 1750m / 3392Mi | 3 / 6Gi | HPA max 2 |

@@ -133,4 +133,14 @@ class CircuitBreakerBulkheadTest {
         }
         assertThat(cb().getState()).isEqualTo(CircuitBreaker.State.OPEN);
     }
+
+    /** TS-135: in a rush orders take 3-5 s and still succeed; the breaker used to reject everything for 10 s because of it. */
+    @Test
+    void ordersSlowerThanThreeSecondsButSuccessfulDoNotOpenTheCircuit() {
+        answer(HttpStatus.CREATED).block();
+        for (int i = 0; i < 40; i++) cb().onSuccess(5, java.util.concurrent.TimeUnit.SECONDS);
+        assertThat(cb().getState()).isEqualTo(CircuitBreaker.State.CLOSED);
+        for (int i = 0; i < 40; i++) cb().onSuccess(11, java.util.concurrent.TimeUnit.SECONDS);
+        assertThat(cb().getState()).as("a really stuck downstream still opens it").isEqualTo(CircuitBreaker.State.OPEN);
+    }
 }

@@ -122,8 +122,15 @@ public class OutboxRelay {
                 break; // keep ordering: do not mark anything after the first failure
             }
         }
-        for (Long id : acked) {
-            jdbc.update("UPDATE outbox SET sent_at = now() WHERE id = ?", id);
+        if (!acked.isEmpty()) {
+            // TS-135: one statement, and its commit does not wait for the replica. Losing the mark in a failover only
+            // re-sends the batch, which this relay already allows (at-least-once) and consumers absorb by eventId.
+            jdbc.update(con -> {
+                var ps = con.prepareStatement("WITH s AS MATERIALIZED (SELECT set_config('synchronous_commit', 'off', true)) "
+                        + "UPDATE outbox SET sent_at = now() FROM s WHERE id = ANY (?)");
+                ps.setArray(1, con.createArrayOf("bigint", acked.toArray()));
+                return ps;
+            });
         }
         published.increment(acked.size());
         return acked.size() == rows.size() ? acked.size() : 0; // partial -> stop looping, wait for next tick

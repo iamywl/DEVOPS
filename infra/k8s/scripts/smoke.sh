@@ -90,22 +90,27 @@ done
 if [ -z "$BAD" ]; then pass "deploy.ready: 7/7 workloads Ready (Deployment 또는 Rollout)"; else fail "deploy.ready: not Ready ->$BAD"; fi
 
 # ------------------------------------------------------------------ 2. 카탈로그 (캐시 미스 -> 히트)
+# TS-135: 엣지 nginx 가 같은 URL 을 1초간 캐시한다(키 = 쿼리 포함 URI). 아래 두 요청은 쿼리를 달리해 반드시 catalog 까지 보낸다.
 redis_cli del catalog:events >/dev/null
 miss0=$(pod_metric_sum catalog-search-service '^catalog_cache_total\{.*result="miss"')
 hit0=$(pod_metric_sum catalog-search-service '^catalog_cache_total\{.*result="hit"')
-code=$(curl -ks -o "$TMP/cat1.json" -w '%{http_code} %{time_total}' --max-time 15 "$HTTPS/api/catalog/events")
+code=$(curl -ks -o "$TMP/cat1.json" -w '%{http_code} %{time_total}' --max-time 15 "$HTTPS/api/catalog/events?smoke=$$-1")
 check_eq catalog.list.first.status 200 "${code%% *}"
 check_ge catalog.list.events-in-body 1 "$(jq 'length' "$TMP/cat1.json" 2>/dev/null)"
 check_eq catalog.list.contains-$EVENT true "$(jq --arg e "$EVENT" 'any(.[]; .id == $e or .eventId == $e)' "$TMP/cat1.json" 2>/dev/null)"
 check_eq catalog.cache.key-populated-after-miss 1 "$(redis_cli exists catalog:events)"
 miss1=$(pod_metric_sum catalog-search-service '^catalog_cache_total\{.*result="miss"')
 check_ge catalog.cache.miss-counter-delta 1 "$((miss1 - miss0))"
-code2=$(curl -ks -o "$TMP/cat2.json" -w '%{http_code} %{time_total}' --max-time 15 "$HTTPS/api/catalog/events")
+code2=$(curl -ks -o "$TMP/cat2.json" -w '%{http_code} %{time_total}' --max-time 15 "$HTTPS/api/catalog/events?smoke=$$-2")
 check_eq catalog.list.second.status 200 "${code2%% *}"
 hit1=$(pod_metric_sum catalog-search-service '^catalog_cache_total\{.*result="hit"')
 check_ge catalog.cache.hit-counter-delta 1 "$((hit1 - hit0))"
 if cmp -s "$TMP/cat1.json" "$TMP/cat2.json"; then pass "catalog.cache.same-body-miss-vs-hit"; else fail "catalog.cache.same-body-miss-vs-hit"; fi
 note "catalog latency miss=${code#* }s hit=${code2#* }s"
+# 엣지 캐시: 한 연결로 6번 부르면 같은 파드에서 HIT 이 나와야 하고, 404 는 저장되지 않아야 한다
+u="$HTTP/api/catalog/events?smoke=$$-edge"; n="$HTTP/api/catalog/events/none-$$"
+check_ge catalog.edge-cache.hits-of-6 4 "$(curl -s -D - -o /dev/null -o /dev/null -o /dev/null -o /dev/null -o /dev/null -o /dev/null --max-time 15 "$u" "$u" "$u" "$u" "$u" "$u" | grep -ci '^x-cache: hit')"
+check_eq catalog.edge-cache.404-not-cached 0 "$(curl -s -D - -o /dev/null -o /dev/null -o /dev/null --max-time 15 "$n" "$n" "$n" | grep -ci '^x-cache: hit')"
 check_eq catalog.http-nodeport.status 200 "$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 "$HTTP/api/catalog/events")"
 
 # ------------------------------------------------------------------ 3. 재고 적재 (내부 API, 게이트웨이 비노출)

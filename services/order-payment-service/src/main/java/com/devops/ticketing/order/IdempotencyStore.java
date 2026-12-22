@@ -10,6 +10,12 @@ import org.springframework.stereotype.Repository;
  * {@code Idempotency-Key} registry. The PRIMARY KEY on {@code idempotency_key} is the arbiter: of N concurrent
  * requests with the same key exactly one INSERT wins and executes; the others observe the row.
  * All methods except {@link #complete} run in their own autocommit statement so a claim is immediately visible.
+ *
+ * <p>TS-135: the claim commits with {@code synchronous_commit=off} (this one statement only). It is not acknowledged to
+ * anyone, and the next commit of the same order - the payment intent, written BEFORE the charge - is synchronous: WAL is
+ * sequential, so waiting for the intent also waits for the claim in front of it. Nothing irreversible can therefore
+ * happen while the claim is not yet replicated. A failover inside that gap may lose the claim; {@link #complete}
+ * recreates the row, so the finished order is still replayable.
  */
 @Repository
 public class IdempotencyStore {
@@ -30,7 +36,8 @@ public class IdempotencyStore {
 
     public Stored claim(String key, String requestHash) {
         int inserted = jdbc.update(
-                "INSERT INTO idempotency_keys(idempotency_key, request_hash, status) VALUES (?, ?, 'IN_PROGRESS') ON CONFLICT DO NOTHING",
+                "WITH s AS MATERIALIZED (SELECT set_config('synchronous_commit', 'off', true)) "
+                        + "INSERT INTO idempotency_keys(idempotency_key, request_hash, status) SELECT ?, ?, 'IN_PROGRESS' FROM s ON CONFLICT DO NOTHING",
                 key, requestHash);
         if (inserted == 1) return Stored.of(Claim.ACQUIRED);
 
@@ -51,9 +58,11 @@ public class IdempotencyStore {
     }
 
     /** Must run inside the same transaction as the order + outbox rows. */
-    public void complete(String key, int status, String body, java.util.UUID orderId) {
-        jdbc.update("UPDATE idempotency_keys SET status = 'COMPLETED', response_status = ?, response_body = ?, order_id = ?, "
-                + "completed_at = now() WHERE idempotency_key = ?", status, body, orderId, key);
+    public void complete(String key, String requestHash, int status, String body, java.util.UUID orderId) {
+        jdbc.update("INSERT INTO idempotency_keys(idempotency_key, request_hash, status, response_status, response_body, order_id, completed_at) "
+                + "VALUES (?, ?, 'COMPLETED', ?, ?, ?, now()) ON CONFLICT (idempotency_key) DO UPDATE SET status = 'COMPLETED', "
+                + "response_status = EXCLUDED.response_status, response_body = EXCLUDED.response_body, order_id = EXCLUDED.order_id, "
+                + "completed_at = EXCLUDED.completed_at", key, requestHash, status, body, orderId);
     }
 
     /** Transient failure: free the key so the client can retry with the same key. */
