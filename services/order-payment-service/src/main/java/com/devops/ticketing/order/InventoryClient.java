@@ -3,6 +3,7 @@ package com.devops.ticketing.order;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.retry.Retry;
+import java.math.BigDecimal;
 import java.net.http.HttpClient;
 import java.time.Instant;
 import java.util.Map;
@@ -48,6 +49,13 @@ public class InventoryClient {
         public UnavailableException(String m, Throwable cause) { super(m, cause); }
     }
 
+    /** The amount is not what the item costs, or the item has no price. No hold was taken. */
+    public static class PriceRejectedException extends RuntimeException {
+        private final String code;
+        public PriceRejectedException(String code) { super(code); this.code = code; }
+        public String code() { return code; }
+    }
+
     record HoldStatus(String status) {}
 
     public record Reservation(String reservationId, Instant expiresAt) {}
@@ -65,12 +73,17 @@ public class InventoryClient {
         this.retry = inventoryRetry;
     }
 
-    public Reservation reserve(String eventId, String sku, int quantity, String orderId) {
+    public Reservation reserve(String eventId, String sku, int quantity, String orderId, BigDecimal amount, String currency) {
         return call(() -> client.post().uri("/internal/inventory/reservations")
-                .body(Map.of("eventId", eventId, "sku", sku, "quantity", quantity, "orderId", orderId))
+                .body(Map.of("eventId", eventId, "sku", sku, "quantity", quantity, "orderId", orderId,
+                        "amount", amount, "currency", currency))
                 .exchange((req, res) -> {
                     HttpStatusCode s = res.getStatusCode();
                     if (s.value() == 409) throw new SoldOutException("sold out or reservation not active: " + eventId + "/" + sku);
+                    if (s.value() == 422) {
+                        String body = res.bodyTo(String.class);
+                        throw new PriceRejectedException(body != null && body.contains("PRICE_NOT_SET") ? "PRICE_NOT_SET" : "PRICE_MISMATCH");
+                    }
                     if (s.is2xxSuccessful()) return res.bodyTo(Reservation.class);
                     throw new UnavailableException("inventory reserve -> HTTP " + s.value(), null);
                 }));
@@ -123,7 +136,7 @@ public class InventoryClient {
         Supplier<T> guarded = Retry.decorateSupplier(retry, CircuitBreaker.decorateSupplier(breaker, s));
         try {
             return guarded.get();
-        } catch (SoldOutException | HoldLostException | UnavailableException e) {
+        } catch (SoldOutException | HoldLostException | PriceRejectedException | UnavailableException e) {
             throw e;
         } catch (CallNotPermittedException e) {
             throw new UnavailableException("inventory circuit open", e);

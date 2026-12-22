@@ -28,7 +28,8 @@ class ResilienceConfig {
                 .failureRateThreshold(50)
                 .waitDurationInOpenState(Duration.ofSeconds(10))
                 .permittedNumberOfCallsInHalfOpenState(5)
-                .ignoreExceptions(InventoryClient.SoldOutException.class, InventoryClient.HoldLostException.class)
+                .ignoreExceptions(InventoryClient.SoldOutException.class, InventoryClient.HoldLostException.class,
+                        InventoryClient.PriceRejectedException.class)
                 .build());
     }
 
@@ -42,7 +43,7 @@ class ResilienceConfig {
                 .retryExceptions(InventoryClient.UnavailableException.class, java.io.IOException.class,
                         org.springframework.web.client.ResourceAccessException.class)
                 .ignoreExceptions(CallNotPermittedException.class, InventoryClient.SoldOutException.class,
-                        InventoryClient.HoldLostException.class)
+                        InventoryClient.HoldLostException.class, InventoryClient.PriceRejectedException.class)
                 .build());
     }
 }

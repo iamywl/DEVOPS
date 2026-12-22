@@ -2,9 +2,12 @@ package com.devops.ticketing.inventory;
 
 import com.devops.ticketing.common.web.Ids;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import java.math.BigDecimal;
 import java.time.Instant;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,11 +27,12 @@ import org.springframework.web.bind.annotation.RestController;
 public class InventoryController {
 
     public record ReserveRequest(@NotBlank String eventId, @NotBlank String sku, @Min(1) @Max(100) int quantity,
-                                 @NotBlank String orderId) {}
+                                 @NotBlank String orderId, BigDecimal amount, String currency) {}
 
     public record ReserveResponse(String reservationId, Instant expiresAt) {}
 
-    public record StockRequest(@NotBlank String eventId, @NotBlank String sku, @Min(0) @Max(100_000_000) long quantity) {}
+    public record StockRequest(@NotBlank String eventId, @NotBlank String sku, @Min(0) @Max(100_000_000) long quantity,
+                               @DecimalMin("0.01") @Digits(integer = 10, fraction = 2) BigDecimal unitPrice) {}
 
     public record StockResponse(String eventId, String sku, Long available) {}
 
@@ -47,7 +51,8 @@ public class InventoryController {
         Ids.safe(req.eventId(), "eventId");
         Ids.safe(req.sku(), "sku");
         Ids.safe(req.orderId(), "orderId");
-        ReservationService.Reservation r = service.reserve(req.eventId(), req.sku(), req.quantity(), req.orderId());
+        ReservationService.Reservation r = service.reserve(req.eventId(), req.sku(), req.quantity(), req.orderId(),
+                req.amount(), req.currency());
         return ResponseEntity.status(r.replay() ? HttpStatus.OK : HttpStatus.CREATED)
                 .body(new ReserveResponse(r.reservationId(), r.expiresAt()));
     }
@@ -71,7 +76,7 @@ public class InventoryController {
     public StockResponse loadStock(@Valid @RequestBody StockRequest req) {
         Ids.safe(req.eventId(), "eventId");
         Ids.safe(req.sku(), "sku");
-        service.loadStock(req.eventId(), req.sku(), req.quantity());
+        service.loadStock(req.eventId(), req.sku(), req.quantity(), req.unitPrice());
         return new StockResponse(req.eventId(), req.sku(), req.quantity());
     }
 

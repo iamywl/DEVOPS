@@ -15,7 +15,7 @@ PF=$((20000 + RANDOM % 20000))
 kc -n ticketing port-forward svc/inventory-lock-service "$PF:8080" >/dev/null 2>&1 & PFPID=$!
 trap 'kill $PFPID 2>/dev/null' EXIT
 for i in $(seq 1 20); do curl -s -o /dev/null --max-time 2 "http://127.0.0.1:$PF/" && break; sleep 1; done
-curl -s --max-time 15 -X POST -H 'Content-Type: application/json' -d "{\"eventId\":\"$EVENT\",\"sku\":\"$SKU\",\"quantity\":100}" "http://127.0.0.1:$PF/internal/inventory/stock" > "$OUT/01-stock-load.json"
+curl -s --max-time 15 -X POST -H 'Content-Type: application/json' -d "{\"eventId\":\"$EVENT\",\"sku\":\"$SKU\",\"quantity\":100,\"unitPrice\":220000.00}" "http://127.0.0.1:$PF/internal/inventory/stock" > "$OUT/01-stock-load.json"
 USER_ID="trace-$RUN"
 curl -ks --max-time 15 -X POST -H 'Content-Type: application/json' -d "{\"userId\":\"$USER_ID\"}" "$HTTPS/api/queue/$EVENT/enter" > "$OUT/02-queue-enter.json"
 TICKET=$(jq -r '.ticketId // empty' "$OUT/02-queue-enter.json"); TOKEN=""

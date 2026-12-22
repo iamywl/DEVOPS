@@ -54,6 +54,7 @@ class OrderIdempotencyIT {
     static final AtomicInteger reserveCalls = new AtomicInteger();
     static final AtomicBoolean inventoryDown = new AtomicBoolean();
     static volatile int downCode = 500;
+    static volatile boolean priceMissing;
     static final Map<String, String> reservations = new ConcurrentHashMap<>();
     /** OK | ERROR_APPLIED (500 but the confirm took effect) | ERROR_NOT_APPLIED (500, nothing happened) | CAPACITY (409 CAPACITY_EXCEEDED) */
     static volatile String confirmMode = "OK";
@@ -90,7 +91,11 @@ class OrderIdempotencyIT {
                     reserveCalls.incrementAndGet();
                     JsonNode n = MAPPER.readTree(in);
                     String orderId = n.get("orderId").asText();
-                    synchronized (stock) {
+                    int cmp = n.get("amount").decimalValue().compareTo(new BigDecimal("220000").multiply(BigDecimal.valueOf(n.get("quantity").asInt())));
+                    if (priceMissing || cmp != 0) {
+                        code = 422;
+                        body = "{\"code\":\"" + (priceMissing ? "PRICE_NOT_SET" : "PRICE_MISMATCH") + "\"}";
+                    } else synchronized (stock) {
                         String existing = reservations.get(orderId);
                         if (existing != null) {
                             code = 200;
@@ -170,6 +175,7 @@ class OrderIdempotencyIT {
         holdStatus.clear();
         confirmMode = "OK";
         refunds.set(0);
+        priceMissing = false;
     }
 
     private static OrderRequest req(String user) {
@@ -199,6 +205,37 @@ class OrderIdempotencyIT {
         var other = new OrderRequest("evt-1001", "VIP", 2, new BigDecimal("440000.00"), "KRW", "u1");
         assertThat(service.place("k-422", other).status()).isEqualTo(422);
         assertThat(count("orders")).isEqualTo(1);
+    }
+
+    /** known-limitations 12: a client-chosen amount is refused before anything is held or charged, and the key stays usable. */
+    @Test
+    void wrongAmountIsRejectedWithoutChargeOrOrder_andTheKeyCanBeReusedWithTheRightAmount() {
+        stock.set(5);
+        var cheap = new OrderRequest("evt-1001", "VIP", 1, new BigDecimal("0.01"), "KRW", "u1");
+        for (int i = 0; i < 25; i++) { // more than the breaker window: refusals must not open the circuit
+            var o = service.place("k-price", cheap);
+            assertThat(o.status()).isEqualTo(422);
+            assertThat(o.body()).contains("PRICE_MISMATCH");
+        }
+        assertThat(charges.get()).isZero();
+        assertThat(count("orders")).isZero();
+        assertThat(count("payments")).isZero();
+        assertThat(count("outbox")).isZero();
+        assertThat(count("idempotency_keys")).isZero();
+        assertThat(stock.get()).isEqualTo(5);
+
+        assertThat(service.place("k-price", req("u1")).status()).isEqualTo(201);
+        assertThat(charges.get()).isEqualTo(1);
+    }
+
+    @Test
+    void itemWithoutPriceIsRefused() {
+        stock.set(5);
+        priceMissing = true;
+        var o = service.place("k-noprice", req("u1"));
+        assertThat(o.status()).isEqualTo(422);
+        assertThat(o.body()).contains("PRICE_NOT_SET");
+        assertThat(charges.get()).isZero();
     }
 
     @Test

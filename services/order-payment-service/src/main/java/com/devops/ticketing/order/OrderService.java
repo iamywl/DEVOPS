@@ -27,6 +27,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * <pre>
  *  claim Idempotency-Key ──► reserve stock ──► charge (mock) ──► confirm stock ──► TX{ order + payment + outbox + key=COMPLETED }
  *       │ same key/other body: 422        │ 409 sold out                │ confirm failed: refund
+ *       │                                 │ wrong amount: 422 (no hold, no charge)
  *       │ concurrent same key: wait/replay                              └─ payment.failed event ──► inventory releases the hold
  * </pre>
  * The final write is ONE local transaction: order row, payment row, outbox rows and the idempotency
@@ -100,10 +101,16 @@ public class OrderService {
         try {
             InventoryClient.Reservation reservation;
             try {
-                reservation = inventory.reserve(req.eventId(), req.sku(), req.quantity(), orderId.toString());
+                reservation = inventory.reserve(req.eventId(), req.sku(), req.quantity(), orderId.toString(),
+                        req.amount(), req.currencyOrDefault());
             } catch (InventoryClient.SoldOutException e) {
                 return finish(key, req, orderId, null, "SOLD_OUT", null, null, 409,
                         error("SOLD_OUT", "no stock available for " + req.eventId() + "/" + req.sku(), orderId), false);
+            } catch (InventoryClient.PriceRejectedException e) {
+                idempotency.release(key); // nothing was held or charged: the client may correct the amount and reuse the key
+                meters.counter("orders.placed", "result", e.code().toLowerCase()).increment();
+                return new Outcome(422, error(e.code(), "PRICE_NOT_SET".equals(e.code())
+                        ? "this item has no price and cannot be ordered" : "amount does not match the item price"), false, null);
             }
 
             // payment intent row (unique order_id): a crash/retry can never create a second payment record

@@ -51,10 +51,15 @@ class ActuatorAndApiSmokeIT {
         assertThat(send(HttpRequest.newBuilder(URI.create("http://localhost:" + mgmt + "/actuator/health/liveness")).build()).statusCode()).isEqualTo(200);
         assertThat(send(HttpRequest.newBuilder(URI.create("http://localhost:" + mgmt + "/actuator/health/readiness")).build()).statusCode()).isEqualTo(200);
 
-        String load = "{\"eventId\":\"smoke\",\"sku\":\"VIP\",\"quantity\":3}";
+        String load = "{\"eventId\":\"smoke\",\"sku\":\"VIP\",\"quantity\":3,\"unitPrice\":220000.00}";
         var r = send(app("/internal/inventory/stock").header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(load)).build());
         assertThat(r.statusCode()).isEqualTo(200);
         assertThat(r.body()).contains("\"available\":3");
+
+        String cheap = "{\"eventId\":\"smoke\",\"sku\":\"VIP\",\"quantity\":1,\"orderId\":\"o-cheap\",\"amount\":0.01,\"currency\":\"KRW\"}";
+        r = send(app("/internal/inventory/reservations").header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(cheap)).build());
+        assertThat(r.statusCode()).isEqualTo(422);
+        assertThat(r.body()).contains("PRICE_MISMATCH");
 
         String resv = "{\"eventId\":\"smoke\",\"sku\":\"VIP\",\"quantity\":1,\"orderId\":\"o-smoke\"}";
         r = send(app("/internal/inventory/reservations").header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(resv)).build());

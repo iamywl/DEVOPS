@@ -1,0 +1,4 @@
+# 2026-12-22 로컬 Docker, 저장소 nginx.conf + edge-gateway 0.2.7, POST /api/queue/evt-1001/enter 30회
+# 요청마다 다른 X-Forwarded-For. 시험용 제한 RATE_QUEUE_RPS=1, RATE_QUEUE_BURST=5
+수정 후: 200 x 5, 429 x 25
+수정 전: 200 x 30

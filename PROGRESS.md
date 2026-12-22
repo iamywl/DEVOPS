@@ -376,6 +376,19 @@ flowchart TD
 - 판정: Gate 0~4 PASS, Gate 5 FAIL(3차), Gate 6 ALL PASS(조건부).
 - 남은 일(다음에 할 경우): 읽기 p95 < 50 ms(게이트웨이 요청당 CPU — 레이트리미터 Redis 왕복 등 코드 변경 필요), 5,000 RPS 측정, HPA 연쇄(쓰기 계층), `IN_PROGRESS` 멱등키 정리 작업(known-limitations 4), 주문 1,000건 trace 연결 재검증, PPTX 실제 렌더 확인, `ops.verify.probe` CONTRACTS 등재(사용자 결정).
 
+#### 3-8-5. 저장소 점검과 결함 2건 수정 (2026-12-22, 클러스터 꺼진 상태)
+
+**결론**: 원격 브랜치는 PR #1~#6 으로 모두 병합됐다. 병합된 `main` 을 점검해 결제 금액 미검증(TS-131)과 요청 제한 우회(TS-132)를 고쳤다. **앱은 여전히 0.2.7 이고 두 수정은 배포하지 않았다.** Gate 판정은 바뀌지 않았고 `gate-verifier` 검증도 받지 않았다.
+
+| 항목 | 결과 | 근거 |
+|---|---|---|
+| 단위 · 통합 테스트 | 61 · 108건, 실패 0, 건너뜀 4(trace 에이전트 관련) | [`tests.txt`](./docs/evidence/price-xff-20261222/tests.txt) |
+| 잘못된 금액 주문 4종 (로컬, 실제 서비스 연결) | 모두 422, 재고·결제 변화 없음. 올바른 금액은 결제 1건 | [`orders.txt`](./docs/evidence/price-xff-20261222/orders.txt) |
+| 위조 `X-Forwarded-For` 30회 (로컬, 시험용 제한 1 r/s · burst 5) | 429: 수정 전 0건 → 수정 후 25건 | [`rate-limit.txt`](./docs/evidence/price-xff-20261222/rate-limit.txt) |
+| 문서 | `known-limitations.md` 상태 열 추가, TS-053·054·062·063 해결 반영 | [`known-limitations.md`](./docs/known-limitations.md) |
+
+- 다음에 할 일: 새 태그(0.2.8)로 이미지 빌드·배포 → `smoke.sh` 로 단가 적재와 주문 확인. 단가 없이 적재된 기존 상품은 주문이 거절된다.
+
 ## 4. 실측 트러블슈팅 로그 인덱스
 
 전체 기록: [`docs/troubleshooting/README.md`](./docs/troubleshooting/README.md)
@@ -432,8 +445,8 @@ flowchart TD
 | TS-050 | — | Vault 재봉인 | 해결 (수동 unseal) |
 | TS-051 | — | Redis 페일오버 후 카탈로그 파드가 새 master 에 재연결 못 함 | 우회 (재시작), 원인 미확정 |
 | TS-052 | — | 알림이 사고의 대부분을 못 잡음 | **미해결** (규칙 제안만) |
-| TS-053 | 5 | 부하 중 "결제 성공 → 재고 확정 실패 → 환불, 좌석은 팔림" 자연 발생 (한계 5) | **미해결** (개발 단계) |
-| TS-054 | 5 | **Redis 페일오버 중 초과판매 214 건** (한계 2) | **미해결** (개발 단계) |
+| TS-053 | 5 | 부하 중 "결제 성공 → 재고 확정 실패 → 환불, 좌석은 팔림" 자연 발생 (한계 5) | 해결 (TS-063, 재측정 잔존 0) |
+| TS-054 | 5 | **Redis 페일오버 중 초과판매 214 건** (한계 2) | 해결 (TS-062, 재측정 초과판매 0) |
 | TS-055 | 5 | 게이트웨이 503 의 원인 = 파드당 bulkhead 25 (G1) | 해결 (TS-058) |
 | TS-056 | 5 | `verify.sh` Kafka 라운드트립이 부하 후 20 초 타임아웃 | 미해결 (검증 스크립트) |
 | TS-057 | 5 | Redis 파드 kill 은 7 초 만에 재기동해 승격이 일어나지 않음 | 관찰 (실험 설계에 반영) |

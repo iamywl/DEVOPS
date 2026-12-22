@@ -75,7 +75,7 @@ if [ "$SKIP_PF" = 0 ]; then "$SRE_ROOT/scripts/preflight.sh" --cluster "$CLUSTER
 
 # ---- 프로브용 이벤트: 재고 충분 + 티켓 1장(토큰은 240초마다 갱신)
 PE="evt-probe-$TS"; PQ="evt-probeq-$TS"; PUSER="probe-$TS"
-load_stock "$PE" VIP 100000 > "$OUT/probe-stock-load.txt" || die "프로브 재고 적재 실패"
+load_stock "$PE" VIP 100000 1000 > "$OUT/probe-stock-load.txt" || die "프로브 재고 적재 실패"
 TICKET=$(curl -s --max-time 10 -X POST -H 'Content-Type: application/json' -d "{\"userId\":\"$PUSER\"}" "$BASE/api/queue/$PE/enter" | jq -r '.ticketId // empty')
 [ -n "$TICKET" ] || die "프로브 티켓 입장 실패"
 TOKEN=""; i=0

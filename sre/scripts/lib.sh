@@ -77,11 +77,11 @@ port_forward() { # <svc> <remote-port> -> PF_PORT (ticketing NS). 호출 측이 
 pf_stop() { for p in $PF_PIDS; do kill "$p" 2>/dev/null; done; PF_PIDS=""; }
 
 # 재고 적재(내부 API, 게이트웨이 비노출) — 상태를 바꾸므로 confirm_load 일 때만 호출할 것
-load_stock() { # <eventId> <sku> <quantity>
+load_stock() { # <eventId> <sku> <quantity> [unitPrice] — 주문 금액이 단가 x 수량과 다르면 422 (기본값 = k6 AMOUNT 기본값)
   port_forward inventory-lock-service 8080
   local code avail
   code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 -X POST -H 'Content-Type: application/json' \
-    -d "{\"eventId\":\"$1\",\"sku\":\"$2\",\"quantity\":$3}" "http://127.0.0.1:$PF_PORT/internal/inventory/stock")
+    -d "{\"eventId\":\"$1\",\"sku\":\"$2\",\"quantity\":$3,\"unitPrice\":${4:-${AMOUNT:-220000.00}}}" "http://127.0.0.1:$PF_PORT/internal/inventory/stock")
   avail=$(curl -s --max-time 10 "http://127.0.0.1:$PF_PORT/internal/inventory/stock/$1/$2" | jq -r '.available')
   pf_stop
   echo "stock-load status=$code available=$avail"
