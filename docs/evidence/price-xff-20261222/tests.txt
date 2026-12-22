@@ -1,0 +1,171 @@
+# ./gradlew test integrationTest --rerun-tasks (JDK 21): 단위 61(건너뜀 1), 통합 108(건너뜀 3), 실패 0
+QueuePropertiesTest > admitPerTickScalesWithInterval() PASSED
+NotificationSenderTest > failureRateOneAlwaysThrows() PASSED
+NotificationSenderTest > failureRateZeroNeverThrows() PASSED
+L1CacheTest > zeroTtlDisablesTheCache() PASSED
+L1CacheTest > entryBoundRejectsNewKeysButAllowsOverwrite() PASSED
+L1CacheTest > negativeEntryIsDistinguishableFromMiss() PASSED
+L1CacheTest > servesUntilTtlThenExpires() PASSED
+L1CacheTest > jitterKeepsExpiryWithinRatio() PASSED
+L1CacheTest > fullCacheSweepsExpiredEntriesToMakeRoom() PASSED
+L1CacheTest > byteBoundIsEnforced() PASSED
+XFetchTest > neverRefreshesFarFromExpiryWithCheapRecompute() PASSED
+XFetchTest > refreshProbabilityRisesAsExpiryApproaches() PASSED
+XFetchTest > zeroRandomIsSafe() PASSED
+XFetchTest > alwaysRefreshesAtOrAfterExpiry() PASSED
+XFetchTest > largerBetaRefreshesEarlier() PASSED
+JournalTest > debitAlwaysEqualsCreditForArbitraryAmountsIncludingRoundingEdges() PASSED
+JournalTest > rejectsNonPositiveAndSubCentAmounts() PASSED
+JournalTest > tinyAmountWithZeroFeeStillHasTwoBalancedLegs() PASSED
+JournalTest > assertBalancedCatchesTamperedLines() PASSED
+JournalTest > splitsRevenueAndFeeAndBalances() PASSED
+InventoryClientClassifyTest > mapsInventoryErrorCodesToDistinctReasons() PASSED
+InventoryClientClassifyTest > failureReasonsAreStableStrings() PASSED
+InventoryClientClassifyTest > unknownBodiesFallBackByHttpStatus() PASSED
+MockPaymentGatewayTest > chargingTheSameOrderTwiceReturnsTheFirstOutcome() PASSED
+MockPaymentGatewayTest > failureRateOneAlwaysDeclinesAndZeroNeverDoes() PASSED
+OrderRequestTest > orderIdIsDeterministicPerKey() PASSED
+OrderRequestTest > hashIsSha256Hex() PASSED
+OrderRequestTest > anyRealDifferenceChangesTheHash() PASSED
+OrderRequestTest > numericFormattingDoesNotChangeTheHash() PASSED
+AdmissionTokenTest > rejectsWrongSecretAndTamperedPayload() PASSED
+AdmissionTokenTest > rejectsExpiredAndEventMismatch() PASSED
+AdmissionTokenTest > rejectsMalformed() PASSED
+AdmissionTokenTest > roundTrip() PASSED
+AdmissionTokenTest > refusesToIssueWithInjectionCharacters() PASSED
+RetryDlqSupportTest > routesMainToRetryThenDlq() PASSED
+RetryDlqSupportTest > topicsWithoutContractRetryAreDroppedUnlessDlqOnly() PASSED
+RetryDlqSupportTest > envelopeRoundTrip() PASSED
+StructuredLogTraceIdTest > everyLineIsWrittenExactlyOnceWithOneTraceIdForEveryMdcCombination() PASSED
+TraceRestoreJavaagentTest > withAgentAndAMicrometerTracerTheRestoredTraceIsWhatTheAgentInjects() SKIPPED
+TraceRestoreTest > parsesValidTraceparent() PASSED
+TraceRestoreTest > invalidTraceparentIsANoop() PASSED
+TraceRestoreTest > rejectsMalformedOrZeroTraceparents() PASSED
+TraceRestoreTest > javaagentPathRestoresTheOriginalTraceIdAsCurrentContext() PASSED
+StartupWarmupTest > failingWarmupStillEndsAccepting() PASSED
+StartupWarmupTest > readinessIsRefusedDuringWarmupAndAcceptingAfter() PASSED
+StartupWarmupTest > hangingRequestsAreBoundedByMaxDuration() PASSED
+RedisWriteRefusalTest > doesNotMistakeOrdinaryBugsForOutages() PASSED
+RedisWriteRefusalTest > findsRedisRefusalsAnywhereInTheCauseChain() PASSED
+AdmissionTokenFilterTest > getOrderDoesNotRequireAdmissionToken() PASSED
+AdmissionTokenFilterTest > otherRoutesPassThroughButClientTicketHeaderIsStripped() PASSED
+AdmissionTokenFilterTest > bodyWithoutEventIdOrGarbageIs403() PASSED
+AdmissionTokenFilterTest > forgedSignatureIs403() PASSED
+AdmissionTokenFilterTest > validTokenBoundToBodyEventIsForwardedWithTicketHeader() PASSED
+AdmissionTokenFilterTest > missingTokenIs403() PASSED
+AdmissionTokenFilterTest > expiredTokenIs403() PASSED
+AdmissionTokenFilterTest > tokenBoundToAnotherEventIs403() PASSED
+CircuitBreakerBulkheadTest > badGatewayAndGatewayTimeoutDoOpenTheCircuit() PASSED
+CircuitBreakerBulkheadTest > businessStatusesDoNotOpenTheCircuit() PASSED
+CircuitBreakerBulkheadTest > bulkheadRejectionsDoNotOpenTheCircuit() PASSED
+CircuitBreakerBulkheadTest > connectionFailureOpensTheCircuit() PASSED
+CircuitBreakerBulkheadTest > bulkheadDefaultIsConfiguredNotSpringsHiddenTwentyFive() PASSED
+QueueRedisIT > ranksFollowArrivalOrderAndUserReentryKeepsTheTicket() PASSED
+QueueRedisIT > admissionMovesTopNAndIssuesVerifiableToken() PASSED
+CacheStampedeIT > corruptRedisEntryBehavesLikeAMiss() PASSED
+CacheStampedeIT > redisHitIsSlicedAsRawJsonAndPopulatesL1() PASSED
+CacheStampedeIT > l1CachesNegativeEntries() PASSED
+CacheStampedeIT > notFoundIsCachedNegativelySoMissesDoNotHammerTheDb() PASSED
+CacheStampedeIT > coldKeyHammeredByManyThreadsLoadsFromDbExactlyOnce() PASSED
+CacheStampedeIT > l1ServesRepeatedReadsWithoutRedisOrLoaderAndKeepsJsonShape() PASSED
+LedgerPostingIT > reconciliationDetectsTampering() PASSED
+LedgerPostingIT > databaseRefusesAnUnbalancedJournalAtCommit() PASSED
+LedgerPostingIT > flywayPrecreatedCurrentAndFuturePartitions() PASSED
+LedgerPostingIT > sameEventDeliveredConcurrentlyPostsExactlyOneJournal() PASSED
+OrderIdempotencyIT > itemWithoutPriceIsRefused() PASSED
+OrderIdempotencyIT > confirmReallyFailed_refundsMarksPaymentRefundedAndEmitsCompensation() PASSED
+OrderIdempotencyIT > inventory503OnReserveIsTransient_noChargeNoOrder_keyCanBeRetried() PASSED
+OrderIdempotencyIT > sameKeyWithDifferentBodyIsRejectedWith422() PASSED
+OutboxRelayJavaagentIT > withoutAMicrometerTracerBean() SKIPPED
+OutboxRelayJavaagentIT > withAMicrometerTracerBeanPresent() SKIPPED
+LedgerPostingIT > hundredOrdersReconcileWithZeroDifference() PASSED
+LedgerPostingIT > postingIntoAMonthWithoutAPartitionCreatesIt() PASSED
+LedgerPostingIT > postedLinesAreAppendOnly() PASSED
+GatewayBootSmokeIT > proxiesThroughRateLimiterAndCircuitBreaker_andExposesMetrics() PASSED
+ActuatorAndApiSmokeIT > probesPrometheusAndJsonApiWork() PASSED
+AuditPipelineIT > duplicateEventIsAuditedOnce() PASSED
+AuditPipelineIT > failingNotificationIsRetriedThenLandsInDlq() PASSED
+OrderIdempotencyIT > twentyConcurrentRequestsWithTheSameKeyExecuteExactlyOnce() PASSED
+OrderIdempotencyIT > paymentFailureWritesPaymentFailedOutboxAndReplayDoesNotRecharge() PASSED
+OrderIdempotencyIT > hundredThreadsAgainstStock30_exactly30Paid_oversellZero() PASSED
+OrderIdempotencyIT > paymentDeclineIsFailedNotRefunded() PASSED
+OrderIdempotencyIT > wrongAmountIsRejectedWithoutChargeOrOrder_andTheKeyCanBeReusedWithTheRightAmount() PASSED
+OrderIdempotencyIT > inventory503OnConfirm_refundsAndEmitsCompensation_neverPaid() PASSED
+OrderIdempotencyIT > capacityRejectionAtInventoryRefundsWithItsOwnReason() PASSED
+OrderIdempotencyIT > lostConfirmResponseButReservationConfirmed_orderStaysPaid_noRefund() PASSED
+OrderIdempotencyIT > inventoryOutageReturns503AndTheKeyCanBeRetried() PASSED
+InventoryConcurrencyIT > whenSomeBucketsAreFullTheConfirmSpillsToOthers_andOverflowIsRefused() PASSED
+OutboxTraceContinuityIT > withoutAnyTracerTheStoredTraceparentIsStillPutOnTheRecord() PASSED
+OutboxTraceUnderAgentIT > producerSpanJoinsTheTraceStoredInTheOutboxRow() SKIPPED
+OutboxTraceContinuityIT > relayRestoresTheRequestTraceSoTheKafkaHeaderCarriesTheOriginalTraceId() PASSED
+InventoryConcurrencyIT > bucketsBeatTheSingleHotRowWhenTheCommitIsSlow_referenceNumbers() PASSED
+InventoryConcurrencyIT > inflatedRedisCounterAfterFailover_pgCapStopsOversell_andRejectedHoldsAreNotRestored() PASSED
+InventoryConcurrencyIT > statusReportsConfirmedSoTheOrderServiceCanSkipTheRefund() PASSED
+InventoryConcurrencyIT > holdWhoseConfirmTransitionWasLostInFailoverIsSettledNotRestored() PASSED
+InventoryConcurrencyIT > redisConfirmedButPgNotRecorded_reportsConfirmingAndCompensationRestoresTheSeat() PASSED
+InventoryConcurrencyIT > cancelRestoresTheBucketTheReservationUsed() PASSED
+InventoryConcurrencyIT > sameOrderReservedTwiceHoldsStockOnce() PASSED
+InventoryConcurrencyIT > explicitReleaseNeverUndoesAConfirmedSale() PASSED
+InventoryConcurrencyIT > rebuildRestoresCounterFromTotalMinusSoldMinusLiveHolds() PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 1 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 2 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 3 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 4 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 5 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 6 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 7 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 8 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 9 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 10 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 11 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 12 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 13 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 14 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 15 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 16 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 17 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 18 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 19 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 20 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 21 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 22 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 23 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 24 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 25 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 26 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 27 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 28 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 29 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 30 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 31 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 32 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 33 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 34 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 35 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 36 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 37 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 38 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 39 of 40 PASSED
+InventoryConcurrencyIT > inflatedRedisCounterScenario_repeated_neverDeadlocks() > repetition 40 of 40 PASSED
+InventoryConcurrencyIT > confirmRacingReleaseHasExactlyOneWinnerAndStockStaysConsistent() PASSED
+InventoryConcurrencyIT > paymentFailedForAnAlreadyConfirmedReservationRestoresTheSeat() PASSED
+InventoryConcurrencyIT > manyThreadsConfirmConcurrently_sumSoldEqualsTotalExactly_andLoadIsSpreadOverBuckets() PASSED
+InventoryConcurrencyIT > raiseDoesNotCreateSeatsWhenLiveHoldsOrRealSalesAccountForThem_noOversellUnderConcurrency() PASSED
+InventoryConcurrencyIT > duplicatePaymentFailedEventReleasesOnceAndEmitsOneInventoryReleased() PASSED
+InventoryConcurrencyIT > confirmWithoutAuthoritativeRowIsRefused() PASSED
+InventoryConcurrencyIT > releaseOfAConfirmedReservationCancelsTheSale_pgAndRedis_exactlyOnce() PASSED
+InventoryConcurrencyIT > bucketsSplitTheTotalExactly_sumOfCapacityEqualsTotal() PASSED
+InventoryConcurrencyIT > confirmRefusalsCarryDistinctCodes_notFound_notActive_expired() PASSED
+InventoryConcurrencyIT > hundredThreadsAgainstStock40_exactly40Succeed_oversellZero() PASSED
+InventoryConcurrencyIT > dbConstraintIsTheLastDefence_soldCannotExceedTotalEvenWithDirectSql() PASSED
+InventoryConcurrencyIT > counterThatEndedBelowPgFreeSeatsIsRaisedOnlyAfterTheSameTargetIsSeenTwice_andNeverAboveIt() PASSED
+InventoryConcurrencyIT > raiseIsSkippedWhileTheTargetKeepsMoving_andAHoldTakenInBetweenIsNotOverwritten() PASSED
+InventoryConcurrencyIT > lostConfirmHoldAppearingAtAnyPhaseOfTheSweepTickIsSettledNeverRestored() PASSED
+InventoryConcurrencyIT > oldPodsUpdateOfTheCompatibilityViewIsRoutedToBucketsAndStillCapped() PASSED
+InventoryConcurrencyIT > expiredReservationsAreReclaimedExactlyOnce() PASSED
+InventoryConcurrencyIT > amountMustBeUnitPriceTimesQuantity_andARefusalTakesNoHold() PASSED
+InventoryConcurrencyIT > quantityLargerThanAnyBucketIsSplitAcrossBuckets_andCancelGivesBackToTheSameBuckets() PASSED
+InventoryConcurrencyIT > rebuildDoesNotCountALostConfirmHoldTwice_itIsAlreadyInSold() PASSED
+RedisFailoverFollowIT > afterSentinelSwitchTheServiceWritesToTheNewMaster_notToTheOldOneThatIsStillAlive() PASSED
+RedisNoReplicasIT > writesRefusedWithNoreplicasAre503DependencyUnavailable_notInternalError() PASSED
+BUILD SUCCESSFUL in 2m 20s

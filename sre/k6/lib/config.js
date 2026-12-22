@@ -32,7 +32,7 @@ export const C = {
   thinkMs: int('THINK_MS', 0),
   retrySleepMs: int('RETRY_SLEEP_MS', 500),
   logKeys: env('LOG_KEYS', 'errors'), // none | errors | all  -> console 에 KEYLOG 줄로 남김(사후 정합성 대조용)
-  xffSpread: bool('XFF_SPREAD', false), // true: VU 마다 다른 X-Forwarded-For (SCG IP 기준 제한 우회 — 사전 분석 P2 참조)
+  xffSpread: bool('XFF_SPREAD', false), // true: VU 마다 다른 X-Forwarded-For (P2 결함 이용 — Nginx 가 XFF 를 덮어쓰는 버전에서는 효과 없음, known-limitations 13)
   maxDuration: env('MAX_DURATION', '10m'),
 };
 

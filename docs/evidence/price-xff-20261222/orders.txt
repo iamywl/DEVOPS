@@ -1,0 +1,15 @@
+# 2026-12-22 로컬 Docker: gateway·queue 0.2.7 이미지 + inventory·order 작업본 jar + PostgreSQL·Redis (Kafka 없음, 릴레이 끔)
+{"eventId":"evt-1001","sku":"VIP","available":10}
+{"eventId":"evt-1001","sku":"NOPRICE","available":10}
+{"ticketId":"4cd91143-d60c-4213-8d8a-2e397beee845","rank":1}
+token 163 chars
+[0.01 won] {"code":"PRICE_MISMATCH","message":"amount does not match the item price"} HTTP 422
+[qty 2, price of 1] {"code":"PRICE_MISMATCH","message":"amount does not match the item price"} HTTP 422
+[other currency] {"code":"PRICE_MISMATCH","message":"amount does not match the item price"} HTTP 422
+[no price] {"code":"PRICE_NOT_SET","message":"this item has no price and cannot be ordered"} HTTP 422
+{"eventId":"evt-1001","sku":"VIP","available":10}
+[correct, reusing key 1] {"amount":220000.00,"status":"PAID","orderId":"089fbe93-e327-3bcb-a135-1caf3cf514c1","eventId":"evt-1001","quantity":1,"sku":"VIP"} HTTP 201
+[replay key 1] {"amount":220000.00,"status":"PAID","orderId":"089fbe93-e327-3bcb-a135-1caf3cf514c1","eventId":"evt-1001","quantity":1,"sku":"VIP"} HTTP 201
+{"eventId":"evt-1001","sku":"VIP","available":9}
+orders|1|220000.00
+payments|1|220000.00

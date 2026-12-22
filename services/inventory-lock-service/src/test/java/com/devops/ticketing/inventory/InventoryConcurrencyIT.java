@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.devops.ticketing.common.event.EventEnvelope;
 import com.devops.ticketing.common.web.ApiException;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -92,6 +93,36 @@ class InventoryConcurrencyIT {
         assertThat(sold).isEqualTo(40L);
         Integer confirmedRows = jdbc.queryForObject("SELECT count(*) FROM reservation WHERE event_id = ? AND status = 'CONFIRMED'", Integer.class, event);
         assertThat(confirmedRows).isEqualTo(40);
+    }
+
+    /** known-limitations 12 */
+    @Test
+    void amountMustBeUnitPriceTimesQuantity_andARefusalTakesNoHold() {
+        String event = ev();
+        service.loadStock(event, "VIP", 5);
+        assertRefused("PRICE_NOT_SET", event, 1, "220000.00", "KRW");
+        service.loadStock(event, "VIP", 5, new BigDecimal("220000.00"));
+        assertRefused("PRICE_MISMATCH", event, 1, "0.01", "KRW");
+        assertRefused("PRICE_MISMATCH", event, 2, "220000.00", "KRW");
+        assertRefused("PRICE_MISMATCH", event, 1, "220000.00", "VND");
+        assertThat(redis.availableStock(event, "VIP")).isEqualTo(5L);
+
+        service.reserve(event, "VIP", 2, "o-" + event, new BigDecimal("440000"), "KRW");
+        assertThat(redis.availableStock(event, "VIP")).isEqualTo(3L);
+        // same order again with another amount: the existing hold must not let it through
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.reserve(event, "VIP", 2, "o-" + event, BigDecimal.ONE, "KRW"))
+                .isInstanceOf(ApiException.class);
+
+        service.loadStock(event, "VIP", 5); // no price given: the earlier one stays
+        service.reserve(event, "VIP", 1, "o2-" + event, new BigDecimal("220000.00"), "KRW");
+        service.loadStock(event, "VIP", 5, new BigDecimal("1000")); // a new price applies at once on this pod
+        assertRefused("PRICE_MISMATCH", event, 1, "220000.00", "KRW");
+    }
+
+    private void assertRefused(String code, String event, int qty, String amount, String currency) {
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> service.reserve(event, "VIP", qty, "refused-" + event, new BigDecimal(amount), currency))
+                .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.code()).isEqualTo(code));
     }
 
     @Test

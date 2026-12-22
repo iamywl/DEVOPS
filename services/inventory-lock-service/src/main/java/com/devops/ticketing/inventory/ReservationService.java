@@ -3,6 +3,7 @@ package com.devops.ticketing.inventory;
 import com.devops.ticketing.common.idempotency.Hashes;
 import com.devops.ticketing.common.web.ApiException;
 import io.micrometer.core.instrument.MeterRegistry;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -46,9 +47,12 @@ public class ReservationService {
     private final InventoryProperties props;
     private final MeterRegistry meters;
     private final StockBuckets buckets;
+    private final ItemPrices prices;
 
     public ReservationService(InventoryRedis redis, RedissonClient redisson, JdbcTemplate jdbc,
-                              TransactionTemplate tx, InventoryProperties props, MeterRegistry meters, StockBuckets buckets) {
+                              TransactionTemplate tx, InventoryProperties props, MeterRegistry meters, StockBuckets buckets,
+                              ItemPrices prices) {
+        this.prices = prices;
         this.buckets = buckets;
         this.redis = redis;
         this.redisson = redisson;
@@ -61,6 +65,23 @@ public class ReservationService {
     /** Deterministic id: a retried reserve for the same order returns the same hold instead of a second one. */
     public static String reservationId(String orderId, String eventId, String sku) {
         return Hashes.deterministicUuid(orderId + "|" + eventId + "|" + sku).toString();
+    }
+
+    /**
+     * Reserve for a paying order: the amount is checked BEFORE the hold is taken, so a refusal leaves nothing to undo.
+     * It is checked on a replay too; otherwise a client could take a hold with the right amount and pay a different one.
+     * {@code amount == null} means the caller predates the check (order-payment-service up to 0.2.7 during a rolling deploy).
+     */
+    public Reservation reserve(String eventId, String sku, int quantity, String orderId, BigDecimal amount, String currency) {
+        if (amount != null) {
+            try {
+                prices.requireExact(eventId, sku, quantity, amount, currency);
+            } catch (ApiException e) {
+                meters.counter("inventory.reserve", "result", e.code().toLowerCase()).increment();
+                throw e;
+            }
+        }
+        return reserve(eventId, sku, quantity, orderId);
     }
 
     public Reservation reserve(String eventId, String sku, int quantity, String orderId) {
@@ -233,7 +254,16 @@ public class ReservationService {
 
     /** Writes the authoritative total to PostgreSQL and primes the Redis counter (load-test preparation / event setup). */
     public void loadStock(String eventId, String sku, long quantity) {
-        tx.executeWithoutResult(st -> buckets.load(eventId, sku, quantity));
+        loadStock(eventId, sku, quantity, null);
+    }
+
+    /** {@code unitPrice == null} keeps the price loaded earlier (an item that never had one cannot be ordered). */
+    public void loadStock(String eventId, String sku, long quantity, BigDecimal unitPrice) {
+        tx.executeWithoutResult(st -> {
+            buckets.load(eventId, sku, quantity);
+            if (unitPrice != null) prices.save(eventId, sku, unitPrice);
+        });
+        prices.evict(eventId, sku);
         redis.loadStock(eventId, sku, quantity);
     }
 

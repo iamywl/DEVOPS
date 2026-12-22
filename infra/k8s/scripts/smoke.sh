@@ -113,7 +113,7 @@ check_eq gateway.internal-api-not-exposed 404 "$(curl -ks -o /dev/null -w '%{htt
 port_forward inventory-lock-service 8080
 INV="http://127.0.0.1:$PF_PORT"
 code=$(curl -s -o "$TMP/stock.json" -w '%{http_code}' --max-time 15 -X POST -H 'Content-Type: application/json' \
-  -d "{\"eventId\":\"$EVENT\",\"sku\":\"$SKU\",\"quantity\":100}" "$INV/internal/inventory/stock")
+  -d "{\"eventId\":\"$EVENT\",\"sku\":\"$SKU\",\"quantity\":100,\"unitPrice\":220000.00}" "$INV/internal/inventory/stock")
 check_eq inventory.stock.load.status 200 "$code"
 check_eq inventory.stock.available 100 "$(curl -s --max-time 10 "$INV/internal/inventory/stock/$EVENT/$SKU" | jq -r '.available')"
 

@@ -1,7 +1,7 @@
 # edudoc — 학부 4학년을 위한 "선착순 티켓팅 플랫폼" 해설서
 
 > **이 문서 묶음의 결론부터**: 이 프로젝트는 "1,000명이 동시에 100장 남은 표를 살 때, **한 장도 더 팔지 않고**, **돈을 두 번 받지 않고**, **서버가 죽어도 다시 살아나는** 시스템을 직접 만들고, 진짜로 그런지 **측정으로 확인**"하는 작업이다.
-> 지금까지 측정으로 확인된 것은 "서비스 하나씩의 정확성"과 "클러스터가 떴다"까지다. 처리량·복구 시간·장애 중 정확성은 **아직 미측정**이고, 코드를 대조해 찾은 **설계상 한계**도 숨기지 않고 적었다([알려진 한계](../docs/known-limitations.md)).
+> 이 교재 본문은 **2026-12-04 시점**에 썼다. 처리량·복구 시간·장애 중 정확성은 그 뒤에 측정했으므로 최신 값은 [`PROGRESS.md`](../PROGRESS.md) 와 [`portfolio/README.md`](../portfolio/README.md) 를 본다. 코드를 대조해 찾은 **설계상 한계**도 숨기지 않고 적었다([알려진 한계](../docs/known-limitations.md)).
 
 ## 누구를 위한 문서인가
 
@@ -35,7 +35,7 @@ flowchart LR
 | 06 | [`06-troubleshooting-cases.md`](./06-troubleshooting-cases.md) | 증상에서 원인까지 좁혀 가는 방법을 따라 할 수 있다 | 전 과목 종합 |
 | 07 | [`07-glossary.md`](./07-glossary.md) | 용어를 학부 과목의 개념과 연결할 수 있다 | — |
 | — | [`REVIEW.md`](./REVIEW.md) | 페르소나 3인 검토와 반영 내역 (원문은 [`reviews/`](./reviews/)) | — |
-| — | [`../docs/known-limitations.md`](../docs/known-limitations.md) | 코드 대조로 찾은 설계 한계 (찾았지만 아직 고치지 않음) | — |
+| — | [`../docs/known-limitations.md`](../docs/known-limitations.md) | 코드 대조로 찾은 설계 한계와 현재 상태 | — |
 
 ## 이 문서를 읽는 법
 
@@ -79,20 +79,20 @@ flowchart LR
 | 보초 | Sentinel | 두뇌 | 컨트롤 플레인 |
 | 관제탑 | platform 클러스터 | 대역 | Mock/Stub |
 
-## 현재 어디까지 실제로 검증됐나 (2026-12-04 기준)
+## 현재 어디까지 실제로 검증됐나 (2026-12-22 갱신)
 
 | 영역 | 상태 | 근거 |
 |---|---|---|
-| 7개 서비스 빌드 + 단위 테스트 35건 | ✅ 통과 | [`docs/evidence/phase2/`](../docs/evidence/phase2/) |
-| 동시성 통합 테스트 23건 (실제 PostgreSQL·Redis·Kafka 컨테이너) | ✅ 통과 (1차 17/23 → 수정 후 23/23) | 같은 경로 |
-| 컨테이너 이미지 7개 + 취약점 스캔 | ⚠️ 심각도 HIGH 0건, CRITICAL 2건 잔여 | [`docs/evidence/phase2/trivy/`](../docs/evidence/phase2/trivy/) |
+| 7개 서비스 빌드 + 단위 테스트 61건 | ✅ 실패 0 (건너뜀 1) | [`tests.txt`](../docs/evidence/price-xff-20261222/tests.txt) |
+| 동시성 통합 테스트 108건 (실제 PostgreSQL·Redis·Kafka 컨테이너) | ✅ 실패 0 (건너뜀 3). 최초 23건은 1차 17/23 → 수정 후 23/23 | 같은 경로 |
+| 컨테이너 이미지 7개 + 취약점 스캔 | ✅ 서비스 이미지 CRITICAL 0 · HIGH 0 (Spring Boot 4 이후) | [TS-007](../docs/troubleshooting/README.md) |
 | 쿠버네티스 클러스터 3개(VM 9대) 구축 | ✅ 9개 노드 전부 Ready, 독립 검증 통과(Gate 0) | [`docs/evidence/phase0/`](../docs/evidence/phase0/), [`PROGRESS.md`](../PROGRESS.md) |
-| 데이터 계층(PostgreSQL·Redis·Kafka 3벌 배치, 자동 승격) | 🟡 클러스터 배포 진행 중 · 승격 동작 **미검증** | — |
-| 7개 서비스를 클러스터에 올려 이어 붙인 전체 흐름 | ⬜ 미검증 | — |
-| 초당 처리 건수(RPS/TPS) · 장애 복구 시간(MTTR) | ⬜ 미측정 | — |
-| 장애 중(예: Redis 주 교체) 초과판매 0 유지 | ⬜ 미측정 · [설계상 한계 있음](../docs/known-limitations.md) | — |
+| 데이터 계층(PostgreSQL·Redis·Kafka 3벌 배치, 자동 승격) | ✅ Gate 1 통과 · 자동 승격 실측 | [`PROGRESS.md`](../PROGRESS.md) |
+| 7개 서비스를 클러스터에 올려 이어 붙인 전체 흐름 | ✅ dev·prod 스모크 통과(0.2.7) | [`PROGRESS.md`](../PROGRESS.md) §3-8-3 |
+| 초당 처리 건수(RPS/TPS) · 장애 복구 시간(MTTR) | ⚠️ 복구 24~27초로 목표 달성, **처리량은 목표 미달**(쓰기 49~87 TPS, Gate 5 FAIL) | [`sre/reports/`](../sre/reports/README.md) |
+| 장애 중(예: Redis 주 교체) 초과판매 0 유지 | ✅ 처음엔 214건 초과판매, 수정 후 재측정 0 | [한계 2](../docs/known-limitations.md#l2) |
 
-> 그래서 이 해설서의 성능 수치 칸은 비어 있다. 비어 있는 것이 정직한 상태다.
+> 본문의 성능 수치 칸은 집필 당시(2026-12-04) 비어 있던 그대로다. 측정값은 위 근거 문서에 있다.
 
 ## 이 판에서 다루지 않는 것
 

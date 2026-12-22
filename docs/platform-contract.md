@@ -119,7 +119,7 @@ flowchart LR
 | `GET /api/catalog/events`, `GET /api/catalog/events/{eventId}` | catalog-search-service | Cache-Aside 조회 |
 | `POST /api/queue/{eventId}/enter` → `{ticketId, rank}` | queue-service | ZSET 등록 |
 | `GET /api/queue/{eventId}/status?ticketId=` → `{rank, admitted, admissionToken?}` | queue-service | 입장 시 HMAC 토큰 발급 |
-| `POST /api/orders` (헤더 `Idempotency-Key`, `X-Admission-Token`) | order-payment-service | 게이트웨이가 토큰 서명/만료 선검증 |
+| `POST /api/orders` (헤더 `Idempotency-Key`, `X-Admission-Token`) | order-payment-service | 게이트웨이가 토큰 서명/만료 선검증. `amount` 는 단가 × 수량(KRW)과 같아야 함(아니면 422) |
 | `GET /api/orders/{orderId}` | order-payment-service | |
 | `GET /api/ledger/reconciliation?date=YYYY-MM-DD` | settlement-ledger-service | 대사 결과 |
 
@@ -127,9 +127,9 @@ flowchart LR
 
 | Method & Path | 서비스 |
 |---|---|
-| `POST /internal/inventory/reservations` `{eventId, sku, quantity, orderId}` → `{reservationId, expiresAt}` (재고 부족 시 409) | inventory-lock-service |
+| `POST /internal/inventory/reservations` `{eventId, sku, quantity, orderId, amount, currency}` → `{reservationId, expiresAt}` (재고 부족 시 409, 금액이 단가 × 수량과 다르면 422 `PRICE_MISMATCH`, 단가가 없으면 422 `PRICE_NOT_SET`) | inventory-lock-service |
 | `POST /internal/inventory/reservations/{id}/confirm`, `DELETE /internal/inventory/reservations/{id}` | inventory-lock-service |
-| `POST /internal/inventory/stock` `{eventId, sku, quantity}` (재고 적재/리셋, 부하 테스트 준비용) | inventory-lock-service |
+| `POST /internal/inventory/stock` `{eventId, sku, quantity, unitPrice?}` (재고 적재/리셋, 부하 테스트 준비용) | inventory-lock-service |
 | `POST /internal/ledger/reconcile?date=` | settlement-ledger-service |
 
 ### Redis 키 규약

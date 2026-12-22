@@ -107,15 +107,15 @@ curl -k https://192.168.67.33:30843/api/catalog/events
 | 카나리 상태 | `kubectl argo rollouts --kubeconfig $K/prod.yaml -n ticketing get rollout catalog-search-service` | `Healthy` |
 | 불량 배포 자동 롤백 드릴 | `infra/cicd/argo-rollouts/drill.py` (사용법은 `infra/cicd/README.md`) | 약 20초 뒤 자동 복귀. **prod 에 실제 불량 리비전을 올리므로 끝나고 원복 단계까지 실행할 것** |
 | GitOps 동기화 | `kubectl --kubeconfig $K/platform.yaml -n argocd get applications` | `Synced` / `Healthy` |
-| 취약점 리포트 | `kubectl --kubeconfig $K/prod.yaml -n ticketing get vulnerabilityreports` | 서비스 이미지 CRITICAL 2 (알려진 잔여) |
+| 취약점 리포트 | `kubectl --kubeconfig $K/prod.yaml -n ticketing get vulnerabilityreports` | 서비스 이미지 CRITICAL 0 |
 
 로컬 테스트 (클러스터 불필요, Docker 필요):
 
 ```bash
 cd services
 J=-Porg.gradle.java.installations.paths=/opt/homebrew/opt/openjdk@21
-./gradlew build $J                 # 컴파일 + 단위 테스트 35건
-./gradlew integrationTest $J       # 실제 PostgreSQL·Redis·Kafka 컨테이너로 동시성 테스트 23건
+./gradlew build $J                 # 컴파일 + 단위 테스트 61건
+./gradlew integrationTest $J       # 실제 PostgreSQL·Redis·Kafka 컨테이너로 통합·동시성 테스트 108건
 ```
 
 ## 5. 처음부터 구축하는 순서
