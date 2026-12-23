@@ -1,11 +1,11 @@
-# sre/ — Phase 5 준비물: 부하 · 카오스 · MTTR · 정합성 (실행 전)
+# sre/ — 부하 · 카오스 · 복구 시간 · 정합성
 
 > **12-23 오후 추가**: 쓰기 207.4 / 206.4 TPS, 병목은 맥 CPU([보고서](reports/02-write-host-cpu/README.md)) · HPA 6개·5개 확장 뒤 노드 메모리 고갈([보고서](reports/03-hpa-node-memory/README.md)).
 >
-> **2026-12-23 오전 (Gate 5 판정 버전)**: 쓰기 192.7 / 238.8 TPS([02](reports/02-write-0.2.13/README.md)) · 읽기는 Nginx 캐시 끔 2,000 RPS p95 47~189 ms, 3,500 RPS 503 13.78%([01](reports/01-read-spike-edge-cache/README.md)) · HPA 7개 중 4개 확장([03](reports/03-hpa-edge-cache/README.md)) · PG 종료 주문 중단 24.3~27.3초([E3](reports/e3-cnpg-kill-0.2.13/README.md)) · 카나리 롤백 5.2~9.6초([E2](reports/e2-canary-delay-0.2.13/README.md)). **Gate 5 FAIL.** 아래는 이전 측정의 기록이다.
+> **2026-12-23 오전 (Gate 5 판정 버전)**: 쓰기 192.7 / 238.8 TPS([02](reports/02-write-0.2.13/README.md)) · 읽기는 Nginx 캐시 끔 2,000 RPS p95 47~189 ms, 3,500 RPS 503 13.78%([01](reports/01-read-spike-edge-cache/README.md)) · HPA 7개 중 4개 확장([03](reports/03-hpa-edge-cache/README.md)) · PG 종료 주문 중단 24.3~27.3초([E3](reports/e3-cnpg-kill-0.2.13/README.md)) · 카나리 롤백 5.2~9.6초([E2](reports/e2-canary-delay-0.2.13/README.md)). **Gate 5 FAIL.** 아래 본문은 **12-04 실행 전에 쓴 계획서**다. 표의 "미실행"은 그날 기준이고, 이후 01·03·04·E1·E2·E5·E6 도 실행했다([전체 결과](reports/README.md)).
 
 > **상태: 2026-12-04 16:36~17:06 KST 에 축소 실행함** — 05, 02, E3(3회), E4(변형 포함)만 실행, 나머지는 "미실행". 결과와 해석은 [`reports/README.md`](./reports/README.md), 아래 5.5 표는 그 요약이다. (이하 본문의 "추정/설정" 표기는 준비 당시 것이며 실측이 아니다.)
-> 표기 규칙: **목표**(DEVELOPMENT_PLAN §2, 미검증) · **설정**(매니페스트/코드에 적힌 값) · **추정**(실행 전 예상, 측정 아님) · **측정**(실행 출력에서 인용 — 지금은 없음).
+> 표기 규칙: **목표**(DEVELOPMENT_PLAN §2, 미검증) · **설정**(매니페스트/코드에 적힌 값) · **추정**(실행 전 예상, 측정 아님) · **측정**(실행 출력에서 인용).
 
 ## 1. 이 Phase 가 증명/반증하려는 것
 

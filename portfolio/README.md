@@ -2,7 +2,7 @@
 
 > 대상: 맥북 한 대(Apple M4 Max · 128GB) 위에 직접 만든 쿠버네티스 3개 클러스터와 그 위의 서비스 7개.
 > 기준일: **2026-12-06 14:20 KST** (앱 0.2.7, prod). Gate 0·1·2·3·4 는 **PASS**, **Gate 5 는 독립 검증을 두 번(2026-12-05, 12-06 오전) 받았고 둘 다 FAIL 이었으며, 12-06 오후 측정 뒤의 세 번째 재검증(`gate-verifier`)도 FAIL 이다(원래 목표 기준)**. 사용자가 원래 목표를 유지하기로 결정했으므로 미달은 FAIL 로 기록한다. 2026-12-04 의 앱 0.1.x 실행 결과는 "이력"으로 표시해 함께 남겼다.
-> **최신 (2026-12-23. 아래 표는 재고 0.2.11 에서 측정, 현재 배포는 주문 0.2.13 · 재고 0.2.14 · 게이트웨이 0.2.12 · 나머지 0.2.11)**: 네 번째 독립 검증도 **Gate 5 FAIL** 이다. 아래 본문의 성능 수치는 12-06 기준이며, 최신 값은 이 표가 우선한다. 근거: [`PROGRESS.md`](../PROGRESS.md) §3-8-6.
+> **최신 (2026-12-23. 아래 표는 재고 0.2.11 에서 측정, 현재 배포는 주문 0.2.13 · 재고 0.2.14 · 게이트웨이 0.2.12 · 나머지 0.2.11)**: 네 번째 독립 검증도 **Gate 5 FAIL** 이다. 아래 본문의 성능 수치는 12-06 기준이며, 최신 값은 이 표가 우선한다. 근거: [`PROGRESS.md`](../PROGRESS.md) §3-8-6 · §3-8-7, 남은 문제: [`docs/open-issues.md`](../docs/open-issues.md).
 >
 > | 항목 | 12-06 | 12-23 | 목표 | 판정 |
 > |---|---|---|---|---|
@@ -10,6 +10,8 @@
 > | 읽기 2,000 RPS p95 | 90.2 ms | Nginx 캐시 끔 189.3 → 81.1 → 47.1 ms ([원본](../sre/reports/01-read-spike-edge-cache/README.md)) | < 50 ms | FAIL |
 > | 읽기 3,500 RPS 503 | 7.71% | Nginx 캐시 끔 13.78% | — | FAIL |
 > | HPA 연쇄 | 2개 확장 | 4개 확장 ([원본](../sre/reports/03-hpa-edge-cache/README.md)) | 전체 연쇄 | FAIL |
+> | 쓰기 · HPA (12-23 오후, 재고 0.2.12) | — | **207.4 / 206.4 TPS**, 7개 중 6개·5개 확장. 병목은 맥 CPU 와 노드 메모리 ([쓰기](../sre/reports/02-write-host-cpu/README.md) · [HPA](../sre/reports/03-hpa-node-memory/README.md)) | 500 · 7개 | FAIL |
+> | 백업 복원 | 기록 없음 | 2회 114 / 125 s, 운영과 값 일치 ([원본](../infra/ops/README.md)) | — | 확인 (독립 검증 전) |
 > | 정합성 | 0 / 0 / 0.00 | 0 / 0 / 0.00 | 0 | PASS |
 > | PG 종료 시 주문 중단 | 24.36 / 24.28 / 27.29 s | 24.41 / 27.27 / 24.31 s, 유실 0 ([원본](../sre/reports/e3-cnpg-kill-0.2.13/README.md)) | < 30 s | 충족 (독립 검증 전) |
 > | 카나리 롤백 | 8.4~14.3 s | 5.2~9.6 s ([원본](../sre/reports/e2-canary-delay-0.2.13/README.md)) | < 60 s | 충족 (독립 검증 전) |
@@ -285,7 +287,7 @@ flowchart LR
 | Trivy Operator | 서비스 이미지 7종 각 CRITICAL 2 / HIGH 0 (로컬 스캔과 일치) | (0.1.x) nginx 사이드카 CRITICAL 3 / HIGH 33, curl 프로브 이미지 CRITICAL 5 / HIGH 16(TS-027). **0.2.5 재검증: nginx-edge CRITICAL 0 / HIGH 26, exporter 1.5.3 CRITICAL 0 / HIGH 8, curl 프로브 이미지는 재스캔 기록 없음** |
 | Vault | 동적 DB 계정 → SELECT 성공 · INSERT 거부(RO) → revoke·TTL 만료 후 접속 실패 | 대상은 `catalog` DB 1개. **서비스의 Vault 실사용 미수행.** unseal 키·root 토큰을 한 파일(git 제외)에 보관 |
 | 카나리 롤백 | 분석 실패 감지 → 복귀 0.8~1.6 s, 그동안 게이트웨이 1 req/s 실패 응답 0. 정상 승격 87.4 / 93.8 s (비-200 0) | 분할은 파드 수 비율, 분석은 Prometheus 가 아닌 job 프로브 |
-| ArgoCD | `ticketing-dev`·`ticketing-prod` Synced & Healthy | 소스는 **클러스터 내부 임시 Git**, GitHub Sync 미수행(미푸시). 수동 Sync, HTTP 30080 개방 |
+| ArgoCD | `ticketing-dev`·`ticketing-prod` Synced & Healthy | 소스는 **클러스터 내부 임시 Git**, GitHub Sync 미수행. 수동 Sync, HTTP 30080 개방 |
 
 **한계**: Istio mTLS·Keycloak 은 수행하지 않았다. 서비스 이미지 CRITICAL 0 은 Spring Boot 4 마이그레이션 후 달성했고(Gate 2), 사이드카 HIGH 는 남아 있다.
 
@@ -593,7 +595,7 @@ E4d 는 60 VU x25, 재고 600, master `pod-failure 45s` 를 부하 시작 +12.2 
 | E5 Kafka broker kill | 4,800 발행 = 4,800 소비 · ISR 복구 17.83 s · outbox 적체 550 → 0(71 s) | PASS (0.2.2) |
 | E6 Redis 네트워크 고립 | 승격 7.59 s · Redis 보존식 +59(한계 3) | 한계 재현 (0.2.0) |
 | PDB | 1차 축출 201, 66 ms 뒤 2차 축출 429 거절 | PASS (0.2.2) |
-| 백업 restore | PROGRESS 에 실행 기록 없음 | **미확인** |
+| 백업 restore | 12-23 에 2회: 114 / 125 s, 운영과 값 일치([원본](../infra/ops/README.md)) | 확인 (독립 검증 전) |
 | 런북 | 4종 + 템플릿 | [`gateway-bulkhead-503`](../sre/runbooks/gateway-bulkhead-503.md) · [`cnpg-primary-failover`](../sre/runbooks/cnpg-primary-failover.md) · [`redis-failover-oversell`](../sre/runbooks/redis-failover-oversell.md) · [`2026-12-04-host-sleep`](../sre/runbooks/2026-12-04-host-sleep.md) |
 
 **Chaos Mesh**: 2.8.9 가 이 환경(containerd 2.2.1 + Cilium)에서 PodChaos 로 정상 동작했다(2026-12-04, 약 3분 설치). **최종 상태**: 2026-12-06 TS-127 사건 뒤에도 `verify.sh prod`·`smoke.sh prod` 가 RESULT PASS 였고 chaos·loadgen 잔여물은 없었다(Gate 5 재검증 라이브 확인). 0.1.x 때 FAIL 이던 `verify.sh` Kafka 라운드트립(TS-056)은 오프셋 기반으로 교체해 해소했다(TS-072).
@@ -893,7 +895,7 @@ flowchart LR
 
 **Figure 24** — 정지 → 복귀 → 시계 교정 → 수동 복구 4건 → 정상화. Redis 는 Sentinel 이 redis-1 → redis-2 로 승격(약 16:03)했지만 이 사고에서는 재고 유실이 없었다. Phase 5 의 E4d 에서 같은 종류의 페일오버가 초과판매를 냈으므로(§4.7) "유실 없음"은 이 사건의 부하 조건에서 확인된 값이다. `pg-main-3` 은 옛 TL2 WAL 이 새 TL3 과 어긋나(`Refusing to restore future timeline history file`) 재클론했다(TS-047, 재클론 전 행 수 orders 27 · outbox 54 · journal_entry 27 · ledger_posting 81 · reservation 27, [`pg-rowcounts-before.txt`](../docs/evidence/phase4/host-sleep/pg-rowcounts-before.txt)).
 
-**교훈**: 호스트 전원 정책이 곧 클러스터 가용성이다. 계획된 카오스 실험 전 슬립 방지(`host-awake.sh`; 덮개 슬립은 `sudo pmset -a disablesleep 1` 을 사용자가 결정해야 막힌다)가 전제이고, 시계 step(`makestep 1.0 -1`, 9대 적용)·`status.sh` 시계 경고·`HOWTOUSE.md` 절차를 재발방지로 넣었다. 노드 NotReady·복제 중단·Vault 봉인 알림은 **미적용**이다.
+**교훈**: 호스트 전원 정책이 곧 클러스터 가용성이다. 계획된 카오스 실험 전 슬립 방지(`host-awake.sh`; 덮개 슬립은 `sudo pmset -a disablesleep 1` 을 사용자가 결정해야 막힌다)가 전제이고, 시계 step(`makestep 1.0 -1`, 9대 적용)·`status.sh` 시계 경고·`HOWTOUSE.md` 절차를 재발방지로 넣었다. 노드 NotReady·복제 중단·Vault 봉인 알림은 이후 추가했다(`incident-gap-alerts.yaml`). 실제 잠자기 사고로는 다시 확인하지 않았다.
 
 ### 4.7 TS-054 — Redis 페일오버 중 재고 600 에 주문 814건이 팔렸다 (Phase 5, 기록 당시 미해결 → 0.2.5 에서 0)
 
@@ -1072,8 +1074,8 @@ flowchart LR
 |---|---|
 | 유효 측정 없음 · 미실행 | 읽기 **5,000 RPS**(미실행) · 게이트웨이 단일 파드 처리량 · 1,000~2,000 RPS 사이의 한계 RPS · 읽기 p95 < 50 ms 달성 여부. 3,500 RPS 는 12-05 두 시도가 무효(TS-127)였고 12-06 에 **1회**만 유효하게 쟀다(503 7.71%) · 토론이 정한 "주문 1,000건 trace 연결 재검증"은 이 문서에서 확인하지 못했다(Gate 5 재검증의 회귀 확인은 최근 주문 trace **60건**: CONNECTED 54 · NO_PUBLISH 6 · BROKEN 0) |
 | 부분 입증 | HPA 연쇄 확장(12-06 분산 40파드: gateway 4→8 · queue 3→4, catalog 4 유지, 쓰기 서비스 미확장) |
-| 미수행 (Phase 3) | Istio mTLS · Keycloak · 서비스의 Vault 실사용 · `data` NS 네트워크 정책 · ArgoCD 의 GitHub Sync(소스는 클러스터 내부 스냅샷) |
-| 미확인 | 백업 restore(PROGRESS 에 실행 기록 없음) · 알림 외부 발송(수신자 `null`) · curl 프로브 이미지 재스캔 |
+| 미수행 (Phase 3) | Istio mTLS · Keycloak · 서비스의 Vault 실사용 · ArgoCD 의 GitHub Sync(소스는 클러스터 내부 스냅샷) |
+| 미확인 | 알림 외부 발송(수신자 `null`) · curl 프로브 이미지 재스캔 |
 | 이전 판에서 "미실행" 이었으나 이후 실행 | 읽기 스파이크(01) · HPA(03) · 소크(04) · E1 · E2 · E5 · E6 · PDB · 캐시 적중률 — Table 7 |
 
 아래 Table 12 에 정리했다.
@@ -1090,14 +1092,14 @@ flowchart LR
 | `IN_PROGRESS` 멱등키 | 6건 잔류(TS-130) — 한계 4 의 실발생, 정리 작업은 여전히 없음 | §4.10 |
 | nginx 사이드카·exporter HIGH | CRITICAL 0 이나 HIGH 26 · 8 잔존 | Table 1 |
 | 한계 1·6·7·8·9·10 | 수정 기록 없음(Table 10) | `known-limitations.md` |
-| 슬립·고장 알림 | 노드 NotReady·복제 중단·Vault 봉인·Sentinel 전환 알림 미적용(TS-052), 알림 외부 발송 없음 | Table 6 |
+| 슬립·고장 알림 | 노드·복제·Vault·Redis 전환 규칙을 추가했다(TS-052). 외부 발송은 사용자 방침으로 하지 않는다 | Table 6 |
 | Gate 5 | **FAIL (12-06 오후 재검증)** — 원래 목표 유지, 12-23 재검증도 FAIL: 쓰기 192.7 / 238.8 TPS. 쓰기 500 TPS 는 이 맥에서 현재 구성으로 나오지 않는다(TS-140). 읽기도 미달, HPA 는 노드 메모리에 막혀 7개 중 최대 6개(TS-143) | §3-8-2·§3-8-3 |
 
 ---
 
 ## 7. 재현 방법
 
-**결론**: 평소에는 이미 떠 있는 클러스터의 상태 확인(`status.sh`·`smoke.sh`)과 접속 주소만 보면 되고, 처음부터 재구축하는 순서·코드 변경 후 절차는 [`HOWTOUSE.md`](../HOWTOUSE.md) 에 있다. 확인하지 못한 경로(전체 정지 후 재기동)는 거기에 "미검증"으로 표시돼 있다. 호스트가 슬립하지 않도록 한 뒤 실행해야 한다(§4.6). Phase 5 재실행은 [`sre/README.md`](../sre/README.md)·[`sre/scripts/run-load.sh`](../sre/scripts/run-load.sh) 를 따른다.
+**결론**: 클러스터 VM 은 지금 꺼져 있고(2026-12-23) `infra/ops` 의 `resume.yml` 로 켠다. 켠 뒤에는 상태 확인(`status.sh`·`smoke.sh`)과 접속 주소만 보면 되고, 처음부터 재구축하는 순서·코드 변경 후 절차는 [`HOWTOUSE.md`](../HOWTOUSE.md) 에 있다. 전체 정지 후 손으로 켜는 것은 12-22 에 성공했고, `resume.yml` 을 꺼진 상태에서 실행한 적은 아직 없다. 호스트가 슬립하지 않도록 한 뒤 실행해야 한다(§4.6). Phase 5 재실행은 [`sre/README.md`](../sre/README.md)·[`sre/scripts/run-load.sh`](../sre/scripts/run-load.sh) 를 따른다.
 
 | 목적 | 시작 문서 |
 |---|---|

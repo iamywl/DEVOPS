@@ -58,7 +58,7 @@ style: |
 | 수집 | Alloy 로 메트릭·로그, OTel javaagent + Scouter 로 trace·APM | prod `up == 0` 0건, Loki 스트림 prod 96 · dev 6 |
 | trace | Kafka 경계 단절(TS-042) 수정, 판정 스크립트 | prod 201 주문 **40/40** 연결, 선착순 주문 부하 **1,000/1,000** |
 | 대시보드 | 5종, 쿼리 검증 스크립트 | 쿼리 **107** 실행 · 빈 결과 **0** · 오류 **0** |
-| 알림 | 규칙 4파일 + 사고 공백 규칙 11개 | 규칙 **58**(25+16+6+11), health≠ok **0**, 외부 발송은 **없음** |
+| 알림 | 규칙 4파일 + 사고 공백 규칙 11개 | 규칙 **58**(25+16+6+11), health≠ok **0**. 12-23 에 Redis·백업 규칙 3개를 더해 61, 외부 발송은 **없음** |
 | 안정성 | Tempo OOM 수정, 자체 감시 규칙 | limit 2Gi, 클러스터 OOMKilled **0**, `delete pod` 후 Ready +73 s |
 
 <small>**Table 1** — 출처: PROGRESS.md §3-3·§3-3-1 (Gate 4 재검증, 2026-12-05), observability/README.md. 알림은 수신자 `null` 이라 AlertManager 도달까지만 실증했다.</small>

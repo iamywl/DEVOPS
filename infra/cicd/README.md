@@ -1,5 +1,7 @@
 # infra/cicd — GitOps · 점진 배포(Argo Rollouts) · CI 파이프라인
 
+> **지금(2026-12-23)**: 서비스 이미지 7개는 Trivy **CRITICAL 0 · HIGH 0** 이고, 이미지는 [로컬 기본 이미지](../../services/README.md)로 빌드한다. 카나리 롤백은 최근 5.2~9.6초다([E2](../../sre/reports/e2-canary-delay-0.2.13/README.md)). 코드는 GitHub `main` 에 있지만 ArgoCD 는 아직 클러스터 안의 `gitsnap` 을 본다. 아래는 처음 만든 날의 기록이다.
+
 ## 결론 (2026-12-04 실측)
 
 | 항목 | 결과 | 증빙 |
@@ -8,7 +10,7 @@
 | **불량 카나리 자동 롤백** | 5회 모두 자동 abort. 불량 배포 → 분석 실패 **19.4 ~ 20.4 s**, 분석 실패 → 카나리 파드 제거(복귀) **0.8 s**(폴링 해상도 내), 배포 → 복귀 완료 **20.2 ~ 21.5 s** (계획 목표 60 s 이내) | 아래 "롤백 실측" 표 |
 | **ArgoCD** (platform, NodePort 30443) | `ticketing-dev`·`ticketing-prod` 모두 **Synced & Healthy** (클러스터 내부 임시 Git 소스 기준), prod 의 Rollout 도 `Healthy` 로 표시. 수동 Sync, 자동 Sync/prune/selfHeal 없음 | `argocd-sync-dev-prod.log`, `argocd-drift-demo.log` |
 | **CI 파이프라인** (`pipeline.sh`) | lint·build(단위 35)·test(통합 23)·image(7)는 PASS, **Trivy 에서 CRITICAL 14건으로 FAIL (정상 동작)** → push/propose 는 실행되지 않음 | `pipeline-run2-dry-run-FAILED-trivy.log` |
-| 한계 (숨기지 않음) | 트래픽 분할이 **파드 수 비율**(서비스 메시 없음), 분석 지표는 **job 프로브**(Prometheus 는 Phase 4), GitHub 소스 Sync 는 **미수행**(미푸시) | 아래 각 절 |
+| 한계 (숨기지 않음) | 트래픽 분할이 **파드 수 비율**(서비스 메시 없음), 분석 지표는 **job 프로브**(Prometheus 는 Phase 4), GitHub 소스 Sync 는 **미수행** | 아래 각 절 |
 
 ```mermaid
 flowchart LR
@@ -24,7 +26,7 @@ flowchart LR
     AN -->|"아니오"| ABORT["abort → 카나리 파드 제거\n(stable 유지)"]
 ```
 
-**Figure 1** — GitOps 흐름. 점선은 아직 쓰지 않는 경로(GitHub `main` 은 옛 상태라 Sync 하지 않았다).
+**Figure 1** — GitOps 흐름. 점선은 아직 쓰지 않는 경로(GitHub 로는 아직 전환하지 않았다).
 
 ## 1. Argo Rollouts 카나리 (prod, `catalog-search-service`)
 
@@ -155,7 +157,7 @@ kubectl --kubeconfig infra/cluster/kubeconfig/platform.yaml -n argocd get secret
 
 ### 소스: 클러스터 내부 임시 Git (`gitsnap`)
 
-원격 GitHub `main` 은 옛 상태(레지스트리 경로·태그·NodePort 가 다름)이고 현재 작업은 커밋·푸시되지 않았다. 그래서 `infra/cicd/argocd/build-snapshot.sh` 가 **작업 트리의 `infra/k8s` 스냅샷**을 별도 임시 git 저장소로 만들어 platform 의 읽기 전용 git 서버(`gitsnap`, UID 10001, 이미지 태그 `snap-<트리해시>-<서버정의해시>`)로 올린다.
+처음 만들 때 GitHub `main` 은 옛 상태였고 작업이 푸시되지 않았었다. 지금은 푸시돼 있지만 소스는 바꾸지 않았다. `infra/cicd/argocd/build-snapshot.sh` 가 **작업 트리의 `infra/k8s` 스냅샷**을 별도 임시 git 저장소로 만들어 platform 의 읽기 전용 git 서버(`gitsnap`, UID 10001, 이미지 태그 `snap-<트리해시>-<서버정의해시>`)로 올린다.
 
 - 저장소의 HEAD·인덱스·브랜치·오브젝트 DB 는 건드리지 않는다(`git ls-files --cached --others --exclude-standard` 로 파일 목록만 읽고 임시 디렉터리에서 새 저장소 생성). `.gitignore` 가 걸러 주는 kubeconfig·`.state`·키 파일은 포함되지 않으며, 비밀 패턴 검사에 걸리면 중단한다.
 - 스냅샷 `main` = 커밋 `c9f5fad` (트리 `45ba418f9630…`). 갱신하려면 스크립트를 다시 실행한다 (새 태그 → 새 파드).
@@ -174,10 +176,10 @@ ticketing-prod  prod   ticketing  Synced  Healthy  Manual  http://gitsnap.argocd
 - `ignoreDifferences`: 모든 Deployment `/spec/replicas`, prod Rollout `/spec/replicas` (HPA 가 조절).
 - `data-ha`(오퍼레이터/시크릿 순서 문제)는 Application 에서 제외했다. AppProject `ticketing` 이 대상 클러스터/NS/리소스 종류를 제한한다.
 
-### GitHub 로 전환 (사용자가 push 를 승인한 뒤)
+### GitHub 로 전환 (아직 하지 않음)
 
 ```bash
-# 1) 사용자가 커밋·푸시 (이 작업은 하지 않았다)
+# 1) GitHub main 의 infra/k8s 가 지금 배포본과 같은지 확인
 # 2) repoURL 만 교체: snapshot 오버레이 → github 오버레이
 kubectl --kubeconfig infra/cluster/kubeconfig/platform.yaml apply -k infra/cicd/argocd/apps/overlays/github
 # 3) 확인: 수동 Sync 전에 diff 가 비어 있어야 한다 (이미지 경로/태그/NodePort 가 푸시된 main 과 일치해야 함)
@@ -186,7 +188,7 @@ argocd app diff ticketing-prod && argocd app diff ticketing-dev
 kubectl --kubeconfig infra/cluster/kubeconfig/platform.yaml -n argocd delete deploy/gitsnap svc/gitsnap
 ```
 
-주의: (a) GitHub 가 **비공개**면 repo 자격증명(`argocd repo add` / repository Secret)이 필요하다 — 이 저장소는 푸시 전이라 공개 여부 미확인. (b) `AppProject` 의 `sourceRepos` 에 이미 `https://github.com/iamywl/DEVOPS.git` 가 있다. (c) push 된 `main` 에서 `diff` 가 비지 않으면 Sync 하지 말고 원인을 먼저 본다.
+주의: (a) GitHub 가 **비공개**면 repo 자격증명(`argocd repo add` / repository Secret)이 필요하다. (b) `AppProject` 의 `sourceRepos` 에 이미 `https://github.com/iamywl/DEVOPS.git` 가 있다. (c) push 된 `main` 에서 `diff` 가 비지 않으면 Sync 하지 말고 원인을 먼저 본다.
 
 ## 3. CI 파이프라인
 
@@ -197,7 +199,7 @@ flowchart LR
     T --> I["4 image\ndocker build ×7\ntag ci-sha-UTC"]
     I --> S{"5 trivy\nCRITICAL 0 ?"}
     S -->|"예"| P["6 push\npush-images.sh\n(crane --insecure)"]
-    S -->|"아니오 (현재 14건)"| X(["FAIL — 여기서 중단"])
+    S -->|"아니오 (12-04 에는 14건)"| X(["FAIL — 여기서 중단"])
     P --> R["7 propose\noverlay newTag 갱신 제안\n(커밋은 사람이)"]
     R -.-> ARGO["ArgoCD 수동 Sync → Rollouts 카나리"]
     style X fill:#fadbd8,stroke:#c0392b

@@ -153,7 +153,7 @@ sequenceDiagram
 
 ### 테스트별 불변식 (테스트 코드에서 직접 확인한 단언)
 
-아래 건수는 **최초(12-04) 23건** 기준이다. 지금은 110건으로, 특히 `InventoryConcurrencyIT` 가 5건에서 69건으로 늘었다. Redis 주 교체, 총 좌석 상한, 금액 확인이 더해졌다.
+아래 건수는 **최초(12-04) 23건** 기준이다. 12-23 오전에는 110건이고(오후에 재고 테스트 3건이 늘어 113건), 특히 `InventoryConcurrencyIT` 가 5건에서 69건으로 늘었다. Redis 주 교체, 총 좌석 상한, 금액 확인이 더해졌다.
 
 **재고 — `InventoryConcurrencyIT` (5건, 진짜 Redis + PostgreSQL)**
 

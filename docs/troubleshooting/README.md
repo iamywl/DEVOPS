@@ -59,15 +59,15 @@
 | TS-049 | 4 | dev 복구 중 HPA 가 CPU requests 를 채워 Kafka 가 Pending → Alloy 전체 CrashLoop | 중간 | 자동 해소 (구조적 위험은 남음) |
 | TS-050 | 4 | Vault 가 호스트 슬립 후 봉인/무응답 | 중간 | 해결 (`init-unseal.sh`) |
 | TS-051 | 4 | Redis 페일오버 후 카탈로그 일부 파드가 새 master 를 못 따라가 캐시 우회(자동 복구 안 됨) | 중간 | 해결 (파드 재시작) · 재고 유실 없음 확인 |
-| TS-052 | 4 | 알림이 이 사고의 핵심 증상(노드 NotReady·시계·복제 중단·Vault 봉인·Redis 페일오버)을 잡지 못함 | 중간 | 미해결 — 제안만 |
+| TS-052 | 4 | 알림이 이 사고의 핵심 증상(노드 NotReady·시계·복제 중단·Vault 봉인·Redis 페일오버)을 잡지 못함 | 중간 | 해결 — 노드·시계·복제·Vault·Redis 규칙 추가(`incident-gap-alerts.yaml`). 실제 잠자기 사고로는 다시 확인하지 않음 |
 | TS-053 | 5 | 부하 중 INVENTORY_CONFIRM_FAILED 가 자연 발생해 환불된 주문의 좌석이 팔린 채 남음(한계 5 재현, 매 실행 4~15건) | 높음 | 해결(TS-063) — 재측정 I4d 0 |
 | TS-054 | 5 | Redis 페일오버 중 재고 600 에 PAID 814 = 초과판매 214(한계 2 재현) | 높음 | 해결(TS-062) — E4d 재측정 초과판매 0 |
 | TS-055 | 5 | 게이트웨이 bulkhead(파드당 동시 25)가 503 발생 원인(G1 확증); 02 에서 시도의 72% 가 503 | 높음 | 해결(TS-058, 재측정은 [bottleneck-analysis §4](../performance/bottleneck-analysis.md)) |
-| TS-056 | 5 | `verify.sh prod` 의 Kafka 라운드트립이 부하 후 토픽 증가로 20s 타임아웃 FAIL(검증 스크립트 한계) | 낮음 | 미해결 — 기록만 |
+| TS-056 | 5 | `verify.sh prod` 의 Kafka 라운드트립이 부하 후 토픽 증가로 20s 타임아웃 FAIL(검증 스크립트 한계) | 낮음 | 해결 — 전용 확인 메시지를 정해진 위치에서 읽도록 `verify.sh` 변경 |
 | TS-057 | 5 | `measure-mttr.sh redis-kill` 이 승격 없는 파드 복귀에서 180s 대기, 계획서 pod-kill 로는 승격이 안 일어남(P13) | 낮음 | 해결(pod-failure 변형으로 우회) |
 | TS-058 | 5 | 반응형 CircuitBreaker 가 숨은 bulkhead(25)를 강제하고 그 거절을 서킷 실패로 셈 | 높음 | 해결(한도 100 + 거절 무시) |
 | TS-059 | 5 | 05 를 REPEAT=2 로 돌리면 100·150 수준이 전부 403 | 낮음 | 해결(수준을 나눠 재실행) |
-| TS-060 | 5 | 게이트웨이를 고치자 02 의 201 이 985 → 405 로 감소(재고 서비스 Hikari 고갈) | 높음 | 미해결 — 기록만 |
+| TS-060 | 5 | 게이트웨이를 고치자 02 의 201 이 985 → 405 로 감소(재고 서비스 Hikari 고갈) | 높음 | 해결 — 재고 DB 경합과 연결 한도 조정(TS-110·136) |
 | TS-061 | dev | 재고 서비스 JSON 로그: MDC `traceId` 와 에이전트 `trace_id` 가 겹치면 로그 한 줄 전체가 버려짐(`trace_id has already been written`) | 높음 | 해결(코드+단위 테스트, 클러스터 미확인) |
 | TS-062 | dev | Redis 페일오버 초과판매(TS-054/한계 2): PG 에 총 좌석 권위값이 없었음 | 높음 | 해결 — E4d 재측정 2회 PAID 599/600, 초과판매 0(sre/reports §6) |
 | TS-063 | dev | 확정 응답 유실 후 환불됐는데 좌석이 팔린 채 남음(TS-053/한계 5) | 높음 | 해결 — 재측정 I4d 0(E4d 2회·02 3회, sre/reports §6) |
@@ -602,7 +602,8 @@ flowchart LR
 
 **결론**: Prometheus `ALERTS{alertstate="firing"}`(15:30~16:26, `alerts-fired.txt`) 기준, 이 사고 중 발화: `ScrapeTargetDown`(monitoring, VM 시계 15:49~15:56), `CollectorSilent`(critical, ticketing-actuator, 16:03~16:06), `PodRestarting`(ticketing ×4, 16:11~16:24), `OutboxPublishFailures`(16:09~16:15), `CNPGReplicationLagHigh`(pg-main-3, 16:18~16:19), `SLOCatalogLatencyBurnRateFast`(critical, 16:24~16:26 — 캐시 단절 우회와 시기 일치, 인과는 미확정). `ObsStack*` 은 15:33~15:45 에 Tempo OOM(TS-045) 때문에 발화했을 뿐 슬립과 무관하다. `KafkaDLQNotEmpty`·`Watchdog` 은 사고 이전부터.
 - **못 잡은 것**: 노드 NotReady/도달 불가(규칙 없음), VM 시계 지연, PG 레플리카 스트리밍 중단(약 13분 중 1.5분만, lag 기반), Vault 봉인, Redis 페일오버, Prometheus 자신의 정지 구간(15:59:51~16:03:51 데이터 공백). 시계 지연이 시각 정확도를 해쳐 사고 구간 알림 시각은 최대 685초 어긋날 수 있다.
-- **제안(미적용)**: `KubeNodeNotReady`, `node_timex_offset_seconds` 절대값 > 1, `cnpg_pg_replication_streaming` 0, Vault `vault_core_unsealed==0`, Sentinel `+switch-master` 카운터 규칙.
+- **이후**: 아래 제안을 `observability/rules/incident-gap-alerts.yaml` 로 추가했다. 실제 잠자기 사고로 울리는지는 다시 확인하지 않았다.
+- **당시 제안**: `KubeNodeNotReady`, `node_timex_offset_seconds` 절대값 > 1, `cnpg_pg_replication_streaming` 0, Vault `vault_core_unsealed==0`, Sentinel `+switch-master` 카운터 규칙.
 
 ## TS-053 — 부하에서 INVENTORY_CONFIRM_FAILED 가 자연 발생 (한계 5)
 
@@ -626,7 +627,7 @@ flowchart LR
 
 ## TS-056 — `verify.sh prod` Kafka 라운드트립 실패
 
-**결론**: 부하 시험 뒤 `order.paid` 가 5,479건으로 커지자 `--from-beginning --timeout-ms 20000` 소비자가 20s 안에 마커에 닿지 못해(1,418건 처리 후 TimeoutException) `kafka.roundtrip.order.paid` FAIL. 같은 실행의 ISR·lag 검사는 PASS 라 Kafka 장애가 아니라 검증 방식의 한계. 인프라 스크립트라 수정하지 않았다. 증빙: `sre/reports/verify-final.txt`, `sre/reports/e3-cnpg-kill/20261204T164509-mttr-cnpg-kill/verify-data-ha.txt`.
+**결론**: 부하 시험 뒤 `order.paid` 가 5,479건으로 커지자 `--from-beginning --timeout-ms 20000` 소비자가 20s 안에 마커에 닿지 못해(1,418건 처리 후 TimeoutException) `kafka.roundtrip.order.paid` FAIL. 같은 실행의 ISR·lag 검사는 PASS 라 Kafka 장애가 아니라 검증 방식의 한계. 당시에는 수정하지 않았고, 이후 `verify.sh` 가 전용 확인 메시지를 정해진 위치에서 읽도록 바꿔 해결했다. 증빙: `sre/reports/verify-final.txt`, `sre/reports/e3-cnpg-kill/20261204T164509-mttr-cnpg-kill/verify-data-ha.txt`.
 
 ## TS-057 — Redis master 파드 kill 은 승격 없이 7초 만에 복귀
 
@@ -642,7 +643,7 @@ flowchart LR
 
 ## TS-060 — 게이트웨이를 고치자 선착순 성공이 줄었다
 
-**결론**: 02 에서 201 985 → 405, 구간 TPS 12.15 → 5.59. 게이트웨이 503 은 4,128 → 526 으로 줄었지만 요청이 더 멀리 가서 `inventory-lock-service` 의 confirm 이 Hikari 풀(20, 대기 3s) 고갈로 500 을 1,203건 냈고(`hikaricp_connections_timeout_total` +1,258, 대기 최대 74), 주문 서비스의 inventory 서킷이 열려 503 9,263 건. 환불된 주문의 재고 확정 잔존(한계 5)도 15 → 486 으로 커졌다. 초과판매·중복결제·원장 차이는 0. 풀이 막힌 직접 원인(행 잠금 경합 추정)은 재고 서비스 ERROR 로그가 `trace_id has already been written` 로 묻혀 **확인하지 못했다**. 이번 범위 밖이라 수정하지 않음. 증빙: [`bottleneck-analysis` §4.5](../performance/bottleneck-analysis.md).
+**결론**: 02 에서 201 985 → 405, 구간 TPS 12.15 → 5.59. 게이트웨이 503 은 4,128 → 526 으로 줄었지만 요청이 더 멀리 가서 `inventory-lock-service` 의 confirm 이 Hikari 풀(20, 대기 3s) 고갈로 500 을 1,203건 냈고(`hikaricp_connections_timeout_total` +1,258, 대기 최대 74), 주문 서비스의 inventory 서킷이 열려 503 9,263 건. 환불된 주문의 재고 확정 잔존(한계 5)도 15 → 486 으로 커졌다. 초과판매·중복결제·원장 차이는 0. 풀이 막힌 직접 원인(행 잠금 경합 추정)은 재고 서비스 ERROR 로그가 `trace_id has already been written` 로 묻혀 **확인하지 못했다**. 당시에는 수정하지 않았고, 이후 TS-110·136 에서 다뤘다. 증빙: [`bottleneck-analysis` §4.5](../performance/bottleneck-analysis.md).
 - **추가 관찰**: 02 직후 HPA 가 주문 서비스를 7 개까지 늘리자 4번째 이후 파드가 `FATAL: too many connections for role` 로 기동에 실패(CrashLoopBackOff), 부하가 끝나 HPA 가 줄일 때까지 `smoke.sh prod` 의 `deploy.ready` 가 FAIL. 스케일아웃만으로는 DB 풀 문제를 풀 수 없다. 수정하지 않았다.
 
 ## TS-061 — 로그 한 줄이 통째로 사라진다: `The name 'trace_id' has already been written`

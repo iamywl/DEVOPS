@@ -122,7 +122,9 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    R["reserve.lua (원자)"] --> R1{"resv:{id} 존재?"}
+    PG{"PostgreSQL 에<br/>확정 기록이 있나?"} -->|"있다"| OLD["기존 좌석을 돌려준다"]
+    PG -->|"없다"| R["reserve.lua (원자)"]
+    R --> R1{"resv:{id} 존재?"}
     R1 -->|"RESERVED/CONFIRMED"| REPLAY["code 2 (멱등 재생)"]
     R1 -->|아니오| R2{"stock:{e}:{sku} >= qty ?"}
     R2 -->|아니오| NO["code 0 → 409 (음수 불가)"]
@@ -133,6 +135,8 @@ flowchart TD
     REL["release.lua / sweep.lua"] -->|"ZREM member == 1"| RESTORE["INCRBY stock (정확히 1회)"]
     CONFIRMED -. "ZREM 승자는 하나" .- RESTORE
 ```
+
+확정된 예약은 PostgreSQL 저장이 끝난 뒤 Redis 에 10분만 남긴다. 그래서 예약 전에 PostgreSQL 을 먼저 본다(재고 0.2.14, [TS-139](../docs/troubleshooting/README.md)).
 
 **Lua vs Redisson 락** — `reserve`(핫 패스)는 락 없이 Lua 한 번으로 점검+차감+만료 등록을 원자 처리해 Redis 처리량으로 스케일하고 재고가 음수가 될 수 없습니다. `confirm`/`release`는 *Redis 상태 + PostgreSQL 기록* 두 자원을 함께 바꾸므로 Lua만으로는 묶을 수 없어, **예약 ID 단위** Redisson 락(`lock:resv:{id}`)으로 다중 인스턴스 간(결제 confirm · Saga 보상 · 재시도) 직렬화합니다. 전역 락이 아니므로 서로 다른 주문은 서로 막지 않습니다. 만료 회수(`sweep.lua`)는 `ZREM` 게이트라 여러 인스턴스가 동시에 돌아도 정확히 한 번만 복원합니다.
 
@@ -146,7 +150,7 @@ cd services
 
 # 이미지 (build context = services/)
 ./build-base.sh                         # 로컬 기본 이미지 준비 (없을 때만 외부에서 받는다, TS-142)
-docker build -f order-payment-service/Dockerfile -t 192.168.67.28:30500/ticketing/order-payment-service:0.1.3 .
+docker build -f order-payment-service/Dockerfile -t 192.168.67.28:30500/ticketing/order-payment-service:<새 태그> .
 ./regen-dockerfiles.sh                  # Dockerfile.template -> 7개 Dockerfile 재생성
 
 # 로컬 통합 기동
