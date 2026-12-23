@@ -53,6 +53,7 @@ flowchart LR
 flowchart TB
   G["길잡이"] --> S["그림으로 보는 소개 PPT<br/>HUMAN/00-start-here.pptx"]
   S -- "내 역할에 맞는 덱" --> B["독자별 PPT<br/>요약 · 입문 · 백엔드 · 운영자 · 면접 · 심화<br/>HUMAN/README.md"]
+  G --> F["찾아보는 문서<br/>API · 데이터 · 설정 · 설계 결정<br/>HUMAN/docs/README.md"]
   G --> R["결과 보고서<br/>portfolio/README.md"]
   G --> H["켜고 끄기 · 접속 주소<br/>HOWTOUSE.md"]
   G --> O["남은 문제<br/>docs/open-issues.md"]
@@ -60,5 +61,7 @@ flowchart TB
   R --> T["겪은 문제와 해결<br/>docs/troubleshooting/"]
   O --> L["알려진 한계 14건<br/>docs/known-limitations.md"]
 ```
+
+API, 이벤트, 표, 설정값처럼 **필요할 때 찾아보는 문서**는 [`HUMAN/docs/`](../../HUMAN/docs/README.md)에 있다.
 
 이 문서들은 각 독자의 역할을 맡은 AI 에이전트가 읽고 지적한 내용을 반영해 고쳤다. 실제 사람이 검토한 것은 아니다. 지적과 처리 결과는 [`HUMAN/reviews/`](../../HUMAN/README.md)에 있다.

@@ -21,10 +21,12 @@ K="$PWD/infra/cluster/kubeconfig/prod.yaml"      # 저장소 루트에서
 P=$(kubectl --kubeconfig "$K" -n data get cluster.postgresql.cnpg.io pg-main -o jsonpath='{.status.currentPrimary}')
 kubectl --kubeconfig "$K" -n data exec "$P" -c postgres -- psql -U postgres -d orders -c "
 select p.order_id, p.status, coalesce(o.status,'주문 없음') as order_status,
-       p.idempotency_key is not null as has_key, now() - p.updated_at as age
+       p.idempotency_key is not null as has_key, now() - p.created_at as age, now() - p.updated_at as last_try
 from payments p left join orders o on o.id = p.order_id
-where p.status in ('INITIATED','REFUNDING') order by p.updated_at"
+where p.status in ('INITIATED','REFUNDING') order by p.created_at"
 ```
+
+**`age` 로 판단한다.** 자동 환불이 실패할 때마다 `updated_at` 이 지금 시각으로 바뀌므로, `last_try` 만 보면 계속 실패하는 결제가 새것처럼 보인다. `age` 가 20분을 넘으면 2번을 본다.
 
 prod 에는 키가 없는 옛 시험 데이터 4건(2026-12-04 ~ 12-22)이 늘 나온다. 새 문제가 아니다.
 
