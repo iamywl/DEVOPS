@@ -2,7 +2,7 @@
 
 > **한 줄 요약**: 이 저장소는 맥북 한 대에 VM 9대·쿠버네티스 3개 클러스터를 만들고 그 위에 티켓팅 서비스 7개를 올린다. **VM 은 만들어져 있고 지금은 꺼져 있다(2026-12-23)**. `cd infra/ops && ansible-playbook resume.yml` 로 켠다. 평소에는 §2(상태 확인·켜고 끄기)와 §3(접속 주소)만 보면 된다. 처음부터 다시 만들 때만 §5 를 따른다.
 >
-> 모든 명령은 **macOS 호스트의 저장소 루트**에서 실행한다. 2026-12-04 기준으로 실제 실행해 확인한 명령만 적었고, 확인하지 못한 것은 "미검증"이라고 표시했다.
+> 모든 명령은 **macOS 호스트의 저장소 루트**에서 실행한다. 실제로 실행해 확인한 명령만 적었고, 확인하지 못한 것은 "미검증"이라고 표시했다. 마지막 갱신은 2026-12-23 이다.
 
 ```mermaid
 flowchart LR
@@ -60,7 +60,7 @@ infra/k8s/scripts/smoke.sh dev
 
 **노트북 덮개를 닫거나 잠들면 클러스터 전체가 멈춘다** (2026-12-04 실제 발생, TS-046). `caffeinate -ims`(= `infra/cluster/scripts/host-awake.sh start`)는 *유휴* 슬립만 막고 **덮개 닫힘 슬립은 막지 못한다.** 방지하려면 `sudo pmset -a disablesleep 1`(되돌리기 `0`, 사용자 결정 — 스크립트는 실행하지 않는다)이거나 전원+외장 디스플레이 클램셸 모드. 깨어난 뒤에는 이 순서로 한다(이번에 노드 복귀 약 9분, 완전 정상화 약 34분 걸렸다).
 
-**자동으로 하기**: 아래 다섯 단계를 한 번에 한다([`infra/ops/`](./infra/ops/README.md)).
+**자동으로 하기**: VM 켜기부터 아래 점검까지 한 번에 한다([`infra/ops/`](./infra/ops/README.md)).
 
 ```bash
 cd infra/ops && ansible-playbook resume.yml
@@ -69,6 +69,7 @@ cd infra/ops && ansible-playbook resume.yml
 손으로 할 때:
 
 ```bash
+infra/cluster/scripts/01-vms-up.sh core              # 0) VM 이 꺼져 있을 때만
 infra/cluster/scripts/status.sh core                 # 1) 노드 ping/Ready + 호스트-VM 시계 차이(2초 초과 시 WARN)
 infra/cluster/scripts/fix-clock.sh core              # 2) 시계 교정(chronyc burst + makestep). 이미 0~1초면 불필요
 secops/vault/scripts/init-unseal.sh                  # 3) Vault 재봉인 확인/해제
@@ -122,8 +123,8 @@ curl -k https://192.168.67.33:30843/api/catalog/events
 ```bash
 cd services
 J=-Porg.gradle.java.installations.paths=/opt/homebrew/opt/openjdk@21
-./gradlew build $J                 # 컴파일 + 단위 테스트 61건
-./gradlew integrationTest $J       # 실제 PostgreSQL·Redis·Kafka 컨테이너로 통합·동시성 테스트 108건
+./gradlew build $J                 # 컴파일 + 단위 테스트 62건
+./gradlew integrationTest $J       # 실제 PostgreSQL·Redis·Kafka 컨테이너로 통합·동시성 테스트 113건
 ```
 
 ## 5. 처음부터 구축하는 순서
@@ -134,7 +135,7 @@ flowchart TB
     S1 --> S2["③ 데이터 계층\ndeploy.sh platform → dev → prod"]
     S2 --> S3["④ 서비스\ncreate-edge-tls.sh → apply -k overlays"]
     S3 --> S4["⑤ 보안·GitOps\nsecops/ · infra/cicd/ README 순서"]
-    S4 --> S5["⑥ 관측\nobservability/ (작성 중)"]
+    S4 --> S5["⑥ 관측\nobservability/README.md"]
 ```
 
 ```bash
@@ -143,7 +144,11 @@ infra/cluster/scripts/up.sh core
 
 # ② 레지스트리와 이미지
 kubectl --kubeconfig $K/platform.yaml apply -f infra/cicd/registry/registry.yaml
-BUILD=1 infra/cicd/push-images.sh 0.1.3     # 7개 이미지 docker build + 레지스트리 푸시 (BUILD=1 없이 실행하면 이미 빌드된 로컬 이미지만 푸시)
+# 태그는 infra/k8s/overlays/*/kustomization.yaml 의 newTag 와 같아야 한다. BUILD=1 이면 빌드까지 한다
+BUILD=1 infra/cicd/push-images.sh 0.2.11 queue-service catalog-search-service settlement-ledger-service notification-audit-worker
+BUILD=1 infra/cicd/push-images.sh 0.2.12 edge-gateway
+BUILD=1 infra/cicd/push-images.sh 0.2.13 order-payment-service
+BUILD=1 infra/cicd/push-images.sh 0.2.14 inventory-lock-service
 
 # ③ 데이터 계층 (platform 을 먼저: prod 백업 자격증명의 원본)
 infra/data-ha/scripts/deploy.sh platform
@@ -169,11 +174,11 @@ done
 
 | 바꾼 것 | 해야 할 일 |
 |---|---|
-| `services/` 코드 | `./gradlew build integrationTest` → `docker build` → **새 태그로** `push-images.sh <새버전>` → `infra/k8s/overlays/*` 의 `newTag` 수정 |
+| `services/` 코드 | `./gradlew build integrationTest` → **새 태그로** `BUILD=1 push-images.sh <새버전> <서비스>` → `infra/k8s/overlays/*` 의 `newTag` 수정. 라이브러리나 JDK 를 바꿨으면 [`services/README.md`](./services/README.md) 의 기본 이미지 절차를 먼저 한다 |
 | `infra/k8s/` 매니페스트 | `kubectl apply -k infra/k8s/overlays/<c>` → `smoke.sh <c>` → ArgoCD 스냅샷 갱신: `infra/cicd/argocd/build-snapshot.sh` 후 Sync |
 | prod `catalog-search-service` | Deployment 가 아니라 **Rollout** 이다. 파드 템플릿을 바꾸면 카나리(20% → 50% → 100%, 약 90초)로 진행되고 분석에 실패하면 자동으로 되돌아간다 |
 | 새 워크로드를 `ticketing` 에 추가 | 라벨 3종(`app.kubernetes.io/name`, `part-of: ticketing`, `component`)·고정 태그·requests/limits 가 없으면 **Gatekeeper 가 거부**한다. 다른 파드와 통신하려면 **CiliumNetworkPolicy 를 추가**해야 한다(기본 차단) |
-| 한 번에 전부 점검 | `infra/cicd/pipeline.sh --dry-run` — 지금은 Trivy 단계에서 **실패하는 것이 정상**(CRITICAL 14건 잔여) |
+| 한 번에 전부 점검 | `infra/cicd/pipeline.sh --dry-run` — 빌드, 테스트, 이미지, Trivy 검사까지 하고 푸시는 하지 않는다. CRITICAL 이 1건이라도 있으면 멈춘다. HIGH 까지 막으려면 `TRIVY_SEVERITY=HIGH,CRITICAL` |
 
 ## 7. 문서 지도
 
@@ -182,20 +187,22 @@ done
 | 지금 어디까지 됐고 수치가 얼마인지 | [`PROGRESS.md`](./PROGRESS.md) |
 | 주소·포트·이름의 기준 | [`CONTRACTS.md`](./CONTRACTS.md) → [`docs/platform-contract.md`](./docs/platform-contract.md) |
 | 겪은 문제와 해결 | [`docs/troubleshooting/README.md`](./docs/troubleshooting/README.md), [`minor-and-process.md`](./docs/troubleshooting/minor-and-process.md) |
+| **남은 문제와 다음 할 일** | [`docs/open-issues.md`](./docs/open-issues.md) |
+| 재기동 · 복원 훈련 자동화 | [`infra/ops/`](./infra/ops/README.md) |
 | 알지만 아직 안 고친 결함 | [`docs/known-limitations.md`](./docs/known-limitations.md) |
 | 원리부터 배우기 (학부 4학년 수준) | [`edudoc/README.md`](./edudoc/README.md), 슬라이드 `edudoc/slides/` |
 | 영역별 상세 | [`infra/cluster`](./infra/cluster/README.md) · [`infra/data-ha`](./infra/data-ha/README.md) · [`infra/k8s`](./infra/k8s/README.md) · [`infra/cicd`](./infra/cicd/README.md) · [`secops`](./secops/README.md) · [`services`](./services/README.md) |
-| 실행 로그 원본 | `docs/evidence/phase0~3/` |
+| 실행 로그 원본 | `docs/evidence/` |
 
 ## 8. 주의사항
 
 0. **호스트(MacBook)를 재우지 않는다.** 덮개를 닫으면 VM 9대가 시계째 얼고, 깨어난 뒤 노드 NotReady·파드 축출·Vault 봉인·PG 복제 분기·Redis 페일오버·시계 685초 지연이 한꺼번에 온다(TS-046~052, 런북 `sre/runbooks/2026-12-04-host-sleep.md`). 장시간 작업 전 `infra/cluster/scripts/host-awake.sh start` 와 전원 연결을 확인하고, 깨어났다면 §2 "다시 켠 뒤" 절차를 따른다.
 1. **같은 태그로 이미지를 다시 푸시하지 않는다.** 노드가 캐시된 옛 이미지를 계속 쓴다(TS-020, TS-033). 항상 새 태그.
-2. **비밀은 저장소에 없다.** SSH 키·IP 는 `infra/cluster/.state/`, kubeconfig 는 `infra/cluster/kubeconfig/`, Vault 키·토큰과 Terraform state 는 `secops/` 아래 gitignore 경로. 이 폴더들을 지우면 클러스터에 접속할 방법이 사라진다. **백업은 되어 있지 않다.**
+2. **비밀은 저장소에 없다.** SSH 키·IP 는 `infra/cluster/.state/`, kubeconfig 는 `infra/cluster/kubeconfig/`, Vault 키·토큰과 Terraform state 는 `secops/` 아래 gitignore 경로. 이 폴더들을 지우면 클러스터에 접속할 방법이 사라진다. **이 파일들은 백업되어 있지 않다.**
 3. **실습 환경이라 타협한 설정**이 있다: 레지스트리 평문 HTTP, dev PostgreSQL NodePort 30532 개방, Gatekeeper 웹훅 fail-open, Vault 키 단일 파일 보관, ArgoCD HTTP 30080 개방. 외부 네트워크에 노출하지 말 것.
 4. **기존 `macprod-*` VM 은 다른 프로젝트 것**이다. 이 저장소의 스크립트는 건드리지 않는다.
 5. 부하를 걸 때는 호스트 CPU(16코어)를 VM 36 vCPU 와 나눠 쓴다는 점을 기억한다. `stop.sh dev` 로 dev 를 내리면 prod 에 여유가 생긴다.
-6. 지금까지의 작업은 **git 에 커밋·푸시되지 않았다.** ArgoCD 는 그래서 클러스터 안의 임시 Git 스냅샷을 소스로 쓴다. 푸시 후 GitHub 로 전환하는 절차는 `infra/cicd/README.md` §2.
+6. 코드는 GitHub `main` 에 있지만, ArgoCD 는 아직 **클러스터 안의 Git 스냅샷**(`gitsnap`)을 소스로 쓴다. 그래서 `main` 에 병합해도 배포되지 않는다. GitHub 로 바꾸는 절차는 `infra/cicd/README.md` §2.
 
 ## 부하·카오스 실험 (Phase 5)
 
@@ -204,15 +211,15 @@ done
 ```bash
 sre/scripts/preflight.sh                                  # 사전 점검
 CONFIRM_LOAD=yes sre/scripts/run-load.sh 02               # 부하 (01~05). 결과는 sre/reports/raw/
-sre/scripts/verify-invariants.sh prod --event <eventId>   # 초과판매·중복결제·원장 대조
+sre/scripts/verify-invariants.sh --cluster prod --event <eventId> --sku VIP --initial <재고>   # 초과판매·중복결제·원장 대조
 CONFIRM_CHAOS=yes sre/scripts/measure-mttr.sh <실험>       # 카오스 + 복구 시간 측정 (사용법은 sre/README.md)
 ```
 
 - **prod 에 실제로 장애를 일으킨다.** 끝나면 `smoke.sh prod` 와 `verify.sh prod` 로 원상복구를 확인할 것. 2026-12-04 결과와 해석은 [`sre/reports/README.md`](./sre/reports/README.md).
 - Chaos Mesh 2.8.9 가 prod `chaos-mesh` NS 에 **설치된 채로 남아 있고**, `ticketing`·`data` NS 에 `chaos-mesh.org/inject=enabled` 어노테이션이 붙어 있다. 지우려면 `helm --kubeconfig $K/prod.yaml -n chaos-mesh uninstall chaos-mesh` 후 두 NS 의 어노테이션 제거.
-- 부하 후에는 `order.paid` 토픽이 커져 `verify.sh` 의 Kafka 라운드트립 검사가 시간 초과로 FAIL 할 수 있다(TS-056, 장애 아님).
+- 여러 파드로 거는 부하는 `sre/scripts/loadgen.sh` 를 쓴다. 워커 메모리가 85% 에 닿으면 스스로 멈춘다(TS-143).
 
 ## 아직 없는 것
 
-- 관측의 상세 사용법(대시보드별 의미, 주문 1건을 추적·로그·지표로 따라가는 스크립트 `observability/scripts/trace-one-order.sh`)은 [`observability/README.md`](./observability/README.md). 주문 추적은 Kafka 를 건너면 끊긴다(TS-042, 미해결).
+- 관측의 상세 사용법(대시보드별 의미, 주문 1건을 추적·로그·지표로 따라가는 스크립트 `observability/scripts/trace-one-order.sh`)은 [`observability/README.md`](./observability/README.md).
 - `staging` 클러스터 — `full` 프로필 전용이며 한 번도 띄운 적 없다.

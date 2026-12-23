@@ -15,7 +15,7 @@
 | **Phase 2** | 7개 MSA 빌드·테스트·이미지·클러스터 배포 | `backend-tx` + `infra-mw` | `gate-verifier` | ✅ DONE | **GATE 2: PASS** (2026-12-05 재검증, ALL PASS, 앱 0.2.5). 직전 FAIL ③ 해소: Spring Boot 4.0.10 / Framework 7.0.11 마이그레이션으로 서비스 이미지 7개 Trivy **CRITICAL 0 · HIGH 0**, nginx-exporter 사이드카 1.5.1 → 1.5.3 (CRITICAL 1 → 0, TS-095). 테스트 150 (unit 52 + integration 98) 실패 0. 상세 §3-1-1. 문제 5건(TS-016~020) + 개발 단계 TS-061~068·100~112 |
 | **Phase 3** | DevSecOps & GitOps (Terraform · Gatekeeper · CiliumNetworkPolicy · Trivy Operator · Vault · Argo Rollouts · ArgoCD · CI) | `devsecops` + `infra-mw` | `gate-verifier` | ✅ DONE | **GATE 3: PASS** (2026-12-04). ArgoCD 는 클러스터 내부 임시 Git 소스 기준(미푸시라 GitHub Sync 미수행). 미수행: Istio mTLS · Keycloak · 서비스의 Vault 실사용 (`data` NS 네트워크 정책은 이후 dev·prod 에 적용됨 — TS-090, `secops/README.md` §4-1). 문제 16건(TS-021~027, 030~038; 028·029 는 결번) |
 | **Phase 4** | 5-Pillar Observability (Prometheus·Grafana·AlertManager·Loki·Tempo·OTel Collector·Scouter·Alloy·Hubble) | `observability` | `gate-verifier` | ✅ DONE | **GATE 4: PASS** (2026-12-05 재검증, ALL PASS). 직전 FAIL 사유 해소: ① Tempo OOM(TS-045) → limit 2Gi, restart 0·OOMKilled 0 ② Kafka 경계 trace 단절(TS-042/065/068/111) → 앱 0.2.3 에서 수정, prod 201 주문 표본 40/40 CONNECTED. 대시보드 쿼리 107 · 빈 결과 0 · 오류 0, 규칙 5그룹 58개 lastError 0. 알림 외부 발송 없음(수신자 `null`) |
-| **Phase 5** | 부하(k6) · Chaos Mesh · MTTR · 런북 | `sre-chaos` | `gate-verifier` | 🔴 **GATE 5: FAIL** (2026-12-05 독립 검증, **2026-12-06 재검증도 FAIL** — §3-8-2) | **정합성은 통과**: 앱 0.2.5 에서 초과판매·중복결제·원장 차이 0 (검증자 직접 재실행 포함), Redis 장애 초과판매 214 → 0. **목표 미달로 FAIL**: ① 쓰기 처리량 **48.5 TPS** vs 목표 500~1,000 ② HPA 연쇄 확장 미입증 ③ 읽기 스파이크 1,222 RPS vs 2,000~5,000 (nginx 속도 제한·단일 발생기). 충족: MTTR(PG 20~23 초, WAS 5.6~8.2 초), 카나리 자동 롤백 8.4~14.3 초(재측정, Ready 후 주입 한정). 상세 §3-7. **12-06 주간(0.2.7 + TS-129): 읽기 2,000 RPS 503 0건·p95 90 ms, 3,500 RPS 503 7.71%, 03 503 3.36%, PG MTTR 24~27 초 — §3-8-3. 쓰기는 49~87 TPS 그대로** **12-23(0.2.13): 쓰기 192.7 / 238.8 TPS, 읽기 5,000 RPS 503 0건(엣지 캐시), HPA 는 4개 서비스만 확장 — §3-8-6, 독립 검증 FAIL** |
+| **Phase 5** | 부하(k6) · Chaos Mesh · MTTR · 런북 | `sre-chaos` | `gate-verifier` | 🔴 **GATE 5: FAIL** (2026-12-05 독립 검증, **2026-12-06 재검증도 FAIL** — §3-8-2) | **정합성은 통과**: 앱 0.2.5 에서 초과판매·중복결제·원장 차이 0 (검증자 직접 재실행 포함), Redis 장애 초과판매 214 → 0. **목표 미달로 FAIL**(아래 ①~③ 은 12-05 값): ① 쓰기 처리량 **48.5 TPS** vs 목표 500~1,000 ② HPA 연쇄 확장 미입증 ③ 읽기 스파이크 1,222 RPS vs 2,000~5,000 (nginx 속도 제한·단일 발생기). 충족: MTTR(PG 20~23 초, WAS 5.6~8.2 초), 카나리 자동 롤백 8.4~14.3 초(재측정, Ready 후 주입 한정). 상세 §3-7. **12-06 주간(0.2.7 + TS-129): 읽기 2,000 RPS 503 0건·p95 90 ms, 3,500 RPS 503 7.71%, 03 503 3.36%, PG MTTR 24~27 초 — §3-8-3. 쓰기는 49~87 TPS 그대로** **12-23(0.2.13): 쓰기 192.7 / 238.8 TPS, 읽기 5,000 RPS 503 0건(엣지 캐시), HPA 는 4개 서비스만 확장 — §3-8-6, 독립 검증 FAIL** **12-23 오후: 쓰기 207.4 / 206.4 TPS(병목은 맥 CPU), HPA 6/7·5/7, 독립 검증 FAIL — §3-8-7** |
 | **Phase 6** | 포트폴리오 (README · 보고서 · 슬라이드) | `portfolio-architect` | `gate-verifier` | ✅ DONE | **GATE 6: ALL PASS** (2026-12-06, 조건부). PDF 29쪽 넘침 0, 링크 437개 오류 0, 수치 약 55개 문맥 대조 불일치 0, `portfolio/build.sh` 로 재생성. 2026-12-23 에 덱을 고쳐 다시 만들었고(PDF 30쪽) PPTX 는 LibreOffice 렌더로 전 쪽을 봤다. **미확인**: PowerPoint·Keynote 화면. 관찰 2건(슬라이드 3·4 그림 글자 작음, 22쪽 제목 줄바꿈)은 미용 수준 |
 
 ---
@@ -497,15 +497,15 @@ flowchart TD
 | TS-049 | — | dev: 복구 중 HPA 과확장 → CPU 95% → Kafka Pending → Alloy CrashLoop | 자동 해소 (용량 위험 잔존) |
 | TS-050 | — | Vault 재봉인 | 해결 (수동 unseal) |
 | TS-051 | — | Redis 페일오버 후 카탈로그 파드가 새 master 에 재연결 못 함 | 우회 (재시작), 원인 미확정 |
-| TS-052 | — | 알림이 사고의 대부분을 못 잡음 | **미해결** (규칙 제안만) |
+| TS-052 | — | 알림이 사고의 대부분을 못 잡음 | 해결 — 노드·시계·복제·Vault·Redis 규칙 추가(`incident-gap-alerts.yaml`). 실제 잠자기 사고로는 다시 확인하지 않음 |
 | TS-053 | 5 | 부하 중 "결제 성공 → 재고 확정 실패 → 환불, 좌석은 팔림" 자연 발생 (한계 5) | 해결 (TS-063, 재측정 잔존 0) |
 | TS-054 | 5 | **Redis 페일오버 중 초과판매 214 건** (한계 2) | 해결 (TS-062, 재측정 초과판매 0) |
 | TS-055 | 5 | 게이트웨이 503 의 원인 = 파드당 bulkhead 25 (G1) | 해결 (TS-058) |
-| TS-056 | 5 | `verify.sh` Kafka 라운드트립이 부하 후 20 초 타임아웃 | 미해결 (검증 스크립트) |
+| TS-056 | 5 | `verify.sh` Kafka 라운드트립이 부하 후 20 초 타임아웃 | 해결 — 전용 확인 메시지를 정해진 위치에서 읽도록 `verify.sh` 변경 |
 | TS-057 | 5 | Redis 파드 kill 은 7 초 만에 재기동해 승격이 일어나지 않음 | 관찰 (실험 설계에 반영) |
 | TS-058 | 5 | 게이트웨이 25 의 정체 — 반응형 서킷브레이커가 끌 수 없는 bulkhead 를 끼움 | 해결 (한도 100, 서킷이 bulkhead 거절 무시) |
 | TS-059 | 5 | 버스트 시험에서 입장 토큰 5분 만료로 전부 403 | 해결 (시험 분할) |
-| TS-060 | 5 | 게이트웨이를 열자 재고 서비스 DB 풀 고갈 · DB 롤 연결 한도 초과 | **미해결** (다음 병목) |
+| TS-060 | 5 | 게이트웨이를 열자 재고 서비스 DB 풀 고갈 · DB 롤 연결 한도 초과 | 해결 — 재고 DB 경합과 연결 한도 조정(TS-110·136) |
 | TS-061~138 | — | 전체 기록의 요약표 참고 | [`docs/troubleshooting/README.md`](./docs/troubleshooting/README.md) |
 | TS-139 | 5 | 확정 예약이 Redis 를 가득 채워 주문이 무너짐 | 해결 (재고 0.2.14) |
 | TS-140 | 5 | 쓰기 병목은 맥 호스트 CPU | 원인 확정, 수정 없음 |

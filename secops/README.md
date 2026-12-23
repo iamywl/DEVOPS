@@ -1,6 +1,7 @@
 # secops — 보안·정책 레이어 (Phase 3 DevSecOps)
 
 > **결론**: `dev`·`prod` 의 `ticketing`/`data` 에 **Terraform 가드레일**(Quota·LimitRange·최소권한 RBAC), prod 에 **OPA Gatekeeper 3종 정책**, `ticketing` 에 **CiliumNetworkPolicy(Ingress+Egress 대칭, `catalog` 는 L7 GET 한정)**, dev·prod 에 **Trivy Operator**, platform 에 **Vault(TLS, file 스토리지) + dev PG 동적 자격증명**을 실제로 적용하고 실증했다. 적용 전·중·후 `infra/k8s/scripts/smoke.sh` 는 dev·prod 모두 **38 PASS / exit 0** 을 유지했다.
+> **지금(2026-12-23)**: 이 문서의 이미지 수치는 12-04 값이다. 현재 서비스 이미지 7개는 **CRITICAL 0 · HIGH 0** 이고, 점검은 dev·prod 각 40 PASS 다.
 > **미수행(숨기지 않음)**: Istio STRICT mTLS, Keycloak OIDC, 서비스 파드의 Vault 동적 시크릿 실사용(Agent 주입) — 사유는 [§8](#8-미수행-범위와-이유).
 > 모든 수치는 이번 세션의 명령 실행 출력이며 원본은 [`docs/evidence/phase3/secops/`](../docs/evidence/phase3/secops/) 에 있다(실패 실행은 `-FAILED`/`-INVALID`). 만난 문제는 [TS-021~027](../docs/troubleshooting/README.md#phase-3--보안정책-secops).
 

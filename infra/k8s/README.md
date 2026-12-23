@@ -54,13 +54,13 @@ infra/k8s/
 | 항목 | base | dev | staging | prod |
 |---|---|---|---|---|
 | replicas | 2 | 1 | 2 | edge/queue/catalog/inventory/order = 3, ledger/notification = 2 |
-| HPA min / max | 2 / 서비스별 | 1 / 2 | 2 / 서비스별 | replicas와 동일 min / 서비스별 max |
+| HPA min / max | 2 / 서비스별 | 1 / 2 | 2 / 서비스별 | 주문·재고 6 / 8, 게이트웨이·카탈로그 4 / 8, 대기열 3 / 10, 알림 2 / 4, 정산 2 / 3 |
 | PDB minAvailable | 1 | 0 (단일 replica 드레인 허용) | 1 | 3 replica 서비스 2, 그 외 1 |
 | topologySpread + podAntiAffinity | 없음 | 없음 | 없음 | hostname 기준 spread(ScheduleAnyway) + preferred anti-affinity |
 | `JVM_BASE_OPTS` | `MaxRAMPercentage=75 G1GC` | `70`, `TieredStopAtLevel=1` | base | + `ExitOnOutOfMemoryError`, `HeapDumpOnOutOfMemoryError` |
-| 이미지 | `registry.local:5000/ticketing/<svc>` (자리표시자) | `images:` 로 `192.168.67.28:30500/ticketing/<svc>:0.1.3` 고정 (Harbor 전환 시 `newName` 변경) | 동일 | 동일 |
+| 이미지 | `registry.local:5000/ticketing/<svc>` (자리표시자) | `images:` 로 `192.168.67.28:30500/ticketing/<svc>:<태그>` 고정. 지금은 주문 0.2.13 · 재고 0.2.14 · 게이트웨이 0.2.12 · 나머지 0.2.11 | 동일 | 동일 |
 
-HPA max: queue 10, catalog/inventory/order 8, edge 6, notification 4, ledger 3. 리소스(JVM 서비스): requests 200-250m CPU / 384-512Mi, limits 1 CPU / 768Mi-1Gi.
+리소스(prod, JVM 서비스): requests 200~500m CPU / 384~768Mi, limits 1 CPU(게이트웨이 2) / 768Mi~1Gi. 파드를 켜면 HPA 가 최소값까지 바로 늘린다.
 
 ## 보안/운영 기본값
 
@@ -98,7 +98,7 @@ flowchart LR
 
 ```bash
 # 1) 이미지 (이미 빌드된 로컬 이미지를 올린다. BUILD=1 이면 빌드도 수행, crane 없으면 AUTO_INSTALL=1 로 go install)
-infra/cicd/push-images.sh                    # 기본 버전 0.1.3, 7개 서비스
+infra/cicd/push-images.sh <버전> <서비스>       # 버전은 overlay 의 newTag 와 같게
 # 2) 배포
 export KUBECONFIG=infra/cluster/kubeconfig/dev.yaml     # prod 도 동일 절차
 infra/k8s/scripts/create-edge-tls.sh && kubectl apply -k infra/k8s/overlays/dev
@@ -108,7 +108,9 @@ infra/k8s/scripts/smoke.sh dev
 
 `smoke.sh` 단계: 7 Deployment Ready → 카탈로그 조회(Redis 키 삭제 후 **miss → 키 생성 → hit**, 파드 `/actuator/prometheus` 의 `catalog_cache_total{result}` 증가로 확인) → 내부 재고 API 가 게이트웨이로 노출되지 않음(404) 확인 후 `kubectl port-forward` 로 재고 적재 → 대기열 입장·토큰 발급 → 토큰 없음/위조 403 → 주문 201 → 같은 키 재전송 시 `Idempotent-Replay: true` → 같은 키 다른 본문 422 → `GET /api/orders/{id}` → **Outbox `sent_at` 채움(2/2) · 원장 `journal_entry` · 대사 API(`consistent: true`) · `audit_log`** → Kafka 컨슈머 그룹 lag 0. 재고는 매번 100 으로 리셋하고 userId/키는 실행마다 새로 만든다(재실행 가능).
 
-### 실측 결과
+### 실측 결과 (2026-12-04, 앱 0.1.3)
+
+최근 점검(2026-12-23)은 dev·prod 각 40 PASS 다([원본](../../docs/evidence/gate5-20261223-pm/)).
 
 | 항목 | dev | prod |
 |---|---|---|
