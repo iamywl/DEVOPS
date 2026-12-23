@@ -9,8 +9,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.tracing.Tracer;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
@@ -32,6 +34,11 @@ import org.springframework.transaction.support.TransactionTemplate;
  * </pre>
  * The final write is ONE local transaction: order row, payment row, outbox rows and the idempotency
  * completion commit together or not at all. Kafka publication happens later via the outbox relay.
+ *
+ * <p>TS-146, every way out that does not hand over a ticket: {@link #beginRefund} commits REFUNDING, then the provider
+ * cancels, then the final transaction writes REFUNDED. A crash at any point is resumed by the retry. Payment moves are
+ * compare-and-set (INITIATED -> SUCCEEDED | FAILED | REFUNDING -> REFUNDED), so an execution that was taken over can
+ * neither refund a PAID order nor mark a refunded one PAID; it returns the winner's result.
  */
 @Service
 public class OrderService {
@@ -80,6 +87,9 @@ public class OrderService {
                     return new Outcome(422, error("IDEMPOTENCY_KEY_REUSED", "Idempotency-Key was already used with a different request body"), false, null);
                 }
                 case COMPLETED -> {
+                    // finished without a ticket, yet a payment may still be open (rows from before TS-146, or a taken-over
+                    // execution that died after charging). Normally this matches no row.
+                    if (s.responseStatus() != 201) refundOpenPayment(req, orderIdFor(key), "SOLD_OUT");
                     meters.counter("orders.placed", "result", "replay").increment();
                     return new Outcome(s.responseStatus(), s.responseBody(), true, null);
                 }
@@ -104,18 +114,41 @@ public class OrderService {
                 reservation = inventory.reserve(req.eventId(), req.sku(), req.quantity(), orderId.toString(),
                         req.amount(), req.currencyOrDefault());
             } catch (InventoryClient.SoldOutException e) {
-                return finish(key, req, orderId, null, "SOLD_OUT", null, null, 409,
-                        error("SOLD_OUT", "no stock available for " + req.eventId() + "/" + req.sku(), orderId), false);
+                // an earlier attempt may have charged before it died; its hold is gone, so the money goes back (TS-146)
+                boolean refunded = beginRefund(orderId, "SOLD_OUT");
+                if (refunded) gateway.refund(orderId.toString());
+                return finish(key, req, orderId, null, "SOLD_OUT", null, null, 409, soldOutBody(req, orderId), refunded);
             } catch (InventoryClient.PriceRejectedException e) {
-                idempotency.release(key); // nothing was held or charged: the client may correct the amount and reuse the key
+                if (beginRefund(orderId, e.code())) { // charged by an earlier attempt, then the price changed
+                    gateway.refund(orderId.toString());
+                    return finish(key, req, orderId, holdIdOf(req, orderId),
+                            "PAYMENT_FAILED", null, e.code(), 402, failedBody(orderId, e.code()), true);
+                }
+                Outcome previous = existing(key, req, orderId);
+                if (previous != null) return previous;
+                idempotency.discard(key); // nothing was held or charged: the client may correct the amount and reuse the key
                 meters.counter("orders.placed", "result", e.code().toLowerCase()).increment();
                 return new Outcome(422, error(e.code(), "PRICE_NOT_SET".equals(e.code())
                         ? "this item has no price and cannot be ordered" : "amount does not match the item price"), false, null);
             }
 
-            // payment intent row (unique order_id): a crash/retry can never create a second payment record
-            jdbc.update("INSERT INTO payments(order_id, amount, status) VALUES (?, ?, 'INITIATED') ON CONFLICT (order_id) DO NOTHING",
-                    orderId, req.amount());
+            // payment intent row (unique order_id): a crash/retry can never create a second payment record.
+            // 0 rows = this order was here before: finished (key purged after 24 h) or interrupted
+            int started = jdbc.update("INSERT INTO payments(order_id, amount, status) SELECT ?, ?, 'INITIATED' "
+                    + "WHERE NOT EXISTS (SELECT 1 FROM orders WHERE id = ?) ON CONFLICT (order_id) DO NOTHING",
+                    orderId, req.amount(), orderId);
+            if (started == 0) {
+                Outcome previous = existing(key, req, orderId);
+                if (previous != null) return previous;
+                List<String> refunding = jdbc.queryForList("SELECT failure_reason FROM payments WHERE order_id = ? AND status = 'REFUNDING'",
+                        String.class, orderId);
+                if (!refunding.isEmpty()) { // an earlier attempt decided to refund: finish that, never charge again
+                    String reason = refunding.get(0);
+                    gateway.refund(orderId.toString());
+                    return finish(key, req, orderId, reservation.reservationId(), "PAYMENT_FAILED", null, reason, 402,
+                            failedBody(orderId, reason), true);
+                }
+            }
             PaymentGateway.Result pay = gateway.charge(orderId.toString(), req.amount());
 
             String failure = null;
@@ -138,7 +171,8 @@ public class OrderService {
                     }
                 }
                 if (failure != null) {
-                    gateway.refund(pay.gatewayRef()); // never keep money for a ticket we cannot guarantee
+                    if (!beginRefund(orderId, failure)) return superseded(key, req, orderId);
+                    gateway.refund(orderId.toString()); // never keep money for a ticket we cannot guarantee
                     refunded = true;
                     log.warn("order {} refunded: {}", orderId, failure);
                 }
@@ -153,15 +187,102 @@ public class OrderService {
             return finish(key, req, orderId, reservation.reservationId(), "PAYMENT_FAILED", pay.gatewayRef(), failure, 402,
                     failedBody(orderId, failure), refunded);
         } catch (InventoryClient.UnavailableException e) {
-            idempotency.release(key); // transient: let the client retry with the same key
+            idempotency.release(key, orderId); // transient: let the client retry with the same key
             meters.counter("orders.placed", "result", "inventory_unavailable").increment();
             return new Outcome(503, error("INVENTORY_UNAVAILABLE", "inventory service unavailable, retry with the same Idempotency-Key"), false, 2);
         } catch (RuntimeException e) {
             log.error("order {} failed unexpectedly", orderId, e);
-            idempotency.release(key);
+            idempotency.release(key, orderId);
             throw e;
         }
     }
+
+    /** Commits the decision to refund before the provider is called. false = no open payment (none, or already settled). */
+    private boolean beginRefund(UUID orderId, String reason) {
+        boolean open = jdbc.update("UPDATE payments SET status = 'REFUNDING', failure_reason = COALESCE(failure_reason, ?), updated_at = now() "
+                + "WHERE order_id = ? AND status IN ('INITIATED', 'REFUNDING')", reason, orderId) == 1;
+        if (open) meters.counter("orders.refund.started", "reason", reason.toLowerCase()).increment();
+        return open;
+    }
+
+    /**
+     * The order ended without a ticket but its payment is open: refund it. REFUNDED and payment.failed commit together,
+     * because the execution that charged may also have confirmed a seat, and only that event gives the seat back.
+     */
+    private void refundOpenPayment(OrderRequest req, UUID orderId, String reason) {
+        if (!beginRefund(orderId, reason)) return;
+        gateway.refund(orderId.toString());
+        String traceparent = Traceparents.current(tracer);
+        tx.executeWithoutResult(t -> {
+            int settled = jdbc.update("UPDATE payments SET status = 'REFUNDED', updated_at = now() WHERE order_id = ? AND status = 'REFUNDING'", orderId);
+            if (settled == 1) savePaymentFailed(basePayload(req, orderId, holdIdOf(req, orderId)), orderId, reason, traceparent);
+        });
+        log.warn("order {} had an open payment without a ticket: refunded ({})", orderId, reason);
+    }
+
+    private static String holdIdOf(OrderRequest req, UUID orderId) {
+        return InventoryClient.reservationIdFor(orderId.toString(), req.eventId(), req.sku());
+    }
+
+    private static Map<String, Object> basePayload(OrderRequest req, UUID orderId, String reservationId) {
+        Map<String, Object> base = new LinkedHashMap<>();
+        base.put("orderId", orderId.toString());
+        base.put("eventId", req.eventId());
+        base.put("sku", req.sku());
+        base.put("quantity", req.quantity());
+        base.put("amount", req.amount().setScale(2, RoundingMode.HALF_UP));
+        base.put("currency", req.currencyOrDefault());
+        base.put("userId", req.userId());
+        base.put("reservationId", reservationId);
+        return base;
+    }
+
+    private void savePaymentFailed(Map<String, Object> base, UUID orderId, String reason, String traceparent) {
+        Map<String, Object> failed = new LinkedHashMap<>(base);
+        failed.put("reason", reason);
+        outbox.save(Topics.PAYMENT_FAILED, event(Topics.PAYMENT_FAILED, "PaymentFailed", orderId, traceparent, failed));
+    }
+
+    /** Another execution of this order got further: hand out its result, or ask the client to come back for it. */
+    private Outcome superseded(String key, OrderRequest req, UUID orderId) {
+        Outcome previous = existing(key, req, orderId);
+        return previous != null ? previous
+                : new Outcome(409, error("REQUEST_IN_PROGRESS", "a request with this Idempotency-Key is still being processed"), false, 1);
+    }
+
+    /** The result of an order that is already finished, or null. The order row outlives the idempotency key (24 h). */
+    private Outcome existing(String key, OrderRequest req, UUID orderId) {
+        var rows = jdbc.queryForList("SELECT event_id, sku, quantity, amount, currency, user_id, status, reservation_id, failure_reason "
+                + "FROM orders WHERE id = ?", orderId);
+        if (rows.isEmpty()) return null;
+        var o = rows.get(0);
+        var stored = new OrderRequest((String) o.get("event_id"), (String) o.get("sku"), ((Number) o.get("quantity")).intValue(),
+                (BigDecimal) o.get("amount"), ((String) o.get("currency")).trim(), (String) o.get("user_id"));
+        var asked = new OrderRequest(req.eventId(), req.sku(), req.quantity(), req.amount().setScale(2, RoundingMode.HALF_UP),
+                req.currencyOrDefault(), req.userId());
+        if (!stored.hash().equals(asked.hash())) {
+            idempotency.discard(key);
+            meters.counter("orders.placed", "result", "idempotency_mismatch").increment();
+            return new Outcome(422, error("IDEMPOTENCY_KEY_REUSED", "Idempotency-Key was already used with a different request body"), false, null);
+        }
+        String status = (String) o.get("status");
+        String reason = (String) o.get("failure_reason");
+        if (!"PAID".equals(status)) refundOpenPayment(stored, orderId, status);
+        meters.counter("orders.placed", "result", "replay").increment();
+        IdempotencyStore.Stored s = idempotency.load(key);
+        if (s != null && s.claim() == IdempotencyStore.Claim.COMPLETED) return new Outcome(s.responseStatus(), s.responseBody(), true, null);
+        int http = switch (status) { case "PAID" -> 201; case "SOLD_OUT" -> 409; default -> 402; };
+        String body = switch (status) {
+            case "PAID" -> okBody(orderId, "PAID", stored, String.valueOf(o.get("reservation_id")));
+            case "SOLD_OUT" -> soldOutBody(stored, orderId);
+            default -> failedBody(orderId, String.valueOf(reason));
+        };
+        idempotency.complete(key, req.hash(), http, body, orderId);
+        return new Outcome(http, body, true, null);
+    }
+
+    /** Rolls the final transaction back: the order row or the payment was already settled by another execution. */
+    private static final class SupersededException extends RuntimeException {}
 
     /** The single local transaction: order + payment + outbox + idempotency completion. */
     private Outcome finish(String key, OrderRequest req, UUID orderId, String reservationId, String status, String gatewayRef,
@@ -169,22 +290,20 @@ public class OrderService {
         String traceparent = Traceparents.current(tracer);
         try {
             tx.executeWithoutResult(t -> {
-                jdbc.update("INSERT INTO orders(id, event_id, sku, quantity, amount, currency, user_id, status, reservation_id, "
+                int inserted = jdbc.update("INSERT INTO orders(id, event_id, sku, quantity, amount, currency, user_id, status, reservation_id, "
                                 + "failure_reason, idempotency_key) VALUES (?,?,?,?,?,?,?,?,?::uuid,?,?) ON CONFLICT (id) DO NOTHING",
                         orderId, req.eventId(), req.sku(), req.quantity(), req.amount(), req.currencyOrDefault(), req.userId(),
                         status, reservationId, failureReason, key);
+                if (inserted == 0) throw new SupersededException();
+                if (refunded || !"SOLD_OUT".equals(status)) {
+                    int settled = jdbc.update("UPDATE payments SET status = ?, gateway_ref = ?, failure_reason = COALESCE(?, failure_reason), "
+                                    + "updated_at = now() WHERE order_id = ? AND status = ?",
+                            "PAID".equals(status) ? "SUCCEEDED" : refunded ? "REFUNDED" : "FAILED", gatewayRef, failureReason, orderId,
+                            refunded ? "REFUNDING" : "INITIATED");
+                    if (settled == 0) throw new SupersededException();
+                }
                 if (!"SOLD_OUT".equals(status)) {
-                    jdbc.update("UPDATE payments SET status = ?, gateway_ref = ?, failure_reason = ?, updated_at = now() WHERE order_id = ?",
-                            "PAID".equals(status) ? "SUCCEEDED" : refunded ? "REFUNDED" : "FAILED", gatewayRef, failureReason, orderId);
-                    Map<String, Object> base = new LinkedHashMap<>();
-                    base.put("orderId", orderId.toString());
-                    base.put("eventId", req.eventId());
-                    base.put("sku", req.sku());
-                    base.put("quantity", req.quantity());
-                    base.put("amount", req.amount().setScale(2, java.math.RoundingMode.HALF_UP));
-                    base.put("currency", req.currencyOrDefault());
-                    base.put("userId", req.userId());
-                    base.put("reservationId", reservationId);
+                    Map<String, Object> base = basePayload(req, orderId, reservationId);
                     outbox.save(Topics.ORDER_CREATED, event(Topics.ORDER_CREATED, "OrderCreated", orderId, traceparent, base));
                     if ("PAID".equals(status)) {
                         Map<String, Object> paid = new LinkedHashMap<>(base);
@@ -192,20 +311,16 @@ public class OrderService {
                         paid.put("paidAt", Instant.now().toString());
                         outbox.save(Topics.ORDER_PAID, event(Topics.ORDER_PAID, "OrderPaid", orderId, traceparent, paid));
                     } else {
-                        Map<String, Object> failed = new LinkedHashMap<>(base);
-                        failed.put("reason", failureReason);
-                        outbox.save(Topics.PAYMENT_FAILED, event(Topics.PAYMENT_FAILED, "PaymentFailed", orderId, traceparent, failed));
+                        savePaymentFailed(base, orderId, failureReason, traceparent);
                     }
+                } else if (refunded) { // a taken-over execution may hold or have confirmed a seat for this order: give it back
+                    savePaymentFailed(basePayload(req, orderId, holdIdOf(req, orderId)), orderId, "SOLD_OUT", traceparent);
                 }
                 idempotency.complete(key, req.hash(), httpStatus, responseBody, orderId);
             });
-        } catch (DuplicateKeyException e) {
+        } catch (SupersededException | DuplicateKeyException e) {
             // a taken-over (zombie) execution lost the race against the winner's commit: serve the winner's result
-            IdempotencyStore.Stored stored = idempotency.load(key);
-            if (stored != null && stored.claim() == IdempotencyStore.Claim.COMPLETED) {
-                return new Outcome(stored.responseStatus(), stored.responseBody(), true, null);
-            }
-            throw e;
+            return superseded(key, req, orderId);
         }
         meters.counter("orders.placed", "result", status.toLowerCase()).increment();
         return new Outcome(httpStatus, responseBody, false, null);
@@ -242,6 +357,10 @@ public class OrderService {
     private String okBody(UUID orderId, String status, OrderRequest req, String reservationId) {
         return json(Map.of("orderId", orderId.toString(), "status", status, "eventId", req.eventId(), "sku", req.sku(),
                 "quantity", req.quantity(), "amount", req.amount()));
+    }
+
+    private String soldOutBody(OrderRequest req, UUID orderId) {
+        return error("SOLD_OUT", "no stock available for " + req.eventId() + "/" + req.sku(), orderId);
     }
 
     private String failedBody(UUID orderId, String reason) {

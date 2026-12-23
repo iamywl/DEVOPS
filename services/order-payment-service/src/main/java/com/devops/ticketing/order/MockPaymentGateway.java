@@ -1,8 +1,8 @@
 package com.devops.ticketing.order;
 
+import com.devops.ticketing.common.idempotency.Hashes;
 import java.math.BigDecimal;
 import java.util.Map;
-import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 import org.springframework.beans.factory.annotation.Value;
@@ -34,16 +34,22 @@ public class MockPaymentGateway implements PaymentGateway {
     public Result charge(String orderId, BigDecimal amount) {
         return charges.computeIfAbsent(orderId, id -> {
             sleep(latencyMs + (jitterMs > 0 ? ThreadLocalRandom.current().nextLong(jitterMs + 1) : 0));
-            if (ThreadLocalRandom.current().nextDouble() < failureRate) {
+            if (declineDraw(id) < failureRate) {
                 return new Result(false, null, "CARD_DECLINED_SIMULATED");
             }
-            return new Result(true, "mock-" + UUID.randomUUID(), null);
+            // derived from the order: a retry on another pod (which has its own memory) gets the same approval number
+            return new Result(true, "mock-" + Hashes.deterministicUuid("payment|" + id), null);
         });
     }
 
     @Override
-    public void refund(String gatewayRef) {
-        // simulation: nothing to undo
+    public void refund(String orderId) {
+        charges.put(orderId, new Result(false, null, "PAYMENT_CANCELLED")); // no money to move back; block a later charge
+    }
+
+    /** Uniform in [0,1) but fixed per order, so a retry on another pod gets the same answer. */
+    private static double declineDraw(String orderId) {
+        return Math.floorMod(Hashes.deterministicUuid("decline|" + orderId).getMostSignificantBits(), 1_000_000L) / 1_000_000d;
     }
 
     public int chargeCount() {

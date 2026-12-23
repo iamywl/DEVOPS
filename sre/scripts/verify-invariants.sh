@@ -54,7 +54,7 @@ topic_end_offset_sum() { # <topic> -> 전체 파티션 끝 오프셋 합
 }
 orphan_payments() { psql_db orders "select count(*) from payments p where not exists (select 1 from orders o where o.id = p.order_id)"; }
 stuck_idem() { psql_db orders "select count(*) from idempotency_keys where status = 'IN_PROGRESS'"; }
-initiated_payments() { psql_db orders "select count(*) from payments where status = 'INITIATED'"; }
+initiated_payments() { psql_db orders "select count(*) from payments where status in ('INITIATED','REFUNDING')"; }
 
 # ---------------------------------------------------------------- 기준선 캡처
 if [ -n "$CAPTURE" ]; then
@@ -144,12 +144,12 @@ eq "I4h sold > capacity 인 버킷" 0 "${BK_OVER:-0}"
 
 # ---------------------------------------------------------------- 결제
 IFS='|' read -r PAY_OK_PAID PAY_OK_NOTPAID PAY_INIT <<EOF2
-$(psql_db orders "select count(*) filter (where p.status='SUCCEEDED' and o.status='PAID'), count(*) filter (where p.status='SUCCEEDED' and o.status<>'PAID'), count(*) filter (where p.status='INITIATED') from payments p join orders o on o.id=p.order_id where o.event_id='$EVENT'")
+$(psql_db orders "select count(*) filter (where p.status='SUCCEEDED' and o.status='PAID'), count(*) filter (where p.status='SUCCEEDED' and o.status<>'PAID'), count(*) filter (where p.status in ('INITIATED','REFUNDING')) from payments p join orders o on o.id=p.order_id where o.event_id='$EVENT'")
 EOF2
 eq "I5a 결제 SUCCEEDED 수 = PAID 주문 수 (중복/누락 결제 없음)" "$PAID_N" "${PAY_OK_PAID:-0}"
 eq "I5b PAID 가 아닌 주문의 SUCCEEDED 결제(돈은 받았는데 주문 실패)" 0 "${PAY_OK_NOTPAID:-0}"
 eq "I5c 주문당 결제 행이 2개 이상인 주문(중복 청구 기록)" 0 "$(psql_db orders "select count(*) from (select order_id from payments group by order_id having count(*) > 1) x")"
-eq "I5d 결제 INITIATED 로 남은 이 이벤트의 주문" 0 "${PAY_INIT:-0}"
+eq "I5d 결제가 끝나지 않은(INITIATED·REFUNDING) 이 이벤트의 주문" 0 "${PAY_INIT:-0}"
 ORPH=$(orphan_payments); STUCK=$(stuck_idem); INITG=$(initiated_payments)
 B_ORPH=$(bl orphan_payments); B_STUCK=$(bl stuck_idempotency)
 if [ -n "$BASELINE" ]; then

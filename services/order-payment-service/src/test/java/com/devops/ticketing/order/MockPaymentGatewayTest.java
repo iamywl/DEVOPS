@@ -24,4 +24,16 @@ class MockPaymentGatewayTest {
         assertThat(second.gatewayRef()).isEqualTo(first.gatewayRef());
         assertThat(gw.chargeCount()).isEqualTo(1);
     }
+
+    @Test
+    void aCancelledOrderCannotBeChargedAgain_andAnotherPodGivesTheSameApprovalNumber() {
+        var gw = new MockPaymentGateway(0.0, 0, 0);
+        var ref = gw.charge("order-1", BigDecimal.TEN).gatewayRef();
+        assertThat(new MockPaymentGateway(0.0, 0, 0).charge("order-1", BigDecimal.TEN).gatewayRef()).isEqualTo(ref);
+        gw.refund("order-1");
+        gw.refund("order-1");
+        assertThat(gw.charge("order-1", BigDecimal.TEN).success()).isFalse();
+        gw.refund("never-charged");
+        assertThat(gw.charge("never-charged", BigDecimal.TEN).success()).isFalse();
+    }
 }

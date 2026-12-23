@@ -132,6 +132,8 @@ class OrderIdempotencyIT {
     static final AtomicInteger charges = new AtomicInteger();
     static final AtomicInteger refunds = new AtomicInteger();
     static volatile Runnable afterCharge = () -> {};
+    static volatile Runnable afterRefund = () -> {};
+    static final java.util.Set<String> cancelled = ConcurrentHashMap.newKeySet();
 
     @TestConfiguration
     static class TestGateway {
@@ -148,7 +150,11 @@ class OrderIdempotencyIT {
                     afterCharge.run();
                     return r;
                 }
-                @Override public void refund(String ref) { refunds.incrementAndGet(); }
+                @Override public void refund(String orderId) {
+                    if (cancelled.add(orderId)) refunds.incrementAndGet(); // provider side: one cancel per order
+                    byOrder.put(orderId, new Result(false, null, "CANCELLED_TEST"));
+                    afterRefund.run();
+                }
             };
         }
     }
@@ -179,6 +185,8 @@ class OrderIdempotencyIT {
         confirmMode = "OK";
         refunds.set(0);
         afterCharge = () -> {};
+        afterRefund = () -> {};
+        cancelled.clear();
         priceMissing = false;
     }
 
@@ -396,6 +404,221 @@ class OrderIdempotencyIT {
         service.place("k-decl", req("u1"));
         assertThat(jdbc.queryForObject("SELECT status FROM payments", String.class)).isEqualTo("FAILED");
         assertThat(refunds.get()).isZero();
+    }
+
+    // ---- TS-146: a retry must never lose a refund ---------------------------------------------------------------
+
+    /** The process dies here: an Error skips every catch block of the order flow, like a killed pod. */
+    static class Crash extends Error {}
+
+    private void crash(String key) {
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.place(key, req("u1"))).isInstanceOf(Crash.class);
+        afterCharge = () -> {};
+        afterRefund = () -> {};
+        jdbc.update("UPDATE idempotency_keys SET locked_at = now() - interval '61 seconds'");
+        inventoryBreaker.reset();
+    }
+
+    private String one(String sql) { return jdbc.queryForObject(sql, String.class); }
+
+    private List<String> topics() { return jdbc.queryForList("SELECT topic FROM outbox ORDER BY id", String.class); }
+
+    @Test
+    void chargedThenCrashed_holdGoneAndSoldOut_theRetryRefunds() {
+        stock.set(1);
+        afterCharge = () -> { throw new Crash(); };
+        crash("k-a");
+        reservations.clear();
+        stock.set(0);
+
+        assertThat(service.place("k-a", req("u1")).status()).isEqualTo(409);
+        assertThat(refunds.get()).isEqualTo(1);
+        assertThat(one("SELECT status FROM orders")).isEqualTo("SOLD_OUT");
+        assertThat(one("SELECT status FROM payments")).isEqualTo("REFUNDED");
+        assertThat(topics()).as("a seat this order may still own is given back").containsExactly("payment.failed");
+        assertThat(service.place("k-a", req("u1")).replay()).isTrue();
+        assertThat(refunds.get()).isEqualTo(1);
+    }
+
+    @Test
+    void chargedThenCrashed_seatStillHeld_theRetryCompletesWithoutRefund() {
+        stock.set(1);
+        afterCharge = () -> { throw new Crash(); };
+        crash("k-a2");
+        assertThat(service.place("k-a2", req("u1")).status()).isEqualTo(201);
+        assertThat(charges.get()).isEqualTo(1);
+        assertThat(refunds.get()).isZero();
+        assertThat(one("SELECT status FROM payments")).isEqualTo("SUCCEEDED");
+    }
+
+    @Test
+    void crashedAfterTheRefund_theRetryDoesNotTurnItIntoPaid() {
+        stock.set(1);
+        confirmMode = "ERROR_NOT_APPLIED";
+        afterRefund = () -> { throw new Crash(); };
+        crash("k-d");
+        assertThat(one("SELECT status FROM payments")).as("decision is durable before the provider is called").isEqualTo("REFUNDING");
+        confirmMode = "OK";
+
+        assertThat(service.place("k-d", req("u1")).status()).isEqualTo(402);
+        assertThat(one("SELECT status FROM payments")).isEqualTo("REFUNDED");
+        assertThat(one("SELECT failure_reason FROM orders")).isEqualTo("INVENTORY_CONFIRM_FAILED");
+        assertThat(topics()).as("the hold is given back").containsExactly("order.created", "payment.failed");
+        assertThat(refunds.get()).isEqualTo(1);
+    }
+
+    @Test
+    void crashedWhileRefundingASoldOutOrder_theNextRetryFinishesTheRefund() {
+        stock.set(1);
+        afterCharge = () -> { throw new Crash(); };
+        crash("k-a3");
+        reservations.clear();
+        stock.set(0);
+        afterRefund = () -> { throw new Crash(); };
+        crash("k-a3");
+        assertThat(service.place("k-a3", req("u1")).status()).isEqualTo(409);
+        assertThat(one("SELECT status FROM payments")).isEqualTo("REFUNDED");
+    }
+
+    @Test
+    void refundCallFails_theKeyStaysBoundToItsBody_andTheRetryFinishesTheRefund() {
+        stock.set(1);
+        confirmMode = "CAPACITY";
+        afterRefund = () -> { throw new IllegalStateException("provider down"); };
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.place("k-r", req("u1"))).hasMessage("provider down");
+        afterRefund = () -> {};
+        assertThat(service.place("k-r", req("someone-else")).status()).as("another body cannot continue this payment").isEqualTo(422);
+        assertThat(service.place("k-r", req("u1")).status()).as("no 60 s wait").isEqualTo(402);
+        assertThat(one("SELECT status FROM payments")).isEqualTo("REFUNDED");
+    }
+
+    @Test
+    void priceChangedAfterTheCharge_theRetryRefundsAndReleasesTheHold() {
+        stock.set(1);
+        afterCharge = () -> { throw new Crash(); };
+        crash("k-p");
+        priceMissing = true;
+        assertThat(service.place("k-p", req("u1")).status()).isEqualTo(402);
+        assertThat(one("SELECT status FROM payments")).isEqualTo("REFUNDED");
+        assertThat(topics()).containsExactly("order.created", "payment.failed");
+        UUID orderId = OrderService.orderIdFor("k-p");
+        assertThat(one("SELECT reservation_id::text FROM orders"))
+                .isEqualTo(InventoryClient.reservationIdFor(orderId.toString(), "evt-1001", "VIP"));
+    }
+
+    /** The slow first execution finds the order PAID by the one that took over: it must not refund it. */
+    @Test
+    void takenOverExecutionCannotRefundAPaidOrder() {
+        stock.set(1);
+        AtomicBoolean first = new AtomicBoolean(true);
+        afterCharge = () -> {
+            if (!first.compareAndSet(true, false)) return;
+            jdbc.update("UPDATE idempotency_keys SET locked_at = now() - interval '61 seconds'");
+            assertThat(service.place("k-z", req("u1")).status()).isEqualTo(201);
+            confirmMode = "CAPACITY";
+        };
+        var late = service.place("k-z", req("u1"));
+        assertThat(late.status()).isEqualTo(201);
+        assertThat(late.replay()).isTrue();
+        assertThat(refunds.get()).isZero();
+        assertThat(one("SELECT status FROM payments")).isEqualTo("SUCCEEDED");
+        assertThat(topics()).containsExactly("order.created", "order.paid");
+    }
+
+    /** The mirror case: the other execution is refunding, so the late one must not write PAID. */
+    @Test
+    void takenOverExecutionCannotMarkARefundingOrderPaid() {
+        stock.set(1);
+        afterCharge = () -> jdbc.update("UPDATE payments SET status = 'REFUNDING', failure_reason = 'SOLD_OUT'");
+        var late = service.place("k-y", req("u1"));
+        assertThat(late.status()).isEqualTo(409);
+        assertThat(late.body()).contains("REQUEST_IN_PROGRESS");
+        assertThat(count("orders")).isZero();
+        assertThat(count("outbox")).isZero();
+    }
+
+    @Test
+    void finishedOrdersAreNotExecutedAgainAfterTheKeyIsPurged() {
+        assertThat(service.place("k-b", req("u1")).status()).isEqualTo(409);
+        stock.set(5);
+        assertThat(service.place("k-c", req("u1")).status()).isEqualTo(201);
+        jdbc.update("DELETE FROM idempotency_keys");
+
+        var soldOut = service.place("k-b", req("u1"));
+        assertThat(soldOut.status()).isEqualTo(409);
+        assertThat(soldOut.replay()).isTrue();
+        assertThat(service.place("k-c", req("u1")).status()).isEqualTo(201);
+        jdbc.update("DELETE FROM idempotency_keys");
+        assertThat(service.place("k-c", req("u2")).status()).isEqualTo(422);
+        assertThat(service.place("k-c", req("u1")).status()).isEqualTo(201);
+        assertThat(charges.get()).isEqualTo(1);
+        assertThat(count("payments")).isEqualTo(1);
+        assertThat(count("outbox")).isEqualTo(2);
+    }
+
+    /** Rows written before the fix: SOLD_OUT with the payment still INITIATED; the key is there for 24 h, then gone. */
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {false, true})
+    void soldOutOrderLeftWithAnOpenPayment_isRefundedWhenTheKeyComesBack(boolean keyPurged) {
+        assertThat(service.place("k-old", req("u1")).status()).isEqualTo(409);
+        jdbc.update("INSERT INTO payments(order_id, amount, status) VALUES (?, 220000, 'INITIATED')", OrderService.orderIdFor("k-old"));
+        if (keyPurged) jdbc.update("DELETE FROM idempotency_keys");
+        assertThat(service.place("k-old", req("u1")).status()).isEqualTo(409);
+        assertThat(one("SELECT status FROM payments")).isEqualTo("REFUNDED");
+        assertThat(refunds.get()).isEqualTo(1);
+    }
+
+    /**
+     * The first execution was told "sold out" and stalls in its commit; the one that takes over gets a freed seat, pays and
+     * confirms it, then loses to SOLD_OUT. Money AND seat must come back.
+     */
+    @Test
+    void confirmedSeatOfTheLosingExecutionIsGivenBack() throws Exception {
+        CountDownLatch charged = new CountDownLatch(1);
+        CountDownLatch go = new CountDownLatch(1);
+        ExecutorService ex = Executors.newFixedThreadPool(2);
+        try (var locker = java.sql.DriverManager.getConnection(PG.getJdbcUrl(), PG.getUsername(), PG.getPassword())) {
+            locker.setAutoCommit(false);
+            locker.createStatement().execute("LOCK TABLE orders IN SHARE MODE"); // blocks INSERT INTO orders only
+            Future<OrderService.Outcome> stalled = ex.submit(() -> service.place("k-s", req("u1")));
+            long end = System.nanoTime() + 10_000_000_000L;
+            while (count("pg_locks WHERE NOT granted") == 0 && System.nanoTime() < end) Thread.sleep(20);
+            assertThat(count("pg_locks WHERE NOT granted")).isPositive();
+            jdbc.update("UPDATE idempotency_keys SET locked_at = now() - interval '61 seconds'");
+            stock.set(1);
+            afterCharge = () -> {
+                charged.countDown();
+                try { go.await(); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            };
+            Future<OrderService.Outcome> taker = ex.submit(() -> service.place("k-s", req("u1")));
+            assertThat(charged.await(10, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+            locker.rollback();
+            assertThat(stalled.get().status()).isEqualTo(409);
+            go.countDown();
+            assertThat(taker.get().status()).isEqualTo(409);
+        } finally {
+            go.countDown();
+            ex.shutdown();
+        }
+        assertThat(holdStatus.values()).as("the seat really was confirmed").containsExactly("CONFIRMED");
+        assertThat(one("SELECT status FROM payments")).isEqualTo("REFUNDED");
+        assertThat(topics()).containsExactly("payment.failed");
+        assertThat(one("SELECT payload::json->'payload'->>'reservationId' FROM outbox"))
+                .isEqualTo(InventoryClient.reservationIdFor(OrderService.orderIdFor("k-s").toString(), "evt-1001", "VIP"));
+    }
+
+    /** Rolling deploy: the previous version's unconditional UPDATE must not turn a refund into a sale. */
+    @Test
+    void previousVersionCannotOverwriteARefund() {
+        stock.set(1);
+        confirmMode = "ERROR_NOT_APPLIED";
+        afterRefund = () -> { throw new Crash(); };
+        crash("k-roll");
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> jdbc.update("UPDATE payments SET status = 'SUCCEEDED', gateway_ref = 'x'"))
+                .hasMessageContaining("cannot become SUCCEEDED");
+        assertThat(service.place("k-roll", req("u1")).status()).isEqualTo(402);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> jdbc.update("UPDATE payments SET status = 'FAILED'"))
+                .hasMessageContaining("cannot become FAILED");
     }
 
     private int count(String table) {
