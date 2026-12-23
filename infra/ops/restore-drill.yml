@@ -91,6 +91,20 @@
           loop: "{{ checks }}"
           loop_control: {index_var: idx, label: "{{ item.name }}"}
       always:
+        # 네트워크 정책은 마지막에 지운다. 먼저 지우면 기본 차단 때문에 DB 종료가 늦어질 수 있다(추정)
         - name: 임시 DB 지우기
-          ansible.builtin.command: "{{ k }} delete -f {{ playbook_dir }}/manifests/restore-drill.yaml --ignore-not-found"
+          ansible.builtin.command: "{{ k }} delete cluster pg-restore-drill --ignore-not-found"
+          when: not keep | bool
+
+        - name: 파드와 디스크가 사라질 때까지 대기
+          ansible.builtin.command: "{{ k }} get pod,pvc -l cnpg.io/cluster=pg-restore-drill -o name"
+          register: left
+          until: left.stdout == ''
+          retries: 30
+          delay: 5
+          changed_when: false
+          when: not keep | bool
+
+        - name: 네트워크 정책 지우기
+          ansible.builtin.command: "{{ k }} delete ciliumnetworkpolicy pg-restore-drill --ignore-not-found"
           when: not keep | bool

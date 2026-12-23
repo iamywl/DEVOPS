@@ -33,6 +33,8 @@ spec:
   instances: 1
   imageName: ghcr.io/cloudnative-pg/postgresql:17.11
   enablePDB: false
+  stopDelay: 30              # 임시 DB 라 오래 기다릴 이유가 없다 (기본 1800초)
+  smartShutdownTimeout: 5
   storage: {storageClass: local-path, size: 15Gi}
   walStorage: {storageClass: local-path, size: 5Gi}
   resources:
