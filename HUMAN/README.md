@@ -1,11 +1,11 @@
 # HUMAN — 사람이 보는 발표 자료 모음
 
-이 프로젝트의 PPT 8개를 한곳에 모았다. **처음이면 00 을 본다.** 왜 만들었는지, 배경 지식, 구조, 해결책, 알아낸 것을 그림으로 설명한다. 측정값은 01, 지원 직무별 내용은 02~05 에 있다. 공부가 목적이면 06 을 본다.
+이 프로젝트의 PPT 9개를 한곳에 모았다. **처음이면 00 을 본다.** 왜 만들었는지, 배경 지식, 구조, 해결책, 알아낸 것을 그림으로 설명한다. 측정값은 01, 지원 직무별 내용은 02~05 에 있다. Kubernetes, Kafka, Redis 같은 **기술이 낯설면 07 을 먼저 본다.** 깊이 공부하려면 06 을 본다.
 
 ```mermaid
 flowchart LR
   A["원본<br/>portfolio/ · edudoc/slides/"] -->|"build"| B["PPTX"]
-  B -->|"HUMAN/sync.sh"| C["HUMAN/00~06"]
+  B -->|"HUMAN/sync.sh"| C["HUMAN/00~07"]
   D["덱을 본 페르소나 3명<br/>HUMAN/reviews/01~03"] -->|"지적 반영"| A
   C --> D
 ```
@@ -21,9 +21,10 @@ flowchart LR
 | [`04-role-sre.pptx`](./04-role-sre.pptx) | SRE 직무 | 19 | [`slides-sre.md`](../portfolio/roles/slides-sre.md) | 〃 |
 | [`05-role-middleware.pptx`](./05-role-middleware.pptx) | 미들웨어 직무 | 17 | [`slides-middleware.md`](../portfolio/roles/slides-middleware.md) | 〃 |
 | [`06-textbook.pptx`](./06-textbook.pptx) | 배우는 사람 | 88 | [`edudoc/`](../edudoc/README.md) | [`edudoc/slides/README.md`](../edudoc/slides/README.md) |
+| [`07-tech-background.pptx`](./07-tech-background.pptx) | **기술 이름이 낯선 사람.** 컨테이너, 쿠버네티스, Redis, Kafka, 배포, 보안, 관측을 질문 하나에 그림 하나로 설명한다 | 41 | [`build_stack.py`](../portfolio/story/build_stack.py) | `python3 portfolio/story/build_stack.py` |
 | [`agent-definitions-refactor-2026-12-22.pptx`](./agent-definitions-refactor-2026-12-22.pptx) | AI 에이전트 운영에 관심 있는 사람 | 12 | [`build_agent_refactor_deck.js`](./build_agent_refactor_deck.js) | 아래 참고 |
 
-- 00~06 은 복사본이다. 여기서 고치지 말고 원본을 고쳐 다시 만든 뒤 `HUMAN/sync.sh` 를 실행한다. `HUMAN/sync.sh --check` 는 복사본이 원본과 같은지 확인한다.
+- 00~07 은 복사본이다. 여기서 고치지 말고 원본을 고쳐 다시 만든 뒤 `HUMAN/sync.sh` 를 실행한다. `HUMAN/sync.sh --check` 는 복사본이 원본과 같은지 확인한다.
 - 에이전트 개편 덱은 `pptxgenjs` 가 필요하다: `node HUMAN/build_agent_refactor_deck.js`. 이 덱이 설명하는 `.claude/` 변경은 작성 당시 커밋 전 작업본이다.
 
 ## 페르소나 검토와 반영
@@ -65,6 +66,20 @@ flowchart LR
 | 사고를 겪은 SRE | 주 서버 디스크를 지울 수 있는 복구 명령, 부하가 감시 없이 남는 경로 | [23](./reviews/23-incident-sre.md) |
 
 네 가지 결함은 문서를 쓰고 검토하다 찾았다. 앞의 문서 작성 단계에서 찾은 것도 있어 원문에 처음 발견한 기록이 없을 수 있다. 지적은 원본과 대조해 맞는 것만 반영했다. 고치지 못한 것은 [남은 문제](../docs/open-issues.md)에 있다.
+
+### 기술 배경지식 덱 (2026-12-24)
+
+이 덱은 순서가 반대다. **독자가 먼저 질문하고, 그 질문으로 목차를 만들었다.**
+
+```mermaid
+flowchart LR
+  Q["네 역할의 질문<br/>입문자 · 백엔드 · 운영자 · 면접관"] --> D["07 덱"] --> R["처음 보는 입문자<br/>+ 사실을 대조하는 엔지니어"] -->|"지적 반영"| D
+```
+
+| 단계 | 찾아낸 것 중 큰 것 | 원문 |
+|---|---|---|
+| 질문 뽑기 (4명) | 컨테이너 설명 없이 파드로 넘어감, 보안·네트워크 설명이 없음 | [24](./reviews/24-stack-background-questions.md) |
+| 완성본 검토 (2명) | **p95 예시의 숫자가 설명과 반대**, 경보 수를 잘못 셈, 하지 않은 시험을 한 것처럼 적음 | [25](./reviews/25-stack-background-review.md) |
 
 ### 발표 덱 검토
 

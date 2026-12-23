@@ -15,36 +15,7 @@ OUT = Path(__file__).resolve().parent / "DEVOPS_Story.pptx"
 D = Deck("선착순 티켓팅 플랫폼 — 왜 만들었고 무엇을 알아냈나")
 
 
-def flow(y, h, items, x=.6, w=12.1, gap=.45, pt=14):
-    """가로로 이어지는 상자들. items = (글, 채움, 글자색)"""
-    bw = (w - gap * (len(items) - 1)) / len(items)
-    bs = [D.box(x + i * (bw + gap), y, bw, h, t, f, c, pt, True) for i, (t, f, c) in enumerate(items)]
-    for a, b in zip(bs, bs[1:]):
-        D.link(a, 3, b, 1)
-    return bs
-
-
-def cards(y, h, items, x=.6, w=12.1, gap=.3, pt=14, head=18):
-    """제목과 설명이 있는 카드. items = (제목, 설명, 채움, 제목색)"""
-    bw = (w - gap * (len(items) - 1)) / len(items)
-    for i, (t, b, f, c) in enumerate(items):
-        X = x + i * (bw + gap)
-        D.box(X, y, bw, h, "", f)
-        D.text(X + .2, y + .18, bw - .4, .4, t, head, c, bold=True)
-        D.text(X + .2, y + .68, bw - .4, h - .8, b, pt)
-
-
-def table(y, widths, rows, rh=.52, pt=14, x=.6, colors=None):
-    """머리글 한 줄과 본문. colors[(행, 열)] = 글자색"""
-    colors = colors or {}
-    for r, row in enumerate(rows):
-        X = x
-        for c, (cell, w) in enumerate(zip(row, widths)):
-            fill = "ink" if r == 0 else ("pale" if r % 2 else "white")
-            col = "white" if r == 0 else colors.get((r, c), "ink")
-            D.box(X, y + r * rh, w, rh, cell, fill, col, pt, r == 0 or c == 0 or (r, c) in colors, shape="rect", align="l", pad=.15)
-            X += w
-
+flow, cards, table = D.flow, D.cards, D.table
 
 # ───────────────────────── 시작
 D.section("시작")
@@ -274,7 +245,7 @@ D.text(.6, 6.35, 12.1, .4, "**그림은 역할의 예시다.** 어느 서버가 
 
 D.slide("새 버전이 손님에게 가기까지", "위험하면 중간에서 멈추고, 느려지면 스스로 되돌아간다.", "infra/cicd/README.md, secops/README.md, sre/reports/e2-canary-delay-0.2.13/",
         "검사에서 실제로 심각한 취약점 14건 때문에 멈췄다. 기준을 낮추지 않고 라이브러리를 올려 0건으로 만들었다. ArgoCD 의 원본은 GitHub 가 아니라 클러스터 안의 사본이라는 한계가 있다.")
-bs = flow(2.2, 1.5, [("코드", "pale", "ink"), ("테스트\n이미지 만들기", "pale", "ink"), ("취약점 검사\nTrivy", "sand", "ink"), ("규칙 검사\nGatekeeper", "sand", "ink"), ("일부에만 배포\n카나리", "mint", "ink"), ("전체 배포", "teal", "white")], gap=.4)
+bs = flow(2.2, 1.5, [("코드", "pale", "ink"), ("테스트\n이미지 만들기", "pale", "ink"), ("취약점 검사\nTrivy", "sand", "ink"), ("규칙 검사\nGatekeeper", "sand", "ink"), ("일부에만 배포\n카나리 (카탈로그)", "mint", "ink"), ("전체 배포", "teal", "white")], gap=.4)
 for i, ic in ((2, "trivy"), (3, "open-policy-agent"), (4, "argo")):
     D.icon(ic, bs[i].x + bs[i].w / 2 - .25, 1.68, .48)
 for i, t in ((2, "심각한 취약점이\n있으면 멈춤"), (3, "규칙을 어기면\n거부"), (4, "느려지면\n되돌림")):
@@ -331,7 +302,7 @@ D.slide("발견 2. 느린 원인을 두 번 잘못 짚었다", "DB 를 의심해
         "차단기는 상대가 고장 나면 잠깐 요청을 끊는 장치다. 3초 넘게 걸린 정상 주문까지 고장으로 세어 10초씩 모두 막고 있었다. 138.9 는 예열 없이 1회, 이후는 예열 뒤 2회씩이고 다른 설정도 함께 바꿔서, 오른 폭이 모두 차단기 덕이라고 할 수는 없다.")
 flow(1.95, 1.2, [("DB 저장이 느리다\n→ 틀림", "rose", "coral"), ("DB 연결이 모자라다\n→ 틀림", "rose", "coral"), ("차단기가 느린 성공을\n장애로 셌다 → 맞음", "mint", "teal"), ("그다음 벽은\n맥의 CPU", "sand", "ink")], gap=.4, pt=16)
 D.bars(.6, 3.35, 7.6, 3.4, "초당 주문 수 (TPS)", ["수정 전", "차단기 등\n수정 1회", "차단기 등\n수정 2회", "배포본\n1회", "배포본\n2회", "목표"], [138.9, 192.7, 238.8, 178.1, 200.4, 500], ["coral", "teal", "teal", "teal", "teal", "gray"], "0", 590)
-D.text(8.6, 3.5, 4.1, 3.2, "**DB 는 빨랐다**  혼자 재면 초당 3,150건을 저장했다\n\n**CPU 가 바닥났다**  부하 중 맥의 유휴 CPU 가 0~2%\n\n**배운 것**  의심되는 부품은 따로 떼어 재 봐야 한다", 16)
+D.text(8.6, 3.5, 4.1, 3.2, "**DB 만 따로 재면**  한 줄 저장을 초당 3,150건 처리했다. 실제 주문보다 단순한 시험이다\n\n**CPU 가 바닥났다**  부하 중 맥의 유휴 CPU 가 0~2%\n\n**배운 것**  의심되는 부품은 따로 떼어 재 봐야 한다", 16)
 
 D.slide("발견 3. 서버가 죽으면 환불이 빠졌다", "결제 중에 서버를 강제로 죽였다. 옛 버전은 끊긴 24건 중 14건을 환불하지 않았다.", "sre/reports/e7-refund-drill/ (prod, 주문 0.2.13 → 0.2.15, 각 1회)",
         "문서를 쓰면서 코드를 다시 읽다가 찾은 결함이고, prod 에서 재현한 뒤 고쳤다. 옛 버전이 남긴 14건도 새 버전에서 다시 요청하자 모두 환불됐다. 결제기는 모의 부품이라 실제 결제사로는 확인하지 못했다.")

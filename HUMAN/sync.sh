@@ -12,6 +12,7 @@ MAP=(
   "portfolio/roles/DEVOPS_Portfolio_SRE.pptx|04-role-sre.pptx"
   "portfolio/roles/DEVOPS_Portfolio_Middleware.pptx|05-role-middleware.pptx"
   "edudoc/slides/DEVOPS_edudoc.pptx|06-textbook.pptx"
+  "portfolio/story/DEVOPS_Stack_Background.pptx|07-tech-background.pptx"
 )
 rc=0
 for m in "${MAP[@]}"; do
