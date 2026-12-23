@@ -67,7 +67,7 @@ flowchart LR
     EDGE -->|8080| L
     O -->|8080| I
     P -->|"8080 · L7 GET 만"| C
-    subgraph D["namespace data (CNP 없음)"]
+    subgraph D["namespace data (CNP 는 §4-1)"]
         R[("Redis 6379/26379")]
         PG[("PG pg-main 5432")]
         K{{"Kafka 9092"}}
@@ -111,7 +111,7 @@ flowchart LR
 1. `host` + `remote-node` 엔티티 — kubelet 프로브와 API 서버 pod-proxy(`smoke.sh` 가 `/actuator/prometheus` 를 읽는 경로). Cilium 은 로컬 호스트→파드 트래픽을 기본 허용하므로 `host` 는 프로브용 명시이고, `remote-node` 는 다른 노드(컨트롤 플레인)에서 오는 pod-proxy 용이다.
 2. 네임스페이스 `monitoring` 의 파드 — Phase 4 에서 dev/prod 안에 둘 스크레이퍼(Prometheus agent 등)를 가정. **platform 의 Prometheus 는 다른 클러스터라 파드 IP 로 직접 스크레이프할 수 없으므로**, 각 클러스터 안의 스크레이퍼가 `remote-write`(`192.168.67.28:30909`)하는 구조를 전제했다.
 
-Phase 4 가 다른 NS 이름(예: `observability`)을 쓰면 `11~17` 파일의 `monitoring` 한 줄만 바꾼다. **아직 허용하지 않은 것**: 서비스→OTel Collector(`192.168.67.28:30317/30318`), Scouter(`:30610`) Egress — APM 에이전트가 꺼져 있어 지금은 불필요하며, 켤 때 서비스별 Egress 에 `toCIDR: 192.168.67.28/32` + 해당 포트를 추가해야 한다(안 하면 대칭 위반이 아니라 "허용 누락"으로 트레이스가 조용히 사라진다).
+Phase 4 가 다른 NS 이름(예: `observability`)을 쓰면 `11~17` 파일의 `monitoring` 한 줄만 바꾼다. **이후 허용함**: `observability/policies/30-*.yaml` 이 OTel·Scouter Egress 를 연다. 아래는 그 전의 기록이다. 서비스→OTel Collector(`192.168.67.28:30317/30318`), Scouter(`:30610`) Egress — APM 에이전트가 꺼져 있어 지금은 불필요하며, 켤 때 서비스별 Egress 에 `toCIDR: 192.168.67.28/32` + 해당 포트를 추가해야 한다(안 하면 대칭 위반이 아니라 "허용 누락"으로 트레이스가 조용히 사라진다).
 
 ## 4. Vault 동적 시크릿 흐름
 

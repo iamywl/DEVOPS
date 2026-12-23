@@ -59,7 +59,7 @@ style: |
 | CI·공급망 | `pipeline.sh`, Trivy fail-closed, 불변 이미지 태그 | CRITICAL **14** 로 중단 → **0**. 지금은 7개 이미지 CRITICAL 0 · HIGH 0 |
 | 정책 | Gatekeeper · CiliumNetworkPolicy(양방향) · PodSecurity | 위반 매니페스트 5종 **전부 거부**(Gatekeeper 4 · PodSecurity 1), 정상 1종 통과, 허용/차단 **18/18** |
 | 시크릿 | Vault 동적 DB 자격증명 | 발급 → SELECT 성공 · INSERT 거부 → revoke 후 접속 실패 |
-| GitOps·배포 | ArgoCD · Argo Rollouts 카나리 | 불량 배포 자동 롤백 **5.2~9.6 s**. 0.2.13 까지 dev·prod 배포 |
+| GitOps·배포 | ArgoCD · Argo Rollouts 카나리 | 불량 배포 자동 롤백 **6.4~9.6 s**. 0.2.13 까지 dev·prod 배포 |
 
 <small>**Table 1** — 출처: PROGRESS.md §1·§3-1-1·§3-2·§3-7, secops/README.md, infra/cicd/README.md. 롤백 수치는 카나리 Ready 이후 주입에 한정한다.</small>
 
@@ -215,7 +215,7 @@ style: |
 | 미수행 | Istio STRICT mTLS · Keycloak OIDC · 서비스 파드의 Vault 실사용 · `catalog` 외 DB 4개의 동적 자격증명 · ArgoCD 의 GitHub Sync |
 | 잔존 취약점 | `nginx-edge` HIGH 26 · exporter HIGH 8. 정기 재스캔 자동화 없음 |
 | 운영 실수 | TS-126: 이미지 ENV 가 매니페스트 설정을 덮어쓴 것을 v1 측정 뒤에야 확인. TS-033: 같은 태그 재푸시(정책 위반) |
-| 근거 한정 | 롤백 5.2~9.6 s 는 Ready 이후 주입 한정(n=4), 트래픽 분할은 파드 수 비율, Gatekeeper `failurePolicy: Ignore` |
+| 근거 한정 | 롤백 6.4~9.6 s 는 Ready 이후 주입 한정(n=4), 트래픽 분할은 파드 수 비율, Gatekeeper `failurePolicy: Ignore` |
 
 <small>**Table 8** — 출처: secops/README.md §8, PROGRESS.md §1·§3-2·§3-7, TS-033·126. 파생 nginx 이미지는 베이스 갱신 시 수동 재빌드가 필요하다(자동화 없음).</small>
 

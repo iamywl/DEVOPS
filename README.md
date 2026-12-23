@@ -20,8 +20,8 @@ flowchart LR
 | 질문 | 결과 | 목표 | 판정 |
 |---|---|---|---|
 | 좌석을 더 팔거나 두 번 결제했나 | 초과판매 0 · 중복결제 0 · 장부 차이 0원 | 0 | PASS |
-| DB 주 서버가 죽으면 얼마나 멈추나 | 24.3~27.3초 | 30초 미만 | PASS |
-| 불량 배포를 스스로 되돌리나 | 5.2~9.6초 | 60초 미만 | PASS |
+| DB 주 서버가 죽으면 얼마나 멈추나 | 27.0~33.1초(3회 중 1회 초과) | 30초 미만 | 부분 |
+| 불량 배포를 스스로 되돌리나 | 6.4~9.6초 | 60초 미만 | PASS |
 | 이미지에 심각한 취약점이 있나 (서비스 7개) | CRITICAL 0 · HIGH 0 | 0 | PASS |
 | 주문을 초당 몇 건 처리하나 | 207.4 / 206.4 TPS | 500 이상 | **FAIL** |
 | 조회가 빠른가 (Nginx 캐시 끔, 2,000 RPS) | p95 47~189 ms | 50 ms 미만 | **FAIL** |
@@ -33,7 +33,7 @@ flowchart LR
 
 ![쓰기 처리량 변화: 12.15, 138.9, 192.7과 238.8, 207.4와 206.4 TPS. 목표는 500](./portfolio/figures/chart-write-progress.png)
 
-**Figure 2** — 정상 주문을 장애로 세던 차단기를 고쳐 크게 올랐다. 그다음 벽은 맥의 CPU 다. 부하 중 유휴가 0~2% 라 이 맥에서 현재 구성으로 500 은 나오지 않는다. 최초 측정은 부하 조건이 다르다. 근거: [쓰기](./sre/reports/02-write-0.2.13/README.md) · [CPU](./sre/reports/02-write-host-cpu/README.md).
+**Figure 2** — 정상 주문을 장애로 세던 차단기를 고쳐 크게 올랐다. 그다음 벽은 맥의 CPU 다. 부하 중 유휴가 0~2% 였다. 이 맥에서 500 이 어렵다는 것은 추정이고, CPU 만 바꿔 본 시험은 없다. 최초 측정은 부하 조건이 다르다. 근거: [쓰기](./sre/reports/02-write-0.2.13/README.md) · [CPU](./sre/reports/02-write-host-cpu/README.md).
 
 ### 자동 확장: 6개까지 늘고 메모리가 바닥났다
 
@@ -86,14 +86,14 @@ sequenceDiagram
   K->>L: 장부 기록 (중복 제거)
 ```
 
-**Figure 5** — 같은 멱등키로 다시 보내면 새 주문이 아니라 같은 결과를 돌려준다. 결제 뒤 확정에 실패하면 환불하고 좌석을 돌려놓는다.
+**Figure 5** — 끝난 주문을 같은 멱등키로 다시 보내면 지난 결과를 돌려준다. 확정에 실패하면 환불하고, 정원 초과가 아니면 좌석을 돌려놓는다. **결제 뒤 끊긴 주문은 매진된 다음 재시도하면 환불 없이 끝날 수 있다**([TS-146](./docs/troubleshooting/README.md), 미수정).
 
 ## 이미지가 배포되는 길
 
 ```mermaid
 flowchart LR
   E["외부 저장소"] -->|"버전을 바꿀 때만"| B["로컬 기본 이미지 2개"]
-  B --> C["서비스 7개 빌드<br/>컴파일은 네트워크 없이"] --> T{"Trivy<br/>HIGH·CRITICAL 0?"}
+  B --> C["서비스 7개 빌드<br/>컴파일은 네트워크 없이"] --> T{"Trivy<br/>CRITICAL 0?"}
   T -->|"예"| R["로컬 레지스트리"] --> A["ArgoCD<br/>수동 Sync"] --> P["dev · prod"]
   T -->|"아니오"| X["중단"]
   style X fill:#fadbd8,stroke:#c0392b
@@ -105,7 +105,8 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-  R["README"] --> A["결과가 궁금하다"] & B["직접 돌려 본다"] & C["배우고 싶다"]
+  R["README"] --> G["<b>처음이다</b><br/>docs/guide/ 역할별 안내"]
+  R --> A["결과가 궁금하다"] & B["직접 돌려 본다"] & C["배우고 싶다"]
   A --> A1["portfolio/ 보고서"] & A2["HUMAN/ 발표 덱"] & A3["PROGRESS.md 전체 실측"]
   B --> B1["HOWTOUSE.md"] & B2["CONTRACTS.md"]
   C --> C1["edudoc/ 교재"] & C2["docs/troubleshooting/"]
@@ -113,6 +114,7 @@ flowchart TB
 
 | 읽고 싶은 것 | 문서 |
 |---|---|
+| **처음 읽는 사람**: 역할별 쉬운 글 7편, 전문가용 심화 6편 | [`docs/guide/`](./docs/guide/README.md) |
 | **결과 보고서** (실측 · 캡처 · 트러블슈팅 심층) | [`portfolio/README.md`](./portfolio/README.md) |
 | 지금 어디까지 했나 · 전체 실측표 | [`PROGRESS.md`](./PROGRESS.md) |
 | 접속 · 켜고 끄기 · 처음부터 구축 | [`HOWTOUSE.md`](./HOWTOUSE.md) |

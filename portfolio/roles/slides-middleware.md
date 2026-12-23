@@ -55,7 +55,7 @@ style: |
 
 | 영역 | 내가 한 일 | 실측 |
 |---|---|---|
-| 데이터 HA | CNPG · Redis Sentinel · Kafka KRaft | PG 3대 동기복제 지연 0 B, Kafka 브로커 3 · min ISR 2, E3 PG kill **24.3~27.3 s** |
+| 데이터 HA | CNPG · Redis Sentinel · Kafka KRaft | PG 3대 동기복제 지연 0 B, Kafka 브로커 3 · min ISR 2, E3 PG kill **27.0~33.1 s** |
 | 게이트웨이 | bulkhead·서킷브레이커·메모리·힙 튜닝 | 게이트웨이 503 4,128 → 526(버스트 전 수준 0), 2,000 RPS 503 37.28% → **0** |
 | 연결 예산 | 풀 × 최대 파드 vs 롤 한도 vs max_connections | primary 합 175 ≤ 가용 약 189 → 풀 15 로 256 → 재고 한도 135, `max_connections` 400(TS-136) |
 | 정합성 | Redis 원자 차감·멱등·Outbox·복식부기, 페일오버 방어 | 초과판매 **214 → 0**, 중복결제 0, 원장 **0.00** |

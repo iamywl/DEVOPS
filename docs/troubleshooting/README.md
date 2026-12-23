@@ -1,6 +1,6 @@
 # 트러블슈팅 로그 — 실제 실행에서 발생한 문제 전부
 
-> **한 줄 결론**: 원격 저장소의 Phase 0~2 코드는 Linux 에서 정적 검증·단위 테스트만 통과한 상태였고, **Mac 에서 처음 실제로 돌리자 아래 문제들이 드러났다.** 전부 원인을 확정하고 코드로 고쳤으며, 실패 로그와 통과 로그를 모두 `docs/evidence/` 에 남겼다.
+> **한 줄 결론**: 원격 저장소의 Phase 0~2 코드는 Linux 에서 정적 검증·단위 테스트만 통과한 상태였고, **Mac 에서 처음 실제로 돌리자 아래 문제들이 드러났다.** 원인과 처리 상태를 요약표에 적었다. 고치지 않았거나 배포하지 않은 것도 있다. 실패 로그와 통과 로그를 모두 `docs/evidence/` 에 남겼다.
 
 기록 규칙: 발생 순서대로 번호를 붙이고, 각 항목은 **결론(무엇이 문제였나) → 증상 → 원인 → 해결 → 증빙** 순서(탑다운)로 쓴다. 추정은 추정이라고 적는다.
 
@@ -94,10 +94,14 @@
 | TS-137 | 3 | 새 베이스 이미지에서도 `login`·`passwd` HIGH 가 남음 (CVE-2026-150246) | 중간 | 해결 — 7개 이미지 HIGH·CRITICAL 0 |
 | TS-138 | 4 | prod 메트릭 수집기가 메모리 부족으로 계속 재시작 | 높음 | 완화 — 한도 384Mi → 768Mi 후 정상. 메모리 증가 원인은 미조사 |
 | TS-139 | 5 | 확정 예약을 Redis 에 24시간 보관해 메모리가 가득 차고 주문이 무너짐 | 높음 | 해결 — 보관 10분, DB 로 재확인, 80% 경보 |
-| TS-140 | 5 | 쓰기 병목의 정체: 맥 호스트 CPU 고갈 (VM 지표에는 안 보임) | 중간 | 원인 확정 — 이 맥에서 500 TPS 불가. 수정 없음 |
+| TS-140 | 5 | 쓰기 병목의 정체: 맥 호스트 CPU 고갈 (VM 지표에는 안 보임) | 중간 | CPU 고갈 확인. 유일한 병목이고 500 TPS 가 어렵다는 것은 추정. 수정 없음 |
 | TS-141 | 5 | 백업 저장소가 가득 차 WAL 보관이 4시간 넘게 멈췄는데 알림이 없었음 | 높음 | 해결 — 볼륨 30 → 56, 경보 추가. WAL 이 계속 늘면 다시 찰 수 있음 |
 | TS-142 | 3 | 이미지 빌드가 매번 외부 저장소에 의존 | 중간 | 해결 — 로컬 기본 이미지, 네트워크 없이 7개 빌드 확인 |
 | TS-143 | 5 | HPA 시험 부하가 노드 메모리를 바닥내 DB·Kafka 재시작 | 높음 | 원인 확정·복구 — 연쇄 확장은 미입증, 부하 상향 중단 |
+| TS-144 | 5 | DB 장애 복구 시간을 0.4~8.7초 짧게 계산했다 | 높음 (목표 판정) | 해결 — 9회 재계산. 현재 버전은 3회 중 1회가 목표 30초 초과 |
+| TS-145 | 4 | 울릴 수 없는 경보 규칙이 있었다 | 높음 (장애 미탐지) | 저장소에서 수정, 발화 시험 추가 — **클러스터에는 아직 적용하지 않음** |
+| TS-146 | 2 | 결제 도중 끊긴 주문을 재시도해도 돈이 어긋날 수 있다 | 높음 (정합성) | 로컬에서 재현 — **미수정** |
+| TS-147 | 3 | 경로 표기를 바꾸면 입장 토큰 검사를 건너뛴다 | 높음 (보안) | 코드 수정·시험 통과 — **아직 배포하지 않음** |
 | TS-071 | infra | dev-w1 CPU requests 84% → 72% (dev overlay 서비스 requests 250m→150m) | 낮음 | 해결 |
 | TS-072 | infra | `verify.sh` Kafka 라운드트립을 오프셋 기반으로 교체(TS-056 해소) · prod 환경변수 변경이 catalog 카나리 p95 관문에서 1회 자동 중단(재시도로 통과) | 낮음 | 해결 |
 | TS-073 | infra | E2 카나리 자동 롤백 96.6~110.0s(목표 60s): 분석 측정 1회가 길고(실패 시 30~37s) 간격 10s — 임계값 불변·측정 병렬화·interval 5s·progressDeadline 180s | 높음 | 수정(렌더·로컬 스크립트 시험; **클러스터 재측정 전**) |
@@ -572,7 +576,7 @@ flowchart LR
 **결론**: 오퍼레이터는 "Cluster in healthy state, ready 3/3" 이라 했지만 `pg-main-3` 은 약 13분간 스트리밍하지 못했고(`pg_stat_replication` 에 pg-main-2 만, `verify.sh` FAIL), 동기 쿼럼(`ANY 1`)의 여유가 사실상 0 이었다. 파드+PVC 삭제 후 재클론으로 해결, 유실 없음.
 - **증상**: `verify.sh prod` `cnpg.replication.streaming: expected '2' got '1'`. pg-main-3 로그 `Refusing to restore future timeline history file … fileTimeline 4, clusterTimeline 3`, `record with incorrect prev-link 0/2700DF00 at 0/28000028`, `waiting for WAL to become available at 0/28000018` 반복.
 - **원인(확인)**: 옛 primary(pg-main-2) 가 타임라인 2 에서 `0/27000000` 이후 `0/28000000` 까지(체크포인트·`RUNNING_XACTS`·`SWITCH`) 레플리카 pg-main-3 에게 보낸 뒤, pg-main-1 이 `0/27000000` 에서 타임라인 3 으로 승격(07:07:16Z, `END_OF_RECOVERY tli 3; prev tli 2`)했다. pg-main-3 의 `pg_controldata`: 체크포인트 TimeLineID 2, `0/27000080`; pg-main-1: TimeLineID 3, `0/290000B8`. pg-main-3 은 승격 지점을 넘은 WAL 을 이미 갖고 있어 타임라인 3 의 `0/28000028` 과 prev-link 가 맞지 않았다. `pg_waldump` 로 분기 구간(`0/27000000~`)을 읽으면 `CHECKPOINT/RUNNING_XACTS/SWITCH` 뿐이고 COMMIT/INSERT/UPDATE 는 0건 → 데이터 없음. 아카이브의 `00000004.history`("미래 타임라인")는 `clusterTimeline 3` 보다 높다고 거부됨 — 그 출처(옛 pg-main-2 파드의 재기동 중 승격 시도로 추정)는 **미확정**.
-- **해결**: `kubectl delete pvc -n data pg-main-3 pg-main-3-wal; kubectl delete pod -n data pg-main-3` → 오퍼레이터가 `pg-main-3-join` Job 으로 `pg_basebackup` 재클론(약 2~3분). 16:24 `pg-main-2`·`pg-main-3` 모두 `streaming/quorum`, `verify.sh prod` PASS.
+- **해결**(번호는 그날의 것이다. 복사하지 말고 [운영 안내서 "나"](../guide/04-operator.md)의 절차로 한다): `kubectl delete pvc -n data pg-main-3 pg-main-3-wal; kubectl delete pod -n data pg-main-3` → 오퍼레이터가 `pg-main-3-join` Job 으로 `pg_basebackup` 재클론(약 2~3분). 16:24 `pg-main-2`·`pg-main-3` 모두 `streaming/quorum`, `verify.sh prod` PASS.
 - **데이터 확인**: 복구 전후 `orders` 28, `journal_entry` 28, 최신 `created_at` 07:21:39Z(smoke); 복구 직전 대비 `idempotency_keys`·`ledger_posting` 등 동일(`pg-rowcounts-before/after.txt`). 위 분기 구간에 사용자 트랜잭션이 없었으므로 동기 복제로 커밋된 데이터는 새 primary 에 온전.
 - **남은 위험**: 오퍼레이터 status 가 이 상태를 감지하지 못한다 → 알림은 `CNPGReplicationLagHigh` 가 16:18 에야 발화(TS-052). `kubectl cnpg` 플러그인이 없어 위 절차를 수동 수행해야 한다.
 - **증빙**: `pg-rowcounts-before.txt`, `pg-rowcounts-after.txt`, `pg-recovery-after.txt`, `verify-prod-after-wake.log`, `verify-prod-final.log`
@@ -655,6 +659,8 @@ flowchart LR
 - **미확인**: 클러스터의 두 키가 왜 동시에 들어오는지(`MANAGEMENT_TRACING_ENABLED=false` 인데도)는 확인하지 못했다. 이 수정은 원인과 무관하게 중복 자체를 없앤다. 파일: `services/common/src/main/resources/platform-common.yml`, `services/common/.../logging/TraceIdMembersCustomizer.java`.
 
 ## TS-062 — Redis 페일오버 초과판매에 대한 최종 방어선과 복구 절차 (TS-054 / 한계 2)
+
+> **후속**: 클러스터 재시험을 마쳤다. 600석에 PAID 600, 초과판매 0([TS-101](#ts-101--e4d-redis-페일오버-중-초과판매환불-좌석-잔존--0-으로-수정-그러나-i3redis-보존식-잔차는-재발확대)). 아래 "미측정" 문구는 수정 당시의 기록이다.
 
 **결론**: 초과판매를 "Redis 가 틀리지 않는다"에 맡기지 않고, **PostgreSQL 의 총 좌석 수를 권위값**으로 두어 확정 시점에 `sold + qty <= total` 로 막는다. 초과분은 확정이 `409 CAPACITY_EXCEEDED` 로 실패하고 주문 서비스의 기존 환불·보상 경로(TS-063)로 간다. Redis 카운터는 `total − sold − 살아있는 예약` 으로 재구성한다. 클러스터 재측정(`sre/chaos/04`)은 아직이다 — 아래는 로컬 결과.
 - **변경**: `V2__capacity_guard_and_cancel.sql`(`CHECK (sold_quantity <= total_quantity) NOT VALID` — 기존 행은 소급 검사 안 함), 확정을 조건부 UPDATE(`WHERE sold_quantity + ? <= total_quantity`)로, 재고 적재(`POST /internal/inventory/stock`)는 PG 총 좌석+Redis 를 함께 기록, `POST /internal/inventory/stock/{event}/{sku}/rebuild?force=`(기본 `false`=clamp: 부풀려진 카운터만 **내리고** 절대 올리지 않음, `true`=정확히 설정, Lua `rebuild.lua` 가 ZSET 의 살아있는 예약 합을 원자적으로 계산), 선택 스케줄러 `StockWatchdog`(`inventory.watchdog.enabled`, 기본 꺼짐; clamp 만), 거절 시 카운터를 되돌리지 않고(좌석은 실제로 매진) clamp.
@@ -1780,7 +1786,7 @@ flowchart LR
   style F fill:#d5f5e3,stroke:#1e8449
 ```
 
-- **증거**: 두 차례 측정에서 차단기의 실패 호출은 0건인데 거절은 28,469건이었다([지표](../evidence/gate5-20261223/breaker-not-permitted.txt)).
+- **증거**: step1·step2 네 실행을 합쳐 차단기의 실패 호출은 0건인데 거절은 28,469건이었다([지표](../evidence/gate5-20261223/breaker-not-permitted.txt)).
 
 | 함께 고친 것 | 이유 |
 |---|---|
@@ -1862,7 +1868,7 @@ flowchart LR
 
 ## TS-140 — 쓰기 병목은 맥 호스트의 CPU 다
 
-**결론**: TS-135 에서 확정하지 못한 다음 병목은 **맥 전체의 CPU 고갈**이다. 쓰기 부하 중 맥의 유휴 CPU 는 중앙값 0~2% 였다. 배포 설정으로 207.4 / 206.4 TPS, 파드를 고정하고 예열한 최고값이 235.3 TPS 다. **이 맥에서 현재 구성으로 500 TPS 는 나오지 않는다.**
+**결론**: TS-135 에서 확정하지 못한 다음 병목은 **맥 전체의 CPU 고갈**이다. 쓰기 부하 중 맥의 유휴 CPU 는 중앙값 0~2% 였다. 배포 설정으로 207.4 / 206.4 TPS, 파드를 고정하고 예열한 값이 이 묶음에서 최고 235.3 TPS 다. **이 맥에서 현재 구성으로 500 TPS 는 나오지 않는다.**
 
 ```mermaid
 flowchart LR
@@ -1923,3 +1929,89 @@ flowchart LR
 - **데이터**: 초과판매와 중복결제는 0 이었다. 주문 도중 끊긴 301건은 같은 멱등키로 재시도해 모두 완료했고, 좌석과 장부 차이가 0 이 됐다([한계 4](../known-limitations.md#l4)).
 - **작업 실수**: 멈추는 기준 없이 부하를 올렸다. 다음부터는 워커 메모리 85% 를 중단 기준으로 먼저 정한다.
 - **증빙**: [`03-hpa-node-memory/`](../../sre/reports/03-hpa-node-memory/README.md)
+
+## TS-144 — DB 장애 복구 시간을 짧게 계산했다
+
+**결론**: 주문 중단 시간을 첫 성공 요청을 **보낸** 때까지만 셌다. 그 요청의 응답을 받은 때까지 다시 세면 현재 버전은 24.41 / 27.27 / 24.31초가 아니라 **33.1 / 27.7 / 27.0초**다. **3회 중 1회가 목표 30초를 넘는다.**
+
+```mermaid
+flowchart LR
+  A["첫 실패"] --> B["첫 성공 요청을<br/>보냄: 24.4초"] --> C["응답을 받음<br/>33.1초"]
+  B -. "옛 계산은<br/>여기서 멈춤" .-> D["목표 충족으로<br/>잘못 판정"]
+  style C fill:#d5f5e3,stroke:#1e8449,color:#1f2933
+  style D fill:#fadbd8,stroke:#c0392b,color:#1f2933
+```
+
+| 버전 | 처음 적은 값 (초) | 다시 계산한 값 (초) |
+|---|---|---|
+| 0.1.x (12-04) | 20.31 / 23.18 / 20.27 | 23.34 / 24.52 / 23.95 |
+| 0.2.7 (12-06) | 24.36 / 24.28 / 27.29 | 27.40 / 26.96 / 29.83 |
+| 0.2.13 (12-23) | 24.41 / 27.27 / 24.31 | **33.06** / 27.66 / 26.98 |
+
+- **발견**: DBA 역할의 검토 에이전트가 프로브 원본(`probe-gw-order.tsv`)의 응답 시간 열이 계산에 쓰이지 않은 것을 찾았다. 원본 9회로 다시 계산해 확인했다.
+- **수정**: `sre/scripts/mttr_analyze.py` 에 `outage_answered_s` 를 넣고 보고에는 이 값을 쓴다. 문서와 덱의 값도 고쳤다. 옛 `mttr.json` 은 그대로 둔다.
+- **모르는 것**: 0.2.13 1회차의 첫 성공 주문이 왜 8.65초 걸렸는지는 조사하지 않았다.
+
+## TS-145 — 울릴 수 없는 경보 규칙
+
+**결론**: PostgreSQL 주 서버 없음, Redis 주 서버 없음, 수집 공백, 시계 앞섬을 알리는 규칙 네 개는 **어떤 상황에서도 울릴 수 없었다.** 두 개는 울리다 꺼지거나 놓쳤다. 여섯 개를 고치고 "울려야 할 때 울리는지" 시험을 붙였다. 클러스터가 꺼져 있어 **아직 적용하지 않았다.**
+
+```mermaid
+flowchart LR
+  A["주 서버가 없다"] --> B["count 의 결과가<br/>0 이 아니라 빈 값"] --> C["== 0 비교가<br/>성립하지 않음"] --> D["경보가<br/>울리지 않음"]
+  E["unless 로<br/>없음을 찾는다"] --> F["경보가 울림"]
+  style D fill:#fadbd8,stroke:#c0392b,color:#1f2933
+  style F fill:#d5f5e3,stroke:#1e8449,color:#1f2933
+```
+
+| 규칙 | 왜 문제였나 |
+|---|---|
+| `CNPGNoPrimary`, `RedisNoMaster` | 대상이 없으면 `count()` 는 빈 결과라 0 과 비교되지 않는다 |
+| `PrometheusCollectionGap` | 5분보다 오래된 샘플은 조회되지 않아 나이가 300초를 넘을 수 없다 |
+| `ClusterClockAhead` | 순간 조회는 미래의 샘플을 돌려주지 않는다 |
+| `RemoteClusterMetricsGap` | 30분 전과 비교해, 끊긴 지 35분쯤 지나면 끊긴 채로 꺼진다 |
+| `CircuitBreakerOpen` | 10초마다 여닫는 차단기는 1분 동안 계속 열려 있지 않다(TS-135) |
+
+- **왜 놓쳤나**: `promtool check rules` 는 문법만 본다. 사고를 막으려고 만든 규칙(TS-052)인데 발화는 시험하지 않았다.
+- **수정**: `observability/rules/tests/alerts_test.yaml` 을 만들고 `check.sh` 가 함께 돌린다. 같은 시험에서 옛 규칙은 실패하고 새 규칙은 통과한다. `ClusterClockAhead` 는 `promtool` 로 시험할 수 없어 로컬 Prometheus 에 1분 앞선 샘플을 넣어 확인했다.
+- **처음 고친 식도 부족했다.** 다른 검토자가 반대 입력을 넣자 4분 공백, 재기동, Redis 와 PostgreSQL 전멸에서 조용했고, 노드를 뺄 때는 잘못 울렸다. 다시 고치고 그 입력을 모두 시험에 넣었다. Redis 주 서버가 둘인 상태의 규칙(`RedisMultipleMasters`)도 더했다.
+- **남은 일**: 클러스터를 켜면 `observability/rules/` 의 네 규칙 파일을 적용하고 정상 상태에서 조용한지 본다.
+
+## TS-146 — 재시도해도 돈이 어긋나는 경우
+
+**결론**: "같은 키로 재시도하면 복구된다"는 **좌석이 남아 있을 때만** 맞다. 결제 직후 서버가 죽고 그 사이 매진되면, 재시도는 409 `SOLD_OUT` 으로 끝나고 환불하지 않는다. 로컬 시험으로 재현했고 **아직 고치지 않았다.**
+
+```mermaid
+flowchart LR
+  A["결제됨"] --> B["서버가 죽음"] --> C["예약이 풀리고<br/>매진"] --> D["같은 키로<br/>재시도"] --> E["SOLD_OUT<br/>환불 0"]
+  style E fill:#fadbd8,stroke:#c0392b,color:#1f2933
+```
+
+| 상황 | 결과 |
+|---|---|
+| 결제 뒤 죽음 → 매진 → 재시도 | 409 `SOLD_OUT`, 결제 `INITIATED`, 환불 0 |
+| 환불 뒤 죽음 → 재시도 | 환불한 주문이 `PAID` 가 된다 |
+| 매진된 키를 24시간 뒤 다시 사용 | 응답은 201 이고 이벤트도 나가지만 주문 행은 `SOLD_OUT` |
+| 예약 뒤 약 300~360초 사이에 재시도(코드 분석, 미재현) | 좌석이 남아 있어도 `SOLD_OUT`, 환불 0 |
+
+- **실제 피해**: 확인된 것은 없다. 12-23 에 끊긴 301건은 좌석이 약 86,000석 남아 있어 모두 정상 완료됐다. 결제도 모의 부품이다.
+- **고치는 방향**: 매진으로 끝내기 전에 이미 시작한 결제가 있는지 확인하고, 환불 전에 "환불 중"을 먼저 저장한다. 실행 전에 기존 주문 행을 확인한다. 자세한 표는 [분산 트랜잭션 심화](../guide/expert/transactions.md) §6 에 있다.
+- **증빙**: [재현 시험과 출력](../evidence/tx-gaps-20261223/README.md)
+
+## TS-147 — 입장 토큰 검사를 건너뛰는 경로 표기
+
+**결론**: 게이트웨이 필터는 주문 경로를 문자열로 비교했고, 라우터와 주문 서비스는 경로 파라미터를 무시했다. 그래서 표기를 바꾼 주문 요청이 토큰 검사 없이 주문 서비스까지 갔다. 필터를 라우팅 결과로 판정하게 고쳤다. **배포 중인 게이트웨이 0.2.12 에는 아직 결함이 있다.**
+
+```mermaid
+flowchart LR
+  R["표기를 바꾼<br/>주문 요청"] --> F["필터: 글자가 달라<br/>주문이 아니라고 봄"] --> O["라우터: 주문으로<br/>보고 전달"]
+  N["고친 필터"] --> M["라우트와 해석된<br/>경로로 판정"] --> X["403"]
+  style O fill:#fadbd8,stroke:#c0392b,color:#1f2933
+  style X fill:#d5f5e3,stroke:#1e8449,color:#1f2933
+```
+
+- **발견**: 보안 역할의 검토 에이전트가 로컬에서 Nginx, 게이트웨이, 주문 앱을 띄워 토큰 없이 주문 서비스의 응답(멱등키 없음 400)을 받았다. 주문이 끝까지 되는지와 클러스터에서의 재현은 확인하지 않았다.
+- **영향**: 줄을 서지 않고 주문을 시도할 수 있다. 재고 한도, 멱등키, 요청 제한은 그대로 적용된다.
+- **수정**: `AdmissionTokenFilter.guarded()`. 주문 라우트에서 읽기가 아닌 요청은 모두 토큰을 요구한다.
+- **확인**: 표기 6가지를 넣은 단위 시험과, 실제 라우트를 거치는 통합 시험이 모두 고치기 전 코드에서 실패하고 고친 뒤 통과했다. 통합 시험은 주문 서비스 자리에 요청이 하나도 닿지 않는 것을 본다.
+- **남은 일**: 새 게이트웨이 이미지를 만들어 dev, prod 순서로 배포하고 smoke 로 확인한다.

@@ -41,7 +41,7 @@ kubectl --kubeconfig $K/prod.yaml get nodes
 
 ```bash
 infra/cluster/scripts/status.sh core      # VM 실행 여부, IP 변동(drift), 노드 Ready
-infra/k8s/scripts/smoke.sh prod           # 서비스 전체 흐름 점검 (40개 항목, 약 1분)
+infra/k8s/scripts/smoke.sh prod           # 서비스 전체 흐름 점검 (40개 항목, 약 1분). 주의: evt-1001/VIP 의 재고와 판매 수를 초기화한다
 infra/k8s/scripts/smoke.sh dev
 ```
 
@@ -56,7 +56,9 @@ infra/k8s/scripts/smoke.sh dev
 
 1. `status.sh core` 에서 `DRIFT` 열이 `-` 인지. VM IP 가 바뀌면 인증서·kubeconfig·NodePort 접점(`192.168.67.28`)이 전부 어긋난다 → `infra/cluster/README.md` 의 "IP drift" 절.
 2. Vault 는 재시작하면 **봉인(sealed)** 상태로 뜬다 → `secops/vault/scripts/init-unseal.sh` (키는 `secops/vault/.state/`, git 제외).
-3. `infra/data-ha/scripts/verify.sh prod` 와 `smoke.sh prod` 로 데이터 계층·서비스 복구 확인.
+3. `infra/data-ha/scripts/verify.sh prod` 로 데이터 계층 확인. `smoke.sh prod` 는 `evt-1001/VIP` 의 재고를 초기화하므로 아래 두 조건을 모두 만족할 때만 돌린다.
+   - 그 좌석을 팔고 있지 않다.
+   - Redis 주 서버가 바뀌었다면(`RedisMasterChanged`) [좌석 수 확인](./docs/guide/04-operator.md#다-redis)을 마쳤다.
 
 **노트북 덮개를 닫거나 잠들면 클러스터 전체가 멈춘다** (2026-12-04 실제 발생, TS-046). `caffeinate -ims`(= `infra/cluster/scripts/host-awake.sh start`)는 *유휴* 슬립만 막고 **덮개 닫힘 슬립은 막지 못한다.** 방지하려면 `sudo pmset -a disablesleep 1`(되돌리기 `0`, 사용자 결정 — 스크립트는 실행하지 않는다)이거나 전원+외장 디스플레이 클램셸 모드. 깨어난 뒤에는 이 순서로 한다(이번에 노드 복귀 약 9분, 완전 정상화 약 34분 걸렸다).
 
@@ -66,6 +68,8 @@ infra/k8s/scripts/smoke.sh dev
 cd infra/ops && ansible-playbook resume.yml
 ```
 
+prod 의 smoke 는 재고를 초기화하므로 기본으로 돌리지 않는다. 위 두 조건을 만족할 때만 `-e smoke_prod=true` 를 붙인다.
+
 손으로 할 때:
 
 ```bash
@@ -73,8 +77,8 @@ infra/cluster/scripts/01-vms-up.sh core              # 0) VM 이 꺼져 있을 �
 infra/cluster/scripts/status.sh core                 # 1) 노드 ping/Ready + 호스트-VM 시계 차이(2초 초과 시 WARN)
 infra/cluster/scripts/fix-clock.sh core              # 2) 시계 교정(chronyc burst + makestep). 이미 0~1초면 불필요
 secops/vault/scripts/init-unseal.sh                  # 3) Vault 재봉인 확인/해제
-infra/data-ha/scripts/verify.sh prod                 # 4) PG 복제(streaming 2)·Redis·Kafka 점검. 복제 FAIL 이면 TS-047
-infra/k8s/scripts/smoke.sh prod                      # 5) 40개 항목. 캐시 항목 FAIL 이면 카탈로그 파드 재시작(TS-051)
+infra/data-ha/scripts/verify.sh prod                 # 4) PG 복제(streaming 2)·Redis·Kafka 점검. 복제 FAIL 이면 docs/guide/04-operator.md 의 "나"
+infra/k8s/scripts/smoke.sh prod                      # 5) 위 두 조건을 만족할 때만. 40개 항목. 캐시 항목 FAIL 이면 카탈로그 파드 재시작(TS-051)
 ```
 
 ## 3. 접속 주소
@@ -108,7 +112,7 @@ curl -k https://192.168.67.33:30843/api/catalog/events
 
 | 확인하려는 것 | 명령 | 기대 결과 |
 |---|---|---|
-| 서비스 전체 흐름 | `infra/k8s/scripts/smoke.sh prod` | `RESULT PASS`, 40 PASS / 0 FAIL |
+| 서비스 전체 흐름(시험 주문을 만들고 `evt-1001/VIP` 의 재고와 판매 수를 초기화한다) | `infra/k8s/scripts/smoke.sh prod` | `RESULT PASS`, 40 PASS / 0 FAIL |
 | 데이터 계층 (PG 복제·Redis·Kafka 토픽 13개·백업) | `infra/data-ha/scripts/verify.sh prod` | `RESULT PASS` |
 | 네트워크 차단 정책 | `secops/policies/tests/netpol-verify.sh prod` | 18 / 18 PASS |
 | 정책 위반 거부 (Gatekeeper) | `kubectl --kubeconfig $K/prod.yaml apply --dry-run=server -f secops/policies/tests/` | 위반 파일은 `denied`, `10-compliant` 만 통과 |
@@ -184,6 +188,7 @@ done
 
 | 알고 싶은 것 | 문서 |
 |---|---|
+| **역할별로 무엇부터 읽을지**(장애 대처는 4번) | [`docs/guide/`](./docs/guide/README.md) |
 | 지금 어디까지 됐고 수치가 얼마인지 | [`PROGRESS.md`](./PROGRESS.md) |
 | 주소·포트·이름의 기준 | [`CONTRACTS.md`](./CONTRACTS.md) → [`docs/platform-contract.md`](./docs/platform-contract.md) |
 | 겪은 문제와 해결 | [`docs/troubleshooting/README.md`](./docs/troubleshooting/README.md), [`minor-and-process.md`](./docs/troubleshooting/minor-and-process.md) |

@@ -76,7 +76,7 @@ flowchart LR
 - 카나리 분석 Job 라벨 `app.kubernetes.io/name: catalog-canary-probe` 는 Cilium 정책(`20-argo-rollouts-analysis`)이 참조하는 계약이다.
 - Grafana Datasource 는 `isDefault: true` 를 Prometheus 하나에만 둔다(중복 금지).
 
-## 5. 보안 · 라벨 기준 (Gatekeeper 검증 대상)
+## 5. 보안 · 라벨 기준 (Gatekeeper 가 검사하는 것은 필수 라벨 · 이미지 태그 · privileged 뿐이다)
 
 - 필수 라벨: `app.kubernetes.io/name`, `app.kubernetes.io/part-of: ticketing`, `app.kubernetes.io/component`.
 - `runAsNonRoot: true`, UID `10001`(앱), `readOnlyRootFilesystem`, `drop: [ALL]`, `requests`/`limits` 필수, `:latest` 금지.

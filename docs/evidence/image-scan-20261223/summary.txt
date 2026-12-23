@@ -1,0 +1,7 @@
+inventory-lock-service:0.2.14 targets=ubuntu+jar CRITICAL=0 HIGH=0 MEDIUM=91 LOW=15
+order-payment-service:0.2.13 targets=ubuntu+jar CRITICAL=0 HIGH=0 MEDIUM=91 LOW=15
+edge-gateway:0.2.12 targets=ubuntu+jar CRITICAL=0 HIGH=0 MEDIUM=91 LOW=15
+catalog-search-service:0.2.11 targets=ubuntu+jar CRITICAL=0 HIGH=0 MEDIUM=91 LOW=15
+queue-service:0.2.11 targets=ubuntu+jar CRITICAL=0 HIGH=0 MEDIUM=91 LOW=15
+settlement-ledger-service:0.2.11 targets=ubuntu+jar CRITICAL=0 HIGH=0 MEDIUM=91 LOW=15
+notification-audit-worker:0.2.11 targets=ubuntu+jar CRITICAL=0 HIGH=0 MEDIUM=91 LOW=15
