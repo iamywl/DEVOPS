@@ -85,6 +85,11 @@ public class InventoryRedis {
         return parse(redis.execute(confirm, List.of(resvKey(reservationId), EXPIRY_ZSET), Long.toString(retentionSeconds)));
     }
 
+    /** Sets the remaining lifetime of a reservation hash (no-op when it is gone). */
+    public void expireReservation(String reservationId, java.time.Duration ttl) {
+        redis.expire(resvKey(reservationId), ttl);
+    }
+
     public Result release(String reservationId, String newStatus) {
         return parse(redis.execute(release, List.of(resvKey(reservationId), EXPIRY_ZSET), newStatus));
     }

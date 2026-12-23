@@ -48,7 +48,7 @@ platform:
 inventory:
   reservation-ttl: ${INVENTORY_RESERVATION_TTL:300s}
   hash-grace: 60s            # reservation hash outlives the hold so status stays queryable
-  confirmed-retention: 24h
+  confirmed-retention: ${INVENTORY_CONFIRMED_RETENTION:10m}   # TS-139: ~0.8 KB each; 24h filled Redis (400 MB) after ~470k orders. PostgreSQL keeps the record
   lock-wait: 2s
   sweep-interval-ms: ${INVENTORY_SWEEP_INTERVAL_MS:1000}
   sweep-batch: 200

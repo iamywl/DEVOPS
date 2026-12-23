@@ -36,6 +36,9 @@ public class ReservationService {
 
     private static final Logger log = LoggerFactory.getLogger(ReservationService.class);
 
+    /** Lifetime of a hash that is CONFIRMED in Redis but not yet recorded in PostgreSQL: it is then the only proof of the sale. */
+    private static final java.time.Duration UNRECORDED_RETENTION = java.time.Duration.ofHours(24);
+
     public record Reservation(String reservationId, Instant expiresAt, boolean replay) {}
 
     public enum ReleaseOutcome { RESTORED, CONFIRMATION_CANCELLED, NOOP, UNKNOWN }
@@ -86,6 +89,13 @@ public class ReservationService {
 
     public Reservation reserve(String eventId, String sku, int quantity, String orderId) {
         String id = reservationId(orderId, eventId, sku);
+        // TS-139: the confirmed hash lives only for confirmedRetention. A later retry of the same order (crash before the
+        // order row was written) must find the seat it already owns: without this, Lua would take a second seat, or
+        // answer "sold out" for a seat this order has. One primary-key lookup.
+        if (confirmedInPg(id)) {
+            meters.counter("inventory.reserve", "result", "confirmed_replay").increment();
+            return new Reservation(id, Instant.now(), true);
+        }
         InventoryRedis.Result r = redis.reserve(id, eventId, sku, orderId, quantity,
                 props.reservationTtl().toSeconds(), props.hashGrace().toSeconds());
         meters.counter("inventory.reserve", "result", String.valueOf(r.code())).increment();
@@ -111,6 +121,7 @@ public class ReservationService {
         withLock(reservationId, () -> {
             Map<Object, Object> h = redis.reservation(reservationId);
             if (h.isEmpty()) {
+                if (confirmedInPg(reservationId)) return; // TS-139: replay after the confirmed hash expired
                 meters.counter("inventory.confirm.refused", "reason", "not_found").increment();
                 throw new ApiException(HttpStatus.NOT_FOUND, "RESERVATION_NOT_FOUND", "reservation " + reservationId + " not found (hash gone: lost in a Redis failover or evicted)");
             }
@@ -118,7 +129,7 @@ public class ReservationService {
             String sku = (String) h.get("sku");
             int qty = Integer.parseInt((String) h.get("qty"));
             // 1) atomic Redis gate: exactly one transition wins (confirm vs release vs sweep). No DB connection held.
-            InventoryRedis.Result r = redis.confirm(reservationId, props.confirmedRetention().toSeconds());
+            InventoryRedis.Result r = redis.confirm(reservationId, UNRECORDED_RETENTION.toSeconds());
             if (!(r.is(1) || r.is(2))) {
                 // -1: the hash vanished between the read above and the Lua call; 0 + detail: the state it is in.
                 // EXPIRED = the hold's TTL really elapsed before this confirm reached Redis (TS-110).
@@ -162,6 +173,12 @@ public class ReservationService {
                         "all seats of " + eventId + "/" + sku + " are already sold (authoritative total in PostgreSQL)");
             }
             meters.counter("inventory.confirm").increment();
+            // TS-139: PostgreSQL now has the sale, so the hash may go early and Redis does not fill up
+            try {
+                redis.expireReservation(reservationId, props.confirmedRetention());
+            } catch (RuntimeException e) {
+                log.warn("could not shorten the hash of confirmed reservation {}: {}", reservationId, e.toString());
+            }
         });
     }
 
@@ -338,13 +355,17 @@ public class ReservationService {
             if ("CONFIRMED".equals(st)) {
                 // Redis flips to CONFIRMED BEFORE the PostgreSQL step. Report CONFIRMED only once the sale is durable;
                 // otherwise a caller that lost the response would keep an order whose seat PG never recorded.
-                Integer n = jdbc.queryForObject("SELECT count(*) FROM reservation WHERE id = ?::uuid AND status = 'CONFIRMED'", Integer.class, reservationId);
-                if (n == null || n == 0) return "CONFIRMING";
+                if (!confirmedInPg(reservationId)) return "CONFIRMING";
             }
             return st;
         }
         var rows = jdbc.queryForList("SELECT status FROM reservation WHERE id = ?::uuid", String.class, reservationId);
         return rows.isEmpty() ? null : rows.get(0);
+    }
+
+    private boolean confirmedInPg(String reservationId) {
+        Integer n = jdbc.queryForObject("SELECT count(*) FROM reservation WHERE id = ?::uuid AND status = 'CONFIRMED'", Integer.class, reservationId);
+        return n != null && n > 0;
     }
 
     private <T> T withLock(String reservationId, java.util.function.Supplier<T> action) {
