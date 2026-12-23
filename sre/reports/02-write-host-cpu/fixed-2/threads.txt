@@ -1,0 +1,18 @@
+prod-w1 #stat cores user 2.66 sys 0.81 irq+soft 0.75 ctxt/s 46183
+prod-w2 #stat cores user 1.91 sys 0.58 irq+soft 0.53 ctxt/s 43543
+prod-w3 #stat cores user 2.54 sys 0.73 irq+soft 0.66 ctxt/s 40558
+total 11.55
+inventory-lock-service       2.62 cores (sys 0.64)  http-nio-N-e 1.08, redisson-netty- 0.55, CN CompilerThre 0.51, lettuce-nioEven 0.22, http-nio-N-P 0.07, GN Conc#N 0.06, org.springframe 0.05, GC Thread#N 0.03
+order-payment-service        2.39 cores (sys 0.63)  http-nio-N-e 1.28, CN CompilerThre 0.41, ForkJoinPool-N- 0.34, HttpClient-N-Se 0.11, orders-write:co 0.09, GN Conc#N 0.05, scheduling-N 0.03
+host                         1.49 cores (sys 0.84)  containerd 0.48, kubelet 0.43, ksoftirqd/N 0.41, containerd-shim 0.09, kworker/N:N-events 0.04
+pg-main                      1.30 cores (sys 0.56)  postgres 1.26, barman-cloud-wa 0.03
+edge-gateway                 1.01 cores (sys 0.29)  reactor-http-ni 0.66, lettuce-nioEven 0.19, nginx 0.13
+kafka-main-dual              0.68 cores (sys 0.27)  data-plane-kafk 0.43, ReplicaFetcherT 0.18, group-coordinat 0.06
+cilium                       0.40 cores (sys 0.13)  cilium-agent 0.40
+redis                        0.40 cores (sys 0.16)  redis-server 0.36, redis-sentinel 0.04
+settlement-ledger-service    0.25 cores (sys 0.06)  org.springframe 0.14, CN CompilerThre 0.07
+alloy-logs                   0.24 cores (sys 0.20)  alloy 0.24
+notification-audit-worker    0.22 cores (sys 0.06)  org.springframe 0.15, kafka-coordinat 0.03
+gatekeeper-audit             0.14 cores (sys 0.02)  manager 0.14
+alloy-metrics                0.03 cores (sys 0.01)  
+gatekeeper-controller-manager 0.02 cores (sys 0.01)  

@@ -1,0 +1,133 @@
+1797992581504	catalog-search-service	4	4	4	8	0
+1797992581504	edge-gateway	4	4	4	8	1
+1797992581504	inventory-lock-service	6	6	6	8	11
+1797992581504	notification-audit-worker	2	2	2	4	7
+1797992581504	order-payment-service	6	6	6	8	2
+1797992581504	queue-service	3	3	3	10	2
+1797992581504	settlement-ledger-service	2	2	2	3	12
+1797992601208	catalog-search-service	4	4	4	8	0
+1797992601208	edge-gateway	4	4	4	8	1
+1797992601208	inventory-lock-service	6	6	6	8	15
+1797992601208	notification-audit-worker	2	2	2	4	7
+1797992601208	order-payment-service	6	6	6	8	3
+1797992601208	queue-service	3	3	3	10	2
+1797992601208	settlement-ledger-service	2	2	2	3	11
+1797992618977	catalog-search-service	4	4	4	8	0
+1797992618977	edge-gateway	4	4	4	8	1
+1797992618977	inventory-lock-service	6	6	6	8	14
+1797992618977	notification-audit-worker	2	2	2	4	11
+1797992618977	order-payment-service	6	6	6	8	3
+1797992618977	queue-service	3	3	3	10	2
+1797992618977	settlement-ledger-service	2	2	2	3	8
+1797992637099	catalog-search-service	4	4	4	8	0
+1797992637099	edge-gateway	4	4	4	8	1
+1797992637099	inventory-lock-service	6	6	6	8	10
+1797992637099	notification-audit-worker	2	2	2	4	8
+1797992637099	order-payment-service	6	6	6	8	3
+1797992637099	queue-service	3	3	3	10	2
+1797992637099	settlement-ledger-service	2	2	2	3	8
+1797992655285	catalog-search-service	4	4	4	8	0
+1797992655285	edge-gateway	4	4	4	8	59
+1797992655285	inventory-lock-service	6	6	6	8	13
+1797992655285	notification-audit-worker	2	2	2	4	13
+1797992655285	order-payment-service	6	6	6	8	3
+1797992655285	queue-service	3	5	3	10	106
+1797992655285	settlement-ledger-service	2	2	2	3	18
+1797992676140	catalog-search-service	4	4	4	8	25
+1797992676140	edge-gateway	4	8	4	8	230
+1797992676140	inventory-lock-service	6	6	6	8	22
+1797992676140	notification-audit-worker	2	2	2	4	13
+1797992676140	order-payment-service	6	6	6	8	4
+1797992676140	queue-service	5	5	3	10	70
+1797992676140	settlement-ledger-service	2	2	2	3	14
+1797992698019	catalog-search-service	4	4	4	8	37
+1797992698019	edge-gateway	8	8	4	8	255
+1797992698019	inventory-lock-service	6	6	6	8	32
+1797992698019	notification-audit-worker	2	2	2	4	16
+1797992698019	order-payment-service	6	6	6	8	6
+1797992698019	queue-service	5	5	3	10	40
+1797992698019	settlement-ledger-service	2	2	2	3	21
+1797992722880	catalog-search-service	4	4	4	8	
+1797992722880	edge-gateway	8	8	4	8	
+1797992722880	inventory-lock-service	6	6	6	8	
+1797992722880	notification-audit-worker	2	2	2	4	
+1797992722880	order-payment-service	6	6	6	8	
+1797992722880	queue-service	5	5	3	10	
+1797992722880	settlement-ledger-service	2	2	2	3	
+1797992796057	catalog-search-service	4	4	4	8	
+1797992796057	edge-gateway	8	8	4	8	
+1797992796057	inventory-lock-service	6	6	6	8	
+1797992796057	notification-audit-worker	2	2	2	4	
+1797992796057	order-payment-service	6	6	6	8	
+1797992796057	queue-service	5	5	3	10	
+1797992796057	settlement-ledger-service	2	2	2	3	
+1797992817159	catalog-search-service	4	4	4	8	
+1797992817159	edge-gateway	8	8	4	8	
+1797992817159	inventory-lock-service	6	6	6	8	
+1797992817159	notification-audit-worker	2	2	2	4	
+1797992817159	order-payment-service	6	6	6	8	
+1797992817159	queue-service	5	5	3	10	
+1797992817159	settlement-ledger-service	2	2	2	3	
+1797992846297	catalog-search-service	4	4	4	8	17
+1797992846297	edge-gateway	8	8	4	8	107
+1797992846297	inventory-lock-service	6	6	6	8	77
+1797992846297	notification-audit-worker	2	2	2	4	38
+1797992846297	order-payment-service	6	6	6	8	49
+1797992846297	queue-service	5	5	3	10	62
+1797992846297	settlement-ledger-service	2	2	2	3	38
+1797992872578	catalog-search-service	4	4	4	8	25
+1797992872578	edge-gateway	8	8	4	8	130
+1797992872578	inventory-lock-service	8	8	6	8	135
+1797992872578	notification-audit-worker	2	2	2	4	23
+1797992872578	order-payment-service	6	8	6	8	89
+1797992872578	queue-service	5	5	3	10	50
+1797992872578	settlement-ledger-service	2	2	2	3	38
+1797992905016	catalog-search-service	4	4	4	8	24
+1797992905016	edge-gateway	8	8	4	8	121
+1797992905016	inventory-lock-service	8	8	6	8	117
+1797992905016	notification-audit-worker	2	2	2	4	20
+1797992905016	order-payment-service	8	8	6	8	103
+1797992905016	queue-service	5	5	3	10	
+1797992905016	settlement-ledger-service	2	2	2	3	31
+1797992937921	catalog-search-service	4	4	4	8	
+1797992937921	edge-gateway	8	8	4	8	
+1797992937921	inventory-lock-service	8	8	6	8	
+1797992937921	notification-audit-worker	2	2	2	4	
+1797992937921	order-payment-service	8	8	6	8	
+1797992937921	queue-service	5	5	3	10	
+1797992937921	settlement-ledger-service	2	2	2	3	
+1797992976856	catalog-search-service	4	4	4	8	28
+1797992976856	edge-gateway	8	8	4	8	105
+1797992976856	inventory-lock-service	8	8	6	8	33
+1797992976856	notification-audit-worker	2	2	2	4	14
+1797992976856	order-payment-service	8	8	6	8	46
+1797992976856	queue-service	5	5	3	10	30
+1797992976856	settlement-ledger-service	2	2	2	3	20
+1797992998486	catalog-search-service	4	4	4	8	8
+1797992998486	edge-gateway	8	8	4	8	67
+1797992998486	inventory-lock-service	8	8	6	8	39
+1797992998486	notification-audit-worker	2	2	2	4	35
+1797992998486	order-payment-service	8	8	6	8	14
+1797992998486	queue-service	5	5	3	10	13
+1797992998486	settlement-ledger-service	2	2	2	3	29
+1797993037560	catalog-search-service	4	7	4	8	77
+1797993037560	edge-gateway	8	8	4	8	139
+1797993037560	inventory-lock-service	8	8	6	8	32
+1797993037560	notification-audit-worker	2	2	2	4	17
+1797993037560	order-payment-service	8	8	6	8	24
+1797993037560	queue-service	5	5	3	10	65
+1797993037560	settlement-ledger-service	2	2	2	3	18
+1797993081141	catalog-search-service	7	7	4	8	1
+1797993081141	edge-gateway	8	8	4	8	168
+1797993081141	inventory-lock-service	8	8	6	8	27
+1797993081141	notification-audit-worker	2	2	2	4	14
+1797993081141	order-payment-service	8	8	6	8	4
+1797993081141	queue-service	5	6	3	10	79
+1797993081141	settlement-ledger-service	2	2	2	3	16
+1797993104856	catalog-search-service	7	7	4	8	2
+1797993104856	edge-gateway	8	8	4	8	104
+1797993104856	inventory-lock-service	8	8	6	8	24
+1797993104856	notification-audit-worker	2	2	2	4	17
+1797993104856	order-payment-service	8	8	6	8	2
+1797993104856	queue-service	6	6	3	10	48
+1797993104856	settlement-ledger-service	2	2	2	3	10

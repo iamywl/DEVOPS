@@ -1,0 +1,4 @@
+prod-cp mem max 81%
+prod-w1 mem max 82%
+prod-w2 mem max 90%
+prod-w3 mem max 87%

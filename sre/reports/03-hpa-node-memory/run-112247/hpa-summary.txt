@@ -1,0 +1,7 @@
+catalog-search-service 4->7 (cpu max 77%)
+edge-gateway 4->8 (cpu max 255%)
+inventory-lock-service 6->8 (cpu max 135%)
+notification-audit-worker 2->2 (cpu max 38%)
+order-payment-service 6->8 (cpu max 103%)
+queue-service 3->6 (cpu max 106%)
+settlement-ledger-service 2->2 (cpu max 38%)
