@@ -10,7 +10,8 @@ advice() {
   - 덮개를 닫아도 계속 돌리려면(사용자 결정 필요): sudo pmset -a disablesleep 1   (되돌리기: sudo pmset -a disablesleep 0)
   - 또는 전원 연결 + 외장 디스플레이 연결(클램셸 모드) 상태로 덮개를 닫는다.
   - 이 스크립트는 sudo pmset 을 실행하지 않는다.
-  - 깨어난 뒤 절차: scripts/fix-clock.sh -> secops/vault/scripts/init-unseal.sh -> infra/data-ha/scripts/verify.sh prod -> infra/k8s/scripts/smoke.sh prod (HOWTOUSE.md §8)
+  - 깨어난 뒤 절차: scripts/fix-clock.sh -> secops/vault/scripts/init-unseal.sh -> infra/data-ha/scripts/verify.sh prod (HOWTOUSE.md §2)
+  - smoke.sh prod 는 evt-1001/VIP 재고를 초기화한다. HOWTOUSE.md §2 의 조건을 만족할 때만 돌린다.
 MSG
 }
 case "${1:-status}" in

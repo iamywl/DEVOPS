@@ -2,7 +2,7 @@
 
 > **12-23 오후 추가**: 쓰기 207.4 / 206.4 TPS, 병목은 맥 CPU([보고서](02-write-host-cpu/README.md)) · HPA 6개·5개 확장 뒤 노드 메모리 고갈([보고서](03-hpa-node-memory/README.md)).
 >
-> **2026-12-23 오전 (Gate 5 판정 버전)**: 쓰기 192.7 / 238.8 TPS([02](02-write-0.2.13/README.md)) · 읽기는 Nginx 캐시 끔 2,000 RPS p95 47~189 ms, 3,500 RPS 503 13.78%([01](01-read-spike-edge-cache/README.md)) · HPA 7개 중 4개 확장([03](03-hpa-edge-cache/README.md)) · PG 종료 주문 중단 24.3~27.3초([E3](e3-cnpg-kill-0.2.13/README.md)) · 카나리 롤백 5.2~9.6초([E2](e2-canary-delay-0.2.13/README.md)). **Gate 5 FAIL.** 아래는 이전 측정의 기록이다.
+> **2026-12-23 오전 (Gate 5 판정 버전)**: 쓰기 192.7 / 238.8 TPS([02](02-write-0.2.13/README.md)) · 읽기는 Nginx 캐시 끔 2,000 RPS p95 47~189 ms, 3,500 RPS 503 13.78%([01](01-read-spike-edge-cache/README.md)) · HPA 7개 중 4개 확장([03](03-hpa-edge-cache/README.md)) · PG 종료 주문 중단 27.0~33.1초([E3](e3-cnpg-kill-0.2.13/README.md)) · 카나리 롤백 6.4~9.6초([E2](e2-canary-delay-0.2.13/README.md)). **Gate 5 FAIL.** 아래는 이전 측정의 기록이다.
 
 > 모든 수치는 이 디렉토리의 원본(k6 JSON · 로그 · SQL 출력)에서 인용했다. 못 한 것은 "미실행". 합격선은 완화하지 않았고, 실패는 실패로 적는다.
 > 원시 전체본은 `sre/reports/raw/`(gitignore), 이 디렉토리의 하위 폴더는 선별 복사본이다.
@@ -29,7 +29,7 @@ flowchart LR
 | 05 게이트웨이 버스트 | 동시 10~150 건(수준별 1회), 서로 다른 티켓, 재고 100,000 | 503(gw): 수준 10~40 에서 0, 60→2, 100→25, 150→75 (+inventory 503 12). 도착이 25 를 넘은 파드(비-OPEN 5곳)는 전부 정확히 25건만 통과하고 초과분이 503, 25 이하인 파드는 503 0 | **G1 / 가설 P4 확증** (단 원인은 bulkhead 용량 초과, CB OPEN 은 증폭) |
 | 02 선착순 | 500 VU, 재고 1,000, 수요 500x3, 속도 제한 기본값 | 201 985 · 409(SOLD_OUT) 248 · 402 15 · 429 352(주문)+queue 429 · 503(gw) 4,128 · 503(inventory) 9 · 구간 TPS 12.15 | 목표(201 rate>=500) **미달**, 정합성은 유지 |
 | 02 정합성 | 위와 동일, 사후 SQL | Oversell 0 · Duplicate Charge 0 · Ledger Diff 0.00 · I3 −15(한계 5) | 3대 불변식 **통과**, I3/I4a/c/d **FAIL**(한계 5) |
-| E3 PG primary 종료 | 1Hz 쓰기 프로브, 3회, PodChaos pod-kill | MTTR_write 20.31 / 23.18 / 20.27 s (평균 21.25) | 목표 30s **충족**(CP 생존 조건) |
+| E3 PG primary 종료 | 1Hz 쓰기 프로브, 3회, PodChaos pod-kill | MTTR_write 23.3 / 24.5 / 24.0 s (평균 23.9) | 목표 30s **충족**(CP 생존 조건) |
 | E3 유실 | 201 응답 주문 55+46+47 = 148건 | PG 에 모두 존재, 누락 0 | 동기복제 RPO 0 **확인** |
 | E4a Redis 파드 kill | 02 부하 중 master 파드 삭제 | Sentinel 승격 없음(파드 7초 만에 Ready), 유실 없음(I3 −14 = I4d 14 로 설명됨) | 한계 2 **미발현**(P13 경우) |
 | E4d Redis pod-failure 45s | 재고 600, 60 VU x25, T0 = 부하 시작 +12s | 승격 T0+2.8s, **PAID 814 > 재고 600 → Oversell 214**, DB sold 826 | **한계 2 재현(초과판매 실제 발생)** |
@@ -109,6 +109,8 @@ flowchart LR
 
 - **방법**: Chaos Mesh 2.8.9 PodChaos(pod-kill, grace 0) 를 `sre/scripts/measure-mttr.sh cnpg-kill` 로 3회. 1Hz 게이트웨이 프로브(카탈로그 조회 · 대기열 입장 · 주문 쓰기). 원본: `e3-cnpg-kill/<run>/` (`mttr.json`, `probe-*.tsv`, `state-cnpg.tsv`, `lostcheck.txt`, `timelines.txt`).
 - **MTTR 정의(호스트 epoch ms)**: MTTR_write = T0 이후 첫 쓰기 프로브 실패 ~ 연속 5회 성공 시작(`outage_s`). T0 = apply 직전. 프로브 해상도 1s(쓰기 프로브 실패는 3s 타임아웃이라 실제 간격 ~4s).
+
+> **2026-12-23 정정**: 아래 쓰기 중단은 첫 성공 요청을 보낸 때까지만 센 값이다. 응답을 받은 때까지 세면 23.3 / 24.5 / 24.0초다(TS-144).
 
 | 회차 | 대상 → 새 primary | 첫 실패(T0+s) | **MTTR_write(s)** | currentPrimary 변경 / rw 엔드포인트(T0+s) | healthy 복귀(T0+s) | 실패 프로브 | 읽기·대기열 |
 |---|---|---|---|---|---|---|---|

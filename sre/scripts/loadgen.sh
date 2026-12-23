@@ -125,7 +125,19 @@ if [ "$CLUSTER" = prod ] && [ "${CONFIRM_PROD:-}" != "yes" ]; then die "prod 실
 
 mkdir -p "$DIR/pod-logs" "$DIR/snapshots"
 BG_PIDS=""; STOPFILE="$DIR/.stop"; rm -f "$STOPFILE"
-cleanup() { touch "$STOPFILE"; for p in $BG_PIDS; do kill "$p" 2>/dev/null; done; pf_stop 2>/dev/null; }
+JOB_ACTIVE=0; GUARD_PID=""
+del_job() { kc --request-timeout=15s -n "$LG_NS" delete job "$JOBNAME" --ignore-not-found --wait=false; }
+# 부하가 남은 채 끝나면(Ctrl-C, 오류) Job 부터 지운다. 지우지 못하면 메모리 감시는 켜 둔다.
+cleanup() {
+  if [ "$JOB_ACTIVE" = 1 ]; then
+    for _ in 1 2 3; do del_job && { JOB_ACTIVE=0; break; }; sleep 3; done
+  fi
+  if [ "$JOB_ACTIVE" = 1 ]; then
+    echo "경고: 부하 Job($JOBNAME)을 지우지 못했다. 감시(PID $GUARD_PID)는 계속 돈다. 지우기: loadgen.sh clean --cluster $CLUSTER" >&2
+  else touch "$STOPFILE"; fi
+  for p in $BG_PIDS; do [ "$JOB_ACTIVE" = 1 ] && [ "$p" = "$GUARD_PID" ] && continue; kill "$p" 2>/dev/null; done
+  pf_stop 2>/dev/null
+}
 trap cleanup EXIT
 
 # ---- 1. 인프라 (NS/정책/쿼터) + 스크립트 ConfigMap
@@ -236,14 +248,27 @@ for a in ${HIST_APPS:-}; do python3 -I "$SRE_ROOT/scripts/hist-p95.py" snap "$a"
 
 # ---- 5. 실행
 T0=$(now_ms); log "job $JOBNAME apply (START_AT=$START_AT, +${LEAD}s)"
+JOB_ACTIVE=1
 kc apply -f "$DIR/job.yaml" > "$DIR/job-apply.txt" 2>&1 || die "Job apply 실패"
 # TS-143: 워커 메모리가 MEM_ABORT_PCT(기본 85) 이상이면 Job 을 지워 시험을 멈춘다
-"$SRE_ROOT/scripts/mem-guard.sh" "$CLUSTER" "$LG_NS" "$JOBNAME" "${MEM_ABORT_PCT:-85}" "$STOPFILE" > "$DIR/mem-guard.txt" 2>&1 & BG_PIDS="$BG_PIDS $!"
-# 예상 길이 + 여유만큼 기다린다 (최대 40분)
-kc -n "$LG_NS" wait --for=condition=complete "job/$JOBNAME" --timeout=2400s > "$DIR/job-wait.txt" 2>&1; WRC=$?
+"$SRE_ROOT/scripts/mem-guard.sh" "$CLUSTER" "$LG_NS" "$JOBNAME" "${MEM_ABORT_PCT:-85}" "$STOPFILE" > "$DIR/mem-guard.txt" 2>&1 & GUARD_PID=$!; BG_PIDS="$BG_PIDS $GUARD_PID"
+# 예상 길이 + 여유만큼 기다린다 (최대 40분). API 오류로 wait 가 끝나도 Job 이 끝난 것으로 보지 않는다.
+DEADLINE=$(( $(date +%s) + ${JOB_WAIT_MAX:-2400} )); SEEN=0
+while :; do
+  kc -n "$LG_NS" wait --for=condition=complete "job/$JOBNAME" --timeout=30s > "$DIR/job-wait.txt" 2>&1; WRC=$?
+  if [ "$WRC" = 0 ]; then JOB_ACTIVE=0; break; fi
+  ST="$(kc --request-timeout=15s -n "$LG_NS" get job "$JOBNAME" -o 'jsonpath={.status.conditions[?(@.type=="Failed")].status}' 2>&1)"
+  case "$ST" in *NotFound*|True) JOB_ACTIVE=0; break ;; esac
+  N="$(grep -c ABORT "$DIR/mem-guard.txt")"; [ "$N" -gt "$SEEN" ] && { grep ABORT "$DIR/mem-guard.txt" | tail -1 >&2; SEEN=$N; }
+  if [ "$(date +%s)" -ge "$DEADLINE" ]; then
+    echo "ABORT: 시간 안에 끝나지 않아 Job 을 지운다" | tee -a "$DIR/job-wait.txt" >&2; ABORTED=1
+    del_job && JOB_ACTIVE=0; break
+  fi
+  sleep 2
+done
 cat "$DIR/job-wait.txt"
 T1=$(now_ms)
-sleep 5; touch "$STOPFILE"
+sleep 5; [ "$JOB_ACTIVE" = 0 ] && touch "$STOPFILE"
 if grep -q ABORT "$DIR/mem-guard.txt"; then cat "$DIR/mem-guard.txt"; ABORTED=1; fi
 
 # ---- 6. 수거
@@ -262,5 +287,5 @@ if [ "$STOCK" -gt 0 ]; then
   "$SRE_ROOT/scripts/verify-invariants.sh" --cluster "$CLUSTER" --event "$EVENT" --sku VIP --initial "$STOCK" --baseline "$DIR/baseline.kv" --json-out "$DIR/verify.json" > "$DIR/verify.txt" 2>&1; tail -5 "$DIR/verify.txt"
 fi
 log "done: $DIR (Job 은 ttl 1h 후 자동 삭제; 즉시 정리: loadgen.sh clean --cluster $CLUSTER)"
-[ "${ABORTED:-0}" = 1 ] && die "워커 메모리 기준을 넘어 시험을 중단했다. 이 실행의 수치는 결과로 쓰지 않는다($DIR/mem-guard.txt)"
+[ "${ABORTED:-0}" = 1 ] && die "메모리 기준 또는 시간 제한으로 시험을 중단했다. 이 실행의 수치는 결과로 쓰지 않는다($DIR/mem-guard.txt, job-wait.txt)"
 exit 0

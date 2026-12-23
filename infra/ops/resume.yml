@@ -1,11 +1,14 @@
 # 맥이 잠들었거나 VM 을 껐다 켠 뒤 전체를 되살린다. 이미 정상이면 바꾸는 것 없이 점검만 한다(멱등).
 # 실행: cd infra/ops && ansible-playbook resume.yml
+#   prod 의 smoke 는 evt-1001/VIP 의 재고와 판매 수를 초기화하므로 기본으로 돌리지 않는다.
+#   그 좌석을 팔고 있지 않고, Redis 주 서버가 바뀌었다면 좌석 수 확인(docs/guide/04-operator.md "다")을 마쳤을 때만: ansible-playbook resume.yml -e smoke_prod=true
 - name: 클러스터 재기동과 점검
   hosts: localhost
   gather_facts: false
   vars:
     root: "{{ playbook_dir }}/../.."
     kc: "kubectl --request-timeout=20s --kubeconfig {{ root }}/infra/cluster/kubeconfig"
+    smoke_prod: false
     expected_nodes: {platform: 3, dev: 2, prod: 4}
   tasks:
     - name: 유휴 잠자기 방지 (덮개를 닫는 것은 막지 못한다)
@@ -16,6 +19,20 @@
       ansible.builtin.command: "{{ root }}/infra/cluster/scripts/01-vms-up.sh core"
       register: vms
       changed_when: "'starting headless' in vms.stdout + vms.stderr"
+
+    - name: VM 주소가 기록과 같은지 확인
+      ansible.builtin.shell: "{{ root }}/infra/cluster/scripts/status.sh core 2>&1 | grep -E 'DRIFT$' | grep -v RUNNING || true"
+      register: drift
+      until: drift.stdout == ''
+      retries: 8
+      delay: 15
+      changed_when: false
+      failed_when: false
+
+    - name: 주소가 바뀌었으면 여기서 멈춘다
+      ansible.builtin.assert:
+        that: drift.stdout == ''
+        fail_msg: "VM 주소가 기록과 다르다. infra/cluster/README.md 의 'IP drift' 절을 본다. destroy.sh 는 데이터를 지우므로 실행하지 않는다. {{ drift.stdout }}"
 
     - name: VM 시계 맞추기
       ansible.builtin.command: "{{ root }}/infra/cluster/scripts/fix-clock.sh core"
@@ -67,7 +84,7 @@
       retries: 5
       delay: 30
       changed_when: false
-      loop: [dev, prod]
+      loop: "{{ ['dev', 'prod'] if smoke_prod | bool else ['dev'] }}"
 
     - name: 결과
       ansible.builtin.debug:

@@ -5,7 +5,7 @@ platform 클러스터에는 CNPG 오프클러스터 백업 대상 **S3 호환 �
 
 > **표기 주의**: 이 스토어는 원래 MinIO 였으나 공식 이미지를 받을 수 없어 SeaweedFS 로 교체했다([TS-013](../../docs/troubleshooting/README.md#ts-013--minio-이미지가-전부-401)). 계약 안정성을 위해 **리소스/디렉토리/Secret 이름은 `minio` 그대로**(`minio/`, StatefulSet·Service `minio`, `minio-root`, `minio-backup-user`, `minio-backup-creds`, ObjectStore `minio-store`)이고, 아래 본문에서 `minio` 로 쓰인 이름은 모두 SeaweedFS 를 가리킨다.
 
-> **상태(2026-12-23)**: dev·prod 에 배포해 Gate 1 을 통과했다. PG primary 종료 시 쓰기 중단은 24.3~27.3초([E3](../../sre/reports/e3-cnpg-kill-0.2.13/README.md)), 백업 복원은 114 / 125초에 운영과 값이 같았다([복원 훈련](../ops/README.md)).
+> **상태(2026-12-23)**: dev·prod 에 배포해 Gate 1 을 통과했다. PG primary 종료 시 쓰기 중단은 27.0~33.1초(목표 30초, 3회 중 1회 초과, [E3](../../sre/reports/e3-cnpg-kill-0.2.13/README.md)), 백업 복원은 114 / 125초에 운영과 값이 같았다([복원 훈련](../ops/README.md)).
 
 ## 1. 토폴로지
 
@@ -219,7 +219,7 @@ prod 정합표 (`max_connections=400`, TS-121 로 200→300, TS-136 으로 300�
 | **primary 합** | | | | **328** | | 한도 가용 = 400−3−≈8 ≈ **389** (여유 ≈61) |
 
 - 롤 한도는 서버별로 센다. 읽기 풀(catalog 54·ledger 12)은 standby 에서 따로 센다 — 한 롤이 primary 에서 쓰는 수와 standby 에서 읽는 수 중 **큰 쪽**이 `connectionLimit` 이 된다(catalog 54, ledger 20).
-- 알려진 한계: 페일오버 직후 읽기 풀이 새 primary 와 같은 서버에 모이는 경우(standby 1 대만 남음)는 catalog 가 최대 72 까지 갈 수 있어 합이 한도에 근접한다. 이 경우 `max_connections` 상향(재시작 필요) 또는 PgBouncer 가 정공법이다.
+- 알려진 한계: 페일오버 직후 읽기 풀이 새 primary 와 같은 서버에 모이는 경우(standby 1 대만 남음)는 catalog 가 연결을 최대 72개까지 요구할 수 있다. 롤 한도 54 에서 먼저 막혀 연결 오류가 날 수 있다(재현하지 않음). 이 경우 `max_connections` 상향(재시작 필요) 또는 PgBouncer 가 정공법이다.
 - dev(`max_connections 100`, HPA max 2 → 3 파드): 같은 env 로 쓰기 합 = 21+18+6+15+12 = 72, 롤 한도는 base 의 40 유지(각 롤 ≤ 24).
 - 파드가 늘면 이 표를 다시 계산해야 한다: HPA `maxReplicas` 를 올리는 변경은 반드시 위 곱셈과 `connectionLimit` 을 함께 바꾼다.
 - 이 크기로 잰 쓰기는 207.4 / 206.4 TPS 이고, 남은 병목은 DB 연결이 아니라 맥 CPU 다([TS-140](../../docs/troubleshooting/README.md)).

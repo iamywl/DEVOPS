@@ -1,4 +1,6 @@
-# Redis `min-replicas-to-write` / `min-replicas-max-lag` 검토 (한계 2·3) — 적용하지 않은 제안
+# Redis `min-replicas-to-write` / `min-replicas-max-lag` 검토 (한계 2·3)
+
+> **적용됨**: `min-replicas-to-write 1`, `min-replicas-max-lag 10` 이 매니페스트에 있다(TS-123). 아래는 적용 전의 검토 기록이다.
 
 **결론**: 적용을 권장한다. 값은 `min-replicas-to-write 1`, `min-replicas-max-lag 5`. 다만 **쓰기 가용성을 일부 내주는 변경**이라 적용 전에 앱의 `NOREPLICAS` 오류 처리와 Redis 장애 주입 실험(`sre/chaos/04`·`05`)을 다시 돌려야 한다. 이 문서는 설정을 바꾸지 않았다(2026-12-04 prod 실측: `min-replicas-to-write=0`, `min-replicas-max-lag=10`, `infra/data-ha/base/redis/scripts/init.sh` 에 해당 설정 없음).
 

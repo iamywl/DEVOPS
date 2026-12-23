@@ -2,7 +2,7 @@
 
 > **12-23 오후 추가**: 쓰기 207.4 / 206.4 TPS, 병목은 맥 CPU([보고서](reports/02-write-host-cpu/README.md)) · HPA 6개·5개 확장 뒤 노드 메모리 고갈([보고서](reports/03-hpa-node-memory/README.md)).
 >
-> **2026-12-23 오전 (Gate 5 판정 버전)**: 쓰기 192.7 / 238.8 TPS([02](reports/02-write-0.2.13/README.md)) · 읽기는 Nginx 캐시 끔 2,000 RPS p95 47~189 ms, 3,500 RPS 503 13.78%([01](reports/01-read-spike-edge-cache/README.md)) · HPA 7개 중 4개 확장([03](reports/03-hpa-edge-cache/README.md)) · PG 종료 주문 중단 24.3~27.3초([E3](reports/e3-cnpg-kill-0.2.13/README.md)) · 카나리 롤백 5.2~9.6초([E2](reports/e2-canary-delay-0.2.13/README.md)). **Gate 5 FAIL.** 아래 본문은 **12-04 실행 전에 쓴 계획서**다. 표의 "미실행"은 그날 기준이고, 이후 01·03·04·E1·E2·E5·E6 도 실행했다([전체 결과](reports/README.md)).
+> **2026-12-23 오전 (Gate 5 판정 버전)**: 쓰기 192.7 / 238.8 TPS([02](reports/02-write-0.2.13/README.md)) · 읽기는 Nginx 캐시 끔 2,000 RPS p95 47~189 ms, 3,500 RPS 503 13.78%([01](reports/01-read-spike-edge-cache/README.md)) · HPA 7개 중 4개 확장([03](reports/03-hpa-edge-cache/README.md)) · PG 종료 주문 중단 27.0~33.1초([E3](reports/e3-cnpg-kill-0.2.13/README.md)) · 카나리 롤백 6.4~9.6초([E2](reports/e2-canary-delay-0.2.13/README.md)). **Gate 5 FAIL.** 아래 본문은 **12-04 실행 전에 쓴 계획서**다. 표의 "미실행"은 그날 기준이고, 이후 01·03·04·E1·E2·E5·E6 도 실행했다([전체 결과](reports/README.md)).
 
 > **상태: 2026-12-04 16:36~17:06 KST 에 축소 실행함** — 05, 02, E3(3회), E4(변형 포함)만 실행, 나머지는 "미실행". 결과와 해석은 [`reports/README.md`](./reports/README.md), 아래 5.5 표는 그 요약이다. (이하 본문의 "추정/설정" 표기는 준비 당시 것이며 실측이 아니다.)
 > 표기 규칙: **목표**(DEVELOPMENT_PLAN §2, 미검증) · **설정**(매니페스트/코드에 적힌 값) · **추정**(실행 전 예상, 측정 아님) · **측정**(실행 출력에서 인용).
@@ -267,7 +267,7 @@ flowchart TB
 | E1 was-kill | 미실행 |  |  |  | deploy 복구: |  |  |  |  |
 | E2 canary 700ms | 미실행 |  |  |  | 롤백 감지: / 완료: |  | 60s |  |  |
 | E2b canary 300ms | 미실행 |  |  |  | 롤백 여부: |  |  |  |  |
-| E3 cnpg-kill (3회) | 164509 / 164751 / 164933 | 각 회차 apply 직전 | 1.32 / 0.15 / 0.44 | **20.31 / 23.18 / 20.27** | promote=rw: 22.32 / 21.88 / 22.22, healthy: 42.96 / 33.14 / 33.33 | 5 / 4 / 5 | 30s 이내 충족 | 201 응답 148건 PG 존재(유실 0), 복제 streaming | CP 생존 조건 |
+| E3 cnpg-kill (3회) | 164509 / 164751 / 164933 | 각 회차 apply 직전 | 1.32 / 0.15 / 0.44 | **23.3 / 24.5 / 24.0** | promote=rw: 22.32 / 21.88 / 22.22, healthy: 42.96 / 33.14 / 33.33 | 5 / 4 / 5 | 30s 이내 충족 | 201 응답 148건 PG 존재(유실 0), 복제 streaming | CP 생존 조건 |
 | E4 redis-kill | a: 165118 / b: 165710 / d: 170240 | 각 회차 | a 0.85(주문 프로브) | a: 52.63(G1 503 과 혼재) | a: 승격 없음 / b: 2.69 / d: 2.79 | a 27 | - | I3: a −14 / b +204 / d +251 (oversell 214) | d 는 pod-failure 45s, c(170004)는 타이밍 무효 |
 | E5 kafka-kill | 미실행 |  |  |  | ISR: / outbox: |  |  |  |  |
 | E6 redis-partition | 미실행(D7) |  |  |  | master 변경: |  |  | I3 차이: |  |
