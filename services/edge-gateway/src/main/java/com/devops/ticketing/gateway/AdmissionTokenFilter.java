@@ -7,15 +7,18 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
+import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
+import org.springframework.cloud.gateway.route.Route;
 import org.springframework.cloud.gateway.support.ServerWebExchangeUtils;
 import org.springframework.core.Ordered;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.server.PathContainer;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
@@ -31,6 +34,7 @@ public class AdmissionTokenFilter implements GlobalFilter, Ordered {
     public static final String TOKEN_HEADER = "X-Admission-Token";
     public static final String TICKET_HEADER = "X-Ticket-Id";
     public static final String TICKET_ATTR = "admission.ticketId";
+    private static final String ORDERS_ROUTE = "orders"; // route id in application.yml
 
     private final String secret;
     private final ObjectMapper mapper;
@@ -55,9 +59,7 @@ public class AdmissionTokenFilter implements GlobalFilter, Ordered {
     @Override
     public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
         var request = exchange.getRequest();
-        String path = request.getURI().getPath();
-        boolean guarded = request.getMethod() == HttpMethod.POST && ("/api/orders".equals(path) || "/api/orders/".equals(path));
-        if (!guarded) {
+        if (!guarded(exchange)) {
             var stripped = request.mutate().headers(h -> h.remove(TICKET_HEADER)).build();
             return chain.filter(exchange.mutate().request(stripped).build());
         }
@@ -83,6 +85,23 @@ public class AdmissionTokenFilter implements GlobalFilter, Ordered {
             mutated.getAttributes().put(TICKET_ATTR, v.claims().ticketId());
             return chain.filter(mutated);
         });
+    }
+
+    /**
+     * TS-147: decide by what the router will match, not by comparing the raw path string. The route predicate and the order
+     * controller ignore path parameters, so an exact string comparison let such spellings skip the token check.
+     * Everything that can change state on the orders route is guarded; only reads pass.
+     */
+    static boolean guarded(ServerWebExchange exchange) {
+        HttpMethod method = exchange.getRequest().getMethod();
+        if (method == HttpMethod.GET || method == HttpMethod.HEAD || method == HttpMethod.OPTIONS) return false;
+        Route route = exchange.getAttribute(ServerWebExchangeUtils.GATEWAY_ROUTE_ATTR);
+        if (route != null && ORDERS_ROUTE.equals(route.getId())) return true;
+        List<String> segments = exchange.getRequest().getPath().elements().stream()
+                .filter(PathContainer.PathSegment.class::isInstance)
+                .map(e -> ((PathContainer.PathSegment) e).valueToMatch()) // decoded, without path parameters
+                .toList();
+        return segments.size() >= 2 && "api".equals(segments.get(0)) && "orders".equals(segments.get(1));
     }
 
     private String eventIdFromBody(ServerWebExchange exchange) throws IOException {
