@@ -403,7 +403,7 @@ style: |
 | 유효 측정 없음 | 캐시를 끈 읽기 5,000 RPS · 주소가 다양한 실제 조회 트래픽 · 게이트웨이 단일 파드 처리량 |
 | 미수행 (Phase 3) | Istio mTLS · Keycloak · 서비스의 Vault 실사용 · ArgoCD 의 GitHub Sync (소스는 클러스터 내부 스냅샷) |
 | 미확인 | prod 에서 Scouter 제거만의 개별 효과(묶음 적용, 교란) · 토론이 정한 주문 1,000건 trace 재검증 · Redis·Kafka 장애의 0.2.13 재측정 |
-| 이 덱 | PPTX 는 LibreOffice 로 전 쪽을 확인했다. PowerPoint·Keynote 는 미확인 |
+| 이 덱 | PPTX 는 Google Slides 에서 쓰도록 만들었고 LibreOffice 로 전 쪽을 확인했다. Google Slides·PowerPoint·Keynote 화면은 미확인 |
 
 <small>**Table 6** — 출처: portfolio/README.md Table 11·12. 성능 수치는 대부분 조건마다 1회 실행(분산 미상).</small>
 

@@ -13,7 +13,7 @@ flowchart LR
   class G5 no
 ```
 
-**Figure 1** — 단계별 완료 검사(Gate). Gate 6 의 조건은 PowerPoint·Keynote 화면을 직접 확인하지 못한 것이다. 근거: [`PROGRESS.md`](./PROGRESS.md).
+**Figure 1** — 단계별 완료 검사(Gate). Gate 6 의 조건은 발표 화면을 실제 프로그램에서 확인하지 못한 것이다. 지금 목표는 Google Slides 이고 아직 열어 보지 않았다. 근거: [`PROGRESS.md`](./PROGRESS.md).
 
 ## 무엇을 확인했나
 
@@ -107,7 +107,7 @@ flowchart LR
 flowchart TB
   R["README"] --> G["<b>처음이다</b><br/>docs/guide/ 역할별 안내"]
   R --> A["결과가 궁금하다"] & B["직접 돌려 본다"] & C["배우고 싶다"]
-  A --> A1["portfolio/ 보고서"] & A2["HUMAN/ 발표 덱"] & A3["PROGRESS.md 전체 실측"]
+  A --> A1["portfolio/ 보고서"] & A2["HUMAN/ 독자별 발표 덱"] & A3["PROGRESS.md 전체 실측"]
   B --> B1["HOWTOUSE.md"] & B2["CONTRACTS.md"]
   C --> C1["edudoc/ 교재"] & C2["docs/troubleshooting/"]
 ```
@@ -124,7 +124,7 @@ flowchart TB
 | Phase 5 준비물 · 실측 결과 | [`sre/`](./sre/README.md) · [`sre/reports/`](./sre/reports/README.md) |
 | **처음 보는 사람용 PPT** (동기 · 배경 지식 · 구조 · 해결책 · 발견) | [`HUMAN/00-start-here.pptx`](./HUMAN/00-start-here.pptx) |
 | **기술 배경지식 PPT** (컨테이너 · 쿠버네티스 · Redis · Kafka · 배포 · 보안 · 관측) | [`HUMAN/07-tech-background.pptx`](./HUMAN/07-tech-background.pptx) |
-| 발표 자료 전체 (PPTX) | [`HUMAN/`](./HUMAN/README.md) |
+| **독자별 PPT** (5분 요약 · 입문자 · 백엔드 · 운영자 · 면접 · 심화 5종 · 직무별) | [`HUMAN/`](./HUMAN/README.md) · [버전 기록](./HUMAN/VERSIONS.md) |
 | **남은 문제와 다음 할 일** | [`docs/open-issues.md`](./docs/open-issues.md) |
 | 재기동 · 백업 복원 훈련 자동화 | [`infra/ops/`](./infra/ops/README.md) |
 | 가장 최근 작업 기록 | [`docs/reports/worklog-2026-12-23.md`](./docs/reports/worklog-2026-12-23.md) |

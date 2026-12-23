@@ -6,7 +6,8 @@
   - 슬라이드 구분 `---`, 첫 프런트매터 무시
   - `# 제목`, `## 부제`, `> 결론(첫머리 요약)`
   - `![h:NNN](path)` 인라인 이미지, `![bg right:NN% fit](path)` 오른쪽 분할 이미지
-  - 한 줄에 아이콘 여러 개(`alt~="icon"`) 는 아이콘 행으로 배치
+  - 한 줄에 아이콘 여러 개(`alt~="icon"`) 는 아이콘 행으로 배치(뒤에 붙은 글은 그 아이콘의 이름)
+  - 그림이 Mermaid(.mmd) 나 막대그래프면 PNG 대신 PPT 도형으로 그린다(portfolio/deckfig)
   - 마크다운 표, `- ` 목록, `<small>캡션</small>`, `<div class="ph">자리표시</div>`
 실행: python3 portfolio/generate_ppt.py   (python-pptx 필요)
 """
@@ -25,7 +26,7 @@ IMG_RE = re.compile(r"!\[([^\]]*)\]\(([^)]+)\)")
 def strip_inline(t: str) -> str:
     """마크다운/HTML 인라인 표식을 걷어 낸다."""
     t = re.sub(r"<span[^>]*>|</span>|<small>|</small>", "", t)
-    t = re.sub(r"\*\*(.+?)\*\*", r"\1", t)
+    t = re.sub(r"\*\*(.+?)\*\*", "\x02\\1\x03", t)  # 굵은 글씨의 시작과 끝을 표시해 둔다(생성기가 풀어 쓴다)
     t = re.sub(r"`([^`]+)`", r"\1", t)
     return t.strip()
 
@@ -74,8 +75,9 @@ def parse_slides(text: str):
             elif IMG_RE.search(l):
                 imgs = IMG_RE.findall(l)
                 if all("icon" in a for a, _ in imgs):
-                    # 아이콘 행(+ 같은 줄의 라벨은 무시하지 않고 문단으로 보존)
-                    sl["icons"].append(([p for _, p in imgs], strip_inline(IMG_RE.sub("", l))))
+                    # [(그림, 바로 뒤의 이름)]
+                    names = [strip_inline(t) for t in IMG_RE.split(l)[3::3]]
+                    sl["icons"].append([(p, n) for (_, p), n in zip(imgs, names)])
                 else:
                     for a, p in imgs:
                         if a.startswith("bg"):

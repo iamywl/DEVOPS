@@ -1,31 +1,79 @@
 # HUMAN — 사람이 보는 발표 자료 모음
 
-이 프로젝트의 PPT 9개를 한곳에 모았다. **처음이면 00 을 본다.** 왜 만들었는지, 배경 지식, 구조, 해결책, 알아낸 것을 그림으로 설명한다. 측정값은 01, 지원 직무별 내용은 02~05 에 있다. Kubernetes, Kafka, Redis 같은 **기술이 낯설면 07 을 먼저 본다.** 깊이 공부하려면 06 을 본다.
+**읽는 사람과 목적에 맞는 덱 하나만 고르면 된다.** 덱마다 버전(v1, v2 …)이 따로 올라가고, 이 폴더의 파일은 언제나 최신본이다. 버전과 바뀐 점은 [VERSIONS.md](./VERSIONS.md) 에 있다.
 
 ```mermaid
 flowchart LR
-  A["원본<br/>portfolio/ · edudoc/slides/"] -->|"build"| B["PPTX"]
-  B -->|"HUMAN/sync.sh"| C["HUMAN/00~07"]
-  D["덱을 본 페르소나 3명<br/>HUMAN/reviews/01~03"] -->|"지적 반영"| A
-  C --> D
+  Q{"누구인가?"}
+  Q -->|"시간이 5분"| S["10 요약"]
+  Q -->|"처음 본다"| A["00 소개"] --> G["11 입문자"]
+  Q -->|"지원 직무로 평가"| R["01 전체<br/>02~05 직무별"]
+  Q -->|"개발자"| B["12 백엔드"] --> DB["20 백엔드 심화<br/>22 데이터 심화"]
+  Q -->|"인프라 운영자"| O["13 운영자"] --> DO["21 인프라 심화<br/>23 SRE 심화<br/>24 보안 심화"]
+  Q -->|"면접을 준비한다"| I["14 면접"]
+  classDef deep fill:#d6eaf8,stroke:#2e86c1,color:#1f2933
+  class DB,DO deep
 ```
 
 ## 덱 목록
 
-| 파일 | 누구에게 | 장수 | 원본 | 다시 만들기 |
-|---|---|---|---|---|
-| [`00-start-here.pptx`](./00-start-here.pptx) | **처음 보는 사람.** 동기 → 배경 지식 → 구조 → 해결책 → 발견 → 한계. 그림은 모두 PowerPoint 에서 고칠 수 있다 | 31 | [`build_story.py`](../portfolio/story/build_story.py) | `python3 portfolio/story/build_story.py` |
-| [`01-portfolio-overall.pptx`](./01-portfolio-overall.pptx) | 면접관, 결과와 수치가 필요한 사람 | 30 | [`portfolio/slides.md`](../portfolio/slides.md) | `portfolio/build.sh` |
-| [`02-role-observability.pptx`](./02-role-observability.pptx) | 관측 직무 | 15 | [`slides-observability.md`](../portfolio/roles/slides-observability.md) | `portfolio/roles/build.sh` |
-| [`03-role-devsecops.pptx`](./03-role-devsecops.pptx) | DevOps·DevSecOps 직무 | 15 | [`slides-devsecops.md`](../portfolio/roles/slides-devsecops.md) | 〃 |
-| [`04-role-sre.pptx`](./04-role-sre.pptx) | SRE 직무 | 19 | [`slides-sre.md`](../portfolio/roles/slides-sre.md) | 〃 |
-| [`05-role-middleware.pptx`](./05-role-middleware.pptx) | 미들웨어 직무 | 17 | [`slides-middleware.md`](../portfolio/roles/slides-middleware.md) | 〃 |
-| [`06-textbook.pptx`](./06-textbook.pptx) | 배우는 사람 | 88 | [`edudoc/`](../edudoc/README.md) | [`edudoc/slides/README.md`](../edudoc/slides/README.md) |
-| [`07-tech-background.pptx`](./07-tech-background.pptx) | **기술 이름이 낯선 사람.** 컨테이너, 쿠버네티스, Redis, Kafka, 배포, 보안, 관측을 질문 하나에 그림 하나로 설명한다 | 41 | [`build_stack.py`](../portfolio/story/build_stack.py) | `python3 portfolio/story/build_stack.py` |
-| [`agent-definitions-refactor-2026-12-22.pptx`](./agent-definitions-refactor-2026-12-22.pptx) | AI 에이전트 운영에 관심 있는 사람 | 12 | [`build_agent_refactor_deck.js`](./build_agent_refactor_deck.js) | 아래 참고 |
+### 처음 보거나 시간이 없는 사람
 
-- 00~07 은 복사본이다. 여기서 고치지 말고 원본을 고쳐 다시 만든 뒤 `HUMAN/sync.sh` 를 실행한다. `HUMAN/sync.sh --check` 는 복사본이 원본과 같은지 확인한다.
-- 에이전트 개편 덱은 `pptxgenjs` 가 필요하다: `node HUMAN/build_agent_refactor_deck.js`. 이 덱이 설명하는 `.claude/` 변경은 작성 당시 커밋 전 작업본이다.
+| 덱 | 누구에게 · 무엇을 위해 | 만드는 파일 |
+|---|---|---|
+| [`10-summary-5min`](./10-summary-5min.pptx) | 비전공자, 채용 담당. 5분 안에 무엇을 했고 무엇을 못 했는지 | [`summary.py`](../portfolio/story/decks/summary.py) |
+| [`00-start-here`](./00-start-here.pptx) | 처음 보는 사람. 동기 → 배경 → 구조 → 해결책 → 발견 → 한계 | [`build_story.py`](../portfolio/story/build_story.py) |
+| [`11-beginner`](./11-beginner.pptx) | 서버를 써 본 적 없는 입문자. 비유로 낱말부터 | [`beginner.py`](../portfolio/story/decks/beginner.py) |
+| [`07-tech-background`](./07-tech-background.pptx) | 기술 이름이 낯선 사람. 33개 질문을 찾아보는 사전 | [`build_stack.py`](../portfolio/story/build_stack.py) |
+| [`06-textbook`](./06-textbook.pptx) | 처음부터 공부하는 사람 | [`edudoc/slides/`](../edudoc/slides/README.md) |
+
+### 일하는 사람: 먼저 입문, 파고들 때 심화
+
+| 덱 | 누구에게 · 무엇을 위해 | 만드는 파일 |
+|---|---|---|
+| [`12-backend`](./12-backend.pptx) | 백엔드 개발자. 주문 한 건을 클래스 이름으로 따라간다 | [`backend.py`](../portfolio/story/decks/backend.py) |
+| [`13-infra-operator`](./13-infra-operator.pptx) | VMware·L4·방화벽을 아는 운영자. 아는 장비에서 새 기술로 | [`infra_operator.py`](../portfolio/story/decks/infra_operator.py) |
+| [`20-deep-backend`](./20-deep-backend.pptx) | 코드를 파고들 개발자. 죽는 지점, 경합, 디버깅 기록 | [`deep_backend.py`](../portfolio/story/decks/deep_backend.py) |
+| [`21-deep-infra`](./21-deep-infra.pptx) | 설정을 파고들 플랫폼 운영자. 자원 계산, 패킷 경로, 사고 기록 | [`deep_infra.py`](../portfolio/story/decks/deep_infra.py) |
+| [`22-deep-data`](./22-deep-data.pptx) | DBA. 제약, 잠금, WAL, 백업, Redis·Kafka 설정 | [`deep_data.py`](../portfolio/story/decks/deep_data.py) |
+| [`23-deep-sre`](./23-deep-sre.pptx) | SRE·관측. SLO, 측정이 맞는지, 장애 실험, 판정 | [`deep_sre.py`](../portfolio/story/decks/deep_sre.py) |
+| [`24-deep-security`](./24-deep-security.pptx) | 보안·DevSecOps. 위협 표, 공급망, 정책, 남은 구멍 | [`deep_security.py`](../portfolio/story/decks/deep_security.py) |
+
+### 평가받거나 평가하는 사람
+
+| 덱 | 누구에게 · 무엇을 위해 | 만드는 파일 |
+|---|---|---|
+| [`14-interview`](./14-interview.pptx) | 면접을 준비하는 본인. 질문 → 30초 답 → 근거 → 이어지는 질문 | [`interview.py`](../portfolio/story/decks/interview.py) |
+| [`01-portfolio-overall`](./01-portfolio-overall.pptx) | 면접관. 결과와 수치 전체 | [`slides.md`](../portfolio/slides.md) |
+| [`02`](./02-role-observability.pptx) · [`03`](./03-role-devsecops.pptx) · [`04`](./04-role-sre.pptx) · [`05`](./05-role-middleware.pptx) | 관측 · DevSecOps · SRE · 미들웨어 직무의 면접관 | [`roles/`](../portfolio/roles/) |
+| [`agent-definitions-refactor`](./agent-definitions-refactor-2026-12-22.pptx) | AI 에이전트 운영에 관심 있는 사람 | [`build_agent_refactor_deck.js`](./build_agent_refactor_deck.js) (`pptxgenjs` 필요) |
+
+## Google Slides 에서 열기
+
+1. Google Drive 에 `.pptx` 를 올린다.
+2. 파일을 오른쪽 클릭해 **연결 앱 → Google Slides** 로 연다.
+3. 고쳐서 쓰려면 **파일 → Google Slides 로 저장**을 누른다.
+
+- 글꼴은 Google Slides 에 들어 있는 Noto Sans KR 이라 따로 설치하지 않는다(에이전트 개편 덱만 예외).
+- 그림은 상자, 화살표, 표라서 Slides 안에서 바로 고칠 수 있다. 그림 파일은 공식 아이콘, 실측 대시보드 화면 1장, 그리고 06 교재의 그림뿐이다.
+- **실제 Google Slides 에서는 아직 열어 보지 않았다.** LibreOffice 로 그려서 확인했다.
+
+## 고치고 새 버전 올리기
+
+```mermaid
+flowchart LR
+  A["만드는 파일을 고친다"] --> B["PPTX 를 만든다"] --> C["조판 검사<br/>deckfig/check.py"] --> D["화면으로 본다<br/>deckfig/render.sh"] --> E["HUMAN/release.py new"]
+  E --> F["최신본<br/>HUMAN/"] & G["이전 판 보관<br/>HUMAN/versions/"]
+```
+
+```bash
+python3 portfolio/story/decks/backend.py
+python3 portfolio/deckfig/check.py portfolio/story/decks/DEVOPS_backend.pptx
+HUMAN/release.py new 12-backend "응답 코드 표에 429 추가"    # v2 로 올라간다
+HUMAN/release.py check                                      # 최신본, 버전, 원본이 같은지
+```
+
+이 폴더의 `.pptx` 는 직접 고치지 않는다. 다음 버전을 올릴 때 덮어쓴다.
 
 ## 페르소나 검토와 반영
 
@@ -81,6 +129,19 @@ flowchart LR
 | 질문 뽑기 (4명) | 컨테이너 설명 없이 파드로 넘어감, 보안·네트워크 설명이 없음 | [24](./reviews/24-stack-background-questions.md) |
 | 완성본 검토 (2명) | **p95 예시의 숫자가 설명과 반대**, 경보 수를 잘못 셈, 하지 않은 시험을 한 것처럼 적음 | [25](./reviews/25-stack-background-review.md) |
 
+### 독자별 덱과 심화 덱 (2026-12-24)
+
+덱을 쓴 에이전트와 **다른 모델(Fable)** 이 새 세션에서 그 독자가 되어 읽고, 코드와 기록을 대조했다.
+
+| 읽은 역할 | 찾아낸 것 중 큰 것 | 원문 |
+|---|---|---|
+| 신입생, 채용 담당자 | 같은 비유가 세 가지를 가리킴, 재시도로 환불된 14건이 자동 환불처럼 읽힘 | [26](./reviews/26-beginner-summary.md) |
+| VMware 10년차 운영자 | **백업 시각이 9시간 틀림**, 배포 전 확인 명령이 새 파일을 보여 주지 않음 | [27](./reviews/27-infra-operator.md) |
+| 3년차 개발자, 면접관 | 버려지는 토픽 설명이 배포 설정과 다름, "143건 유실 0" 중 위험했던 것은 49건 | [28](./reviews/28-backend-interview.md) |
+| 플랫폼 엔지니어, 보안 검토자 | 이미 막은 포트를 열려 있다고 적음, 연결 한도에 걸리는 조건이 원문과 다름 | [29](./reviews/29-deep-infra-security.md) |
+| DBA, SRE | 다른 두 사고를 한 줄로 이음, 두 덱이 같은 사고를 반대로 말함 | [30](./reviews/30-deep-data-sre.md) |
+| 시니어 백엔드 개발자 | DB 상한이 막았다는 근거가 그 실행에는 없었음, **재고 서비스의 드문 약점 2건**([남은 문제](../docs/open-issues.md) 21·22번) | [31](./reviews/31-deep-backend.md) |
+
 ### 발표 덱 검토
 
 | 검토자 | 본 것 | 원문 |
@@ -107,5 +168,4 @@ flowchart LR
 남은 것:
 
 - 쓰기 목표 500~1,000 TPS 의 근거와, 동기복제를 껐을 때의 처리량은 측정값이 없어 답하지 못한다(P17).
-- LibreOffice 로 전 쪽을 봤다. PowerPoint·Keynote 에서는 열어 보지 않았다.
 - 현재 배포본으로 잰 것은 쓰기 처리량과 환불 실험이다. 읽기·HPA·PG 종료·카나리 롤백은 12-23 낮 버전, Redis·Kafka 장애 수치는 그보다 이전 버전의 값이다.

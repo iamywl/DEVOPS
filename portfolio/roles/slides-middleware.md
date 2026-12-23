@@ -275,6 +275,6 @@ style: |
 | 부하·장애 원본 | sre/reports/ (e3-cnpg-kill-0.2.13, 02-write-0.2.13, e4-redis-kill-v5·v6, e5-kafka-kill, 01-read-spike-ts129 등) |
 | 트러블슈팅 · 한계 | docs/troubleshooting/README.md, docs/known-limitations.md |
 
-<small>**Figure 10** — Gate 루프. 출처: PROGRESS.md §1·§3-1-1, CLAUDE.md §4. 이 덱은 LibreOffice 로 전 쪽을 확인했다(PowerPoint·Keynote 미확인).</small>
+<small>**Figure 10** — Gate 루프. 출처: PROGRESS.md §1·§3-1-1, CLAUDE.md §4. 이 덱은 LibreOffice 로 전 쪽을 확인했다(Google Slides·PowerPoint·Keynote 미확인).</small>
 
 ![bg right:42% fit](../figures/fig-26.png)

@@ -239,6 +239,6 @@ style: |
 | 원본 캡처·CSV·스크립트 출력 | docs/evidence/phase4/ (스크린샷 · tempo-oom · host-sleep) |
 | 트러블슈팅 전문 | docs/troubleshooting/README.md (TS-042·045·052·061·081~086·111) |
 
-<small>**Figure 8** — Gate 루프. 출처: PROGRESS.md §1, CLAUDE.md §4. 이 덱은 LibreOffice 로 전 쪽을 확인했다(PowerPoint·Keynote 미확인).</small>
+<small>**Figure 8** — Gate 루프. 출처: PROGRESS.md §1, CLAUDE.md §4. 이 덱은 LibreOffice 로 전 쪽을 확인했다(Google Slides·PowerPoint·Keynote 미확인).</small>
 
 ![bg right:42% fit](../figures/fig-26.png)

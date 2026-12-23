@@ -1,0 +1,222 @@
+{
+ "00-start-here": [
+  {
+   "v": 1,
+   "date": "2026-12-24",
+   "slides": 31,
+   "note": "첫 판",
+   "sha256": "8f819c42e01ae62a99f57bcc89d3502e06e7947c5aea691a230ee48ce00aceac"
+  },
+  {
+   "v": 2,
+   "date": "2026-12-24",
+   "slides": 31,
+   "note": "글꼴을 Noto Sans KR 로 바꾸고 막대를 도형으로 그림. 마지막 장에서 새 덱을 안내",
+   "sha256": "411054c50194dd0209ab67664ce7f05dad00abdcc9de8be398dbc0909edb0b02"
+  }
+ ],
+ "01-portfolio-overall": [
+  {
+   "v": 1,
+   "date": "2026-12-24",
+   "slides": 30,
+   "note": "버전 관리를 시작할 때의 판",
+   "sha256": "2d1b9dddd768d6527b3742c3bb4b74b572cf0b44f0381ddd67df3b20de8550b5"
+  },
+  {
+   "v": 2,
+   "date": "2026-12-24",
+   "slides": 30,
+   "note": "그림과 차트를 슬라이드 도형으로 바꿈. 글꼴을 Noto Sans KR 로 통일",
+   "sha256": "2272e9cdd324cd7624e810e41177f0502352a748094c7f553e639ae13ca9b8dc"
+  }
+ ],
+ "02-role-observability": [
+  {
+   "v": 1,
+   "date": "2026-12-24",
+   "slides": 15,
+   "note": "버전 관리를 시작할 때의 판",
+   "sha256": "f419de92bbe9593b70de2ca923cff127ac7f750e1074a3587077ae1afc75118d"
+  },
+  {
+   "v": 2,
+   "date": "2026-12-24",
+   "slides": 15,
+   "note": "그림과 차트를 슬라이드 도형으로 바꿈. 글꼴을 Noto Sans KR 로 통일",
+   "sha256": "16837f93f6a2ff6e44c39258f4395b6b77175b366b715f45d197ebc5ffa9918c"
+  }
+ ],
+ "03-role-devsecops": [
+  {
+   "v": 1,
+   "date": "2026-12-24",
+   "slides": 15,
+   "note": "버전 관리를 시작할 때의 판",
+   "sha256": "d89a91fa8942a21ba0915b3192b008668754702914f76889de56cd90563a37af"
+  },
+  {
+   "v": 2,
+   "date": "2026-12-24",
+   "slides": 15,
+   "note": "그림과 차트를 슬라이드 도형으로 바꿈. 글꼴을 Noto Sans KR 로 통일",
+   "sha256": "678ea8a16d336d358ce015250f152c1ac0a2dab693c603398d60e6ef1788bebd"
+  }
+ ],
+ "04-role-sre": [
+  {
+   "v": 1,
+   "date": "2026-12-24",
+   "slides": 19,
+   "note": "버전 관리를 시작할 때의 판",
+   "sha256": "e96e61d734c994ca9f26ea3c59c5ea11940cfcfac60e8b7669a41a7794f0a3a2"
+  },
+  {
+   "v": 2,
+   "date": "2026-12-24",
+   "slides": 19,
+   "note": "그림과 차트를 슬라이드 도형으로 바꿈. 글꼴을 Noto Sans KR 로 통일",
+   "sha256": "9ea04ff1cef7549207144215afee33c43d882da00e3980ade9e45cfee012c1cf"
+  }
+ ],
+ "05-role-middleware": [
+  {
+   "v": 1,
+   "date": "2026-12-24",
+   "slides": 17,
+   "note": "버전 관리를 시작할 때의 판",
+   "sha256": "ab76cc4274ad2b240fba64fb55f23e2bfc2cf783abbc533141b19111f198df85"
+  },
+  {
+   "v": 2,
+   "date": "2026-12-24",
+   "slides": 17,
+   "note": "그림과 차트를 슬라이드 도형으로 바꿈. 글꼴을 Noto Sans KR 로 통일",
+   "sha256": "e6e699e056a33849d3f77e4db64a14208470f0def0ac172426715eddfb1d5b3b"
+  }
+ ],
+ "06-textbook": [
+  {
+   "v": 1,
+   "date": "2026-12-23",
+   "slides": 88,
+   "note": "버전 관리를 시작할 때의 판",
+   "sha256": "ddf7f995a68a240f64071e8f8049ab8edee99eb572b7ed7c7e6e8e21c51c4487"
+  }
+ ],
+ "07-tech-background": [
+  {
+   "v": 1,
+   "date": "2026-12-24",
+   "slides": 41,
+   "note": "첫 판. 페르소나 4명의 질문을 한 덱에 모음",
+   "sha256": "ead9c679a9bc3b74bdabd9de72000ce2f7884db0bebe262f7bffb3cd2864d8e3"
+  },
+  {
+   "v": 2,
+   "date": "2026-12-24",
+   "slides": 41,
+   "note": "글꼴을 Noto Sans KR 로 바꿈. 추적·Kafka·행 잠금 그림을 고침",
+   "sha256": "ebd28d99ce4f0e2526ddb7fd9e97db961fcca4c1bcd05efeb98daf7cba4ecb38"
+  }
+ ],
+ "agent-definitions-refactor-2026-12-22": [
+  {
+   "v": 1,
+   "date": "2026-12-23",
+   "slides": 12,
+   "note": "첫 판",
+   "sha256": "1cd1dfaa03910e81a26ea8323d889d34207775d671ef8d9291047ef503d32f76"
+  }
+ ],
+ "10-summary-5min": [
+  {
+   "v": 1,
+   "date": "2026-12-24",
+   "slides": 10,
+   "note": "처음 만듦. 독자 검토 1회 반영",
+   "sha256": "a474b59b535b60695328dc688076a8e65ce4a56f9f1c66bf0782b99e25858d04"
+  }
+ ],
+ "11-beginner": [
+  {
+   "v": 1,
+   "date": "2026-12-24",
+   "slides": 23,
+   "note": "처음 만듦. 독자 검토 1회 반영",
+   "sha256": "887037bdc2b49feefdcb3bb73771623e32a555390760c9c4b4fe8bd6f993c437"
+  }
+ ],
+ "12-backend": [
+  {
+   "v": 1,
+   "date": "2026-12-24",
+   "slides": 23,
+   "note": "처음 만듦. 독자 검토 1회 반영",
+   "sha256": "6c61b9c31314eedb451a952e27ccc893150d6d4c9b77ae2e40ddca48ba1be19c"
+  }
+ ],
+ "13-infra-operator": [
+  {
+   "v": 1,
+   "date": "2026-12-24",
+   "slides": 25,
+   "note": "처음 만듦. 독자 검토 1회 반영",
+   "sha256": "6815b96f20aca4d383c1828ff9f0657aacd0f1fa4b944c97ccf7a3e8921f203d"
+  }
+ ],
+ "14-interview": [
+  {
+   "v": 1,
+   "date": "2026-12-24",
+   "slides": 28,
+   "note": "처음 만듦. 독자 검토 1회 반영",
+   "sha256": "00c059674cdb9d890c6cfd3bdbe541dd8148dfa07da901bd4fe4f024f5fcb4dc"
+  }
+ ],
+ "20-deep-backend": [
+  {
+   "v": 1,
+   "date": "2026-12-24",
+   "slides": 33,
+   "note": "처음 만듦. 전문가 관점의 독립 검토 1회 반영",
+   "sha256": "b23175248c707843d0865f7c4cbcc23c9951672fa85f941b3d9bdbcfcd13a82e"
+  }
+ ],
+ "21-deep-infra": [
+  {
+   "v": 1,
+   "date": "2026-12-24",
+   "slides": 32,
+   "note": "처음 만듦. 전문가 관점의 독립 검토 1회 반영",
+   "sha256": "675993064a7f5896510d1eda7381717894274ce85b2cb72f075750b07bae6dbd"
+  }
+ ],
+ "22-deep-data": [
+  {
+   "v": 1,
+   "date": "2026-12-24",
+   "slides": 27,
+   "note": "처음 만듦. 전문가 관점의 독립 검토 1회 반영",
+   "sha256": "f423620131648324b43050921bb4cac2f4b084335d3b39fcd6b0c4b1c3ebea88"
+  }
+ ],
+ "23-deep-sre": [
+  {
+   "v": 1,
+   "date": "2026-12-24",
+   "slides": 26,
+   "note": "처음 만듦. 전문가 관점의 독립 검토 1회 반영",
+   "sha256": "f731f550c93720aeacf1544e99ad9809101473cca99c45d6a904bf5322a6c3d0"
+  }
+ ],
+ "24-deep-security": [
+  {
+   "v": 1,
+   "date": "2026-12-24",
+   "slides": 24,
+   "note": "처음 만듦. 전문가 관점의 독립 검토 1회 반영",
+   "sha256": "c375a263d4413c0b49a65146c5de11976be9126d50d083f2ebdf0722f479a18e"
+  }
+ ]
+}

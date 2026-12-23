@@ -1,6 +1,6 @@
 # Redis `min-replicas-to-write` / `min-replicas-max-lag` 검토 (한계 2·3)
 
-> **적용됨**: `min-replicas-to-write 1`, `min-replicas-max-lag 10` 이 매니페스트에 있다(TS-123). 아래는 적용 전의 검토 기록이다.
+> **적용됨**: `min-replicas-to-write 1`, `min-replicas-max-lag 10` 이 매니페스트에 있다(TS-123)이고 prod 에도 적용됐다. 앱은 `NOREPLICAS` 를 500 이 아니라 503 으로 답하도록 고쳤다(`GlobalExceptionHandler`). **아래는 모두 적용 전의 검토 기록이다.** "현재", "미적용", "권장 5"는 그때의 말이다.
 
 **결론**: 적용을 권장한다. 값은 `min-replicas-to-write 1`, `min-replicas-max-lag 5`. 다만 **쓰기 가용성을 일부 내주는 변경**이라 적용 전에 앱의 `NOREPLICAS` 오류 처리와 Redis 장애 주입 실험(`sre/chaos/04`·`05`)을 다시 돌려야 한다. 이 문서는 설정을 바꾸지 않았다(2026-12-04 prod 실측: `min-replicas-to-write=0`, `min-replicas-max-lag=10`, `infra/data-ha/base/redis/scripts/init.sh` 에 해당 설정 없음).
 
@@ -47,11 +47,11 @@ flowchart LR
 
 ---
 
-## 적용 상태와 prod 적용 절차 (2026-12-05 준비 완료, prod 미적용)
+## 적용 상태와 prod 적용 절차 (2026-12-05 당시 기록. 이후 prod 에 적용)
 
 - 매니페스트: `base/redis` 가 `redis-tuning` 의 `min-replicas-to-write=1`, `min-replicas-max-lag=10` 을 init.sh 로 `redis.conf` 에 쓴다. 값은 요청에 따라 max-lag **10**(위 권장 5 보다 오탐에 안전, 대신 유실 창 ≈10s). 기록: `docs/troubleshooting/README.md` TS-123.
 - dev 실측 완료: CONFIG GET 1/10, 복제본 2개 중단 시 `NOREPLICAS`, 복구 후 verify PASS.
-- **앱 위험(코드 미수정)**: inventory-lock-service 는 NOREPLICAS(`RedisSystemException`)를 503 이 아니라 **500 INTERNAL_ERROR** 로 낸다 → 복제본 전부 이탈/마스터 승격 직후 수 초 동안 500. 서킷·재시도가 5xx 를 어떻게 취급하는지는 미측정. 권장: `GlobalExceptionHandler` 에서 `RedisSystemException`(메시지 `NOREPLICAS`) 을 503 `DEPENDENCY_UNAVAILABLE` 로 매핑.
+- **앱 위험(당시. 지금은 503 으로 고침)**: inventory-lock-service 는 NOREPLICAS(`RedisSystemException`)를 503 이 아니라 **500 INTERNAL_ERROR** 로 낸다 → 복제본 전부 이탈/마스터 승격 직후 수 초 동안 500. 서킷·재시도가 5xx 를 어떻게 취급하는지는 미측정. 권장: `GlobalExceptionHandler` 에서 `RedisSystemException`(메시지 `NOREPLICAS`) 을 503 `DEPENDENCY_UNAVAILABLE` 로 매핑.
 
 ```bash
 export KUBECONFIG=/Users/ywlee/sideproejct/DEVOPS/infra/cluster/kubeconfig/prod.yaml

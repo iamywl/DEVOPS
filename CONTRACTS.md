@@ -69,7 +69,7 @@ flowchart LR
 | Vault (`vault`) — **TLS**(자체 CA, CA 는 git 밖 `secops/vault/.state/tls/ca.crt`) | 30820 | `https://192.168.67.28:30820` |
 
 - edge-gateway(`ticketing`, dev/prod) 외부 접점: NodePort **HTTPS 30843 / HTTP 30880** (ArgoCD 30443 과 혼동 방지; 클러스터가 달라 충돌은 없음).
-- **dev PostgreSQL → Vault 접점**: dev `data/pg-main-vault-nodeport` NodePort **30532**(`dev-w1:30532`, primary 한정). platform 의 Vault 가 dev PG 에 동적 계정을 만들기 위한 통로다. Tart 서브넷 전체에서 접근 가능하고 방어선은 scram 인증·TLS 뿐인 **실습 환경 타협**이다(`secops/README.md` §4, 운영에서는 `data` NS 네트워크 정책으로 소스를 제한해야 함).
+- **dev PostgreSQL → Vault 접점**: dev `data/pg-main-vault-nodeport` NodePort **30532**(`dev-w1:30532`, primary 한정). platform 의 Vault 가 dev PG 에 동적 계정을 만들기 위한 통로다. 네트워크 정책이 소스를 platform 노드 3대(`192.168.67.27~29`)로 한정한다(`secops/policies/cilium-data/dev/40-postgres-vault-nodeport.yaml`). 그 뒤의 방어는 scram 인증·TLS 다(`secops/README.md` §4).
 - 노드 containerd 는 `192.168.67.28:30500` 을 plain HTTP 로 pull 한다(`/etc/containerd/certs.d/192.168.67.28:30500/hosts.toml`, Ansible `platform_registry`).
 
 - Vault 경로: `database/creds/ticketing-rw`, `database/creds/ticketing-ro`(현재 `catalog` DB 에만 구성), `secret/data/ticketing/jwt`(미구성).
