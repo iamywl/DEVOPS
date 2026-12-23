@@ -169,6 +169,7 @@ class OrderIdempotencyIT {
 
     @Autowired OrderService service;
     @Autowired JdbcTemplate jdbc;
+    @Autowired AbandonedOrderRecovery recovery;
     @Autowired io.github.resilience4j.circuitbreaker.CircuitBreaker inventoryBreaker;
 
     @BeforeEach
@@ -619,6 +620,103 @@ class OrderIdempotencyIT {
         assertThat(service.place("k-roll", req("u1")).status()).isEqualTo(402);
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> jdbc.update("UPDATE payments SET status = 'FAILED'"))
                 .hasMessageContaining("cannot become FAILED");
+    }
+
+    // ---- known-limitations 4: the client never retries ---------------------------------------------------------
+
+    private void minutesPass(int minutes) {
+        jdbc.update("UPDATE payments SET updated_at = now() - (? * interval '1 minute')", minutes);
+        jdbc.update("UPDATE idempotency_keys SET locked_at = now() - (? * interval '1 minute') WHERE status = 'IN_PROGRESS'", minutes);
+    }
+
+    @Test
+    void customerNeverComesBack_theOrderIsRefundedAndTheSeatReleased() {
+        stock.set(1);
+        afterCharge = () -> { throw new Crash(); };
+        crash("k-gone");
+        minutesPass(14);
+        recovery.run();
+        assertThat(count("orders")).as("too early: the customer may still retry").isZero();
+
+        minutesPass(16);
+        recovery.run();
+        assertThat(one("SELECT status || ' ' || failure_reason FROM orders")).isEqualTo("PAYMENT_FAILED ORDER_ABANDONED");
+        assertThat(one("SELECT status FROM payments")).isEqualTo("REFUNDED");
+        assertThat(topics()).containsExactly("order.created", "payment.failed");
+        assertThat(one("SELECT payload::json->'payload'->>'reservationId' FROM outbox WHERE topic = 'payment.failed'"))
+                .isEqualTo(InventoryClient.reservationIdFor(OrderService.orderIdFor("k-gone").toString(), "evt-1001", "VIP"));
+        assertThat(refunds.get()).isEqualTo(1);
+
+        recovery.run();
+        assertThat(refunds.get()).isEqualTo(1);
+        var late = service.place("k-gone", req("u1"));
+        assertThat(late.status()).as("a very late retry sees the refund, it does not buy").isEqualTo(402);
+        assertThat(charges.get()).isEqualTo(1);
+    }
+
+    @Test
+    void recoveryFinishesARefundThatWasInterrupted() {
+        stock.set(1);
+        confirmMode = "CAPACITY";
+        afterRefund = () -> { throw new Crash(); };
+        crash("k-half");
+        minutesPass(16);
+        recovery.run();
+        assertThat(one("SELECT status || ' ' || failure_reason FROM payments")).as("the first reason is kept").isEqualTo("REFUNDED INVENTORY_CAPACITY_EXCEEDED");
+        assertThat(refunds.get()).isEqualTo(1);
+    }
+
+    @Test
+    void recoveryLeavesFinishedOrdersAndRunningOnesAlone() {
+        stock.set(2);
+        assertThat(service.place("k-paid", req("u1")).status()).isEqualTo(201);
+        afterCharge = () -> { throw new Crash(); };
+        crash("k-busy");
+        minutesPass(16);
+        jdbc.update("UPDATE idempotency_keys SET locked_at = now() WHERE idempotency_key = 'k-busy'"); // a retry just took it over
+        recovery.run();
+        assertThat(refunds.get()).isZero();
+        assertThat(count("payments WHERE status = 'SUCCEEDED'")).isEqualTo(1);
+        assertThat(count("payments WHERE status = 'INITIATED'")).isEqualTo(1);
+    }
+
+    @Test
+    void refundFailureInRecoveryIsTriedAgainLater_andOneBadRowDoesNotBlockTheOthers() {
+        stock.set(2);
+        for (String k : List.of("k-bad", "k-ok")) {
+            afterCharge = () -> { throw new Crash(); };
+            crash(k);
+        }
+        jdbc.update("UPDATE payments SET request = 'not json' WHERE idempotency_key = 'k-bad'");
+        minutesPass(16);
+        afterRefund = () -> { throw new IllegalStateException("provider down"); };
+        recovery.run();
+        assertThat(count("payments WHERE status = 'REFUNDED'")).isZero();
+        afterRefund = () -> {};
+        recovery.run();
+        assertThat(count("payments WHERE status = 'REFUNDED'")).as("waits before the next attempt").isZero();
+        minutesPass(16);
+        recovery.run();
+        assertThat(one("SELECT status FROM payments WHERE idempotency_key = 'k-ok'")).isEqualTo("REFUNDED");
+        assertThat(one("SELECT status FROM payments WHERE idempotency_key = 'k-bad'")).isEqualTo("INITIATED");
+    }
+
+    @Test
+    void recoveryOnSeveralPodsAndARetryAtTheSameTime_refundOnce() throws Exception {
+        stock.set(1);
+        afterCharge = () -> { throw new Crash(); };
+        crash("k-race");
+        minutesPass(16);
+        concurrently(8, i -> {
+            if (i == 0) service.place("k-race", req("u1"));
+            else recovery.run();
+            return i;
+        });
+        boolean paid = "PAID".equals(one("SELECT status FROM orders"));
+        assertThat(refunds.get()).isEqualTo(paid ? 0 : 1);
+        assertThat(one("SELECT status FROM payments")).isEqualTo(paid ? "SUCCEEDED" : "REFUNDED");
+        assertThat(count("outbox")).isEqualTo(2);
+        assertThat(charges.get()).isEqualTo(1);
     }
 
     private int count(String table) {

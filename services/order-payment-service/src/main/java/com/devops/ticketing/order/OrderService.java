@@ -134,9 +134,9 @@ public class OrderService {
 
             // payment intent row (unique order_id): a crash/retry can never create a second payment record.
             // 0 rows = this order was here before: finished (key purged after 24 h) or interrupted
-            int started = jdbc.update("INSERT INTO payments(order_id, amount, status) SELECT ?, ?, 'INITIATED' "
+            int started = jdbc.update("INSERT INTO payments(order_id, amount, status, idempotency_key, request) SELECT ?, ?, 'INITIATED', ?, ? "
                     + "WHERE NOT EXISTS (SELECT 1 FROM orders WHERE id = ?) ON CONFLICT (order_id) DO NOTHING",
-                    orderId, req.amount(), orderId);
+                    orderId, req.amount(), key, json(req), orderId);
             if (started == 0) {
                 Outcome previous = existing(key, req, orderId);
                 if (previous != null) return previous;
@@ -192,6 +192,33 @@ public class OrderService {
             return new Outcome(503, error("INVENTORY_UNAVAILABLE", "inventory service unavailable, retry with the same Idempotency-Key"), false, 2);
         } catch (RuntimeException e) {
             log.error("order {} failed unexpectedly", orderId, e);
+            idempotency.release(key, orderId);
+            throw e;
+        }
+    }
+
+    public enum Abandoned { REFUNDED, ALREADY_FINISHED, BUSY }
+
+    /**
+     * Ends an order whose client never retried: refund, PAYMENT_FAILED, seat given back. It never completes the purchase -
+     * the customer saw an error long ago and may have bought again under another key. The key is claimed first, so this
+     * cannot run beside a retry, nor twice on two pods.
+     */
+    public Abandoned abandon(String key, OrderRequest req) {
+        UUID orderId = orderIdFor(key);
+        IdempotencyStore.Claim claim = idempotency.claim(key, req.hash()).claim();
+        if (claim == IdempotencyStore.Claim.COMPLETED) {
+            return existing(key, req, orderId) == null ? Abandoned.BUSY : Abandoned.ALREADY_FINISHED; // refunds an open payment
+        }
+        if (claim != IdempotencyStore.Claim.ACQUIRED) return Abandoned.BUSY;
+        try {
+            if (existing(key, req, orderId) != null) return Abandoned.ALREADY_FINISHED;
+            if (!beginRefund(orderId, "ORDER_ABANDONED")) return Abandoned.BUSY;
+            gateway.refund(orderId.toString());
+            Outcome o = finish(key, req, orderId, holdIdOf(req, orderId), "PAYMENT_FAILED", null, "ORDER_ABANDONED", 402,
+                    failedBody(orderId, "ORDER_ABANDONED"), true);
+            return o.replay() ? Abandoned.ALREADY_FINISHED : Abandoned.REFUNDED;
+        } catch (RuntimeException e) {
             idempotency.release(key, orderId);
             throw e;
         }
@@ -296,7 +323,7 @@ public class OrderService {
                         status, reservationId, failureReason, key);
                 if (inserted == 0) throw new SupersededException();
                 if (refunded || !"SOLD_OUT".equals(status)) {
-                    int settled = jdbc.update("UPDATE payments SET status = ?, gateway_ref = ?, failure_reason = COALESCE(?, failure_reason), "
+                    int settled = jdbc.update("UPDATE payments SET status = ?, gateway_ref = ?, failure_reason = COALESCE(failure_reason, ?), "
                                     + "updated_at = now() WHERE order_id = ? AND status = ?",
                             "PAID".equals(status) ? "SUCCEEDED" : refunded ? "REFUNDED" : "FAILED", gatewayRef, failureReason, orderId,
                             refunded ? "REFUNDING" : "INITIATED");

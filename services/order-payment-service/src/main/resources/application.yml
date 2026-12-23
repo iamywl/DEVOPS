@@ -46,6 +46,11 @@ orders:
     poll-interval: 50ms
     stale-after: 60s          # an IN_PROGRESS claim older than this is considered crashed and may be taken over
     retention: 24h
+  recovery:                   # refunds orders whose client never came back after an interruption (known-limitations 4)
+    enabled: ${ORDER_RECOVERY_ENABLED:true}
+    after: ${ORDER_RECOVERY_AFTER:15m}     # must stay well above stale-after and the 300 s hold
+    interval-ms: 120000
+    batch-size: 50
 
 # SIMULATION ONLY - there is no real payment provider. Used to exercise the Saga compensation path.
 payment:
