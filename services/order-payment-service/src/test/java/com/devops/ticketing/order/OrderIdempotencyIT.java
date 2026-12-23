@@ -701,6 +701,54 @@ class OrderIdempotencyIT {
         assertThat(one("SELECT status FROM payments WHERE idempotency_key = 'k-bad'")).isEqualTo("INITIATED");
     }
 
+    /** A row from before V4 has no key, so recovery cannot see it until the client comes back once. */
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(booleans = {true, false})
+    void rowOfThePreviousVersion_becomesRecoverableOnceTheClientRetried(boolean soldOut) {
+        stock.set(1);
+        afterCharge = () -> { throw new Crash(); };
+        crash("k-old-" + soldOut);
+        jdbc.update("UPDATE payments SET idempotency_key = NULL, request = NULL");
+        if (soldOut) {
+            reservations.clear();
+            stock.set(0);
+        } else {
+            confirmMode = "CAPACITY";
+        }
+        afterRefund = () -> { throw new Crash(); }; // the retry dies too, and the client gives up
+        crash("k-old-" + soldOut);
+        assertThat(one("SELECT status FROM payments")).isEqualTo("REFUNDING");
+        minutesPass(16);
+        recovery.run();
+        assertThat(one("SELECT status FROM payments")).isEqualTo("REFUNDED");
+    }
+
+    @Test
+    void clientThatKeepsRetryingIsNotTreatedAsGone() {
+        stock.set(1);
+        afterCharge = () -> { throw new Crash(); };
+        crash("k-alive");
+        minutesPass(16);
+        inventoryDown.set(true);
+        assertThat(service.place("k-alive", req("u1")).status()).isEqualTo(503);
+        recovery.run();
+        assertThat(refunds.get()).isZero();
+        inventoryDown.set(false);
+        inventoryBreaker.reset();
+        assertThat(service.place("k-alive", req("u1")).status()).isEqualTo(201);
+        assertThat(one("SELECT status FROM payments")).isEqualTo("SUCCEEDED");
+    }
+
+    @Test
+    void keyReusedWithAnotherBody_isNeverRefundedAutomatically() {
+        stock.set(1);
+        afterCharge = () -> { throw new Crash(); };
+        crash("k-mix");
+        jdbc.update("UPDATE idempotency_keys SET request_hash = repeat('0', 64)");
+        assertThat(service.abandon("k-mix", req("u1"))).isEqualTo(OrderService.Abandoned.MISMATCH);
+        assertThat(refunds.get()).isZero();
+    }
+
     @Test
     void recoveryOnSeveralPodsAndARetryAtTheSameTime_refundOnce() throws Exception {
         stock.set(1);

@@ -1,6 +1,10 @@
 spring:
   application:
     name: order-payment-service
+  task:
+    scheduling:
+      pool:
+        size: 2                 # a slow refund in the recovery job must not hold up the outbox relay
   config:
     import: classpath:platform-common.yml
   datasource:
