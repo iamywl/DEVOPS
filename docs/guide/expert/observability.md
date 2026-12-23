@@ -6,7 +6,7 @@
 - **읽기는 대부분 추적에 남지 않는다.** 5,000 RPS 시험의 802,346건 중 카탈로그까지 온 것은 약 1,785건이다([원본](../../../sre/reports/01-read-spike-edge-cache/README.md), `after-5000-a`, 카탈로그 0.2.11, 2026-12-23). 나머지는 Nginx 캐시가 답했다. 현재 SLO 는 사용자가 겪는 품질이 아니라 캐시를 통과한 요청의 품질을 잰다.
 - **알림 규칙 4개는 울릴 수 없었다.** `CNPGNoPrimary`, `RedisNoMaster`, `PrometheusCollectionGap`, `ClusterClockAhead` 다. 2026-12-23 에 고치고 발화 시험을 붙여 그날 밤 클러스터에 적용했다([TS-145](../../troubleshooting/README.md)). 실제 장애로 울려 보지는 않았다. §4 의 표는 **옛 식**과 **지금 식**을 나눠 적는다.
 - **알림은 사람에게 가지 않는다.** 수신자가 `null` 이다. 규칙을 늘려도 누군가 화면을 보지 않으면 탐지 시간은 줄지 않는다.
-- 먼저 고칠 것은 도구가 아니라 **외부 알림과 Nginx 단의 SLI** 다(§8). 현재 버전과 Gate 판정은 [`PROGRESS.md`](../../../PROGRESS.md)에 있다.
+- 먼저 고칠 것은 도구가 아니라 **외부 알림과 Nginx 단의 SLI** 다. 현재 버전과 Gate 판정은 [`PROGRESS.md`](../../../PROGRESS.md)에 있다.
 
 ## 2. 수집 경로와 클러스터 경계
 
@@ -28,7 +28,7 @@ flowchart LR
 | 지표 | Alloy 가 30초마다 긁어 밀어 넣음. `cluster` 라벨을 붙임 | platform 이 워크로드 클러스터 API 권한을 갖지 않아도 된다. Alloy 파드 1개가 앱·DB·KSM·Hubble 을 모두 나른다 | `observability/workload/alloy-metrics.alloy:8-22` |
 | 로그 | DaemonSet 이 k8s API 로 읽어 push | hostPath 와 root 가 필요 없다. 대상은 `ticketing`·`data` 뿐이다 | `alloy-logs.alloy:7-16` |
 | 트레이스 | 앱의 OTel 에이전트가 직접 전송 | 클러스터 안에 중간 수집기가 없다. 경계가 끊기면 앱 프로세스의 버퍼가 전부다 | `infra/k8s/components/apm-agents/kustomization.yaml:27-32` |
-| APM | Scouter 에이전트가 TCP·UDP 전송 | 게이트웨이와 카탈로그는 제외(§7) | `infra/k8s/overlays/prod/kustomization.yaml:66-69,141-143` |
+| APM | Scouter 에이전트가 TCP·UDP 전송 | 게이트웨이와 카탈로그는 제외(§7) | `infra/k8s/overlays/prod/kustomization.yaml:66-69,171-173` |
 
 - 앱 파드에서 나가는 통신은 `192.168.67.28/32` 의 30317·30318·30610 만 연다(`observability/policies/30-…yaml:19-27`). 네 경로 모두 **평문이고 인증이 없다**. URL 이 `http://` 이고 Loki 는 `auth_enabled: false` 다(`platform/loki-values.yaml:4`). 같은 네트워크에서 지표와 로그를 써 넣을 수 있다.
 - dev 는 지표와 로그만 보낸다. 추적 기반 패널은 dev 에서 빈다([TS-082](../../troubleshooting/README.md)).
@@ -103,7 +103,7 @@ max by (cluster) (count_over_time(up{cluster="platform",job="kubelet"}[10m])) < 
 
 | 사고 | 놓친 것 | 뒤에 추가한 규칙 | 남은 의심 |
 |---|---|---|---|
-| [TS-052](../../troubleshooting/README.md) 노트북 잠자기 (12-04) | 노드 NotReady, 시계, 복제 중단, Vault 봉인, Redis 페일오버. 복제 지연 알림은 약 13분 중단 중 1.5분만 울림 | `incident-gap-alerts.yaml` 11개(TS-081) | 배포된 11개 중 §4 의 4개는 못 울린다. 실제로 울려 본 것은 임계를 낮춘 시계 지연 규칙 1개뿐이다 |
+| [TS-052](../../troubleshooting/README.md) 노트북 잠자기 (12-04) | 노드 NotReady, 시계, 복제 중단, Vault 봉인, Redis 페일오버. 복제 지연 알림은 약 13분 중단 중 1.5분만 울림 | `incident-gap-alerts.yaml` 11개(TS-081) | 당시 11개 중 §4 의 4개는 울릴 수 없었고, 12-23 밤에 고쳐 적용했다. 실제로 울려 본 것은 임계를 낮춘 시계 지연 규칙 1개뿐이다 |
 | TS-138 Alloy OOM 64회 (12-23 발견) | 검증자가 파드 상태를 보다 찾음 | 없음. 한도만 384 → 768Mi | `PodRestarting` 이 `monitoring` 을 포함한다. 재시작 사이에 1분 넘게 살아 있었다면 울렸을 가능성이 크고, 수신자가 `null` 이라 못 봤을 수 있다. 울렸는지는 확인하지 못함 |
 | TS-139 Redis 포화 (12-23) | 메모리 경보 없음 | `RedisMemoryNearLimit` 80%, 1분 | 실발화 기록 없음 |
 | TS-141 백업 중단 (12-23) | WAL 보관이 약 4시간 반 실패 | `PostgresWalArchiveStuck` 5개 초과 10분, `PostgresBaseBackupFailed` 실패 뒤 30분 | 두 규칙이 실제로 울리는지 시험한 기록은 없다. 저장소 용량 자체와 "백업이 아예 실행되지 않음" 은 여전히 규칙이 없다 |
@@ -159,6 +159,8 @@ flowchart TB
 ```promql
 # 1. 클러스터별 살아 있는 대상 수. 줄이 없으면 이후 값은 믿지 않는다
 count by (cluster, job) (up == 1)
+# 2-1. 끊긴 결제를 자동으로 정리한 결과. mismatch 는 사람이 봐야 한다(경보 없음)
+sum by (result) (increase(orders_abandoned_total{cluster="prod"}[30m]))
 # 3. 오류율과 지연. 오류율이 빈 결과면 0% 일 수도, 수집 실패일 수도 있어 요청량을 함께 본다
 sli:http_requests:rate5m{cluster="prod"}
 sli:error_ratio:rate5m{cluster="prod"}
@@ -185,7 +187,7 @@ sum by (cache) (rate({cluster="prod", container="nginx"} | json | uri =~ "/api/c
 
 ### 한계를 고치는 순서
 
-1. 고친 규칙을 클러스터에 적용하고 `observability/rules/check.sh` 를 CI 에 넣는다. 비용이 가장 작다.
+1. `observability/rules/check.sh` 를 CI 에 넣는다. 비용이 가장 작다.
 2. `Watchdog` 을 platform 밖에서 받는다. 지금은 전체 정지를 알 방법이 없다.
 3. Nginx 로그나 상태 코드 지표로 사용자 기준 SLI 를 만든다.
 4. 백업의 나이와 저장소 여유, Collector 의 유실 span 을 수집하고 규칙을 추가한다.

@@ -83,10 +83,13 @@ flowchart LR
 | `scripts/collect-snapshot.sh` · `host-sampler.sh` · `cache-ratio.sh` | 측정 중 관측(HPA/PDB/재시작/서킷브레이커/JVM/Hikari/호스트 CPU/캐시 적중률) |
 | `scripts/preflight.sh` | 사전 조건(노드·워크로드·데이터 계층·게이트웨이·속도 제한·호스트 CPU·dev 가동 여부) |
 | `scripts/measure-mttr.sh` · `mttr_analyze.py` | 실험별 주입 + MTTR 계측 + 분석 (`CONFIRM_CHAOS=yes` 없으면 계획만 출력) |
+| `scripts/loadgen.sh` · `loadgen-aggregate.py` | 클러스터 안 여러 파드에서 부하를 만들고 결과를 합친다. 메모리 감시를 함께 켠다 |
+| `scripts/mem-guard.sh` | 워커 메모리가 85% 에 닿으면 부하를 지운다 |
+| `scripts/refund-drill.py` | 결제 도중 주문 파드를 강제로 죽이고 환불을 확인한다(prod 전용, 약 18분, [E7](reports/e7-refund-drill/README.md)) |
 | `scripts/pdb-check.sh` | Eviction 으로 PDB 가 실제로 막는지 확인 |
 | `chaos/` | Chaos Mesh values · NS · 실험 매니페스트 01~06 · `validate-offline.sh` |
 | `k8s/loadtest-overlay/` | (선택, 승인 필요) 게이트웨이 속도 제한을 시험용으로 푸는 Kustomize 오버레이 |
-| `runbooks/TEMPLATE.md` | 실험 후 실제 발생한 장애만 채울 템플릿 |
+| `runbooks/` | 런북 5편([결제 도중 끊긴 주문](runbooks/interrupted-orders.md), DB·Redis 페일오버, 게이트웨이 503, 맥 잠자기)과 템플릿 |
 | `reports/raw/<RUN_ID>-<test>/` | 원시 결과(**`.gitignore` 대상** — 사전 분석 P9) |
 
 ## 4. 측정 방법

@@ -1,12 +1,13 @@
 # infra/ops — 운영 작업 자동화
 
-**결론**: 손으로 하던 운영 작업 네 가지를 코드로 옮겼다. 모두 실제 클러스터에서 실행해 봤다(2026-12-23). `resume.yml` 은 VM 9대가 모두 꺼진 상태에서도 **9분 19초** 만에 끝났다.
+**결론**: 손으로 하던 운영 작업 다섯 가지를 코드로 옮겼다(2026-12-23). 메시지를 실제로 다시 보내는 `dlq-replay.py --apply` 와 복제본을 실제로 지우는 `rebuild-replica.sh --apply` 는 아직 써 보지 않았다. `resume.yml` 은 VM 9대가 모두 꺼진 상태에서도 **9분 19초** 만에 끝났다.
 
 ```mermaid
 flowchart LR
   A["맥이 잠들었거나<br/>VM 을 껐다"] --> R["resume.yml"] --> R1["VM · 시계 · Vault<br/>DB 대기 · 점검"]
   B["백업이 정말<br/>되살아나나?"] --> D["restore-drill.yml"] --> D1["임시 DB 로 복원<br/>운영과 비교 후 삭제"]
   C["DLQ 에<br/>메시지가 쌓였다"] --> Q["dlq-replay.py"] --> Q1["목록 확인<br/>--apply 로 재처리"]
+  P["DB 복제본이<br/>못 돌아온다"] --> B2["rebuild-replica.sh"] --> P1["안전한지 확인<br/>--apply 로 다시 만듦"]
   L["부하 시험"] --> G["mem-guard.sh"] --> G1["워커 메모리 85% 면<br/>시험 중단"]
 ```
 
@@ -15,8 +16,9 @@ flowchart LR
 ```bash
 cd infra/ops
 ansible-playbook resume.yml                          # 켜기와 점검. prod smoke 는 재고를 초기화해 빼 둔다(-e smoke_prod=true 로 포함)
-ansible-playbook restore-drill.yml                   # 백업 복원 훈련 (약 3분)
+ansible-playbook restore-drill.yml                   # 백업 복원 훈련 (약 2분)
 ./dlq-replay.py prod --since 2026-12-23T11:00        # 목록만. 보내려면 --apply
+./rebuild-replica.sh 2                               # prod DB 복제본 pg-main-2 를 확인만. 다시 만들려면 --apply
 ```
 
 `mem-guard.sh` 는 `sre/scripts/loadgen.sh` 가 알아서 실행한다. 기준은 `MEM_ABORT_PCT` 로 바꾼다. 중단된 시험의 수치는 결과로 쓰지 않는다.

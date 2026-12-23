@@ -45,7 +45,7 @@ flowchart LR
   D --> E["dev: Deployment<br/>prod: + Rollout 1개"]
 ```
 
-- **Kustomize**: base 하나에 dev·staging·prod overlay 를 둔다. 카나리, APM, Nginx exporter 는 component 로 분리해 prod 에만 붙인다([prod overlay](../../../infra/k8s/overlays/prod/kustomization.yaml)`:6-9`). 약한 곳은 배열 위치로 고치는 패치다. `:206` 은 `env/7` 을 바꾸므로 base 의 환경 변수 순서가 바뀌면 **다른 변수를 덮어쓴다**. overlay 안의 패치 순서만 바꿔도 깨진다. 같은 파일 `:268-281` 처럼 이름으로 병합하는 방식으로 통일해야 한다.
+- **Kustomize**: base 하나에 dev·staging·prod overlay 를 둔다. 카나리, APM, Nginx exporter 는 component 로 분리해 prod 에만 붙인다([prod overlay](../../../infra/k8s/overlays/prod/kustomization.yaml)`:6-9`). 약한 곳은 배열 위치로 고치는 패치다. `:236` 은 `env/7` 을 바꾸므로 base 의 환경 변수 순서가 바뀌면 **다른 변수를 덮어쓴다**. overlay 안의 패치 순서만 바꿔도 깨진다. 같은 파일 `:298-311` 처럼 이름으로 병합하는 방식으로 통일해야 한다.
 - **수동 Sync**: 자동 Sync, prune, selfHeal 을 모두 끈 것은 사용자 방침이다([`app-prod.yaml`](../../../infra/cicd/argocd/apps/base/app-prod.yaml)`:19`). 드리프트는 보이지만 사람이 고칠 때까지 남는다.
 - **gitsnap 을 쓰는 이유**: 처음에는 커밋과 푸시 승인 전이라 GitHub `main` 이 옛 상태였다([`build-snapshot.sh`](../../../infra/cicd/argocd/build-snapshot.sh)`:3-4`). 지금은 푸시돼 있으므로 **이유는 사라졌고 전환만 남았다**. 치르는 비용은 세 가지다.
   - 커밋하지 않은 파일과 추적하지 않는 파일도 배포된다(`:23` 의 `--others`).
@@ -94,7 +94,7 @@ flowchart TB
 | 데이터 계층 | 3.6 | 9.3Gi | PG 백업 사이드카 포함, 오퍼레이터 제외 |
 
 - **쿼터와 80% 규칙이 맞지 않는다.** 쿼터 20 + 데이터 9.3 = 29.3Gi 는 할당 가능량의 85% 다. [`CONTRACTS.md`](../../../CONTRACTS.md)`:47` 은 80% 이하를 요구한다. 시스템 파드를 빼고도 넘는다.
-- **HPA 는 CPU 만 본다.** 최소 6파드는 부하 중 뜨는 JVM 의 컴파일 비용을 피하려는 값이다(prod overlay `:170`, `:196`). 대신 상시 메모리를 쓴다. HPA 최대값을 바꾸면 쿼터와 DB 연결 한도((최대+1)×풀)를 함께 계산해야 한다(TS-136).
+- **HPA 는 CPU 만 본다.** 최소 6파드는 부하 중 뜨는 JVM 의 컴파일 비용을 피하려는 값이다(prod overlay `:201`, `:227`). 대신 상시 메모리를 쓴다. HPA 최대값을 바꾸면 쿼터와 DB 연결 한도((최대+1)×풀)를 함께 계산해야 한다(TS-136).
 - **스프레드는 부드러운 조건이다.** `maxSkew: 1` 이지만 `ScheduleAnyway` 이고 anti-affinity 도 `preferred` 다. 워커가 3대뿐이라 엄격하게 하면 노드 하나를 잃었을 때 파드가 Pending 이 된다. 대가로 쏠림이 남고, 되돌릴 descheduler 는 저장소에 없다. 부하 생성기 44개는 **30 / 7 / 7** 로 쏠렸는데, 앱과 달리 게이트웨이와 카탈로그가 있는 노드를 피하는 규칙이 한 노드로 몰았을 가능성이 있다([집계](../../../sre/reports/03-hpa-node-memory/run-112247/aggregate.txt)).
 - **PDB 는 자발적 중단만 막는다**(일반 지식). 노드 OOM 과 liveness 재시작에는 효과가 없다.
 
@@ -137,7 +137,7 @@ flowchart TB
 - 두 시험에서 서비스 7개 중 6개, 5개가 늘었다. 두 번째 시험은 요청 769,466건 중 5xx 가 44.6% 였다. 초과판매와 중복결제는 0 이다([원본](../../../sre/reports/03-hpa-node-memory/README.md)).
 - **OOM 이 DB 를 직접 죽인 기록은 없다.** 커널이 고른 것은 `alloy` 이고, PG 와 Kafka 는 프로브 시간 초과로 kubelet 이 재시작했다([이벤트](../../../sre/reports/03-hpa-node-memory/run-112247/events-data.txt)). 이벤트의 경과 시간을 HPA 기록과 맞춰 역산하면 PG 첫 종료는 약 11:16~11:17 로, 두 번째 시험이 시작되기 **전**이다(추정). 나머지 PG 2대와 Kafka 는 약 11:26~11:29 다. 메모리 한도만 올려서는 막지 못할 수 있다.
 - **쿼터를 되돌린 것만으로는 막지 못한다.** 첫 시험은 20Gi 로 시작했고, 20Gi 에서 거절되던 때에 이미 워커가 88~89% 까지 찼다. 그 뒤 22Gi 로 올렸다가 지금은 20Gi 다. 쿼터가 기록한 최대 사용량은 21.6Gi 다. 첫 시험에는 `Insufficient memory` 로 배치하지 못한 파드도 있었다.
-- **`mem-guard.sh` 를 이 기록에 대입하면** 11:24:15 에 멈췄을 것이다. OOM 보다 137초 빠르다(사후 계산). 실제 부하 시험에서는 아직 쓰지 않았다. 2026-12-23 에 메모리를 3번 연속 읽지 못해도 멈추도록 고쳤다(가짜 `kubectl` 로 확인).
+- **`mem-guard.sh` 를 이 기록에 대입하면** 11:24:15 에 멈췄을 것이다. OOM 보다 137초 빠르다(사후 계산). 12-23 밤에는 실제 부하를 85% 에서 멈췄다([기록](../../../sre/reports/02-write-refund-fix/README.md)). 2026-12-23 에 메모리를 3번 연속 읽지 못해도 멈추도록 고쳤다(가짜 `kubectl` 로 확인).
 
 ### 4.3 그 밖의 값
 
@@ -145,6 +145,7 @@ flowchart TB
 |---|---|---|
 | PG primary 종료 후 주문 중단 | 33.1 / 27.7 / 27.0초(첫 성공 응답까지, 목표 30초를 1회 초과) | prod, 주문 0.2.13, 3회, 1초 프로브([E3](../../../sre/reports/e3-cnpg-kill-0.2.13/README.md)) |
 | 백업 복원 | 114 / 125초 | 임시 DB, 2회([기록](../../../infra/ops/README.md)) |
+| `resume.yml` 로 전체 켜기 | 9분 19초 | VM 9대가 모두 꺼진 상태, 1회([기록](../../../infra/ops/README.md)) |
 | 맥 잠자기 뒤 완전 정상화 | 약 34분, 시계 685초 지연 | 2026-12-04, 1회, 수동 조치 포함(TS-046) |
 | `resume.yml` | 9단계 통과, 변경 0 | **이미 켜진 상태**, 1회([출력](../../evidence/ops-automation-20261223/resume.txt)) |
 
@@ -158,10 +159,10 @@ flowchart TB
 ```
 
 - **시계를 먼저 맞추는 이유**: VM 이 얼면 시계도 멈춘다. chrony 기본값 `makestep 1 3` 은 기동 직후 3회만 즉시 고친다. 지금은 `makestep 1.0 -1` 로 언제든 고친다([common 롤](../../../infra/cluster/ansible/roles/common/tasks/main.yml)`:102-111`). 시계가 뒤로 갈 수 있어 운영 서버에 그대로 옮길 설정은 아니다.
-- **IP 가 바뀌면 멈춘다.** 인증서와 kubeconfig 가 IP 에 묶여 있어 그대로는 살아나지 않는다. [`resume.yml`](../../../infra/ops/resume.yml) 에 주소 확인 단계를 2026-12-23 에 넣었다(문법만 확인, 실행하지 않음). 복구는 껐다 켜기 → 주소 다시 확인 순서다([IP drift](../../../infra/cluster/README.md)). 재구축(`destroy.sh`)은 주문 데이터와 백업을 버려도 될 때만 한다.
+- **IP 가 바뀌면 멈춘다.** 인증서와 kubeconfig 가 IP 에 묶여 있어 그대로는 살아나지 않는다. [`resume.yml`](../../../infra/ops/resume.yml) 에 주소 확인 단계를 2026-12-23 에 넣었다(꺼진 상태에서 켤 때 통과. 주소가 바뀐 경우는 시험하지 않음). 복구는 껐다 켜기 → 주소 다시 확인 순서다([IP drift](../../../infra/cluster/README.md)). 재구축(`destroy.sh`)은 주문 데이터와 백업을 버려도 될 때만 한다.
 - **PG 재클론은 자동이 아니다.** TS-047 에서는 오퍼레이터가 정상이라고 한 상태로 standby 하나가 복제를 못 했다. `resume.yml` 은 `verify.sh` 단계에서 실패로 알리지만 고치지는 않는다.
 - **끄기는 거칠다.** [`stop.sh`](../../../infra/cluster/scripts/stop.sh) 는 drain 없이 워커, 컨트롤 플레인 순으로 끈다. 12-04 기록에서 9대가 약 2초 만에 꺼졌다. 데이터 계층이 정상 종료를 마쳤는지는 확인하지 못했다.
-- 손으로 켜는 절차는 12-22 에 성공했다([`PROGRESS.md`](../../../PROGRESS.md) §3-8). 플레이북의 첫 실전은 다음 기동이다.
+- 손으로 켜는 절차는 12-22 에 성공했다([`PROGRESS.md`](../../../PROGRESS.md) §3-8). 플레이북은 12-23 밤 꺼진 상태에서 9분 19초에 통과했다([결과](../../../infra/ops/README.md)).
 
 ## 6. 버린 대안
 
@@ -190,7 +191,7 @@ flowchart TB
 4. **ArgoCD 소스를 GitHub 로 바꾸고 gitsnap 을 지운다.** 순서는 [`infra/cicd/README.md`](../../../infra/cicd/README.md) §2 에 있다. diff 가 비어 있는지 먼저 본다.
 5. **백업을 맥 밖으로 복제한다.** 지금의 복원 훈련은 DB 손상에는 답하지만 맥 고장에는 답하지 못한다.
 
-확인이 필요한 의심도 하나 있다. overlay 의 `replicas` 는 주문·재고 3 인데 HPA 최소는 6 이다(`:13-14`, `:171`, `:197`). 게이트웨이와 카탈로그도 3 과 4 로 다르다. `ignoreDifferences` 는 기본적으로 비교에만 쓰이고 Sync 때는 값을 다시 쓸 수 있다(일반 지식). 그러면 Sync 순간 파드가 3개로 줄었다가 늘어난다. 이 저장소에서 확인하지 못했다. 고치려면 `RespectIgnoreDifferences=true` 를 켜고 dev 에서 먼저 확인한다. **overlay 의 `replicas` 만 지우면 안 된다.** base 의 값 2 가 적용돼 더 줄어든다.
+확인이 필요한 의심도 하나 있다. overlay 의 `replicas` 는 주문·재고 3 인데 HPA 최소는 6 이다(`:13-14`, `:201`, `:227`). 게이트웨이와 카탈로그도 3 과 4 로 다르다. `ignoreDifferences` 는 기본적으로 비교에만 쓰이고 Sync 때는 값을 다시 쓸 수 있다(일반 지식). 그러면 Sync 순간 파드가 3개로 줄었다가 늘어난다. 이 저장소에서 확인하지 못했다. 고치려면 `RespectIgnoreDifferences=true` 를 켜고 dev 에서 먼저 확인한다. **overlay 의 `replicas` 만 지우면 안 된다.** base 의 값 2 가 적용돼 더 줄어든다.
 
 ### 인수인계 메모
 

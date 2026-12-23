@@ -58,4 +58,4 @@ sequenceDiagram
 
 - `infra/cluster/scripts/host-awake.sh`(caffeinate; **덮개 슬립은 `sudo pmset -a disablesleep 1` 을 사용자가 결정해야 막힘**), `fix-clock.sh`, `status.sh` 시계 경고, Ansible `common` `makestep 1.0 -1`(`--tags chrony`, 9대 적용 완료).
 - `HOWTOUSE.md` §2·§8 에 깨어난 뒤 절차.
-- 미적용 제안: 노드 NotReady·`node_timex_offset_seconds`·복제 streaming 0·Vault sealed·Sentinel switch-master 알림(TS-052), 카탈로그 Lettuce 토폴로지 갱신 설정(S1).
+- 당시의 미적용 제안(알림은 뒤에 TS-081·145 로 추가했고, 복구는 `infra/ops/resume.yml` 로 자동화했다): 노드 NotReady·`node_timex_offset_seconds`·복제 streaming 0·Vault sealed·Sentinel switch-master 알림(TS-052), 카탈로그 Lettuce 토폴로지 갱신 설정(S1).

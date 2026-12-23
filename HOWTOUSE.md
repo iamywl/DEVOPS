@@ -127,8 +127,8 @@ curl -k https://192.168.67.33:30843/api/catalog/events
 ```bash
 cd services
 J=-Porg.gradle.java.installations.paths=/opt/homebrew/opt/openjdk@21
-./gradlew build $J                 # 컴파일 + 단위 테스트 62건
-./gradlew integrationTest $J       # 실제 PostgreSQL·Redis·Kafka 컨테이너로 통합·동시성 테스트 113건
+./gradlew build $J                 # 컴파일 + 단위 테스트 67건(건너뜀 1)
+./gradlew integrationTest $J       # 실제 PostgreSQL·Redis·Kafka 컨테이너로 통합·동시성 테스트 136건(건너뜀 3)
 ```
 
 ## 5. 처음부터 구축하는 순서
@@ -194,7 +194,8 @@ done
 | 겪은 문제와 해결 | [`docs/troubleshooting/README.md`](./docs/troubleshooting/README.md), [`minor-and-process.md`](./docs/troubleshooting/minor-and-process.md) |
 | **남은 문제와 다음 할 일** | [`docs/open-issues.md`](./docs/open-issues.md) |
 | 재기동 · 복원 훈련 자동화 | [`infra/ops/`](./infra/ops/README.md) |
-| 알지만 아직 안 고친 결함 | [`docs/known-limitations.md`](./docs/known-limitations.md) |
+| 결제 도중 끊긴 주문을 확인하고 정리하는 법 | [`sre/runbooks/interrupted-orders.md`](./sre/runbooks/interrupted-orders.md) |
+| 알려진 한계와 현재 상태 | [`docs/known-limitations.md`](./docs/known-limitations.md) |
 | 원리부터 배우기 (학부 4학년 수준) | [`edudoc/README.md`](./edudoc/README.md), 슬라이드 `edudoc/slides/` |
 | 영역별 상세 | [`infra/cluster`](./infra/cluster/README.md) · [`infra/data-ha`](./infra/data-ha/README.md) · [`infra/k8s`](./infra/k8s/README.md) · [`infra/cicd`](./infra/cicd/README.md) · [`secops`](./secops/README.md) · [`services`](./services/README.md) |
 | 실행 로그 원본 | `docs/evidence/` |
@@ -224,7 +225,7 @@ CONFIRM_CHAOS=yes sre/scripts/measure-mttr.sh <실험>       # 카오스 + 복�
 - Chaos Mesh 2.8.9 가 prod `chaos-mesh` NS 에 **설치된 채로 남아 있고**, `ticketing`·`data` NS 에 `chaos-mesh.org/inject=enabled` 어노테이션이 붙어 있다. 지우려면 `helm --kubeconfig $K/prod.yaml -n chaos-mesh uninstall chaos-mesh` 후 두 NS 의 어노테이션 제거.
 - 여러 파드로 거는 부하는 `sre/scripts/loadgen.sh` 를 쓴다. 워커 메모리가 85% 에 닿으면 스스로 멈춘다(TS-143).
 
-## 아직 없는 것
+## 참고: 쓰지 않는 것과 더 볼 곳
 
 - 관측의 상세 사용법(대시보드별 의미, 주문 1건을 추적·로그·지표로 따라가는 스크립트 `observability/scripts/trace-one-order.sh`)은 [`observability/README.md`](./observability/README.md).
 - `staging` 클러스터 — `full` 프로필 전용이며 한 번도 띄운 적 없다.

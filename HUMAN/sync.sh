@@ -5,6 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 MAP=(
+  "portfolio/story/DEVOPS_Story.pptx|00-start-here.pptx"
   "portfolio/DEVOPS_Portfolio.pptx|01-portfolio-overall.pptx"
   "portfolio/roles/DEVOPS_Portfolio_Observability.pptx|02-role-observability.pptx"
   "portfolio/roles/DEVOPS_Portfolio_DevSecOps.pptx|03-role-devsecops.pptx"

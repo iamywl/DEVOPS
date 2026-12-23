@@ -1,11 +1,11 @@
 # HUMAN — 사람이 보는 발표 자료 모음
 
-이 프로젝트의 PPT 7개를 한곳에 모았다. **처음이면 01 을 보고, 지원 직무에 맞는 02~05 중 하나를 고른다.** 공부가 목적이면 06 을 본다.
+이 프로젝트의 PPT 8개를 한곳에 모았다. **처음이면 00 을 본다.** 왜 만들었는지, 배경 지식, 구조, 해결책, 알아낸 것을 그림으로 설명한다. 측정값은 01, 지원 직무별 내용은 02~05 에 있다. 공부가 목적이면 06 을 본다.
 
 ```mermaid
 flowchart LR
   A["원본<br/>portfolio/ · edudoc/slides/"] -->|"build"| B["PPTX"]
-  B -->|"HUMAN/sync.sh"| C["HUMAN/01~06"]
+  B -->|"HUMAN/sync.sh"| C["HUMAN/00~06"]
   D["덱을 본 페르소나 3명<br/>HUMAN/reviews/01~03"] -->|"지적 반영"| A
   C --> D
 ```
@@ -14,7 +14,8 @@ flowchart LR
 
 | 파일 | 누구에게 | 장수 | 원본 | 다시 만들기 |
 |---|---|---|---|---|
-| [`01-portfolio-overall.pptx`](./01-portfolio-overall.pptx) | 처음 보는 사람, 면접관 | 30 | [`portfolio/slides.md`](../portfolio/slides.md) | `portfolio/build.sh` |
+| [`00-start-here.pptx`](./00-start-here.pptx) | **처음 보는 사람.** 동기 → 배경 지식 → 구조 → 해결책 → 발견 → 한계. 그림은 모두 PowerPoint 에서 고칠 수 있다 | 31 | [`build_story.py`](../portfolio/story/build_story.py) | `python3 portfolio/story/build_story.py` |
+| [`01-portfolio-overall.pptx`](./01-portfolio-overall.pptx) | 면접관, 결과와 수치가 필요한 사람 | 30 | [`portfolio/slides.md`](../portfolio/slides.md) | `portfolio/build.sh` |
 | [`02-role-observability.pptx`](./02-role-observability.pptx) | 관측 직무 | 15 | [`slides-observability.md`](../portfolio/roles/slides-observability.md) | `portfolio/roles/build.sh` |
 | [`03-role-devsecops.pptx`](./03-role-devsecops.pptx) | DevOps·DevSecOps 직무 | 15 | [`slides-devsecops.md`](../portfolio/roles/slides-devsecops.md) | 〃 |
 | [`04-role-sre.pptx`](./04-role-sre.pptx) | SRE 직무 | 19 | [`slides-sre.md`](../portfolio/roles/slides-sre.md) | 〃 |
@@ -22,7 +23,7 @@ flowchart LR
 | [`06-textbook.pptx`](./06-textbook.pptx) | 배우는 사람 | 88 | [`edudoc/`](../edudoc/README.md) | [`edudoc/slides/README.md`](../edudoc/slides/README.md) |
 | [`agent-definitions-refactor-2026-12-22.pptx`](./agent-definitions-refactor-2026-12-22.pptx) | AI 에이전트 운영에 관심 있는 사람 | 12 | [`build_agent_refactor_deck.js`](./build_agent_refactor_deck.js) | 아래 참고 |
 
-- 01~06 은 복사본이다. 여기서 고치지 말고 원본을 고쳐 다시 만든 뒤 `HUMAN/sync.sh` 를 실행한다. `HUMAN/sync.sh --check` 는 복사본이 원본과 같은지 확인한다.
+- 00~06 은 복사본이다. 여기서 고치지 말고 원본을 고쳐 다시 만든 뒤 `HUMAN/sync.sh` 를 실행한다. `HUMAN/sync.sh --check` 는 복사본이 원본과 같은지 확인한다.
 - 에이전트 개편 덱은 `pptxgenjs` 가 필요하다: `node HUMAN/build_agent_refactor_deck.js`. 이 덱이 설명하는 `.claude/` 변경은 작성 당시 커밋 전 작업본이다.
 
 ## 페르소나 검토와 반영
@@ -92,4 +93,4 @@ flowchart LR
 
 - 쓰기 목표 500~1,000 TPS 의 근거와, 동기복제를 껐을 때의 처리량은 측정값이 없어 답하지 못한다(P17).
 - LibreOffice 로 전 쪽을 봤다. PowerPoint·Keynote 에서는 열어 보지 않았다.
-- 쓰기·읽기·HPA·PG 종료·카나리 롤백은 2026-12-23 현재 버전으로 다시 쟀다. Redis·Kafka 장애 수치는 이전 버전의 값이다.
+- 현재 배포본으로 잰 것은 쓰기 처리량과 환불 실험이다. 읽기·HPA·PG 종료·카나리 롤백은 12-23 낮 버전, Redis·Kafka 장애 수치는 그보다 이전 버전의 값이다.

@@ -78,4 +78,4 @@ flowchart LR
 2. 병목이 맥의 CPU 라는 것을 어떻게 확인했나? ([답](../../sre/reports/02-write-host-cpu/README.md))
 3. 끊긴 주문을 어떻게 자동으로 환불하나? ([답](../known-limitations.md#l4))
 
-발표 자료: [`HUMAN/`](../../HUMAN/README.md)
+발표 자료: [처음 보는 사람용](../../HUMAN/00-start-here.pptx) · [전체 목록](../../HUMAN/README.md)

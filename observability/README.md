@@ -10,7 +10,7 @@
 | Grafana datasource | Prometheus(`isDefault: true` **유일**)·Loki·Tempo + 차트가 만든 Alertmanager(false). health 3종 OK (`docs/evidence/phase4/grafana/datasources.txt`) |
 | dev·prod → platform | 메트릭(Alloy → remote-write 30909), 로그(Alloy DaemonSet → Loki 30310), 트레이스(OTel javaagent → 30317), Scouter(TCP/UDP 30610), Hubble 메트릭 모두 platform 에서 조회됨. **prod 는 에이전트 적용, dev 는 메트릭·로그만**(dev-w1 CPU requests 83% → 85%) |
 | 주문 1건 5-Pillar 교차 조회 | 2026-12-04 초기 3건은 Kafka 구간이 별도 trace 로 끊겼다(TS-042). **0.2.3 이후 수정으로 해소**: 신규 주문 `d522c67a…` 가 edge→order→inventory→Kafka→settlement·notification 까지 **한 trace(49 스팬, 5개 서비스)**, SRE 부하 02(0.2.4) 201 주문 **1,000/1,000 CONNECTED**(첫 조회 270 + Tempo NOT_FOUND 730 을 재조회해 730 모두 CONNECTED, BROKEN 0 — §2.1). 나머지 4축은 §2.2 표 |
-| 대시보드·규칙 | 대시보드 5종(**107개 쿼리 전부 실행, 빈 결과 0 · 오류 0**, 2026-12-04 19:1x UTC 재측정), PrometheusRule CR 4개 · **5 그룹 61 룰**(slo 25 = recording 20 + burn-rate 5 · ops 16 · 스택 자체 6 · 장애 공백 14), `promtool` 통과, Watchdog 이 AlertManager 에 도달 |
+| 대시보드·규칙 | 대시보드 5종(**107개 쿼리 전부 실행, 빈 결과 0 · 오류 0**, 2026-12-04 19:1x UTC 재측정), PrometheusRule CR 4개 · **5 그룹 63 룰**(slo 25 = recording 20 + burn-rate 5 · ops 16 · 스택 자체 6 · 장애 공백 16), `promtool` 통과, Watchdog 이 AlertManager 에 도달 |
 | 회귀 | `smoke.sh prod` 38 PASS · `smoke.sh dev` 38 PASS · `netpol-verify.sh prod` 18/18 · ArgoCD `ticketing-prod`/`dev` Synced & Healthy |
 
 ## 1. 데이터 흐름
@@ -168,7 +168,7 @@ d522c67a…  CONNECTED (5 services, 49 spans) kafka_spans= 11 outbox_insert= Tru
 
 ```mermaid
 flowchart LR
-  R["Prometheus 규칙 평가 30s\n5 그룹 61 룰 (recording 20 + 알림 41)"] -->|firing| AMG["AlertManager\n수신자 null (외부 발송 없음)"]
+  R["Prometheus 규칙 평가 30s\n5 그룹 63 룰 (recording 20 + 알림 43)"] -->|firing| AMG["AlertManager\n수신자 null (외부 발송 없음)"]
   W["Watchdog (항상 firing)"] --> R
   D["KafkaDLQNotEmpty (실제 firing)"] --> R
 ```
@@ -222,7 +222,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  A["rules/incident-gap-alerts.yaml<br/>14개 규칙 (TS-081·139·141)"] --> P[(Prometheus)] --> AM[AlertManager]
+  A["rules/incident-gap-alerts.yaml<br/>16개 규칙 (TS-081·139·141·145)"] --> P[(Prometheus)] --> AM[AlertManager]
   B["policies/32-ticketing-dns-visibility.yaml"] --> H["hubble_dns_queries_total (TS-082)"]
   C["scripts/check-kafka-trace-boundary.sh"] --> T[(Tempo)]
   D["docs/evidence/phase4/tempo/<br/>memory-15min · delete-pod-retest"] --> E["Tempo 안정성 (TS-080)"]
