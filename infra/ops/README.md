@@ -25,7 +25,7 @@ ansible-playbook restore-drill.yml                   # 백업 복원 훈련 (약
 
 | 도구 | 결과 | 원본 |
 |---|---|---|
-| `restore-drill.yml` | **114초** 만에 복원. 주문 699,625건, 결제 금액, 분개, 확정 좌석이 운영과 같음 | [`restore-drill.txt`](../../docs/evidence/ops-automation-20261223/restore-drill.txt) |
+| `restore-drill.yml` | 2회, **114초 / 125초** 만에 복원. 주문 약 70만 건, 결제 금액, 분개, 확정 좌석이 두 번 모두 운영과 같음. 2회차에는 임시 자원이 남지 않는 것도 확인 | [1회](../../docs/evidence/ops-automation-20261223/restore-drill.txt) · [2회](../../docs/evidence/ops-automation-20261223/restore-drill-2.txt) |
 | `resume.yml` | 켜진 상태에서 끝까지 통과 | [`resume.txt`](../../docs/evidence/ops-automation-20261223/resume.txt) |
 | `dlq-replay.py` | 목록 확인만 실행. 손으로 재처리했던 19건과 건수가 같음. `--apply` 는 실행하지 않음 | — |
 | `mem-guard.sh` | dev 의 시험용 Job 을 기준 5% 로 지움. 실제 부하 시험에서는 아직 쓰지 않음 | — |
