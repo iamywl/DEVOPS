@@ -216,6 +216,7 @@ done
 
 ```bash
 sre/scripts/preflight.sh                                  # 사전 점검
+# 주의: run-load.sh 에는 메모리 85% 자동 중단이 없다(loadgen.sh 에만 있다). 워커 메모리를 보면서 돌린다
 CONFIRM_LOAD=yes sre/scripts/run-load.sh 02               # 부하 (01~05). 결과는 sre/reports/raw/
 sre/scripts/verify-invariants.sh --cluster prod --event <eventId> --sku VIP --initial <재고>   # 초과판매·중복결제·원장 대조
 CONFIRM_CHAOS=yes sre/scripts/measure-mttr.sh <실험>       # 카오스 + 복구 시간 측정 (사용법은 sre/README.md)
