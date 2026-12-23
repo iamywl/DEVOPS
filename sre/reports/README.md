@@ -1,5 +1,7 @@
 # Phase 5 실측 결과
 
+> **12-23 밤 추가**: 결제 도중 서버를 죽이는 실험에서 옛 버전은 24건 중 14건을 환불하지 않았고, 주문 0.2.15 는 11건을 모두 정리했다([E7](e7-refund-drill/README.md)). 현재 배포본의 쓰기는 178.1 / 200.4 TPS, 수정 전과 차이가 보이지 않는다([보고서](02-write-refund-fix/README.md)).
+>
 > **12-23 오후 추가**: 쓰기 207.4 / 206.4 TPS, 병목은 맥 CPU([보고서](02-write-host-cpu/README.md)) · HPA 6개·5개 확장 뒤 노드 메모리 고갈([보고서](03-hpa-node-memory/README.md)).
 >
 > **2026-12-23 오전 (Gate 5 판정 버전)**: 쓰기 192.7 / 238.8 TPS([02](02-write-0.2.13/README.md)) · 읽기는 Nginx 캐시 끔 2,000 RPS p95 47~189 ms, 3,500 RPS 503 13.78%([01](01-read-spike-edge-cache/README.md)) · HPA 7개 중 4개 확장([03](03-hpa-edge-cache/README.md)) · PG 종료 주문 중단 27.0~33.1초([E3](e3-cnpg-kill-0.2.13/README.md)) · 카나리 롤백 6.4~9.6초([E2](e2-canary-delay-0.2.13/README.md)). **Gate 5 FAIL.** 아래는 이전 측정의 기록이다.
