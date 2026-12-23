@@ -123,6 +123,7 @@ flowchart TB
 | 트러블슈팅 전체 · 알려진 한계 | [`docs/troubleshooting/`](./docs/troubleshooting/README.md) · [`docs/known-limitations.md`](./docs/known-limitations.md) |
 | Phase 5 준비물 · 실측 결과 | [`sre/`](./sre/README.md) · [`sre/reports/`](./sre/reports/README.md) |
 | **처음 보는 사람용 PPT** (동기 · 배경 지식 · 구조 · 해결책 · 발견) | [`HUMAN/00-start-here.pptx`](./HUMAN/00-start-here.pptx) |
+| **기술 배경지식 PPT** (컨테이너 · 쿠버네티스 · Redis · Kafka · 배포 · 보안 · 관측) | [`HUMAN/07-tech-background.pptx`](./HUMAN/07-tech-background.pptx) |
 | 발표 자료 전체 (PPTX) | [`HUMAN/`](./HUMAN/README.md) |
 | **남은 문제와 다음 할 일** | [`docs/open-issues.md`](./docs/open-issues.md) |
 | 재기동 · 백업 복원 훈련 자동화 | [`infra/ops/`](./infra/ops/README.md) |

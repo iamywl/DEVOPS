@@ -301,6 +301,35 @@ class Deck:
             self._preview(cats[i], x + bw * i, bot + .05, bw, .22 * nl, 12, False, "ink", "c", "t")
         self.d.line([x * PX, bot * PX, (x + w) * PX, bot * PX], fill="#52656D", width=2)
 
+    # ---- 자주 쓰는 배치 ----
+    def flow(self, y, h, items, x=.6, w=12.1, gap=.45, pt=14):
+        """가로로 이어지는 상자들. items = (글, 채움, 글자색)"""
+        bw = (w - gap * (len(items) - 1)) / len(items)
+        bs = [self.box(x + i * (bw + gap), y, bw, h, t, f, c, pt, True) for i, (t, f, c) in enumerate(items)]
+        for a, b in zip(bs, bs[1:]):
+            self.link(a, 3, b, 1)
+        return bs
+
+    def cards(self, y, h, items, x=.6, w=12.1, gap=.3, pt=14, head=18):
+        """제목과 설명이 있는 카드. items = (제목, 설명, 채움, 제목색)"""
+        bw = (w - gap * (len(items) - 1)) / len(items)
+        for i, (t, b, f, c) in enumerate(items):
+            X = x + i * (bw + gap)
+            self.box(X, y, bw, h, "", f)
+            self.text(X + .2, y + .18, bw - .4, .4, t, head, c, bold=True)
+            self.text(X + .2, y + .68, bw - .4, h - .8, b, pt)
+
+    def table(self, y, widths, rows, rh=.52, pt=14, x=.6, colors=None):
+        """머리글 한 줄과 본문. colors[(행, 열)] = 글자색"""
+        colors = colors or {}
+        for r, row in enumerate(rows):
+            X = x
+            for c, (cell, w) in enumerate(zip(row, widths)):
+                fill = "ink" if r == 0 else ("pale" if r % 2 else "white")
+                col = "white" if r == 0 else colors.get((r, c), "ink")
+                self.box(X, y + r * rh, w, rh, cell, fill, col, pt, r == 0 or c == 0 or (r, c) in colors, shape="rect", align="l", pad=.15)
+                X += w
+
     # ---- 저장 ----
     def save(self, out, preview=None):
         P14 = "http://schemas.microsoft.com/office/powerpoint/2010/main"

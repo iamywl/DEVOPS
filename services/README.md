@@ -96,7 +96,7 @@ flowchart LR
         POLL["SELECT ... WHERE sent_at IS NULL\nORDER BY id LIMIT 100\nFOR UPDATE SKIP LOCKED"] --> SEND["KafkaTemplate.send\nacks=all · idempotence=true\nkey=orderId"]
         SEND --> ACK{"브로커 ack\n(순서대로 대기)"}
         ACK -->|성공 prefix| MARK["UPDATE sent_at = now()\n+ COMMIT"]
-        ACK -->|첫 실패| STOP["나머지 미표시 → 다음 tick 재시도\n(순서 보존)"]
+        ACK -->|첫 실패| STOP["나머지 미표시 → 다음 tick 재시도\n(실패가 끼면 순서는 보장하지 않음)"]
     end
     MARK --> TOPIC{{"order.created / order.paid / payment.failed"}}
     TOPIC --> DEDUP["Consumer: eventId 멱등\n(processed_events / audit_log UNIQUE)"]

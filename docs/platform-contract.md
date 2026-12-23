@@ -45,8 +45,8 @@ flowchart LR
 | Strimzi (KRaft only, `kafka.strimzi.io/v1`) | 1.3.1 |
 | Redis | 7.4.x (official `redis` image, Sentinel) |
 | local-path-provisioner / metrics-server | v0.0.38 / v0.9.1 |
-| Java / Spring Boot / Spring Cloud | 21 / 3.5.16 / 2025.0.x |
-| Redisson / OTel Java agent / Scouter agent | 3.x (Boot 3 호환) / 2.34.0 / 2.21.3 |
+| Java / Spring Boot / Spring Cloud | 21 / 4.0.10 / 2025.1.5 (`services/gradle/libs.versions.toml`) |
+| Redisson / OTel Java agent / Scouter agent | 3.52.0 / 2.34.0 / 2.21.3 |
 
 ## 3. 네임스페이스
 
