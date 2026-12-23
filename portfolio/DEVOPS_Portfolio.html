@@ -1364,7 +1364,7 @@ footer { font-size: 13px; color: #7f8c8d; }
 <li>HPA 는 이후 6개·5개까지 늘었지만 노드 메모리가 바닥났다(TS-143)</li>
 <li>주황: <strong>환경</strong> (호스트 단일 IP, 생성기·서버 한 호스트)</li>
 <li>빨강: <strong>작업자 실수</strong> (TS-127 · TS-130)</li>
-<li>쓰기 500 TPS 는 <strong>이 맥에서 현재 구성으로 나오지 않는다</strong>. 읽기와 HPA 는 결론내지 않는다</li>
+<li>쓰기 500 TPS 는 <strong>이 맥에서 현재 구성으로 나오지 않는다</strong>. 읽기도 목표 미달이고, HPA 는 노드 메모리에 막혀 7개 중 최대 6개다(TS-143)</li>
 </ul>
 <p><small><strong>Figure 15</strong> — Gate 5 미달 항목과 원인. 출처: PROGRESS.md §3-8-6, TS-127·130·135·136·140·143.</small></p>
 <footer>선착순 티켓팅 플랫폼 · 4개 직무 포트폴리오 · 기준 2026-12-23 (주문 0.2.13, prod)</footer>
@@ -1770,7 +1770,7 @@ footer { font-size: 13px; color: #7f8c8d; }
 <tbody>
 <tr>
 <td>유효 측정 없음</td>
-<td>캐시를 끈 읽기 5,000 RPS · 주소가 다양한 실제 조회 트래픽 · 게이트웨이 단일 파드 처리량 · 쓰기의 다음 병목</td>
+<td>캐시를 끈 읽기 5,000 RPS · 주소가 다양한 실제 조회 트래픽 · 게이트웨이 단일 파드 처리량</td>
 </tr>
 <tr>
 <td>미수행 (Phase 3)</td>
@@ -1778,7 +1778,7 @@ footer { font-size: 13px; color: #7f8c8d; }
 </tr>
 <tr>
 <td>미확인</td>
-<td>prod 에서 Scouter 제거만의 개별 효과(묶음 적용, 교란) · 토론이 정한 주문 1,000건 trace 재검증 · 백업 restore · 알림 외부 발송(수신자 <code>null</code>) · Redis·Kafka 장애의 0.2.13 재측정</td>
+<td>prod 에서 Scouter 제거만의 개별 효과(묶음 적용, 교란) · 토론이 정한 주문 1,000건 trace 재검증 · 전부 끈 상태에서 <code>resume.yml</code> 실행 · Redis·Kafka 장애의 0.2.13 재측정</td>
 </tr>
 <tr>
 <td>이 덱</td>
@@ -1822,14 +1822,14 @@ footer { font-size: 13px; color: #7f8c8d; }
 ;" data-marpit-pagination-total="30" data-size="16:9">
 <h1 id="26-%EB%8B%A4%EC%9D%8C-%EB%8B%A8%EA%B3%84--%EC%B8%A1%EC%A0%95%EC%9D%B4-%EB%81%9D%EB%82%9C-%EB%92%A4%EC%97%90%EB%A7%8C-%EA%B3%A0%EC%B9%9C%EB%8B%A4">26. 다음 단계 — 측정이 끝난 뒤에만 고친다</h1>
 <blockquote>
-<p>원래 목표를 유지한 채 쓰기의 다음 병목을 먼저 찾는다. 내가 정한 원칙이다.</p>
+<p>원래 목표를 유지한 채 확인된 병목부터 줄인다. 내가 정한 원칙이다.</p>
 </blockquote>
 <ul>
 <li><strong>읽기</strong>: 캐시를 끈 3,500 RPS 에서 503 13.78% — 게이트웨이와 카탈로그의 요청당 CPU 부터 줄인다</li>
 <li><strong>관측 범위</strong>: gateway·catalog 의 Scouter 제외가 gateway 에서는 dev 근거(−9.4%)가 약하다 — 재확인 필요</li>
-<li><strong>쓰기(TS-135)</strong>: CPU 부족이 유력하지만 두 지표가 어긋난다. 병목을 확정한 뒤 고친다. 동기복제는 유지</li>
+<li><strong>쓰기(TS-140)</strong>: 맥 CPU 가 병목으로 확인됐다. 주문당 CPU 를 줄이거나 서버를 늘린다. 동기복제는 유지</li>
 <li><strong>측정 조건</strong>: 실행 전 <code>loadgen.sh plan</code> 의 <code>공통:</code> 줄을 기준 실행과 대조(TS-130)</li>
-<li><strong>보안·운영</strong>: Istio mTLS · Keycloak · Vault 서비스 연동 · 알림 수신자 · 백업 restore 검증</li>
+<li><strong>보안·운영</strong>: Istio mTLS · Keycloak · Vault 서비스 연동 · 백업 복원 훈련의 정기 실행</li>
 <li><strong>보안</strong>: 서비스 이미지 HIGH 는 0 이 됐다. 이미지 정기 재스캔을 자동화</li>
 </ul>
 <p><small><strong>Table 7</strong> — 출처: portfolio/README.md Table 12, TS-124~138, PROGRESS.md §3-8-3~§3-8-6.</small></p>

@@ -76,7 +76,7 @@ style: |
 | PostgreSQL | 3 인스턴스, quorum 동기 복제, 지연 0 B · base backup 1건 completed · WAL 아카이브 12건(실패 0) |
 | Redis · Kafka | master 1 · replica 2 · sentinel 3(quorum 2) · 브로커 3, `min.insync.replicas` 2, under-replicated 0 |
 
-<small>**Figure 2 / Table 2** — MinIO 이미지 수급 불가(TS-013)로 백업 스토어를 SeaweedFS 로 교체(리소스 이름은 `minio` 유지). restore 는 미검증. 출처: infra/data-ha/README.md, PROGRESS.md §2-1.</small>
+<small>**Figure 2 / Table 2** — MinIO 이미지 수급 불가(TS-013)로 백업 스토어를 SeaweedFS 로 교체(리소스 이름은 `minio` 유지). 복원은 12-23 에 2회 실행해 114초 / 125초, 운영과 값 일치(infra/ops). 출처: infra/data-ha/README.md, PROGRESS.md §2-1.</small>
 
 ---
 
@@ -182,7 +182,7 @@ style: |
 
 - 재고 버킷: 한 행 UPDATE 직렬화를 여러 행으로 분산, `SKIP LOCKED`, 총량은 PG 의 CHECK 가 최종 권위
 - 멱등키 선점과 Outbox 발송 표시만 복제를 기다리지 않게 했다. 주문·결제의 **동기복제(RPO 0)는 유지**했다
-- 이전에 "PG 커밋이 병목"이라 한 결론(TS-125)은 정정했다. 다음 병목은 미확정이다
+- 이전에 "PG 커밋이 병목"이라 한 결론(TS-125)은 정정했다. 다음 병목은 맥 CPU 다(TS-140)
 
 <small>**Figure 8** — 버전·생성기 조건이 달라 직접 비교는 거칠다. 0.2.9 는 워밍업 없이 1회, 0.2.13 은 워밍업 뒤 2회. 출처: TS-100·110·135, sre/reports/02-write-0.2.13/.</small>
 
@@ -245,7 +245,7 @@ style: |
 | 목표 미달 | 쓰기 192.7 / 238.8 TPS (목표 500~1,000, FAIL). 다음 병목은 맥 CPU(TS-140) |
 | 내 실수 | TS-125: 병목을 PG 커밋으로 잘못 짚음(TS-135 로 정정). TS-129: 응답 크기를 확인하지 않은 L1 가설. TS-126: 이미지 ENV 가 힙 설정을 덮어쓴 것을 v1 측정 뒤에야 확인 |
 | 알려진 한계 | 대사는 유실 이벤트를 못 찾음(1) · 고립된 옛 master 의 유실 창 약 10초(3, min-replicas 로 완화) · 고아 `IN_PROGRESS` 정리 없음(4) · 컨트롤 플레인 1대(9) |
-| 근거 한정 | 승격 시간 1.87 s / 24.15 s 편차 원인 미규명 · E5 는 broker 1대 kill 만 · 백업 restore 미검증 |
+| 근거 한정 | 승격 시간 1.87 s / 24.15 s 편차 원인 미규명 · E5 는 broker 1대 kill 만 |
 
 <small>**Table 8** — 출처: docs/known-limitations.md 요약표, PROGRESS.md §3-7·§3-8-3, TS-108·125·126·129. 이 덱의 어떤 수치도 목표 달성을 주장하지 않는다.</small>
 
@@ -253,12 +253,12 @@ style: |
 
 # 15. 다음에 할 일
 
-> 내가 정한 원칙은 "측정 후 개발"이다. 미들웨어 쪽은 쓰기 병목과 남은 한계를 측정으로 좁힌다.
+> 내가 정한 원칙은 "측정 후 개발"이다. 미들웨어 쪽은 확인된 쓰기 병목과 남은 한계를 줄인다.
 
-- 쓰기(TS-135): 다음 병목을 확정한다. CPU 부족이 유력하지만 두 지표가 어긋난다
+- 쓰기(TS-140): 맥 CPU 가 병목으로 확인됐다. 주문당 CPU 를 줄이거나 서버를 늘린다
 - 게이트웨이: 요청당 CPU(3.4 ms 는 조정 전 값)와 동시 처리 한도를 다시 잰다. Nginx 캐시를 끄면 3,500 RPS 에서 503 13.78%
 - `IN_PROGRESS` 멱등키 정리 작업(한계 4), 이벤트 유실을 찾는 대사(한계 1)
-- 백업 restore 검증, 컨트롤 플레인 이중화 시의 PG 승격 시험(한계 9)
+- 백업 복원 훈련의 정기 실행, 컨트롤 플레인 이중화 시의 PG 승격 시험(한계 9)
 - Sentinel 승격 시간 편차(TS-108)와 0.1.x 보다 쓰기 중단이 평균 약 4 s 늘어난 원인 조사
 
 <small>**Table 9** — 출처: PROGRESS.md §3-8-4, docs/known-limitations.md, TS-108·135.</small>
