@@ -102,11 +102,11 @@ flowchart LR
 **결론**: 실제 결제 호출과 예약 확정은 주문을 저장하는 최종 트랜잭션보다 **먼저** 실행된다. 그 사이에 프로세스가 죽으면 "돈은 나갔고 좌석은 확정됐는데 주문·이벤트는 없는" 상태가 남고, 복구는 **클라이언트가 같은 키로 재시도할 때만** 일어난다.
 
 - **근거**
-  - 순서: `payments` 에 `INITIATED` INSERT(`OrderService.java:117`) → `gateway.charge`(`:119`) → `inventory.confirm`(`:125`) → 그 뒤에야 최종 트랜잭션(`:171` `tx.executeWithoutResult`)
-  - 인계 조건은 "오래됐는가"뿐이다 — `IdempotencyStore.java:52-55` (`locked_at` 비교로 `IN_PROGRESS` 를 넘겨받음)
-  - `order-payment-service` 의 주기 작업은 `COMPLETED` 키의 보관 기간 정리 하나뿐이다(`IdempotencyStore.java:80-83`). `INITIATED` 결제나 오래된 `IN_PROGRESS` 키를 찾아 마무리·환불하는 작업은 없다
+  - 순서: `payments` 에 `INITIATED` INSERT → `gateway.charge` → `inventory.confirm` → 그 뒤에야 최종 트랜잭션(`OrderService.java` 의 `execute` → `finish`)
+  - 인계 조건은 "오래됐는가"뿐이다 — `IdempotencyStore.claim` (`locked_at` 비교로 `IN_PROGRESS` 를 넘겨받음)
+  - `order-payment-service` 의 주기 작업은 `COMPLETED` 키의 보관 기간 정리 하나뿐이다(`IdempotencyStore.purgeOld`). `INITIATED` 결제나 오래된 `IN_PROGRESS` 키를 찾아 마무리·환불하는 작업은 없다
 - **영향**: 재시도가 오지 않으면 결제된 주문이 영구 누락된다(그리고 한계 1 때문에 대사도 못 잡는다). 60초 인계는 "죽었는지"를 확인하지 않으므로 아주 느린 원래 요청과 인계받은 요청이 동시에 진행될 수 있다.
-- **실제 발생(2026-12-23)**: 과부하로 파드가 죽은 시험에서 끊긴 주문 301건이 남았다. 같은 멱등키로 재시도하자 301건 모두 정상 완료됐다. 좌석이 남아 있을 때는 재시도로 복구된다는 것을 확인했지만, 자동으로 해 주는 작업은 여전히 없다(TS-143). **매진된 뒤의 재시도는 돈만 나간 채 `SOLD_OUT` 으로 끝난다**(TS-146, 로컬에서 재현, 미수정). 확정 뒤 10분이 지난 재시도는 재고 0.2.14 부터 안전하다(TS-139). 단, DB 저장이 24시간 넘게 실패하면 Redis 기록도 사라진다.
+- **실제 발생(2026-12-23)**: 과부하로 파드가 죽은 시험에서 끊긴 주문 301건이 남았다. 같은 멱등키로 재시도하자 301건 모두 정상 완료됐다. 좌석이 남아 있을 때는 재시도로 복구된다는 것을 확인했지만, 자동으로 해 주는 작업은 여전히 없다(TS-143). 매진된 뒤의 재시도가 돈만 나간 채 `SOLD_OUT` 으로 끝나던 결함은 코드를 고쳤다(TS-146, 미배포). 확정 뒤 10분이 지난 재시도는 재고 0.2.14 부터 안전하다(TS-139). 단, DB 저장이 24시간 넘게 실패하면 Redis 기록도 사라진다.
 - **고치려면**: ① 일정 시간 넘은 `INITIATED` 결제를 결제사에 조회해 확정/환불하는 **정리 작업**을 둔다. ② 결제 호출 전에 "결제 시도 중" 상태를 주문과 함께 먼저 커밋해 고아를 식별 가능하게 한다. ③ 인계 시 원 소유자의 생존을 확인할 수 있게 주기적 갱신(heartbeat)을 둔다.
 
 <a id="l5"></a>
@@ -118,10 +118,10 @@ flowchart LR
 **결론**: 재고 서비스에서 확정은 성공했는데 응답만 유실되면, 주문 서비스는 실패로 보고 환불과 `payment.failed` 를 내보낸다. 그러나 보상(`release.lua`)은 **이미 확정된 예약에는 아무것도 하지 않는다.**
 
 - **근거**
-  - 확정 호출이 `UnavailableException` 이면 환불 경로로 간다 — `OrderService.java:117-125`
+  - 확정 호출이 `UnavailableException` 이면 환불 경로로 간다 — `OrderService.execute`
   - `release.lua` 는 만료 목록에서 `ZREM` 이 1을 돌려줄 때만 재고를 복원한다. 확정된 예약은 이미 그 목록에서 빠져 있다 — `services/inventory-lock-service/src/main/resources/lua/release.lua:5-10`
   - 같은 이유로 `sweep.lua` 의 회수 대상도 아니다
-- **영향**: 초과판매의 반대(**미판매**). 돈은 돌려줬는데 좌석은 영구히 "판매됨"이다. 부수적으로 결제 행은 `REFUNDED` 가 아니라 `FAILED` 로 기록된다(`OrderService.java:159-160`).
+- **영향**: 초과판매의 반대(**미판매**). 돈은 돌려줬는데 좌석은 영구히 "판매됨"이다. 부수적으로 결제 행은 `REFUNDED` 가 아니라 `FAILED` 로 기록된다(당시 코드).
 - **고치려면**: 보상 이벤트 수신 시 예약이 `CONFIRMED` 면 **확정 취소**(PG 판매 수량 감소 + Redis 재고 복원)를 수행하는 경로를 추가한다. 또는 확정 요청이 불확실하게 끝나면 환불 전에 예약 상태를 조회한다.
 - **실험 결과(2026-12-04)**: **재현됨, 부하에서 자연 발생.** 05·02 계열 6회 실행 모두 `INVENTORY_CONFIRM_FAILED` 로 환불된 주문의 좌석이 확정된 채 남음(7/15/14/4/5/12건, I4d). 02(500 VU, 재고 1,000)에서 15건 = 1.5%. `sre/reports/README.md` 3.3.
 
@@ -183,7 +183,7 @@ flowchart LR
 
 **결론**: "같은 주문 번호의 결제 요청은 한 번만 청구된다"의 근거가 `ConcurrentHashMap` 이다. 프로세스가 재시작하거나 인스턴스가 둘이면 사라진다. 환불은 아무 일도 하지 않는 빈 함수다.
 
-- **근거**: `SIMULATION - NOT A REAL PAYMENT PROVIDER` 주석(`MockPaymentGateway.java:12`), `charges` 맵(`:23`), `computeIfAbsent` 로 중복 청구 방지(`:35`), `refund` 본문 없음(`:45`) — 모두 `services/order-payment-service/src/main/java/com/devops/ticketing/order/`
+- **근거**: `SIMULATION - NOT A REAL PAYMENT PROVIDER` 주석, `charges` 맵, `computeIfAbsent` 로 중복 청구 방지, `refund` 는 같은 주문의 다음 청구를 막기만 함(`MockPaymentGateway.java`) — 모두 `services/order-payment-service/src/main/java/com/devops/ticketing/order/`
 - **영향**: 통합 테스트의 "결제 호출 1회"는 **주문 서비스가 결제기를 한 번만 불렀다**는 증거이지, 재시작·다중 인스턴스 상황에서 중복 청구가 없다는 증거가 아니다. 한계 4 의 인계 경합에서 중복 청구를 막아 주는 것은 실제 결제사의 멱등 키 지원이어야 한다.
 - **고치려면**: 실제 결제사 연동 시 결제사의 멱등 키 API 에 주문 번호를 전달하고, 환불을 실제로 구현해 `REFUNDED` 상태를 기록한다. 그 전까지 "중복결제 0"은 **주문 서비스 내부 기록 기준**이라고 한정해 표현한다.
 

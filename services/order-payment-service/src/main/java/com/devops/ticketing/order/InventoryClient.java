@@ -1,5 +1,6 @@
 package com.devops.ticketing.order;
 
+import com.devops.ticketing.common.idempotency.Hashes;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.retry.Retry;
@@ -77,6 +78,11 @@ public class InventoryClient {
         this.client = builder.baseUrl(props.inventory().baseUrl()).requestFactory(rf).build();
         this.breaker = inventoryBreaker;
         this.retry = inventoryRetry;
+    }
+
+    /** Same derivation as inventory-lock-service: the hold of an order can be named even when reserve did not return it. */
+    static String reservationIdFor(String orderId, String eventId, String sku) {
+        return Hashes.deterministicUuid(orderId + "|" + eventId + "|" + sku).toString();
     }
 
     public Reservation reserve(String eventId, String sku, int quantity, String orderId, BigDecimal amount, String currency) {

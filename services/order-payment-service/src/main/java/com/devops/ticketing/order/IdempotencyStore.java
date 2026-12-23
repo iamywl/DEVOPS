@@ -65,8 +65,18 @@ public class IdempotencyStore {
                 + "completed_at = EXCLUDED.completed_at", key, requestHash, status, body, orderId);
     }
 
-    /** Transient failure: free the key so the client can retry with the same key. */
-    public void release(String key) {
+    /**
+     * Transient failure: let the client retry with the same key right away. Once a payment was started the row stays
+     * (TS-146): its request hash is what stops a different body from continuing this order's payment.
+     */
+    public void release(String key, java.util.UUID orderId) {
+        int kept = jdbc.update("UPDATE idempotency_keys SET locked_at = 'epoch' WHERE idempotency_key = ? AND status = 'IN_PROGRESS' "
+                + "AND EXISTS (SELECT 1 FROM payments WHERE order_id = ?)", key, orderId);
+        if (kept == 0) discard(key);
+    }
+
+    /** Forget the claim: nothing was started under it, so the key may come back with a corrected body. */
+    public void discard(String key) {
         jdbc.update("DELETE FROM idempotency_keys WHERE idempotency_key = ? AND status = 'IN_PROGRESS'", key);
     }
 
