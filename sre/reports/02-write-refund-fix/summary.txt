@@ -1,0 +1,6 @@
+before-1 rc=0 skew=0 image=0.2.13 TPS=166.1 verify_fail=0 maxmem=77%
+before-2 rc=0 skew=0 image=0.2.13 TPS=185.4 verify_fail=0 maxmem=82%
+before-3 rc=0 skew=0 image=0.2.13 TPS=194.4 verify_fail=0 maxmem=82%
+after-warmup-aborted rc=2 skew=null image=0.2.15 TPS=154.3 verify_fail=3 maxmem=85%
+after-1 rc=0 skew=1 image=0.2.15 TPS=178.1 verify_fail=0 maxmem=83%
+after-2 rc=0 skew=0 image=0.2.15 TPS=200.4 verify_fail=0 maxmem=82%

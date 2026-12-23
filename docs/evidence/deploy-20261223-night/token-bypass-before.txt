@@ -1,0 +1,18 @@
+prod gateway 0.2.12
+  /api/orders            403 {"code":"ADMISSION_TOKEN_MISSING","message":"admission token rejected"}
+  /api/orders;x=1        400 {"detail":"header Idempotency-Key (1-128 printable ASCII chars) is required","instance":"/api/orders;x=1","sta
+  /api;x=1/orders        400 {"detail":"header Idempotency-Key (1-128 printable ASCII chars) is required","instance":"/api;x=1/orders","sta
+  /api/orders/           403 {"code":"ADMISSION_TOKEN_MISSING","message":"admission token rejected"}
+  /api//orders           404 {"timestamp":"2026-12-23T14:07:58.146Z","path":"/api//orders","status":404,"error":"Not Found","requestId":"46
+  /api/%6Frders          403 {"code":"ADMISSION_TOKEN_MISSING","message":"admission token rejected"}
+  /api/orders%3Bx=1      404 {"timestamp":"2026-12-23T14:07:58.287Z","path":"/api/orders%3Bx=1","status":404,"error":"Not Found","requestId
+  /api/./orders          404 {"timestamp":"2026-12-23T14:07:58.329Z","path":"/api/./orders","status":404,"error":"Not Found","requestId":"9
+dev gateway 0.2.13
+  /api/orders            403 {"code":"ADMISSION_TOKEN_MISSING","message":"admission token rejected"}
+  /api/orders;x=1        403 {"code":"ADMISSION_TOKEN_MISSING","message":"admission token rejected"}
+  /api;x=1/orders        403 {"code":"ADMISSION_TOKEN_MISSING","message":"admission token rejected"}
+  /api/orders/           403 {"code":"ADMISSION_TOKEN_MISSING","message":"admission token rejected"}
+  /api//orders           404 {"timestamp":"2026-12-23T14:07:58.485Z","path":"/api//orders","status":404,"error":"Not Found","requestId":"4c
+  /api/%6Frders          403 {"code":"ADMISSION_TOKEN_MISSING","message":"admission token rejected"}
+  /api/orders%3Bx=1      404 {"timestamp":"2026-12-23T14:07:58.530Z","path":"/api/orders%3Bx=1","status":404,"error":"Not Found","requestId
+  /api/./orders          404 {"timestamp":"2026-12-23T14:07:58.553Z","path":"/api/./orders","status":404,"error":"Not Found","requestId":"a

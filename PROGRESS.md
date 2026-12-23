@@ -66,7 +66,7 @@
 | Trivy (7개 이미지 `0.1.3`, 이미지당) | CRITICAL 0 | **CRITICAL 4~8 → 2, HIGH 7~11 → 0** (합계 CRITICAL 14) — 잔여는 Spring Framework 6.2.19(수정 버전 7.0.9 뿐). **12-04 에는 기준 미충족** → 12-23 배포 이미지 7개는 **CRITICAL 0 · HIGH 0**([스캔](./docs/evidence/image-scan-20261223/README.md)) | 2026-12-04 | [`docs/evidence/phase2/trivy/`](./docs/evidence/phase2/trivy/) |
 | 검색/조회 처리량 (Read) | 2,000~5,000+ RPS, p95 < 50ms | 엣지 캐시 포함 **5,000 RPS 503 0건 · p95 중앙 2.8~4.1 ms**. 캐시를 끄면 2,000 RPS p95 47.1~81.1 ms(첫 실행 189.3 ms), 3,500 RPS 503 13.78% — **서비스 기준 미달** (§3-8-6) | 2026-12-23 | [`sre/reports/01-read-spike-edge-cache/`](./sre/reports/01-read-spike-edge-cache/README.md) |
 | Cache Hit Ratio (카탈로그 L1+Redis) | > 95% | **0.9905~0.9911** (§3-8-6) | 2026-12-23 | [`sre/reports/`](./sre/reports/) |
-| 선착순 주문/결제 (Write) | 500~1,000+ TPS | 12.15(12-04) → 138.9(0.2.9) → 192.7 / 238.8 → **207.4 / 206.4 TPS**(재고 0.2.12) — **미달** (§3-8-7) | 2026-12-23 | [`sre/reports/02-write-host-cpu/`](./sre/reports/02-write-host-cpu/README.md) |
+| 선착순 주문/결제 (Write) | 500~1,000+ TPS | 12.15(12-04) → 138.9(0.2.9) → 192.7 / 238.8 → **207.4 / 206.4 TPS**(재고 0.2.12) → 현재 배포본 **178.1 / 200.4** — **미달** (§3-8-8) | 2026-12-23 | [`02-write-host-cpu/`](./sre/reports/02-write-host-cpu/README.md) · [`02-write-refund-fix/`](./sre/reports/02-write-refund-fix/README.md) |
 | 클러스터 E2E 초과판매 / 중복결제 / 원장 오차 | 0 / 0 / 0 | 평시 부하 **0 / 0 / 0.00** · **Redis 장애 중 초과판매 214** → 이후 수정, 재측정 0 (TS-062) | 2026-12-04 | [`sre/reports/`](./sre/reports/) |
 | CNPG Primary Failover MTTR | < 30s | 23.3 / 24.5 / 24.0 초(12-04) → **33.1 / 27.7 / 27.0 초**(현재, 유실 0). **3회 중 1회 초과**. 응답을 받은 시각 기준으로 다시 계산(TS-144) | 2026-12-23 | [`sre/reports/e3-cnpg-kill-0.2.13/`](./sre/reports/e3-cnpg-kill-0.2.13/README.md) |
 | Argo Rollouts Canary 자동 롤백 | < 60s | **20.2 ~ 21.9 초 (6회, 불량 유형 1종 · 20% 단계)** → 12-23 지연 주입 4회 **6.4~9.6초**([E2](./sre/reports/e2-canary-delay-0.2.13/README.md)) | 2026-12-04 | [`docs/evidence/phase3/cicd/`](./docs/evidence/phase3/cicd/) |
@@ -442,6 +442,27 @@ flowchart TD
 - 재고 0.2.13 부터 주문마다 DB 조회가 1회, 0.2.14 부터 Redis 호출이 1회 늘었다. 이 버전들의 처리량은 다시 재지 않았다.
 - 독립 검증(`gate-verifier`, 12-23 오후): **Gate 5 FAIL**. 정합성은 세 시험 모두 초과판매·중복결제·장부 차이 0. 지적 5건은 반영했다. 0.2.14 와 이미지 빌드는 독립 검증을 받지 않았다.
 
+#### 3-8-8. 환불 수정 배포와 실험 (2026-12-23 밤, 주문 0.2.15 · 재고 0.2.14 · 게이트웨이 0.2.13)
+
+**결론**: 결제 도중 끊긴 주문을 자동으로 환불하는 버전을 dev·prod 에 배포하고, 서버를 죽여 확인했다. 처리량이 낮아졌다고 볼 근거는 없다. 목표 500 TPS 에는 못 미치므로 **Gate 5 는 FAIL 그대로다.**
+
+| 항목 | 결과 | 근거 |
+|---|---|---|
+| 꺼진 상태에서 켜기 | VM 9대, 9분 19초, 통과 | [`resume-cold.txt`](./docs/evidence/ops-automation-20261223/resume-cold.txt) |
+| 끊긴 주문 (옛 0.2.13) | 24건 중 **14건 환불 없음** | [E7](./sre/reports/e7-refund-drill/README.md) |
+| 끊긴 주문 (새 0.2.15) | 재시도 6건(완료 2, 환불 4), 방치 5건 자동 환불. **미정리 0** | 같은 보고서 |
+| 옛 버전이 남긴 14건 | 재시도로 모두 환불 | [`heal-old-orders.txt`](./sre/reports/e7-refund-drill/heal-old-orders.txt) |
+| 쓰기 처리량 | 수정 전 185.4 / 194.4, 후 **178.1 / 200.4 TPS**. **미달** | [`02-write-refund-fix/`](./sre/reports/02-write-refund-fix/README.md) |
+| 정합성 | 측정 4회 모두 초과판매·중복결제·장부 차이 0 | 같은 폴더의 `verify.txt` |
+| 입장 토큰 우회 (TS-147) | 우회 표기 2가지 400 → 403 | [배포 증빙](./docs/evidence/deploy-20261223-night/) |
+| 경보 규칙 (TS-145) | 63개 적용, 평가 오류 0 | [TS-145](./docs/troubleshooting/README.md) |
+| 배포 중 끊김 | 1초 간격 요청 98건, 실패 0 | — |
+| 최종 점검 | `smoke.sh prod` 40 PASS, `verify.sh prod` 21 PASS | [배포 증빙](./docs/evidence/deploy-20261223-night/) |
+
+- 새로 찾은 문제: 감사 기록 서비스의 메모리 부족([TS-148](./docs/troubleshooting/README.md)). 힙을 낮춰 배포했다.
+- 새 버전의 실패 응답은 1.45~2.05% 로 직전 측정(0.09~0.70%)보다 많았다. 원인은 모른다.
+- 이 배포는 Gate 독립 검증을 받지 않았다. 자동 환불 코드는 새 세션이 읽고 검토했고, 지적 네 가지를 배포 전에 고쳤다.
+
 ## 4. 실측 트러블슈팅 로그 인덱스
 
 전체 기록: [`docs/troubleshooting/README.md`](./docs/troubleshooting/README.md)
@@ -513,6 +534,7 @@ flowchart TD
 | TS-142 | 3 | 이미지 빌드의 외부 저장소 의존 | 해결 |
 | TS-143 | 5 | HPA 시험이 노드 메모리를 바닥냄 | 복구, 연쇄 확장 미입증 |
 | TS-144 | 5 | DB 장애 복구 시간을 0.4~8.7초 짧게 계산 | 9회 재계산. 0.2.13 은 33.1 / 27.7 / 27.0초로 3회 중 1회 목표 초과 |
-| TS-145 | 4 | 울릴 수 없는 경보 규칙 | 저장소에서 수정, 클러스터 미적용 |
-| TS-146 | 2 | 결제 도중 끊긴 주문의 재시도가 환불 없이 끝날 수 있음 | 코드 수정·시험 통과(주문 통합 시험 28개, 실패 0), 미배포 |
-| TS-147 | 3 | 경로 표기로 입장 토큰 검사를 건너뜀 | 코드 수정·시험 통과, 미배포 |
+| TS-145 | 4 | 울릴 수 없는 경보 규칙 | 해결. 클러스터 적용, 규칙 63개 정상 평가 |
+| TS-146 | 2 | 결제 도중 끊긴 주문의 재시도가 환불 없이 끝날 수 있음 | 해결. 주문 0.2.15 배포, 자동 환불 추가, prod 실험 11건 모두 정리 |
+| TS-148 | 5 | 감사 기록 서비스의 메모리 부족 재시작 | 힙 상한을 낮춰 배포. 장시간 부하 미확인 |
+| TS-147 | 3 | 경로 표기로 입장 토큰 검사를 건너뜀 | 해결. 게이트웨이 0.2.13 배포, 우회 표기 403 확인 |

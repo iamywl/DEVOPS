@@ -52,7 +52,7 @@ infra/k8s/scripts/smoke.sh dev
 | 다시 켜기 | `cd infra/ops && ansible-playbook resume.yml` | 아래 "다시 켠 뒤" 참고 |
 | 전부 삭제 | `infra/cluster/scripts/destroy.sh --yes core` | **되돌릴 수 없음.** VM 과 그 안의 데이터가 사라진다 |
 
-**다시 켠 뒤 확인할 것** (전부 껐다가 손으로 켜는 것은 12-22 에 성공했다. `resume.yml` 은 아직 켜진 상태에서만 확인했다)
+**다시 켠 뒤 확인할 것** (전부 껐다가 손으로 켜는 것은 12-22 에 성공했다. `resume.yml` 은 12-23 에 꺼진 상태에서 9분 19초 만에 통과했다)
 
 1. `status.sh core` 에서 `DRIFT` 열이 `-` 인지. VM IP 가 바뀌면 인증서·kubeconfig·NodePort 접점(`192.168.67.28`)이 전부 어긋난다 → `infra/cluster/README.md` 의 "IP drift" 절.
 2. Vault 는 재시작하면 **봉인(sealed)** 상태로 뜬다 → `secops/vault/scripts/init-unseal.sh` (키는 `secops/vault/.state/`, git 제외).
@@ -150,8 +150,8 @@ infra/cluster/scripts/up.sh core
 kubectl --kubeconfig $K/platform.yaml apply -f infra/cicd/registry/registry.yaml
 # 태그는 infra/k8s/overlays/*/kustomization.yaml 의 newTag 와 같아야 한다. BUILD=1 이면 빌드까지 한다
 BUILD=1 infra/cicd/push-images.sh 0.2.11 queue-service catalog-search-service settlement-ledger-service notification-audit-worker
-BUILD=1 infra/cicd/push-images.sh 0.2.12 edge-gateway
-BUILD=1 infra/cicd/push-images.sh 0.2.13 order-payment-service
+BUILD=1 infra/cicd/push-images.sh 0.2.13 edge-gateway
+BUILD=1 infra/cicd/push-images.sh 0.2.15 order-payment-service
 BUILD=1 infra/cicd/push-images.sh 0.2.14 inventory-lock-service
 
 # ③ 데이터 계층 (platform 을 먼저: prod 백업 자격증명의 원본)

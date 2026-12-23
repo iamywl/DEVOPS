@@ -13,7 +13,32 @@
 
 ---
 
-> **현재 상태(2026-12-23 KST)**: 주문 **0.2.13** · 재고 **0.2.14** · 게이트웨이 **0.2.12** · 나머지 **0.2.11**(prod·dev 동일). Gate 0~4 PASS, **Gate 5 FAIL**(12-23 네 번째 독립 검증: 쓰기 192.7 / 238.8 TPS, 읽기는 Nginx 캐시를 빼면 미달, HPA 4/7. 이후 측정: 쓰기 207.4 / 206.4 TPS, 병목은 맥 CPU(TS-140), HPA 6/7·5/7 에서 노드 메모리 고갈(TS-143). 원래 목표 유지 — 사용자 결정), **Gate 6 ALL PASS**(조건부: PowerPoint·Keynote 화면 미확인). PG 동기복제 유지(사용자 결정). **최신 기록은 `PROGRESS.md` §3-8-7**, 최근 변경은 TS-139~147(**미배포**: 고친 게이트웨이 필터 TS-147, 고친 경보 규칙 TS-145. 고친 주문 서비스 TS-146 — 배포하면 DB 마이그레이션 V2·V3 이 돈다). PG 복구는 33.1 / 27.7 / 27.0초로 3회 중 1회가 목표 30초를 넘는다(TS-144). 이미지 빌드는 `services/build-base.sh` 의 로컬 기본 이미지를 쓴다. **부하 상향 시험은 하지 않는다**(중단 기준: 워커 메모리 85%). prod 배포는 ArgoCD `ticketing-prod` 를 gitsnap 경유로 수동 Sync. 부하 생성기는 기준 실행의 `--set` 옵션과 대조하고(TS-130), 끝나면 `aggregate.json` 의 `start_skew_s` 가 0~1 인지 확인한다. 막히면 서브에이전트 토론(`docs/reports/debates/`). 클러스터 VM 9대는 **꺼짐**(12-23 13:10, 디스크 보존). 남은 문제는 `docs/open-issues.md`. 재개는 `cd infra/ops && ansible-playbook resume.yml`(손으로 하면 `host-awake.sh start` → `01-vms-up.sh core` → `fix-clock.sh` → Vault unseal → verify/smoke)(부팅 직후 PG 페일오버·HPA 과확장이 몇 분간 정상). 재고 적재에는 `unitPrice` 필수(TS-131). 발표 덱은 `HUMAN/`, 경위는 `docs/reports/worklog-2026-12-23.md`.
+> **현재 상태(2026-12-24 KST)**: 주문 **0.2.15** · 재고 **0.2.14** · 게이트웨이 **0.2.13** · 나머지 **0.2.11**(prod·dev 동일). Gate 0~4 PASS, **Gate 5 FAIL**(원래 목표 유지 — 사용자 결정. 쓰기는 현재 배포본 178.1 / 200.4 TPS, 낮에 같은 배포 설정으로 207.4 / 206.4, 병목은 맥 CPU(TS-140). HPA 6/7·5/7 에서 노드 메모리 고갈(TS-143)), **Gate 6 ALL PASS**(조건부: PowerPoint·Keynote 화면 미확인). PG 동기복제 유지(사용자 결정). **최신 기록은 `PROGRESS.md` §3-8-8.** 결제 도중 끊긴 주문은 15분 뒤 자동 환불된다(TS-146, `sre/reports/e7-refund-drill/`). 경보 규칙 63개와 토큰 우회 수정도 배포했다(TS-145·147). 감사·장부 서비스의 힙을 50% 로 낮췄다(TS-148, 장시간 부하 미확인). PG 복구는 33.1 / 27.7 / 27.0초로 3회 중 1회가 목표 30초를 넘는다(TS-144). 이미지 빌드는 `services/build-base.sh` 의 로컬 기본 이미지를 쓴다. **부하 상향 시험은 하지 않는다**(중단 기준: 워커 메모리 85%, `mem-guard.sh` 가 자동 중단). 처리량 시험과 장애 실험을 겹치지 않는다. prod 배포는 ArgoCD `ticketing-prod` 를 gitsnap 경유로 수동 Sync 하고, 태그를 바꾼 뒤에는 `git diff infra/k8s` 로 의도한 서비스만 바뀌었는지 본다. 부하 생성기는 기준 실행의 `--set` 옵션과 대조하고(TS-130), 끝나면 `aggregate.json` 의 `aggregate.start_skew_s` 가 0~1 인지 확인한다. 막히면 서브에이전트 토론(`docs/reports/debates/`). 클러스터 VM 9대는 **꺼짐**(12-24 새벽, 디스크 보존). 남은 문제는 `docs/open-issues.md`. 재개는 `cd infra/ops && ansible-playbook resume.yml`(꺼진 상태에서 9분 19초). 부팅 직후 PG 페일오버·HPA 과확장이 몇 분간 정상. 재고 적재에는 `unitPrice` 필수(TS-131). 발표 덱은 `HUMAN/`, 경위는 `docs/reports/worklog-2026-12-23.md`.
+
+## 1-1. 실행 장비 사양 (고정값, 2026-12-23 확인)
+
+모든 VM, 이미지 빌드, 부하 생성기가 **이 맥 한 대**에서 돈다. 실험을 제안하거나 시작하기 전에 아래 값으로 메모리와 CPU 를 먼저 계산한다.
+
+| 항목 | 값 |
+|---|---|
+| 기종 | MacBook Pro (`Mac16,6`), Apple M4 Max, GPU 40코어 |
+| CPU | 16코어 (성능 12 + 효율 4) |
+| 메모리 | 128 GB |
+| 디스크 | 2 TB (확인 때 빈 공간 약 830 GB) |
+| OS | macOS 15.7.4 (arm64) |
+| Docker VM | CPU 16, 메모리 약 15 GiB |
+
+| VM (Tart, `core` 프로필) | vCPU | 메모리 |
+|---|---|---|
+| `platform-cp` · `dev-cp` · `prod-cp` | 각 2 | 각 3 GB |
+| `platform-w1` · `platform-w2` | 각 4 | 각 8 GB |
+| `dev-w1` | 4 | 10 GB |
+| `prod-w1` · `prod-w2` · `prod-w3` | 각 6 | 각 12 GB |
+| **합계 9대** | **36** | **71 GB** |
+
+- **메모리의 한계는 맥이 아니라 prod 워커(12 GB) 안쪽이다.** 부하 전에도 77% 인 워커가 있었고 90% 에서 DB 와 Kafka 가 재시작했다(TS-143). 부하 시험은 워커 메모리 85% 에서 멈추고, 이미 통과한 크기를 넘기지 않는다.
+- **CPU 는 맥이 한계다.** vCPU 36개가 16코어를 나눠 쓰고, 쓰기 부하 중 맥의 유휴가 0~2% 였다(TS-140). 측정 중에는 이미지 빌드나 테스트를 함께 돌리지 않는다.
+- `macprod-*` VM 7대는 다른 프로젝트 것이다. 켜거나 지우지 않는다.
 
 ## 2. 절대 준수 원칙 (Anti-Patterns & Guardrails)
 

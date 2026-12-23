@@ -58,7 +58,7 @@ infra/k8s/
 | PDB minAvailable | 1 | 0 (단일 replica 드레인 허용) | 1 | 3 replica 서비스 2, 그 외 1 |
 | topologySpread + podAntiAffinity | 없음 | 없음 | 없음 | hostname 기준 spread(ScheduleAnyway) + preferred anti-affinity |
 | `JVM_BASE_OPTS` | `MaxRAMPercentage=75 G1GC` | `70`, `TieredStopAtLevel=1` | base | + `ExitOnOutOfMemoryError`, `HeapDumpOnOutOfMemoryError` |
-| 이미지 | `registry.local:5000/ticketing/<svc>` (자리표시자) | `images:` 로 `192.168.67.28:30500/ticketing/<svc>:<태그>` 고정. 지금은 주문 0.2.13 · 재고 0.2.14 · 게이트웨이 0.2.12 · 나머지 0.2.11 | 동일 | 동일 |
+| 이미지 | `registry.local:5000/ticketing/<svc>` (자리표시자) | `images:` 로 `192.168.67.28:30500/ticketing/<svc>:<태그>` 고정. 지금은 주문 0.2.15 · 재고 0.2.14 · 게이트웨이 0.2.13 · 나머지 0.2.11 | 동일 | 동일 |
 
 리소스(prod, JVM 서비스): requests 200~500m CPU / 384~768Mi, limits 1 CPU(게이트웨이 2) / 768Mi~1Gi. 파드를 켜면 HPA 가 최소값까지 바로 늘린다.
 

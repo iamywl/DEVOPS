@@ -1,0 +1,3 @@
+before: SOLD_OUT|INITIATED|14
+retry 14 Counter({409: 14})
+after: SOLD_OUT|REFUNDED|14

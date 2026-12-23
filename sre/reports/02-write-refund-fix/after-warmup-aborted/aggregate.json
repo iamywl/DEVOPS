@@ -1,0 +1,27 @@
+{
+  "aggregate": {
+    "pods_total": 0,
+    "pods_with_summary": 0,
+    "distinct_pod_ips": 0,
+    "totals": {
+      "reqs": 0,
+      "c200": 0,
+      "c429": 0,
+      "c503": 0,
+      "cother": 0,
+      "dropped": 0,
+      "ord201": 0,
+      "ord409": 0,
+      "queue200": 0
+    },
+    "max_pod_duration_s": 0,
+    "aggregate_rps_whole_test": null,
+    "status_429_pct": null,
+    "status_5xx_pct": null,
+    "start_skew_s": null,
+    "p95_ms_per_pod": {},
+    "per_node": {},
+    "source_ips": []
+  },
+  "pods": []
+}

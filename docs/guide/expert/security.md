@@ -63,7 +63,7 @@ sequenceDiagram
 
 | 빈틈 | 근거 | 결과 |
 |---|---|---|
-| **경로 해석이 라우터와 다름** | [`AdmissionTokenFilter.java`](../../../services/edge-gateway/src/main/java/com/devops/ticketing/gateway/AdmissionTokenFilter.java) 의 배포 버전 0.2.12. 필터가 주문이 아니라고 본 요청을 라우터는 주문으로 보냈다 | 토큰 검사 우회. 대기열이 통제로서 의미를 잃는다. **코드는 고쳤고(TS-147) 배포는 아직이다** |
+| **경로 해석이 라우터와 다름** | [`AdmissionTokenFilter.java`](../../../services/edge-gateway/src/main/java/com/devops/ticketing/gateway/AdmissionTokenFilter.java) 의 0.2.12 까지. 필터가 주문이 아니라고 본 요청을 라우터는 주문으로 보냈다 | 토큰 검사 우회. 대기열이 통제로서 의미를 잃는다. **0.2.13 을 배포해 막았다(TS-147)** |
 | 주문 서비스가 다시 확인하지 않음 | 게이트웨이가 넣는 `X-Ticket-Id` 를 읽는 코드가 없다([`OrderController.java`](../../../services/order-payment-service/src/main/java/com/devops/ticketing/order/OrderController.java)`:31-43`) | 게이트웨이 한 곳이 틀리면 끝이다 |
 | 1회용이 아님 | 사용 기록이 없다. 입장 상태면 조회마다 새 토큰을 준다([`QueueService.java`](../../../services/queue-service/src/main/java/com/devops/ticketing/queue/QueueService.java)`:31-33`) | 한 번 입장으로 여러 번 주문 |
 | 자격이 6시간보다 길 수 있음 | TTL 이 공연 단위 집합에 걸리고 입장이 있을 때마다 갱신된다([`admit.lua`](../../../services/queue-service/src/main/resources/lua/admit.lua)`:14`, 6시간은 `AdmissionScheduler.java:39`) | 입장이 이어지는 동안 먼저 들어온 티켓도 만료되지 않는다 |
@@ -181,7 +181,7 @@ flowchart TB
 |---|---|---|---|
 | **1** | 장부 대사 공개 | 게이트웨이의 `ledger` 라우트를 없애거나 관리자 인증 뒤로 옮긴다. `smoke.sh` 와 `verify-invariants.sh` 가 이 경로를 쓰므로 점검 경로를 먼저 옮긴다 | 외부 404 |
 | **2** | 주문 조회에 소유자 확인 없음, 미인증 `userId` | OIDC 를 게이트웨이에서 검증하고 `userId` 를 토큰에서 꺼낸다. 조회에 소유자 조건을 건다 | 다른 사용자로 조회하면 404 |
-| **3** | 토큰 검사 우회 | **코드 수정 완료, 배포 전.** 라우트로 판정한다. 남은 일은 새 버전 배포, Nginx 의 비정규 경로 거부, 주문 서비스의 토큰 재검증이다 | 표기 변형 시험(단위·통합)에 더해 배포 뒤 `smoke.sh` |
+| **3** | 토큰 검사 우회 | **고쳐서 배포했다(0.2.13).** 라우트로 판정한다. 남은 일은 Nginx 의 비정규 경로 거부와 주문 서비스의 토큰 재검증이다 | 표기 변형 시험(단위·통합), prod 에서 표기 8가지 확인 |
 | **4** | 레지스트리 변조 | 인증과 TLS, digest 고정, 서명 검증 순서. Gatekeeper 에 허용 레지스트리 제약을 더한다 | 서명 없는 이미지 거부 |
 | **5** | 운영자 맥의 관리자 자격 | unseal 키를 나눠 보관하고 root 토큰을 폐기한다. 사람마다 기한이 짧은 자격을 준다 | 맥의 파일만으로 봉인 해제 불가 |
 | **6** | Kafka·Sentinel 무인증 | Strimzi User Operator 와 브로커 권한 검사를 켠 뒤 9093 mTLS + `KafkaUser`, 9092 제거. Sentinel 에 비밀번호 | 다른 네임스페이스에서 9092 차단 |

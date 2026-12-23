@@ -659,7 +659,7 @@ footer { font-size: 13px; color: #7f8c8d; }
 <ul>
 <li>한계: 컨트롤 플레인 생존 조건(CP 장애 미실행), 첫 성공 응답까지 잰 값(TS-144)</li>
 <li>서비스 파드 종료(0.2.0, 각 1회)는 Ready 복귀 5.59 s(유휴) · 8.18 s(부하), 그동안 1초 간격 프로브 실패 0</li>
-<li>부하 중에는 &quot;처리 중&quot;으로 남은 주문 1건이 나왔다(정리 작업 없음, 한계 4)</li>
+<li>부하 중에는 &quot;처리 중&quot;으로 남은 주문 1건이 나왔다(한계 4. 12-23 에 자동 환불을 배포)</li>
 </ul>
 <p><small><strong>Figure 7</strong> — 데이터: sre/reports/e3-cnpg-kill/ (0.1.x), sre/reports/e3-cnpg-kill-0.2.7/, e3-cnpg-kill-0.2.13/. 0.2.7 에서 조회 중단은 없었다.</small></p>
 <footer>선착순 티켓팅 플랫폼 · 4개 직무 포트폴리오 · 기준 2026-12-23 (주문 0.2.13, prod)</footer>
@@ -1268,6 +1268,12 @@ footer { font-size: 13px; color: #7f8c8d; }
 <td>500 TPS</td>
 </tr>
 <tr>
+<td>쓰기 (800 VU)</td>
+<td>현재 배포본 0.2.15, 2회</td>
+<td>178.1 / 200.4 TPS · 503 2.05 / 1.45%</td>
+<td>500 TPS</td>
+</tr>
+<tr>
 <td>읽기 2,000 RPS</td>
 <td>Nginx 캐시 끔, 3회</td>
 <td>p95 189 → 81 → 47 ms</td>
@@ -1778,7 +1784,7 @@ footer { font-size: 13px; color: #7f8c8d; }
 </tr>
 <tr>
 <td>미확인</td>
-<td>prod 에서 Scouter 제거만의 개별 효과(묶음 적용, 교란) · 토론이 정한 주문 1,000건 trace 재검증 · 전부 끈 상태에서 <code>resume.yml</code> 실행 · Redis·Kafka 장애의 0.2.13 재측정</td>
+<td>prod 에서 Scouter 제거만의 개별 효과(묶음 적용, 교란) · 토론이 정한 주문 1,000건 trace 재검증 · Redis·Kafka 장애의 0.2.13 재측정</td>
 </tr>
 <tr>
 <td>이 덱</td>
