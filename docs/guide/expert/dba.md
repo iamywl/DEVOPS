@@ -193,7 +193,7 @@ sequenceDiagram
 ## 6. 한계와 고치는 순서
 | 순서 | 문제 | 제안 |
 |---|---|---|
-| 1 | **재시도해도 돈이 어긋날 수 있다.** 매진된 뒤면 환불 없이 끝나고, 환불 뒤면 `PAID` 가 된다([TS-146](../../troubleshooting/README.md), 로컬 재현, 미수정) | 결제 상태 전이를 DB 에 먼저 기록하고, 오래된 `INITIATED` 를 찾아 결제사 상태를 조회한 뒤 확정·환불. 자세히는 [분산 트랜잭션](./transactions.md) §6 |
+| 1 | **재시도해도 돈이 어긋날 수 있다.** 배포 중인 0.2.13 은 매진된 뒤면 환불 없이 끝나고, 환불 뒤면 `PAID` 가 된다([TS-146](../../troubleshooting/README.md)). 코드는 고쳤다. `payments` 에 `REFUNDING` 상태와 트리거를 더하는 V2·V3 이 배포 때 돈다(`lock_timeout` 3초) | 배포한다. 재시도가 없는 경우는 남으므로 오래된 `INITIATED` 를 찾아 결제사 상태를 조회한 뒤 확정·환불. 자세히는 [분산 트랜잭션](./transactions.md) §6 |
 | 2 | Outbox 와 `processed_events` 가 끝없이 커진다 | 발송 후 며칠 지난 행을 작은 묶음으로 삭제. 양이 많으면 일별 파티션 |
 | 3 | 서버의 `statement_timeout`·`lock_timeout`·`idle_in_transaction_session_timeout`, JDBC 의 `socketTimeout` 설정을 찾지 못했다. 노드가 응답 없이 사라지면 연결이 오래 매달릴 수 있다(추정) | 롤별 타임아웃과 JDBC 소켓 타임아웃을 넣고 **노드 단절**로 시험 |
 | 4 | 백업 볼륨 상한 28GB 가 선언한 PVC 20Gi 보다 크고, 저장소가 같은 맥에 있다. 맥을 잃으면 DB 와 백업을 함께 잃는다 | 보관 14일에 필요한 용량 계산, 다른 장비로 복사 |
