@@ -1,0 +1,51 @@
+# 복원 훈련용 임시 PostgreSQL. 백업 저장소를 읽기만 하고 WAL 을 올리지 않는다. restore-drill.yml 이 만들고 지운다.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: pg-restore-drill
+  namespace: data
+  labels: {app.kubernetes.io/name: pg-restore-drill, app.kubernetes.io/part-of: ticketing}
+spec:
+  endpointSelector:
+    matchLabels: {cnpg.io/cluster: pg-restore-drill}
+  ingress:
+    - fromEndpoints:
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": cnpg-system}
+      toPorts: [{ports: [{port: "8000", protocol: TCP}]}]
+    - fromEntities: [host, remote-node]
+      toPorts: [{ports: [{port: "8000", protocol: TCP}]}]
+  egress:
+    - toEndpoints:
+        - matchLabels: {"k8s:io.kubernetes.pod.namespace": kube-system, "k8s-app": kube-dns}
+      toPorts: [{ports: [{port: "53", protocol: UDP}, {port: "53", protocol: TCP}]}]
+    - toEntities: [kube-apiserver, remote-node]
+      toPorts: [{ports: [{port: "6443", protocol: TCP}]}]
+    - toCIDR: [192.168.67.28/32]
+      toPorts: [{ports: [{port: "30900", protocol: TCP}]}]
+---
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pg-restore-drill
+  namespace: data
+  labels: {app.kubernetes.io/name: pg-restore-drill, app.kubernetes.io/part-of: ticketing}
+spec:
+  instances: 1
+  imageName: ghcr.io/cloudnative-pg/postgresql:17.11
+  enablePDB: false
+  storage: {storageClass: local-path, size: 15Gi}
+  walStorage: {storageClass: local-path, size: 5Gi}
+  resources:
+    requests: {cpu: 250m, memory: 512Mi}
+    limits: {cpu: "1", memory: 1Gi}
+  postgresql:
+    parameters:
+      max_connections: "400"   # 원본보다 작으면 WAL 재생이 멈춘다
+      shared_buffers: 128MB
+  bootstrap:
+    recovery: {source: pg-main}
+  externalClusters:
+    - name: pg-main
+      plugin:
+        name: barman-cloud.cloudnative-pg.io
+        parameters: {barmanObjectName: minio-store, serverName: pg-main}

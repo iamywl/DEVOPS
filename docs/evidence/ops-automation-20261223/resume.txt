@@ -1,0 +1,45 @@
+
+PLAY [클러스터 재기동과 점검] **************************************************
+
+TASK [유휴 잠자기 방지 (덮개를 닫는 것은 막지 못한다)] *************************
+ok: [localhost]
+
+TASK [VM 9대 켜기] *************************************************************
+ok: [localhost]
+
+TASK [VM 시계 맞추기] **********************************************************
+ok: [localhost]
+
+TASK [노드가 모두 Ready 가 될 때까지 대기] *************************************
+ok: [localhost] => (item={'key': 'platform', 'value': 3})
+ok: [localhost] => (item={'key': 'dev', 'value': 2})
+ok: [localhost] => (item={'key': 'prod', 'value': 4})
+
+TASK [Vault 봉인 해제] *********************************************************
+ok: [localhost]
+
+TASK [PostgreSQL 이 모두 정상이 될 때까지 대기] ********************************
+ok: [localhost] => (item=dev)
+ok: [localhost] => (item=prod)
+
+TASK [데이터 계층 점검] ********************************************************
+ok: [localhost] => (item=dev)
+ok: [localhost] => (item=prod)
+
+TASK [서비스 전체 흐름 점검] ***************************************************
+ok: [localhost] => (item=dev)
+ok: [localhost] => (item=prod)
+
+TASK [결과] ********************************************************************
+ok: [localhost] => {
+    "msg": [
+        "RESULT PASS (dev)",
+        "RESULT PASS (prod)",
+        "RESULT PASS (dev)",
+        "RESULT PASS (prod)"
+    ]
+}
+
+PLAY RECAP *********************************************************************
+localhost                  : ok=9    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+

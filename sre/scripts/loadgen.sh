@@ -237,11 +237,14 @@ for a in ${HIST_APPS:-}; do python3 -I "$SRE_ROOT/scripts/hist-p95.py" snap "$a"
 # ---- 5. 실행
 T0=$(now_ms); log "job $JOBNAME apply (START_AT=$START_AT, +${LEAD}s)"
 kc apply -f "$DIR/job.yaml" > "$DIR/job-apply.txt" 2>&1 || die "Job apply 실패"
+# TS-143: 워커 메모리가 MEM_ABORT_PCT(기본 85) 이상이면 Job 을 지워 시험을 멈춘다
+"$SRE_ROOT/scripts/mem-guard.sh" "$CLUSTER" "$LG_NS" "$JOBNAME" "${MEM_ABORT_PCT:-85}" "$STOPFILE" > "$DIR/mem-guard.txt" 2>&1 & BG_PIDS="$BG_PIDS $!"
 # 예상 길이 + 여유만큼 기다린다 (최대 40분)
 kc -n "$LG_NS" wait --for=condition=complete "job/$JOBNAME" --timeout=2400s > "$DIR/job-wait.txt" 2>&1; WRC=$?
 cat "$DIR/job-wait.txt"
 T1=$(now_ms)
 sleep 5; touch "$STOPFILE"
+if grep -q ABORT "$DIR/mem-guard.txt"; then cat "$DIR/mem-guard.txt"; ABORTED=1; fi
 
 # ---- 6. 수거
 kc -n "$LG_NS" get pods -l "job-name=$JOBNAME" -o wide > "$DIR/pods-wide.txt" 2>&1
@@ -259,3 +262,5 @@ if [ "$STOCK" -gt 0 ]; then
   "$SRE_ROOT/scripts/verify-invariants.sh" --cluster "$CLUSTER" --event "$EVENT" --sku VIP --initial "$STOCK" --baseline "$DIR/baseline.kv" --json-out "$DIR/verify.json" > "$DIR/verify.txt" 2>&1; tail -5 "$DIR/verify.txt"
 fi
 log "done: $DIR (Job 은 ttl 1h 후 자동 삭제; 즉시 정리: loadgen.sh clean --cluster $CLUSTER)"
+[ "${ABORTED:-0}" = 1 ] && die "워커 메모리 기준을 넘어 시험을 중단했다. 이 실행의 수치는 결과로 쓰지 않는다($DIR/mem-guard.txt)"
+exit 0
