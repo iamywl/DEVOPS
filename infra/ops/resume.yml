@@ -1,0 +1,74 @@
+# 맥이 잠들었거나 VM 을 껐다 켠 뒤 전체를 되살린다. 이미 정상이면 바꾸는 것 없이 점검만 한다(멱등).
+# 실행: cd infra/ops && ansible-playbook resume.yml
+- name: 클러스터 재기동과 점검
+  hosts: localhost
+  gather_facts: false
+  vars:
+    root: "{{ playbook_dir }}/../.."
+    kc: "kubectl --request-timeout=20s --kubeconfig {{ root }}/infra/cluster/kubeconfig"
+    expected_nodes: {platform: 3, dev: 2, prod: 4}
+  tasks:
+    - name: 유휴 잠자기 방지 (덮개를 닫는 것은 막지 못한다)
+      ansible.builtin.command: "{{ root }}/infra/cluster/scripts/host-awake.sh start"
+      changed_when: false
+
+    - name: VM 9대 켜기
+      ansible.builtin.command: "{{ root }}/infra/cluster/scripts/01-vms-up.sh core"
+      register: vms
+      changed_when: "'starting headless' in vms.stdout + vms.stderr"
+
+    - name: VM 시계 맞추기
+      ansible.builtin.command: "{{ root }}/infra/cluster/scripts/fix-clock.sh core"
+      register: clock
+      until: clock.rc == 0
+      retries: 10
+      delay: 15
+      changed_when: false
+
+    - name: 노드가 모두 Ready 가 될 때까지 대기
+      ansible.builtin.shell: "{{ kc }}/{{ item.key }}.yaml get nodes --no-headers | awk '$2==\"Ready\"' | wc -l"
+      register: nodes
+      until: nodes.stdout | trim | int == item.value
+      retries: 60
+      delay: 15
+      changed_when: false
+      loop: "{{ expected_nodes | dict2items }}"
+
+    - name: Vault 봉인 해제
+      ansible.builtin.command: "{{ root }}/secops/vault/scripts/init-unseal.sh"
+      register: vault
+      until: vault.rc == 0
+      retries: 10
+      delay: 15
+      changed_when: "'unseal: 완료' in vault.stdout"
+
+    - name: PostgreSQL 이 모두 정상이 될 때까지 대기
+      ansible.builtin.command: "{{ kc }}/{{ item }}.yaml -n data get cluster pg-main -o jsonpath={.status.phase}"
+      register: pg
+      until: pg.stdout == 'Cluster in healthy state'
+      retries: 80
+      delay: 15
+      changed_when: false
+      loop: [dev, prod]
+
+    - name: 데이터 계층 점검
+      ansible.builtin.command: "{{ root }}/infra/data-ha/scripts/verify.sh {{ item }}"
+      register: verify
+      until: verify.rc == 0
+      retries: 5
+      delay: 30
+      changed_when: false
+      loop: [dev, prod]
+
+    - name: 서비스 전체 흐름 점검
+      ansible.builtin.command: "{{ root }}/infra/k8s/scripts/smoke.sh {{ item }}"
+      register: smoke
+      until: smoke.rc == 0
+      retries: 5
+      delay: 30
+      changed_when: false
+      loop: [dev, prod]
+
+    - name: 결과
+      ansible.builtin.debug:
+        msg: "{{ (verify.results + smoke.results) | map(attribute='stdout_lines') | map('last') | list }}"

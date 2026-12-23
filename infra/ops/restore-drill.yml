@@ -1,0 +1,96 @@
+# 백업 복원 훈련: 최신 백업을 임시 DB 로 되살려 운영 DB 와 비교하고 지운다. 운영 DB 에는 SELECT 만 한다.
+# 실행: cd infra/ops && ansible-playbook restore-drill.yml      (임시 DB 를 남기려면 -e keep=true)
+- name: 백업 복원 훈련 (prod)
+  hosts: localhost
+  gather_facts: false
+  vars:
+    keep: false
+    root: "{{ playbook_dir }}/../.."
+    k: "kubectl --request-timeout=60s --kubeconfig {{ root }}/infra/cluster/kubeconfig/prod.yaml -n data"
+    checks:
+      - {db: orders, name: 주문 수, sql: "select count(*) from orders"}
+      - {db: orders, name: 결제 완료 금액, sql: "select coalesce(sum(amount),0) from orders where status='PAID'"}
+      - {db: ledger, name: 분개 수, sql: "select count(*) from journal_entry"}
+      - {db: inventory, name: 확정 좌석, sql: "select coalesce(sum(quantity),0) from reservation where status='CONFIRMED'"}
+  tasks:
+    - name: 이전 훈련의 임시 DB 가 없는지 확인
+      ansible.builtin.command: "{{ k }} get cluster pg-restore-drill --ignore-not-found -o name"
+      register: old
+      changed_when: false
+      failed_when: old.stdout != ''
+
+    - name: 노드 메모리 여유 확인 (워커가 모두 85% 이상이면 중단)
+      ansible.builtin.shell: "{{ k }} top nodes --no-headers | awk '$1 !~ /-cp/ && $5+0 < 85' | wc -l"
+      register: room
+      changed_when: false
+      failed_when: room.stdout | trim | int == 0
+
+    - name: 운영 DB 의 현재 값
+      ansible.builtin.command:
+        argv: "{{ k.split() + ['exec', 'svc/pg-main-rw', '-c', 'postgres', '--', 'psql', '-XAt', '-d', item.db, '-c', item.sql] }}"
+      register: live
+      changed_when: false
+      loop: "{{ checks }}"
+      loop_control: {label: "{{ item.name }}"}
+
+    - name: 지금까지의 WAL 이 백업 저장소로 가도록 넘기기
+      ansible.builtin.command:
+        argv: "{{ k.split() + ['exec', 'svc/pg-main-rw', '-c', 'postgres', '--', 'psql', '-XAt', '-c', 'select pg_walfile_name(pg_switch_wal())'] }}"
+      register: wal
+
+    - name: WAL 보관 완료 대기
+      ansible.builtin.command:
+        argv: "{{ k.split() + ['exec', 'svc/pg-main-rw', '-c', 'postgres', '--', 'psql', '-XAt', '-c', \"select last_archived_wal >= '\" + wal.stdout + \"' from pg_stat_archiver\"] }}"
+      register: arch
+      until: arch.stdout == 't'
+      retries: 30
+      delay: 5
+      changed_when: false
+
+    - name: 복원과 비교
+      block:
+        - name: 시작 시각
+          ansible.builtin.command: date +%s
+          register: t0
+          changed_when: false
+
+        - name: 임시 DB 만들기
+          ansible.builtin.command: "{{ k }} apply -f {{ playbook_dir }}/manifests/restore-drill.yaml"
+
+        - name: 복원 완료 대기
+          ansible.builtin.command: "{{ k }} get cluster pg-restore-drill -o jsonpath={.status.phase}"
+          register: phase
+          until: phase.stdout == 'Cluster in healthy state'
+          retries: 180
+          delay: 10
+          changed_when: false
+
+        - name: 끝난 시각
+          ansible.builtin.command: date +%s
+          register: t1
+          changed_when: false
+
+        - name: 복원된 DB 의 값
+          ansible.builtin.command:
+            argv: "{{ k.split() + ['exec', 'pg-restore-drill-1', '-c', 'postgres', '--', 'psql', '-XAt', '-d', item.db, '-c', item.sql] }}"
+          register: restored
+          changed_when: false
+          loop: "{{ checks }}"
+          loop_control: {label: "{{ item.name }}"}
+
+        - name: 결과
+          ansible.builtin.debug:
+            msg: "{{ ['복원 시간 ' ~ (t1.stdout | int - t0.stdout | int) ~ '초'] + lines }}"
+          vars:
+            lines: "{% set o = [] %}{% for c in checks %}{{ o.append(c.name ~ ': 운영 ' ~ live.results[loop.index0].stdout ~ ' / 복원 ' ~ restored.results[loop.index0].stdout) }}{% endfor %}{{ o }}"
+
+        - name: 복원된 값이 훈련 시작 시점보다 적으면 실패
+          ansible.builtin.assert:
+            that: restored.results[idx].stdout | float >= live.results[idx].stdout | float
+            quiet: true
+          loop: "{{ checks }}"
+          loop_control: {index_var: idx, label: "{{ item.name }}"}
+      always:
+        - name: 임시 DB 지우기
+          ansible.builtin.command: "{{ k }} delete -f {{ playbook_dir }}/manifests/restore-drill.yaml --ignore-not-found"
+          when: not keep | bool

@@ -437,6 +437,7 @@ flowchart TD
 | 로컬 빌드 (TS-142) | 7개 이미지를 네트워크 없이 빌드 | [TS-142](./docs/troubleshooting/README.md) |
 | 최종 점검 | `smoke.sh` dev·prod 각 40 PASS, `verify.sh prod` 21 PASS | [`docs/evidence/gate5-20261223-pm/`](./docs/evidence/gate5-20261223-pm/) |
 
+- 운영 자동화: 재기동, 백업 복원 훈련, 부하 중단, 실패 메시지 재처리([`infra/ops/`](./infra/ops/README.md)). 복원 훈련 114초, 운영과 값 일치. 남은 문제는 [`docs/open-issues.md`](./docs/open-issues.md).
 - 재고 0.2.13 부터 주문마다 DB 조회가 1회, 0.2.14 부터 Redis 호출이 1회 늘었다. 이 버전들의 처리량은 다시 재지 않았다.
 - 독립 검증(`gate-verifier`, 12-23 오후): **Gate 5 FAIL**. 정합성은 세 시험 모두 초과판매·중복결제·장부 차이 0. 지적 5건은 반영했다. 0.2.14 와 이미지 빌드는 독립 검증을 받지 않았다.
 

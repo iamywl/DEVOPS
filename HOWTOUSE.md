@@ -49,7 +49,7 @@ infra/k8s/scripts/smoke.sh dev
 |---|---|---|
 | 전부 끄기 | `infra/cluster/scripts/stop.sh core` | VM 9대 정지. 데이터는 VM 디스크에 남는다 |
 | dev 만 끄기 (부하 테스트 전 CPU 확보) | `infra/cluster/scripts/stop.sh dev` | |
-| 다시 켜기 | `infra/cluster/scripts/01-vms-up.sh core` 후 `status.sh core` | 아래 "다시 켠 뒤" 참고 |
+| 다시 켜기 | `cd infra/ops && ansible-playbook resume.yml` | 아래 "다시 켠 뒤" 참고 |
 | 전부 삭제 | `infra/cluster/scripts/destroy.sh --yes core` | **되돌릴 수 없음.** VM 과 그 안의 데이터가 사라진다 |
 
 **다시 켠 뒤 확인할 것** (⚠️ 전체 정지 → 재기동 경로는 **미검증**이다. VM 재기동 자체는 TS-009 때 한 번 했고 IP 가 유지됐다)
@@ -59,6 +59,14 @@ infra/k8s/scripts/smoke.sh dev
 3. `infra/data-ha/scripts/verify.sh prod` 와 `smoke.sh prod` 로 데이터 계층·서비스 복구 확인.
 
 **노트북 덮개를 닫거나 잠들면 클러스터 전체가 멈춘다** (2026-12-04 실제 발생, TS-046). `caffeinate -ims`(= `infra/cluster/scripts/host-awake.sh start`)는 *유휴* 슬립만 막고 **덮개 닫힘 슬립은 막지 못한다.** 방지하려면 `sudo pmset -a disablesleep 1`(되돌리기 `0`, 사용자 결정 — 스크립트는 실행하지 않는다)이거나 전원+외장 디스플레이 클램셸 모드. 깨어난 뒤에는 이 순서로 한다(이번에 노드 복귀 약 9분, 완전 정상화 약 34분 걸렸다).
+
+**자동으로 하기**: 아래 다섯 단계를 한 번에 한다([`infra/ops/`](./infra/ops/README.md)).
+
+```bash
+cd infra/ops && ansible-playbook resume.yml
+```
+
+손으로 할 때:
 
 ```bash
 infra/cluster/scripts/status.sh core                 # 1) 노드 ping/Ready + 호스트-VM 시계 차이(2초 초과 시 WARN)

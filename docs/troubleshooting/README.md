@@ -1894,7 +1894,7 @@ flowchart LR
 - **발견**: TS-143 으로 재시작된 `pg-main-1` 이 돌아오지 않아 찾았다. 디스크는 45% 만 차 있어 용량 문제로 보이지 않았고, 저장소 로그의 `no free volumes left` 로 확정했다.
 - **수정**: 처음에는 40개로 늘렸지만 밀린 WAL 과 새 백업에 다시 찼다. 노드 여유 디스크(35GB) 안에서 56개로 정했다. 보관 기간 14일은 그대로다.
 - **재발 감지**: `PostgresWalArchiveStuck` (미보관 WAL 5개 초과 10분), `PostgresBaseBackupFailed` (전체 백업 실패 뒤 30분 동안 성공 없음).
-- **확인**: 볼륨을 늘린 뒤 받은 전체 백업이 완료됐다([상태](../evidence/gate5-20261223-pm/backup-status.txt)). 복원 시험은 하지 않았다.
+- **확인**: 볼륨을 늘린 뒤 받은 전체 백업이 완료됐다([상태](../evidence/gate5-20261223-pm/backup-status.txt)). 이어서 이 백업을 임시 DB 로 복원해 114초 만에 운영과 같은 값을 얻었다([복원 훈련](../../infra/ops/README.md)).
 - **작업 실수**: 매니페스트에 네임스페이스가 없어 같은 이름의 StatefulSet 을 `argocd` 에 잘못 만들었다가 바로 지웠다. 파일에 `namespace: backup` 을 넣었다.
 - **남은 한계**: PVC 는 20Gi 로 선언돼 있지만 local-path 는 이를 강제하지 않고, 볼륨 상한 합계는 28GB 다. 부하 시험을 오래 하면 다시 찰 수 있다.
 
