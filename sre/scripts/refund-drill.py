@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """결제 도중 주문 서비스를 SIGKILL 로 죽이고, 끊긴 주문이 환불되는지 본다(TS-146, 한계 4).
 
-  sre/scripts/refund-drill.py --cluster prod --out DIR [--rounds 3] [--kill 3] [--no-abandon]
+  sre/scripts/refund-drill.py --cluster prod --out DIR [--rounds 4] [--kill 4] [--no-abandon]
 
 순서: 전용 공연에 재고 적재 -> 동시 주문 중 파드 강제 종료 -> 끊긴 주문을 DB 에서 찾음 -> 예약 만료 뒤 매진시킴
       -> 절반은 같은 키로 재시도, 나머지는 버려 둠 -> 자동 환불을 기다림 -> 돈·좌석·장부 대조.

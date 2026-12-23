@@ -51,7 +51,8 @@ flowchart LR
 
 ```mermaid
 flowchart TB
-  G["길잡이"] --> R["결과 보고서<br/>portfolio/README.md"]
+  G["길잡이"] --> S["그림으로 보는 소개 PPT<br/>HUMAN/00-start-here.pptx"]
+  G --> R["결과 보고서<br/>portfolio/README.md"]
   G --> H["켜고 끄기 · 접속 주소<br/>HOWTOUSE.md"]
   G --> O["남은 문제<br/>docs/open-issues.md"]
   R --> P["모든 측정값<br/>PROGRESS.md"]

@@ -41,7 +41,7 @@ flowchart TB
 | ④ 결제 뒤, 확정 전 | ③ + **청구됨** | 예약이 살아 있거나 새 좌석이 있으면 `PAID`. 매진이거나 약 300~360초 사이면 **환불하고 409** | 15분 뒤 환불, `PAYMENT_FAILED` / `ORDER_ABANDONED` |
 | ⑤ 확정 뒤, T5 전 | 청구됨 + 좌석 판매됨 | `PAID` 로 수렴한다 | 15분 뒤 환불하고 `payment.failed` 로 좌석을 돌려놓는다 |
 | ⑥ `REFUNDING` 저장 뒤, T5 전 | `REFUNDING`, 환불됐거나 되기 전 | 환불을 이어 하고 402. 좌석도 돌려놓는다 | 15분 뒤 정리 작업이 환불과 좌석 반환을 끝낸다 |
-| ⑦ T5 뒤, 응답 전 | 모두 저장됨 | 저장한 응답을 재생한다(24시간) | 문제없다. 남은 Outbox 는 다른 파드가 보낸다 |
+| ⑦ T5 뒤, 응답 전 | 모두 저장됨 | 저장한 응답을 재생한다. 24시간 뒤에는 주문 행으로 같은 결과를 만든다 | 문제없다. 남은 Outbox 는 다른 파드가 보낸다 |
 
 **300~360초 구간**: 만료된 예약은 Redis 에 60초 더 `EXPIRED` 로 남는다(`application.yml:49-50`, `sweep.lua:14`). 이때 재예약은 409 이고, 주문 서비스는 예약의 409 를 모두 매진으로 읽는다(`ReservationService.java:107`, `InventoryClient.reserve`).
 
@@ -68,9 +68,12 @@ flowchart TB
 - **겹쳤을 때 막는 것은 결정적 ID 다.** 주문 ID 는 키에서, 예약 ID 는 주문·공연·좌석에서, 이벤트 ID 는 토픽과 주문에서 나온다. 두 실행이 모두 최종 저장까지 가면, 나중에 저장하는 쪽은 주문 행이 이미 있어 DB 변경이 전부 취소되고, 먼저 저장된 결과를 돌려준다(`superseded`).
 - **환불도 비교 갱신으로 막는다.** `INITIATED → REFUNDING` 갱신에 성공한 실행만 결제사를 부른다. 이미 `PAID` 로 끝난 주문은 늦게 깨어난 실행이 환불할 수 없고, 환불 중인 주문은 `PAID` 가 될 수 없다. 옛 버전의 조건 없는 갱신은 DB 트리거가 거절한다.
 - **남은 예외가 하나 있다.** 결제를 시작하기 전에 실패한 늦은 요청은 새 소유자의 키를 지울 수 있다(`IdempotencyStore.discard` 는 소유자를 확인하지 않는다). 그래도 결제와 주문 저장은 위의 비교 갱신과 주문 행이 막는다.
-- **점유만 비동기 커밋이다.** 뒤따르는 T3 이 동기 커밋이고 WAL 은 순서대로 복제된다. T3 이 확인되면 앞선 점유도 복제된 것이다(`:14-18`). 단, 결제 행이 이미 있는 재시도에서는 T3 이 아무 행도 쓰지 않아 이 보장이 없다(PostgreSQL 동작에서 추론). prod PostgreSQL 은 `any 1`, `required` 다([설정](../../../infra/data-ha/overlays/prod/patch-cnpg.yaml)).
+- **점유만 비동기 커밋이다.** 뒤따르는 T3 이 동기 커밋이고 WAL 은 순서대로 복제된다. T3 이 확인되면 앞선 점유도 복제된 것이다(`:14-18`). 결제 행이 이미 있는 재시도도 0.2.15 부터는 그 행을 동기 커밋으로 갱신한 뒤(`touchOpenPayment`) 결제를 부른다(코드로 추론). prod PostgreSQL 은 `any 1`, `required` 다([설정](../../../infra/data-ha/overlays/prod/patch-cnpg.yaml)).
 
 ### 3.2 재시도하지 않는 주문의 정리
+
+운영 중 확인하는 방법과 설정은 [런북](../../../sre/runbooks/interrupted-orders.md)에 있다.
+
 ```mermaid
 flowchart LR
   A["15분 넘게 열린 결제<br/>INITIATED · REFUNDING"] --> B{"멱등키 선점"}

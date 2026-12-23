@@ -15,7 +15,7 @@
 | **Phase 2** | 7개 MSA 빌드·테스트·이미지·클러스터 배포 | `backend-tx` + `infra-mw` | `gate-verifier` | ✅ DONE | **GATE 2: PASS** (2026-12-05 재검증, ALL PASS, 앱 0.2.5). 직전 FAIL ③ 해소: Spring Boot 4.0.10 / Framework 7.0.11 마이그레이션으로 서비스 이미지 7개 Trivy **CRITICAL 0 · HIGH 0**, nginx-exporter 사이드카 1.5.1 → 1.5.3 (CRITICAL 1 → 0, TS-095). 테스트 150 (unit 52 + integration 98) 실패 0. 상세 §3-1-1. 문제 5건(TS-016~020) + 개발 단계 TS-061~068·100~112 |
 | **Phase 3** | DevSecOps & GitOps (Terraform · Gatekeeper · CiliumNetworkPolicy · Trivy Operator · Vault · Argo Rollouts · ArgoCD · CI) | `devsecops` + `infra-mw` | `gate-verifier` | ✅ DONE | **GATE 3: PASS** (2026-12-04). ArgoCD 는 클러스터 내부 임시 Git 소스 기준(미푸시라 GitHub Sync 미수행). 미수행: Istio mTLS · Keycloak · 서비스의 Vault 실사용 (`data` NS 네트워크 정책은 이후 dev·prod 에 적용됨 — TS-090, `secops/README.md` §4-1). 문제 16건(TS-021~027, 030~038; 028·029 는 결번) |
 | **Phase 4** | 5-Pillar Observability (Prometheus·Grafana·AlertManager·Loki·Tempo·OTel Collector·Scouter·Alloy·Hubble) | `observability` | `gate-verifier` | ✅ DONE | **GATE 4: PASS** (2026-12-05 재검증, ALL PASS). 직전 FAIL 사유 해소: ① Tempo OOM(TS-045) → limit 2Gi, restart 0·OOMKilled 0 ② Kafka 경계 trace 단절(TS-042/065/068/111) → 앱 0.2.3 에서 수정, prod 201 주문 표본 40/40 CONNECTED. 대시보드 쿼리 107 · 빈 결과 0 · 오류 0, 규칙 5그룹 58개 lastError 0. 알림 외부 발송 없음(수신자 `null`) |
-| **Phase 5** | 부하(k6) · Chaos Mesh · MTTR · 런북 | `sre-chaos` | `gate-verifier` | 🔴 **GATE 5: FAIL** (2026-12-05 독립 검증, **2026-12-06 재검증도 FAIL** — §3-8-2) | **정합성은 통과**: 앱 0.2.5 에서 초과판매·중복결제·원장 차이 0 (검증자 직접 재실행 포함), Redis 장애 초과판매 214 → 0. **목표 미달로 FAIL**(아래 ①~③ 은 12-05 값): ① 쓰기 처리량 **48.5 TPS** vs 목표 500~1,000 ② HPA 연쇄 확장 미입증 ③ 읽기 스파이크 1,222 RPS vs 2,000~5,000 (nginx 속도 제한·단일 발생기). 충족: MTTR(PG 20~23 초 — 보낸 시각 기준의 옛 계산. **현재 버전은 33.1 / 27.7 / 27.0 초로 3회 중 1회 초과**, TS-144, WAS 5.6~8.2 초), 카나리 자동 롤백 8.4~14.3 초(재측정, Ready 후 주입 한정). 상세 §3-7. **12-06 주간(0.2.7 + TS-129): 읽기 2,000 RPS 503 0건·p95 90 ms, 3,500 RPS 503 7.71%, 03 503 3.36%, PG MTTR 24~27 초 — §3-8-3. 쓰기는 49~87 TPS 그대로** **12-23(0.2.13): 쓰기 192.7 / 238.8 TPS, 읽기 5,000 RPS 503 0건(엣지 캐시), HPA 는 4개 서비스만 확장 — §3-8-6, 독립 검증 FAIL** **12-23 오후: 쓰기 207.4 / 206.4 TPS(병목은 맥 CPU), HPA 6/7·5/7, 독립 검증 FAIL — §3-8-7** |
+| **Phase 5** | 부하(k6) · Chaos Mesh · MTTR · 런북 | `sre-chaos` | `gate-verifier` | 🔴 **GATE 5: FAIL** (2026-12-05 독립 검증, **2026-12-06 재검증도 FAIL** — §3-8-2) | **정합성은 통과**: 앱 0.2.5 에서 초과판매·중복결제·원장 차이 0 (검증자 직접 재실행 포함), Redis 장애 초과판매 214 → 0. **목표 미달로 FAIL**(아래 ①~③ 은 12-05 값): ① 쓰기 처리량 **48.5 TPS** vs 목표 500~1,000 ② HPA 연쇄 확장 미입증 ③ 읽기 스파이크 1,222 RPS vs 2,000~5,000 (nginx 속도 제한·단일 발생기). 충족: MTTR(PG 20~23 초 — 보낸 시각 기준의 옛 계산. **주문 0.2.13 은 33.1 / 27.7 / 27.0 초로 3회 중 1회 초과**, TS-144, WAS 5.6~8.2 초), 카나리 자동 롤백 8.4~14.3 초(재측정, Ready 후 주입 한정). 상세 §3-7. **12-06 주간(0.2.7 + TS-129): 읽기 2,000 RPS 503 0건·p95 90 ms, 3,500 RPS 503 7.71%, 03 503 3.36%, PG MTTR 24~27 초 — §3-8-3. 쓰기는 49~87 TPS 그대로** **12-23(0.2.13): 쓰기 192.7 / 238.8 TPS, 읽기 5,000 RPS 503 0건(엣지 캐시), HPA 는 4개 서비스만 확장 — §3-8-6, 독립 검증 FAIL** **12-23 오후: 쓰기 207.4 / 206.4 TPS(병목은 맥 CPU), HPA 6/7·5/7, 독립 검증 FAIL — §3-8-7** **12-23 밤(주문 0.2.15): 쓰기 178.1 / 200.4 TPS, 결제 도중 끊긴 주문 11건 모두 정리(E7) — §3-8-8, 독립 검증 전** |
 | **Phase 6** | 포트폴리오 (README · 보고서 · 슬라이드) | `portfolio-architect` | `gate-verifier` | ✅ DONE | **GATE 6: ALL PASS** (2026-12-06, 조건부). PDF 29쪽 넘침 0, 링크 437개 오류 0, 수치 약 55개 문맥 대조 불일치 0, `portfolio/build.sh` 로 재생성. 2026-12-23 에 덱을 고쳐 다시 만들었고(PDF 30쪽) PPTX 는 LibreOffice 렌더로 전 쪽을 봤다. **미확인**: PowerPoint·Keynote 화면. 관찰 2건(슬라이드 3·4 그림 글자 작음, 22쪽 제목 줄바꿈)은 미용 수준 |
 
 ---
@@ -68,7 +68,7 @@
 | Cache Hit Ratio (카탈로그 L1+Redis) | > 95% | **0.9905~0.9911** (§3-8-6) | 2026-12-23 | [`sre/reports/`](./sre/reports/) |
 | 선착순 주문/결제 (Write) | 500~1,000+ TPS | 12.15(12-04) → 138.9(0.2.9) → 192.7 / 238.8 → **207.4 / 206.4 TPS**(재고 0.2.12) → 현재 배포본 **178.1 / 200.4** — **미달** (§3-8-8) | 2026-12-23 | [`02-write-host-cpu/`](./sre/reports/02-write-host-cpu/README.md) · [`02-write-refund-fix/`](./sre/reports/02-write-refund-fix/README.md) |
 | 클러스터 E2E 초과판매 / 중복결제 / 원장 오차 | 0 / 0 / 0 | 평시 부하 **0 / 0 / 0.00** · **Redis 장애 중 초과판매 214** → 이후 수정, 재측정 0 (TS-062) | 2026-12-04 | [`sre/reports/`](./sre/reports/) |
-| CNPG Primary Failover MTTR | < 30s | 23.3 / 24.5 / 24.0 초(12-04) → **33.1 / 27.7 / 27.0 초**(현재, 유실 0). **3회 중 1회 초과**. 응답을 받은 시각 기준으로 다시 계산(TS-144) | 2026-12-23 | [`sre/reports/e3-cnpg-kill-0.2.13/`](./sre/reports/e3-cnpg-kill-0.2.13/README.md) |
+| CNPG Primary Failover MTTR | < 30s | 23.3 / 24.5 / 24.0 초(12-04) → **33.1 / 27.7 / 27.0 초**(주문 0.2.13, 유실 0). **3회 중 1회 초과**. 응답을 받은 시각 기준으로 다시 계산(TS-144) | 2026-12-23 | [`sre/reports/e3-cnpg-kill-0.2.13/`](./sre/reports/e3-cnpg-kill-0.2.13/README.md) |
 | Argo Rollouts Canary 자동 롤백 | < 60s | **20.2 ~ 21.9 초 (6회, 불량 유형 1종 · 20% 단계)** → 12-23 지연 주입 4회 **6.4~9.6초**([E2](./sre/reports/e2-canary-delay-0.2.13/README.md)) | 2026-12-04 | [`docs/evidence/phase3/cicd/`](./docs/evidence/phase3/cicd/) |
 | Gatekeeper 위반 차단 | 100% 거부 | **위반 5종 중 5종 거부** — Gatekeeper 4종 · PodSecurity 1종(privileged Pod, TS-024), 정상 1종 통과 (`ticketing` NS 강제) | 2026-12-04 | [`docs/evidence/phase3/secops/`](./docs/evidence/phase3/secops/) |
 | 5-Pillar Trace ↔ Log ↔ APM 연동 | 100% | 12-04 는 Kafka 이후 끊김(§3-3). 12-05 수정 뒤 201 주문 표본 1,000/1,000 연결. 게이트웨이와 카탈로그는 12-06 부터 Scouter 를 빼 APM 은 5개 서비스만 | 2026-12-05 | [`docs/evidence/phase4/`](./docs/evidence/phase4/) |
@@ -439,7 +439,7 @@ flowchart TD
 
 - 운영 자동화: 재기동, 백업 복원 훈련, 부하 중단, 실패 메시지 재처리([`infra/ops/`](./infra/ops/README.md)). 복원 훈련 2회 114초 / 125초, 운영과 값 일치. 남은 문제는 [`docs/open-issues.md`](./docs/open-issues.md).
 - 클러스터 VM 9대 종료(13:10, 디스크 보존). 종료 직전 PG 3/3 정상, WAL 보관 정상.
-- 재고 0.2.13 부터 주문마다 DB 조회가 1회, 0.2.14 부터 Redis 호출이 1회 늘었다. 이 버전들의 처리량은 다시 재지 않았다.
+- 재고 0.2.13 부터 주문마다 DB 조회가 1회, 0.2.14 부터 Redis 호출이 1회 늘었다. 이 버전들의 처리량은 그날 밤에 쟀다(§3-8-8, 178.1 / 200.4 TPS).
 - 독립 검증(`gate-verifier`, 12-23 오후): **Gate 5 FAIL**. 정합성은 세 시험 모두 초과판매·중복결제·장부 차이 0. 지적 5건은 반영했다. 0.2.14 와 이미지 빌드는 독립 검증을 받지 않았다.
 
 #### 3-8-8. 환불 수정 배포와 실험 (2026-12-23 밤, 주문 0.2.15 · 재고 0.2.14 · 게이트웨이 0.2.13)
@@ -536,5 +536,5 @@ flowchart TD
 | TS-144 | 5 | DB 장애 복구 시간을 0.4~8.7초 짧게 계산 | 9회 재계산. 0.2.13 은 33.1 / 27.7 / 27.0초로 3회 중 1회 목표 초과 |
 | TS-145 | 4 | 울릴 수 없는 경보 규칙 | 해결. 클러스터 적용, 규칙 63개 정상 평가 |
 | TS-146 | 2 | 결제 도중 끊긴 주문의 재시도가 환불 없이 끝날 수 있음 | 해결. 주문 0.2.15 배포, 자동 환불 추가, prod 실험 11건 모두 정리 |
-| TS-148 | 5 | 감사 기록 서비스의 메모리 부족 재시작 | 힙 상한을 낮춰 배포. 장시간 부하 미확인 |
 | TS-147 | 3 | 경로 표기로 입장 토큰 검사를 건너뜀 | 해결. 게이트웨이 0.2.13 배포, 우회 표기 403 확인 |
+| TS-148 | 5 | 감사 기록 서비스의 메모리 부족 재시작 | 힙 상한을 낮춰 배포. 장시간 부하 미확인 |

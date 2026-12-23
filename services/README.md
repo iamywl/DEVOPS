@@ -173,6 +173,8 @@ curl -k https://localhost:8443/api/catalog/events
 
 ## 7. 관측성 · 설정
 
+- **끊긴 주문의 자동 환불**(주문 0.2.15): 결제 도중 서버가 죽은 주문은 재시도하면 완료되거나 환불되고, 재시도가 없으면 `AbandonedOrderRecovery` 가 15분 뒤 `ORDER_ABANDONED` 로 환불한다. 설정은 `ORDER_RECOVERY_ENABLED`(기본 `true`)와 `ORDER_RECOVERY_AFTER`(기본 `15m`), 지표는 `orders_abandoned_total{result}` 다. DB 는 V2~V4 마이그레이션이 필요하다. 확인 방법: [런북](../sre/runbooks/interrupted-orders.md)
+
 - Actuator: 관리 포트(기본 8081, gateway 9090)에서 `/actuator/health/liveness`, `/actuator/health/readiness`, `/actuator/prometheus`. HikariCP 메트릭(`hikaricp_*`, 풀 이름 `*-write`/`*-read`) 자동 노출.
 - 로그: JSON(logstash 포맷) + `trace_id`, `span_id`, `service`. Micrometer Tracing(OTel 브리지)가 MDC를 채우고 Kafka `traceparent` 헤더를 전파(`spring.kafka.template/listener.observation-enabled`). Outbox 행에는 요청 시점 `traceparent`가 envelope에 저장됩니다.
 - **OTel javaagent 사용 시** `MANAGEMENT_TRACING_ENABLED=false`로 브리지를 꺼 trace context를 에이전트 하나로 통일하세요(에이전트도 MDC에 `trace_id`/`span_id`를 주입하므로 로그 필드명은 동일).

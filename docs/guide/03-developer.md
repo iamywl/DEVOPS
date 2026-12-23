@@ -68,6 +68,7 @@ flowchart LR
 | 같은 요청 두 번 처리 | `order/IdempotencyStore.java` |
 | 좌석 잡기, 확정, 취소 | `inventory/ReservationService.java` 와 `resources/lua/` |
 | 만료된 예약 회수 | `inventory/ExpirySweeper.java` |
+| 끊긴 주문의 자동 환불 | `order/AbandonedOrderRecovery.java`, `OrderService.abandon()` |
 | 장부 기록과 대사 | `ledger/LedgerPostingService.java`, `ReconciliationService.java` |
 | 이벤트 발송, 재시도, DLQ | `common/outbox/`, `common/kafka/RetryDlqSupport.java` |
 | 입장 토큰 검사 | `gateway/AdmissionTokenFilter.java` |

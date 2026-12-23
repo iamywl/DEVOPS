@@ -5,7 +5,7 @@
 - PostgreSQL 17.11 3대를 CloudNativePG(CNPG)로 돌리고, 커밋은 standby 1대의 WAL 기록을 기다린다(`ANY 1`). primary 강제 종료 3회에서 201 을 받은 주문 143건은 모두 남았다. 이 중 종료 전에 커밋돼 유실될 수 있었던 것은 49건이고, 동시 커밋 중의 종료는 시험하지 않았다.
 - 쓰기 중단은 27.0~33.1초이고, 3회 중 1회가 목표 30초를 넘었다. 처음 기록한 24.3~27.3초는 성공한 요청을 **보낸** 시각까지만 센 값이었다(§4.1, TS-144).
 - 한 행에 몰리던 재고 확정은 버킷으로 나눴다(코드 기본값 16, prod 128). 전체 백업과 WAL 로 복원한 값은 2회 모두 운영과 같았다. 비교한 것은 집계 4개다.
-- 먼저 고칠 것은 **재시도해도 돈이 어긋나는 주문(TS-146), 끝없이 커지는 표, DB 타임아웃 부재, 백업 저장소 용량, 장부 트리거의 빈틈**이다(§6).
+- 먼저 고칠 것은 **끝없이 커지는 표, DB 타임아웃 부재, 백업 저장소 용량, 장부 트리거의 빈틈**이다(§6). 재시도해도 돈이 어긋나던 결함(TS-146)은 주문 0.2.15 로 고쳤다.
 - 복제본 3대의 디스크는 모두 같은 맥 안에 있다. 맥이나 SSD 를 잃으면 동기 복제도 소용없다.
 
 버전과 Gate 상태는 [`PROGRESS.md`](../../../PROGRESS.md) 를 본다. 이 문서는 2026-12-23 의 코드와 원본 기록을 읽고 썼다. 클러스터가 꺼져 있어 실행 중인 DB 는 조회하지 않았다.
@@ -69,7 +69,7 @@ CNPG 가 `healthy, 3/3` 이라고 한 약 13분 동안 `pg-main-3` 은 복제하
 | audit | 4+1 | 4 → 20 | — | 20 |
 | **합** | | **328** | 66 | **364** |
 
-근거는 [`overlays/prod/kustomization.yaml`](../../../infra/data-ha/overlays/prod/kustomization.yaml)`:23-33` 과 각 서비스의 `hpa.yaml`, `deployment.yaml` 이고, 주문·재고의 풀 15 는 [prod overlay](../../../infra/k8s/overlays/prod/kustomization.yaml)`:202-207, 279` 에 있다. `max_connections` 400 에서 예약 3과 운영용 약 8을 빼면 389 이므로, 롤 한도가 모두 차도(364) 서버 한도는 넘지 않는다. **남은 틈(추정)**: 승격은 기존 읽기 연결을 끊지 않는다. standby 가 primary 가 되면 읽기와 쓰기가 한 서버에 몰린다. 읽기가 standby 2대에 고르게 있었다면 ledger 가 6 + 20 = 26 으로 한도 20 을 먼저 넘는다. 읽기가 모두 그 서버에 있었다면 catalog 도 54 + 18 = 72 로 한도 54 를 넘는다. 한도를 쓰기 + 읽기로 올리면 합이 394 라 389 를 넘으므로 `max_connections` 도 함께 고쳐야 한다. 이때 먼저 나는 오류는 `max_connections` 초과가 아니라 `too many connections for role` 이다. 최대 파드 상태의 페일오버는 시험하지 않았다.
+근거는 [`overlays/prod/kustomization.yaml`](../../../infra/data-ha/overlays/prod/kustomization.yaml)`:23-33` 과 각 서비스의 `hpa.yaml`, `deployment.yaml` 이고, 주문·재고의 풀 15 는 [prod overlay](../../../infra/k8s/overlays/prod/kustomization.yaml)`:232-237, 309` 에 있다. `max_connections` 400 에서 예약 3과 운영용 약 8을 빼면 389 이므로, 롤 한도가 모두 차도(364) 서버 한도는 넘지 않는다. **남은 틈(추정)**: 승격은 기존 읽기 연결을 끊지 않는다. standby 가 primary 가 되면 읽기와 쓰기가 한 서버에 몰린다. 읽기가 standby 2대에 고르게 있었다면 ledger 가 6 + 20 = 26 으로 한도 20 을 먼저 넘는다. 읽기가 모두 그 서버에 있었다면 catalog 도 54 + 18 = 72 로 한도 54 를 넘는다. 한도를 쓰기 + 읽기로 올리면 합이 394 라 389 를 넘으므로 `max_connections` 도 함께 고쳐야 한다. 이때 먼저 나는 오류는 `max_connections` 초과가 아니라 `too many connections for role` 이다. 최대 파드 상태의 페일오버는 시험하지 않았다.
 
 ## 3. 스키마와 트랜잭션 설계
 ### 3.1 재고: 핫 로우를 버킷으로
@@ -87,7 +87,7 @@ flowchart TB
 
 - **상한**: 버킷마다 `CHECK (sold <= capacity)` 가 있고 capacity 의 합이 총좌석이다([`V3`](../../../services/inventory-lock-service/src/main/resources/db/migration/V3__stock_buckets.sql)`:13-22`). 버킷을 거치는 확정은 한도를 넘지 못한다. 다만 예약 합계와 `sold` 가 같다는 것은 DB 가 강제하지 않는다. V3 이전 데이터는 capacity 를 `GREATEST(total, sold)` 로 옮겨 합이 총좌석보다 클 수 있다. 취소는 `reservation_allocation` 에 적힌 버킷으로 돌려준다.
 - **대기 경로**: 처음에는 `ORDER BY … LIMIT 1 FOR UPDATE` 로 기다렸다. 격리 수준은 PostgreSQL 기본값인 READ COMMITTED 다(바꾼 설정을 찾지 못했다). 이 문장은 재검사에서 탈락한 행의 잠금도 계속 쥐어 교착이 났다(반복 시험 40회 중 6회). 잠금 없는 조회와 1행 UPDATE 로 바꾼 뒤 0회다([`StockBuckets.java`](../../../services/inventory-lock-service/src/main/java/com/devops/ticketing/inventory/StockBuckets.java)`:79-87`, TS-112). 이론상 순환은 남아 있어 최대 3회 시도한다.
-- **16 의 근거는 약하다.** 동시 확정 수보다 적당히 크게 잡은 기본값이고 최적이라는 측정은 없다(TS-110). prod 는 `INVENTORY_BUCKETS=128` 이며([`kustomization.yaml`](../../../infra/k8s/overlays/prod/kustomization.yaml)`:266-280`), 다른 변경과 함께 적용해 단독 효과를 모른다.
+- **16 의 근거는 약하다.** 동시 확정 수보다 적당히 크게 잡은 기본값이고 최적이라는 측정은 없다(TS-110). prod 는 `INVENTORY_BUCKETS=128` 이며([`kustomization.yaml`](../../../infra/k8s/overlays/prod/kustomization.yaml)`:296-310`), 다른 변경과 함께 적용해 단독 효과를 모른다.
 - **상한 추정**: 상한은 버킷 수 ÷ 잠금 시간이다. §4.2 의 커밋 지연 38ms 만 넣으면 16개는 초당 약 420건, 128개는 약 3,400건이다. 문장 왕복 시간은 뺐으므로 실제는 더 낮다.
 - **재적재 주의**: 재고를 다시 적재하면 버킷을 지우고 `sold=0` 으로 만든다(`StockBuckets.java:128-134`). 판매 중에는 쓰면 안 된다.
 
@@ -104,6 +104,8 @@ flowchart LR
 2. **`lock_timeout` 이 없다.** 이름 변경은 `ACCESS EXCLUSIVE` 잠금이 필요하다. 긴 조회가 있으면 마이그레이션이 기다리고 뒤따르는 조회도 막힌다.
 3. **수축이 빠졌다.** V3 주석은 V4 에서 옛 테이블을 지운다고 했지만 실제 V4 는 가격표다. `inventory_item_legacy`, 뷰, 트리거가 남아 있다.
 
+주문 DB 의 V2~V4(주문 0.2.15)는 옛 파드와 함께 돌 수 있게 나눴다. V2 는 새 상태의 제약을 `NOT VALID` 로 걸고 V3 에서 검증하며(`lock_timeout` 3초), 트리거로 옛 버전이 확정된 환불을 되돌리지 못하게 한다. V4 는 결제 행에 멱등키와 주문 내용을 남긴다. prod 배포 중 1초 간격 요청 98건에 실패는 없었다.
+
 ### 3.3 멱등키 선점만 비동기 커밋
 ```mermaid
 sequenceDiagram
@@ -119,13 +121,13 @@ sequenceDiagram
   S->>P: ④ 주문 + Outbox + 키 완료 (동기)
 ```
 
-선점은 고객에게 답한 내용이 아니므로 복제를 기다릴 필요가 없다. WAL 은 순서가 있어 ②의 확인이 ①까지 보장한다. **②가 새 행을 넣을 때만 그렇다.** 결제 의도가 이미 있는 재시도에서는 ②가 아무것도 쓰지 않아 복제를 기다리지 않는다(추론, 미재현). ①과 ② 사이에 페일오버가 나면 선점은 사라질 수 있지만 아직 결제 전이고, ④가 upsert 로 행을 다시 만든다([`IdempotencyStore.java`](../../../services/order-payment-service/src/main/java/com/devops/ticketing/order/IdempotencyStore.java)`:37-66`). `set_config(…, true)` 는 그 트랜잭션에만 적용되며, 풀 연결에 남지 않는지 통합 테스트로 확인한다([`OrderIdempotencyIT.java`](../../../services/order-payment-service/src/test/java/com/devops/ticketing/order/OrderIdempotencyIT.java)`:233-241`).
+선점은 고객에게 답한 내용이 아니므로 복제를 기다릴 필요가 없다. WAL 은 순서가 있어 ②의 확인이 ①까지 보장한다. 결제 의도가 이미 있는 재시도도 주문 0.2.15 부터는 결제 행을 동기 커밋으로 갱신한 뒤(`OrderService.touchOpenPayment`) 결제를 부르므로 같은 보장이 유지된다(코드로 추론). ①과 ② 사이에 페일오버가 나면 선점은 사라질 수 있지만 아직 결제 전이고, ④가 upsert 로 행을 다시 만든다([`IdempotencyStore.java`](../../../services/order-payment-service/src/main/java/com/devops/ticketing/order/IdempotencyStore.java)`:37-66`). `set_config(…, true)` 는 그 트랜잭션에만 적용되며, 풀 연결에 남지 않는지 통합 테스트로 확인한다([`OrderIdempotencyIT.java`](../../../services/order-payment-service/src/test/java/com/devops/ticketing/order/OrderIdempotencyIT.java)`:233-241`).
 
 **이 논리가 덮지 못하는 경우(코드로 추론, 미재현)**
 
 1. 첫 실행이 60초 넘게 멈추면 다른 요청이 키를 넘겨받는다(`:52-57`). 페일오버가 없어도 두 실행이 겹친다.
 2. 선점이 페일오버로 사라진 뒤 재시도가 같은 키를 잡아도 겹친다.
-3. `release()` 는 소유자를 확인하지 않아(`:69-71`) 실패한 첫 실행이 두 번째의 선점을 지울 수 있다.
+3. 결제를 시작하기 전에는 `discard()` 가 소유자를 확인하지 않아, 실패한 첫 실행이 두 번째의 선점을 지울 수 있다. 결제가 시작된 뒤에는 `release()` 가 키를 남긴다.
 
 이때 주문과 결제 행은 유니크 제약으로 1건이지만, **결제사 호출이 두 번 나가지 않는다는 보장은 결제사의 멱등성**에 달려 있다. 현재 결제기는 모의 부품이다([한계 10](../../known-limitations.md#l10)). 선점 행에 소유자 토큰을 두면 `release()` 문제는 막는다.
 

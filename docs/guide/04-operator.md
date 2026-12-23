@@ -203,7 +203,7 @@ done
 
 **새 키로 보내면 새 주문이 된다.** 끝난 주문을 같은 키로 다시 보내면 지난 결과를 준다(매진과 결제 실패도 마찬가지다). 결제 도중 끊긴 주문은 같은 키로 재시도하면 이어서 완료되거나 환불된다. **재시도하지 않으면 15분 뒤에 자동으로 환불된다**(이유 `ORDER_ABANDONED`).
 
-> **자동 환불에서 빠지는 것**: 주문 0.2.13 이하가 만든 결제 기록에는 멱등키가 없어 자동으로 찾지 못한다. 손님이 같은 키로 재시도하면 그때 환불된다. 로그에 `refund it by hand` 가 나오면 담당자에게 넘긴다.
+> **자동 환불에서 빠지는 것**: 주문 0.2.13 이하가 만든 결제 기록에는 멱등키가 없어 자동으로 찾지 못한다. 손님이 같은 키로 재시도하면 그때 환불된다. 로그에 `refund it by hand` 가 나오면 담당자에게 넘긴다. 확인하는 명령은 [런북](../../sre/runbooks/interrupted-orders.md)에 있다.
 
 ## 바. 그 밖의 심각한 경보
 
@@ -215,7 +215,7 @@ done
 | `RemoteClusterMetricsGap`, `CollectorSilent` | 지표가 끊긴 것이다. 서비스가 죽었다는 뜻은 아니다. `infra/cluster/scripts/status.sh core` 부터 본다 |
 | `SLOAvailabilityBurnRateFast`, `SLOCatalogLatencyBurnRateFast` | 오류나 느린 조회가 빠르게 늘고 있다. 맨 위 1)과 2)부터 본다 |
 
-이 밖에 관측 도구 자신의 경보(`ObsStack…`)가 있다. **PostgreSQL 이나 Redis 의 주 서버가 없다는 경보와 Redis 주 서버가 둘이라는 경보는 고친 규칙을 클러스터에 적용해야 울린다**([TS-145](../troubleshooting/README.md)). 그 전에는 경보가 없어도 2) `verify.sh` 로 확인한다.
+이 밖에 관측 도구 자신의 경보(`ObsStack…`)가 있다. PostgreSQL 이나 Redis 의 주 서버가 없다는 경보와 Redis 주 서버가 둘이라는 경보는 2026-12-23 밤에 고친 규칙을 적용했다([TS-145](../troubleshooting/README.md)). **실제 장애로 울려 보지는 않았으므로** 의심되면 경보가 없어도 2) `verify.sh` 로 확인한다.
 
 ## 하면 안 되는 것
 
