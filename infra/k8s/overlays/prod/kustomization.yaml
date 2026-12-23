@@ -17,7 +17,7 @@ replicas:
 images:
 - name: registry.local:5000/ticketing/edge-gateway
   newName: 192.168.67.28:30500/ticketing/edge-gateway
-  newTag: 0.2.12
+  newTag: 0.2.13
 - name: registry.local:5000/ticketing/queue-service
   newName: 192.168.67.28:30500/ticketing/queue-service
   newTag: 0.2.11
@@ -29,7 +29,7 @@ images:
   newTag: 0.2.14
 - name: registry.local:5000/ticketing/order-payment-service
   newName: 192.168.67.28:30500/ticketing/order-payment-service
-  newTag: 0.2.13
+  newTag: 0.2.15
 - name: registry.local:5000/ticketing/settlement-ledger-service
   newName: 192.168.67.28:30500/ticketing/settlement-ledger-service
   newTag: 0.2.11
@@ -76,6 +76,36 @@ patches:
             resources:
               requests: {cpu: 300m, memory: 768Mi}
               limits: {cpu: "2", memory: 1Gi}
+# TS-148: 768Mi 에서 힙 75%(576Mi) + 힙 밖 약 300Mi → notification-audit-worker OOMKilled 2회(2026-12-23).
+# 한도가 같은 768Mi 인 두 서비스만 힙을 50%(384Mi)로 낮춘다. 나머지는 한도 1Gi 이고 최고 625Mi 였다.
+- target: {kind: Deployment, name: notification-audit-worker}
+  patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata: {name: notification-audit-worker}
+    spec:
+      template:
+        spec:
+          containers:
+          - name: notification-audit-worker
+            env:
+            - name: JVM_BASE_OPTS
+              valueFrom: null
+              value: "-XX:MaxRAMPercentage=50 -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp"
+- target: {kind: Deployment, name: settlement-ledger-service}
+  patch: |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata: {name: settlement-ledger-service}
+    spec:
+      template:
+        spec:
+          containers:
+          - name: settlement-ledger-service
+            env:
+            - name: JVM_BASE_OPTS
+              valueFrom: null
+              value: "-XX:MaxRAMPercentage=50 -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/tmp"
 - target: {kind: PodDisruptionBudget, name: edge-gateway}
   patch: |-
     - {op: replace, path: /spec/minAvailable, value: 2}

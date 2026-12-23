@@ -81,7 +81,7 @@
       ansible.builtin.command: "{{ root }}/infra/k8s/scripts/smoke.sh {{ item }}"
       register: smoke
       until: smoke.rc == 0
-      retries: 5
+      retries: 10   # 꺼진 상태에서 켰을 때 5회를 다 썼다(2026-12-23)
       delay: 30
       changed_when: false
       loop: "{{ ['dev', 'prod'] if smoke_prod | bool else ['dev'] }}"
