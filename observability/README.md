@@ -173,7 +173,7 @@ flowchart LR
   D["KafkaDLQNotEmpty (실제 firing)"] --> R
 ```
 
-- 규칙 수는 `observability/rules/check.sh`(promtool): slo 25 + alerts 16 + platform-stack 6 + incident-gap 14 = **61**(배포된 값). 저장소는 2026-12-23 에 incident-gap 을 고쳐 16, 합계 **63** 이고 아직 적용하지 않았다(TS-145). 클러스터 `PrometheusRule` 4개 CR, Prometheus `/api/v1/rules` 5 그룹(`slo.sli.recording` 20, `slo.burnrate.alerts` 5, `ops.alerts` 16, `observability.stack` 6, `incident.gap` 14)과 일치.
+- 규칙 수는 `observability/rules/check.sh`(promtool): slo 25 + alerts 16 + platform-stack 6 + incident-gap 14 = 61 이었고, 2026-12-23 에 incident-gap 을 고쳐 16, 합계 **63** 을 적용했다(TS-145, 평가 오류 0). 아래 그룹별 수는 61개일 때의 값이다. 클러스터 `PrometheusRule` 4개 CR, Prometheus `/api/v1/rules` 5 그룹(`slo.sli.recording` 20, `slo.burnrate.alerts` 5, `ops.alerts` 16, `observability.stack` 6, `incident.gap` 14)과 일치.
 - **recording**: `sli:http_requests/errors/error_ratio:rate{5m,30m,1h,6h}`, `sli:catalog_slow_ratio:rate*`(le=0.050331646 = 50ms 에 가장 가까운 상위 버킷), `sli:http_latency_p95/p99_seconds:rate5m`.
 - **burn-rate 알림(multi-window)**: 가용성 14.4×(1h&5m, critical)·6×(6h&30m, warning), catalog 지연 6×·3×. 목표값은 모두 **"목표값(미검증)"** — catalog p95 < 50ms 는 `DEVELOPMENT_PLAN.md` §2, **가용성 99.9% 와 그 외 임계(outbox>50, lag>1000, 복제 지연>30s)는 계획서에 없는 가정치**.
 - **운영 알림**: PodRestarting, PodNotReady, OutboxBacklog/PublishFailures, KafkaConsumerLagHigh, KafkaDLQNotEmpty, CNPGReplicationLagHigh, CircuitBreakerOpen, HikariPoolPending, JVMHeapAbove80Percent, ScrapeTargetDown, CollectorSilent, HubbleDropsPolicyDenied, Watchdog.

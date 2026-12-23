@@ -109,5 +109,5 @@ J=-Porg.gradle.java.installations.paths=/opt/homebrew/opt/openjdk@21
 ## 좋은 첫 과제
 
 - **첫 과제**: 설정값 하나를 바꾸고 그 값을 확인하는 테스트를 더해 본다. 코드, 테스트, 문서를 한 번씩 거친다.
-- **익숙해진 뒤**: [끊긴 주문 자동 정리](../open-issues.md)가 가장 급한 일이다. 주문 내용을 어디에 저장할지, 손님의 재시도와 겹치면 누가 이길지를 먼저 정해야 한다. `OrderIdempotencyIT` 와 [한계 4](../known-limitations.md#l4)를 읽고 시작한다.
+- **익숙해진 뒤**: [판매 중지 스위치](../open-issues.md)(16번)를 만들어 본다. 게이트웨이에서 새 주문만 막고, 이미 결제가 시작된 주문의 재시도는 통과시켜야 한다. 끊긴 주문을 자동으로 환불하는 `AbandonedOrderRecovery` 와 `OrderIdempotencyIT` 를 먼저 읽으면 이유를 알 수 있다.
 - 더 깊은 설계는 [분산 트랜잭션 심화](./expert/transactions.md)에 있다.

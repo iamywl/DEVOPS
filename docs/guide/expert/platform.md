@@ -1,14 +1,13 @@
 # 심화 — 쿠버네티스 플랫폼
 
-> 대상: 플랫폼 엔지니어. 2026-12-23 의 저장소와 측정 원본을 읽고 썼다. VM 은 꺼져 있어 새로 잰 값은 없다. 배포 버전과 Gate 판정은 [`PROGRESS.md`](../../../PROGRESS.md) 를 본다.
+> 대상: 플랫폼 엔지니어. 2026-12-23 의 저장소와 측정 원본을 읽고 썼다. 이 문서를 위해 새로 잰 값은 없다. 배포 버전과 Gate 판정은 [`PROGRESS.md`](../../../PROGRESS.md) 를 본다.
 
 ## 1. 결론
 
 - 맥 한 대에 VM 9대, 클러스터 3개를 올렸다. **파드·노드 장애를 연습하는 환경이지 고가용성 환경이 아니다.** 맥, 클러스터마다 하나뿐인 컨트롤 플레인, `platform-w1` 주소가 단일 장애 지점이다.
 - 가장 큰 위험은 **prod 워커 메모리**다. 쿼터를 다 쓰면 데이터 계층과 합친 requests 가 워커 할당 가능량의 약 85% 이고, DB 를 먼저 살릴 메모리 예약(requests=limits)과 kubelet 예약 설정이 없다. 이 쿼터로는 서비스 7개를 모두 최대로 늘릴 수 없다. 하나씩 느는 것은 쿼터 안이지만 시험에서는 노드 메모리가 먼저 찼다.
 - 카나리는 지연을 넣은 4회를 모두 자동으로 되돌렸다. 다만 대상은 조회 서비스 하나이고, 판정은 합성 요청 8개다. 실사용자 트래픽으로 판정하지 않는다.
-- `resume.yml` 은 켜진 상태에서만 통과했다. **전원이 꺼진 상태에서는 아직 실행하지 않았다.**
-- **다음에 켤 때 할 일이 있다.** 고친 경보 규칙([TS-145](../../troubleshooting/README.md))과 입장 토큰 검사를 고친 게이트웨이([TS-147](../../troubleshooting/README.md))가 아직 배포되지 않았다.
+- `resume.yml` 은 VM 이 모두 꺼진 상태에서도 9분 19초 만에 통과했다(2026-12-23, 1회).
 
 ## 2. 구조
 
@@ -185,12 +184,11 @@ flowchart TB
 
 고치는 순서다. 비용이 낮고 효과가 큰 것부터 적었다.
 
-1. **`resume.yml` 을 꺼진 상태에서 한 번 실행한다.** 이어서 고친 경보 규칙과 게이트웨이를 배포한다.
-2. **PG 와 Kafka 의 메모리를 requests=limits 로 올리고 liveness 여유를 늘린다.** 커널 OOM 의 희생 순서는 requests 가 정하고, TS-143 에서 PG 를 재시작시킨 것은 liveness 시간 초과다. 쿼터를 다시 계산해야 한다.
-3. **kubelet 에 `systemReserved` 와 축출 기준을 준다.** 명시한 설정이 없어 축출은 기본값(남은 메모리 100Mi)에서야 시작된다(일반 지식). PriorityClass 는 축출과 선점 순서를 정하는 보조 수단이다. `infra`·`secops` 에 이 설정들이 없고 [kubeadm 설정](../../../infra/cluster/ansible/roles/control_plane/templates/kubeadm-config.yaml.j2)`:34-39` 도 비어 있다. PG 는 requests 1Gi, limits 3Gi 라 압박 때 보호가 약하다.
-4. **부하 생성기를 다른 컴퓨터로 옮긴다.** 그 전에는 확장 시험이 앱과 생성기의 메모리를 함께 잰다. 앱 쿼터도 80% 규칙에 맞춘다(시스템 파드까지 빼면 17Gi 이하, 계산값).
-5. **ArgoCD 소스를 GitHub 로 바꾸고 gitsnap 을 지운다.** 순서는 [`infra/cicd/README.md`](../../../infra/cicd/README.md) §2 에 있다. diff 가 비어 있는지 먼저 본다.
-6. **백업을 맥 밖으로 복제한다.** 지금의 복원 훈련은 DB 손상에는 답하지만 맥 고장에는 답하지 못한다.
+1. **PG 와 Kafka 의 메모리를 requests=limits 로 올리고 liveness 여유를 늘린다.** 커널 OOM 의 희생 순서는 requests 가 정하고, TS-143 에서 PG 를 재시작시킨 것은 liveness 시간 초과다. 쿼터를 다시 계산해야 한다.
+2. **kubelet 에 `systemReserved` 와 축출 기준을 준다.** 명시한 설정이 없어 축출은 기본값(남은 메모리 100Mi)에서야 시작된다(일반 지식). PriorityClass 는 축출과 선점 순서를 정하는 보조 수단이다. `infra`·`secops` 에 이 설정들이 없고 [kubeadm 설정](../../../infra/cluster/ansible/roles/control_plane/templates/kubeadm-config.yaml.j2)`:34-39` 도 비어 있다. PG 는 requests 1Gi, limits 3Gi 라 압박 때 보호가 약하다.
+3. **부하 생성기를 다른 컴퓨터로 옮긴다.** 그 전에는 확장 시험이 앱과 생성기의 메모리를 함께 잰다. 앱 쿼터도 80% 규칙에 맞춘다(시스템 파드까지 빼면 17Gi 이하, 계산값).
+4. **ArgoCD 소스를 GitHub 로 바꾸고 gitsnap 을 지운다.** 순서는 [`infra/cicd/README.md`](../../../infra/cicd/README.md) §2 에 있다. diff 가 비어 있는지 먼저 본다.
+5. **백업을 맥 밖으로 복제한다.** 지금의 복원 훈련은 DB 손상에는 답하지만 맥 고장에는 답하지 못한다.
 
 확인이 필요한 의심도 하나 있다. overlay 의 `replicas` 는 주문·재고 3 인데 HPA 최소는 6 이다(`:13-14`, `:171`, `:197`). 게이트웨이와 카탈로그도 3 과 4 로 다르다. `ignoreDifferences` 는 기본적으로 비교에만 쓰이고 Sync 때는 값을 다시 쓸 수 있다(일반 지식). 그러면 Sync 순간 파드가 3개로 줄었다가 늘어난다. 이 저장소에서 확인하지 못했다. 고치려면 `RespectIgnoreDifferences=true` 를 켜고 dev 에서 먼저 확인한다. **overlay 의 `replicas` 만 지우면 안 된다.** base 의 값 2 가 적용돼 더 줄어든다.
 
