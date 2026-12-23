@@ -32,7 +32,7 @@ style: |
 
 ![h:46 icon](../docs/assets/icons/kubernetes.png)![h:46 icon](../docs/assets/icons/cilium.png)![h:46 icon](../docs/assets/icons/postgresql.png)![h:46 icon](../docs/assets/icons/redis.png)![h:46 icon](../docs/assets/icons/apache-kafka.png)![h:46 icon](../docs/assets/icons/prometheus.png)![h:46 icon](../docs/assets/icons/grafana.png)![h:46 icon](../docs/assets/icons/grafana-tempo.png)![h:46 icon](../docs/assets/icons/grafana-loki.png)![h:46 icon](../docs/assets/icons/opentelemetry.png)![h:46 icon](../docs/assets/icons/argo.png)![h:46 icon](../docs/assets/icons/vault.png)![h:46 icon](../docs/assets/icons/trivy.png)![h:46 icon](../docs/assets/icons/grafana-k6.png)![h:46 icon](../docs/assets/icons/chaos-mesh.png)
 
-<small>기준일 2026-12-23 · 주문 0.2.13 · 게이트웨이 0.2.12 · 나머지 0.2.11(측정 버전은 슬라이드마다 표기) · 수치는 `PROGRESS.md`·`sre/reports/` 의 실행 출력만 인용. Spring·GitHub 는 상표 정책상 텍스트로 표기. 아이콘 출처: docs/assets/icons/SOURCES.md</small>
+<small>기준일 2026-12-23 · 주문 0.2.13 · 재고 0.2.14 · 게이트웨이 0.2.12 · 나머지 0.2.11(측정 버전은 슬라이드마다 표기) · 수치는 `PROGRESS.md`·`sre/reports/` 의 실행 출력만 인용. Spring·GitHub 는 상표 정책상 텍스트로 표기. 아이콘 출처: docs/assets/icons/SOURCES.md</small>
 
 ---
 
@@ -293,7 +293,7 @@ style: |
 | 읽기 5,000 RPS | Nginx 1초 캐시 켬 | 503 0건 · p95 2.8~4.1 ms | 판정 제외 |
 
 - 캐시를 켠 값은 대부분 Nginx 가 답한 것이다. 카탈로그 서비스의 성능으로 주장하지 않는다
-- 앞서 "DB 커밋이 병목"이라 한 결론은 틀렸다. 다음 병목은 아직 확정하지 못했다
+- 앞서 "DB 커밋이 병목"이라 한 결론은 틀렸다. 다음 병목은 **맥 호스트 CPU** 다(부하 중 유휴 0~2%, 이후 207.4 / 206.4 TPS, TS-140)
 
 <small>**Table 3d** — 수정 전은 1회(워밍업 없음), 수정 후는 워밍업 뒤 2회라 상승분 일부는 워밍업 효과일 수 있다. 여러 설정을 함께 바꿨다. 출처: sre/reports/02-write-0.2.13/, 01-read-spike-edge-cache/.</small>
 
@@ -303,13 +303,13 @@ style: |
 
 > 목표를 낮추지 않고 FAIL 로 둔다. 원인 분류는 측정으로 좁힌 범위까지만 적었다.
 
-- 파랑: **코드·구성** (차단기 기준은 고침, 다음 쓰기 병목은 미확정)
-- HPA 는 부하가 카탈로그·대기열까지 가지 않아 두 서비스가 늘지 않았다
+- 파랑: **코드·구성** (차단기 기준은 고침, 다음 쓰기 병목은 맥 CPU)
+- HPA 는 이후 6개·5개까지 늘었지만 노드 메모리가 바닥났다(TS-143)
 - 주황: **환경** (호스트 단일 IP, 생성기·서버 한 호스트)
 - 빨강: **작업자 실수** (TS-127 · TS-130)
-- 이 환경에서 목표가 **달성 가능한지는 결론내지 않는다** (환경 제약과 코드 한계가 섞여 있다)
+- 쓰기 500 TPS 는 **이 맥에서 현재 구성으로 나오지 않는다**. 읽기와 HPA 는 결론내지 않는다
 
-<small>**Figure 15** — Gate 5 미달 항목과 원인. 출처: PROGRESS.md §3-8-6, TS-127·130·135·136.</small>
+<small>**Figure 15** — Gate 5 미달 항목과 원인. 출처: PROGRESS.md §3-8-6, TS-127·130·135·136·140·143.</small>
 
 ![bg right:52% fit](./figures/s-gate5-causes.png)
 

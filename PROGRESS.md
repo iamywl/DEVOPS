@@ -66,7 +66,7 @@
 | Trivy (7개 이미지 `0.1.3`, 이미지당) | CRITICAL 0 | **CRITICAL 4~8 → 2, HIGH 7~11 → 0** (합계 CRITICAL 14) — 잔여는 Spring Framework 6.2.19(수정 버전 7.0.9 뿐). **기준 미충족** | 2026-12-04 | [`docs/evidence/phase2/trivy/`](./docs/evidence/phase2/trivy/) |
 | 검색/조회 처리량 (Read) | 2,000~5,000+ RPS, p95 < 50ms | 엣지 캐시 포함 **5,000 RPS 503 0건 · p95 중앙 2.8~4.1 ms**. 캐시를 끄면 2,000 RPS p95 47.1~128.0 ms, 3,500 RPS 503 13.78% — **서비스 기준 미달** (§3-8-6) | 2026-12-23 | [`sre/reports/01-read-spike-edge-cache/`](./sre/reports/01-read-spike-edge-cache/README.md) |
 | Cache Hit Ratio (카탈로그 L1+Redis) | > 95% | **0.9905~0.9911** (§3-8-6) | 2026-12-23 | [`sre/reports/`](./sre/reports/) |
-| 선착순 주문/결제 (Write) | 500~1,000+ TPS | 12.15(12-04) → 138.9(0.2.9) → **192.7 / 238.8 TPS**(0.2.13) — **미달** (§3-8-6) | 2026-12-23 | [`sre/reports/02-write-0.2.13/`](./sre/reports/02-write-0.2.13/README.md) |
+| 선착순 주문/결제 (Write) | 500~1,000+ TPS | 12.15(12-04) → 138.9(0.2.9) → 192.7 / 238.8 → **207.4 / 206.4 TPS**(재고 0.2.12) — **미달** (§3-8-7) | 2026-12-23 | [`sre/reports/02-write-host-cpu/`](./sre/reports/02-write-host-cpu/README.md) |
 | 클러스터 E2E 초과판매 / 중복결제 / 원장 오차 | 0 / 0 / 0 | 평시 부하 **0 / 0 / 0.00** · **Redis 장애 중 초과판매 214** → 이후 수정, 재측정 0 (TS-062) | 2026-12-04 | [`sre/reports/`](./sre/reports/) |
 | CNPG Primary Failover MTTR | < 30s | 20.31 / 23.18 / 20.27 초(12-04) → **24.41 / 27.27 / 24.31 초**(현재, 유실 0) | 2026-12-23 | [`sre/reports/e3-cnpg-kill-0.2.13/`](./sre/reports/e3-cnpg-kill-0.2.13/README.md) |
 | Argo Rollouts Canary 자동 롤백 | < 60s | **20.2 ~ 21.9 초 (6회, 불량 유형 1종 · 20% 단계)** | 2026-12-04 | [`docs/evidence/phase3/cicd/`](./docs/evidence/phase3/cicd/) |
@@ -422,6 +422,24 @@ flowchart TD
 - 엣지 캐시의 대가: 조회가 보통 1~2초 늦고 캐시 응답은 trace 와 카탈로그 지표에 남지 않는다([한계 14](./docs/known-limitations.md#l14)).
 - 0.2.9 쓰기는 1회만, 쓰기 워밍업 없이 쟀다. 상승분 일부는 워밍업 효과일 수 있다.
 
+#### 3-8-7. 병목 확정, Redis·백업 결함 수정, 로컬 빌드 (2026-12-23 오후, 주문 0.2.13 · 재고 0.2.14)
+
+**결론**: 쓰기 병목은 **맥 호스트의 CPU** 다. 배포 설정으로 207.4 / 206.4 TPS 이고, 현재 구성으로 이 맥에서 500 TPS 는 나오지 않는다. HPA 는 7개 중 6개와 5개가 늘었지만 노드 메모리가 바닥났다. **Gate 5 는 FAIL 그대로다.** 측정 중 드러난 Redis 와 백업 결함은 고쳤다.
+
+| 항목 | 결과 | 근거 |
+|---|---|---|
+| 쓰기 (자동 확장 켬, 재고 0.2.12) | 207.4 / 206.4 TPS, 5xx 0.37 / 0.80%. **미달** | [`02-write-host-cpu/`](./sre/reports/02-write-host-cpu/README.md) |
+| 쓰기 (파드 고정·예열, 최고값) | 235.3 TPS, 맥 유휴 CPU 1% | 같은 폴더 |
+| HPA 연쇄 | 6 / 7, 5 / 7. 노드 `SystemOOM`, 5xx 44.6%. **미입증** | [`03-hpa-node-memory/`](./sre/reports/03-hpa-node-memory/README.md) |
+| Redis 포화 (TS-139) | 확정 예약 보관 24시간 → 10분, 늦은 재시도와 DB 실패 보완(재고 0.2.13 · 0.2.14) | 재고 테스트 75개, 실패 0 |
+| WAL 백업 중단 (TS-141) | 볼륨 30 → 56, 경보 추가 | [TS-141](./docs/troubleshooting/README.md) |
+| 끊긴 주문 복구 | 301건 재시도, 301건 완료. 좌석·장부 차이 0 | [`recovery-retries.jsonl`](./sre/reports/03-hpa-node-memory/recovery-retries.jsonl) |
+| 로컬 빌드 (TS-142) | 7개 이미지를 네트워크 없이 빌드 | [TS-142](./docs/troubleshooting/README.md) |
+| 최종 점검 | `smoke.sh` dev·prod 각 40 PASS, `verify.sh prod` 21 PASS | [`docs/evidence/gate5-20261223-pm/`](./docs/evidence/gate5-20261223-pm/) |
+
+- 재고 0.2.13 부터 주문마다 DB 조회가 1회, 0.2.14 부터 Redis 호출이 1회 늘었다. 이 버전들의 처리량은 다시 재지 않았다.
+- 독립 검증(`gate-verifier`, 12-23 오후): **Gate 5 FAIL**. 정합성은 세 시험 모두 초과판매·중복결제·장부 차이 0. 지적 5건은 반영했다. 0.2.14 와 이미지 빌드는 독립 검증을 받지 않았다.
+
 ## 4. 실측 트러블슈팅 로그 인덱스
 
 전체 기록: [`docs/troubleshooting/README.md`](./docs/troubleshooting/README.md)
@@ -486,3 +504,9 @@ flowchart TD
 | TS-058 | 5 | 게이트웨이 25 의 정체 — 반응형 서킷브레이커가 끌 수 없는 bulkhead 를 끼움 | 해결 (한도 100, 서킷이 bulkhead 거절 무시) |
 | TS-059 | 5 | 버스트 시험에서 입장 토큰 5분 만료로 전부 403 | 해결 (시험 분할) |
 | TS-060 | 5 | 게이트웨이를 열자 재고 서비스 DB 풀 고갈 · DB 롤 연결 한도 초과 | **미해결** (다음 병목) |
+| TS-061~138 | — | 전체 기록의 요약표 참고 | [`docs/troubleshooting/README.md`](./docs/troubleshooting/README.md) |
+| TS-139 | 5 | 확정 예약이 Redis 를 가득 채워 주문이 무너짐 | 해결 (재고 0.2.14) |
+| TS-140 | 5 | 쓰기 병목은 맥 호스트 CPU | 원인 확정, 수정 없음 |
+| TS-141 | 5 | 백업 저장소가 차서 WAL 보관이 멈춤 | 해결 |
+| TS-142 | 3 | 이미지 빌드의 외부 저장소 의존 | 해결 |
+| TS-143 | 5 | HPA 시험이 노드 메모리를 바닥냄 | 복구, 연쇄 확장 미입증 |

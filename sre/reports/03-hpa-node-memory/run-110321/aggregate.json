@@ -1,0 +1,59 @@
+{
+  "aggregate": {
+    "pods_total": 1,
+    "pods_with_summary": 0,
+    "distinct_pod_ips": 1,
+    "totals": {
+      "reqs": 0,
+      "c200": 0,
+      "c429": 0,
+      "c503": 0,
+      "cother": 0,
+      "dropped": 0,
+      "ord201": 0,
+      "ord409": 0,
+      "queue200": 0
+    },
+    "max_pod_duration_s": 0,
+    "aggregate_rps_whole_test": null,
+    "status_429_pct": null,
+    "status_5xx_pct": null,
+    "start_skew_s": 0,
+    "p95_ms_per_pod": {},
+    "generator_cpu": {
+      "pods_sampled": 1,
+      "avg_m_per_pod_mean": 14.0,
+      "max_m_any_pod": 33,
+      "sum_of_pod_avg_m": 14.0,
+      "pods_at_cpu_limit": 0,
+      "note": "kubectl top(metrics-server) 표본. 짧은 시험은 표본이 적다(cpu_samples). 파드 CPU limit 의 90% 이상이면 생성기가 병목일 수 있다."
+    },
+    "per_node": {
+      "prod-w2": {
+        "loadgen_pods": 1,
+        "loadgen_cpu_avg_sum_m": 14.0,
+        "node_cpu_max_m": 4677,
+        "node_cpu_pct_max": 77
+      }
+    },
+    "source_ips": [
+      "10.40.0.81"
+    ]
+  },
+  "pods": [
+    {
+      "pod": "k6-20261223t110321-27-pjjss",
+      "idx": "27",
+      "ip": "10.40.0.81",
+      "node": "prod-w2",
+      "phase": "Failed",
+      "has_summary": false,
+      "start_epoch": 1797991459,
+      "k6_exit": null,
+      "cpu_avg_m": 14.0,
+      "cpu_max_m": 33,
+      "cpu_samples": 16,
+      "mem_max_mi": 50
+    }
+  ]
+}

@@ -11,6 +11,7 @@
 // HPA/Pod/PDB 상태는 k6 가 못 본다 -> sre/scripts/collect-snapshot.sh 가 15초 간격으로 hpa.tsv / pdb.tsv / pods.tsv 에 남긴다.
 // 판정 방법(래퍼 후처리): hpa.tsv 에서 서비스별 desired/current 의 최대값과 "처음 desired > min 이 된 시각 - 단계 시작 시각".
 //
+// MIX_MISS_PCT: 조회 중 쿼리 문자열을 매번 다르게 해 엣지 nginx 1초 캐시를 통과시키는 비율(기본 0 = 이전 실행과 동일). TS-135 캐시 뒤에서도 catalog 에 부하를 싣기 위한 값.
 // 환경변수: STEPS("200,500,1000,1500,2000" 단계별 RPS) STEP_S(90) COOL_S(120) MIX_ORDER_PCT(10) MIX_QUEUE_PCT(5) POOL(100)
 //           PRE_VUS(300) MAX_VUS(3000) BASE_URL XFF_SPREAD
 import http from 'k6/http';
@@ -25,8 +26,12 @@ const catalogC = makeStatusCounters('catalog');
 const STEPS = env('STEPS', '200,500,1000,1500,2000').split(',').map((x) => parseInt(x, 10));
 const STEP_S = int('STEP_S', 90);
 const COOL_S = int('COOL_S', 120);
-const ORDER_PCT = int('MIX_ORDER_PCT', 10);
-const QUEUE_PCT = int('MIX_QUEUE_PCT', 5);
+// 단계별 비율: 쉼표로 여러 값을 주면 단계마다 바뀐다(마지막 값 유지). 예) 조회 폭주 -> 대기열 입장 -> 주문
+const pcts = (k, d) => env(k, d).split(',').map((x) => parseInt(x, 10));
+const ORDER_PCT = pcts('MIX_ORDER_PCT', '10');
+const QUEUE_PCT = pcts('MIX_QUEUE_PCT', '5');
+const at = (a, i) => a[Math.min(i, a.length - 1)];
+const MISS_PCT = int('MIX_MISS_PCT', 0);
 const POOL = int('POOL', 100);
 
 const stages = [];
@@ -61,19 +66,23 @@ export const options = Object.assign(baseOptions(), {
 
 export function setup() {
   const pool = buildPool(C.eventId, POOL, 'p');
-  return { pool: pool };
+  return { pool: pool, t0: Date.now() };
 }
 
 export default function (data) {
+  const step = Math.floor((Date.now() - data.t0) / 1000 / STEP_S);
+  const orderPct = at(ORDER_PCT, step);
+  const queuePct = at(QUEUE_PCT, step);
   const r = Math.random() * 100;
-  if (r < ORDER_PCT && data.pool.length > 0) {
+  if (r < orderPct && data.pool.length > 0) {
     const t = data.pool[(__VU - 1) % data.pool.length];
     const key = 'k6-' + C.runId + '-' + __VU + '-' + __ITER;
     placeOrder(tokenFor(C.eventId, t), C.eventId, C.sku, C.qty, t.userId, key);
-  } else if (r < ORDER_PCT + QUEUE_PCT) {
+  } else if (r < orderPct + queuePct) {
     enter(C.eventId + '-q', null); // 별도 이벤트의 대기열에 쌓는다(입장 풀과 섞지 않음)
   } else {
-    const res = http.get(C.base + '/api/catalog/events', {
+    const bust = Math.random() * 100 < MISS_PCT ? '?u=' + C.runId + '-' + __VU + '-' + __ITER : '';
+    const res = http.get(C.base + '/api/catalog/events' + bust, {
       headers: jsonHeaders(),
       tags: { name: 'catalog_list' },
       responseCallback: http.expectedStatuses(200),
@@ -86,7 +95,7 @@ export function handleSummary(data) {
   return makeSummary(
     '03-hpa-cascade',
     data,
-    { steps_rps: STEPS, step_s: STEP_S, cool_s: COOL_S, mix_order_pct: ORDER_PCT, mix_queue_pct: QUEUE_PCT, pool: POOL },
+    { steps_rps: STEPS, step_s: STEP_S, cool_s: COOL_S, mix_order_pct: ORDER_PCT, mix_queue_pct: QUEUE_PCT, mix_miss_pct: MISS_PCT, pool: POOL },
     (d) => ({
       total_requests: count(d, 'http_reqs'),
       ord_201: count(d, 'ord_201'),

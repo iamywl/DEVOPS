@@ -43,7 +43,7 @@ style: |
 ![h:320](../figures/s-arch.png)
 
 - 주문 1건의 trace 에 서비스 5개와 Kafka 가 잡히므로 "어디서 느려지고 어디서 끊기는가"를 보려면 신호를 한곳에 모아야 한다
-- 현재 상태(2026-12-23): 주문 0.2.13 · 게이트웨이 0.2.12 · 나머지 0.2.11 · Gate 0~4 PASS · **Gate 5 FAIL**(4회, 목표를 낮추지 않음) · Gate 6 조건부 PASS. Gate = 단계별 완료 검사
+- 현재 상태(2026-12-23): 주문 0.2.13 · 재고 0.2.14 · 게이트웨이 0.2.12 · 나머지 0.2.11 · Gate 0~4 PASS · **Gate 5 FAIL**(4회, 목표를 낮추지 않음) · Gate 6 조건부 PASS. Gate = 단계별 완료 검사
 
 <small>**Figure 1** — Tart VM 9대 위 3개 클러스터. 관측 스택은 `platform` 에 한 번만 설치했다. 노드 합계 36 vCPU / 71GB, 호스트 128GB. 출처: CONTRACTS.md §3~4, PROGRESS.md §2.</small>
 

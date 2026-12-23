@@ -1,0 +1,62 @@
+#stat cores user 1.53 sys 0.44 irq+soft 0.47 ctxt/s 37699
+host	ksoftirqd/N	0.0000	0.0526
+host	rcu_preempt	0.0000	0.0060
+host	kswapdN	0.0000	0.0043
+host	containerd	0.1095	0.0433
+host	kubelet	0.0735	0.0496
+host	containerd-shim	0.0100	0.0140
+f590717c-a2ed-4706-aa95-3d4c44e2bd68	cilium-agent	0.1218	0.0592
+1488196f-baf9-4df7-b244-20701b746e3c	alloy	0.0220	0.0160
+8c7f971d-70f2-493f-9604-dcefcec8dbaa	data-plane-kafk	0.0333	0.0176
+8c7f971d-70f2-493f-9604-dcefcec8dbaa	ReplicaFetcherT	0.0329	0.0240
+3d14936f-7f55-4546-8bf6-527aef8f57cc	redis-server	0.0166	0.0136
+dbd586f7-8e54-440c-928c-1530ad67f8fb	postgres	0.0369	0.0506
+a4ac555a-5652-442f-814c-4937661f41d2	alloy	0.0193	0.0060
+3d14936f-7f55-4546-8bf6-527aef8f57cc	redis-sentinel	0.0043	0.0033
+35dccb7b-3003-48ca-b5cd-602cd4212e09	manager	0.0053	0.0033
+3eac6d39-91fc-4c79-9984-28881b5415db	manager	0.0040	0.0023
+a4cb622c-f796-4414-aa92-1eb04d04ed14	manager	0.0226	0.0060
+9145aad3-d539-47dc-8b8e-249993a281ff	CN CompilerThre	0.0376	0.0010
+9145aad3-d539-47dc-8b8e-249993a281ff	redisson-netty-	0.0273	0.0126
+9145aad3-d539-47dc-8b8e-249993a281ff	lettuce-nioEven	0.0113	0.0073
+9145aad3-d539-47dc-8b8e-249993a281ff	http-nio-N-P	0.0023	0.0020
+9145aad3-d539-47dc-8b8e-249993a281ff	http-nio-N-e	0.0486	0.0170
+9145aad3-d539-47dc-8b8e-249993a281ff	org.springframe	0.0110	0.0027
+9145aad3-d539-47dc-8b8e-249993a281ff	scheduling-N	0.0043	0.0017
+9145aad3-d539-47dc-8b8e-249993a281ff	kafka-coordinat	0.0043	0.0017
+7bab425d-5eac-4e0f-aee6-1a0815a5e573	GN Conc#N	0.0093	0.0000
+7bab425d-5eac-4e0f-aee6-1a0815a5e573	CN CompilerThre	0.0309	0.0017
+7bab425d-5eac-4e0f-aee6-1a0815a5e573	redisson-netty-	0.0216	0.0100
+7bab425d-5eac-4e0f-aee6-1a0815a5e573	redisson-timer-	0.0027	0.0020
+7bab425d-5eac-4e0f-aee6-1a0815a5e573	lettuce-nioEven	0.0106	0.0067
+7bab425d-5eac-4e0f-aee6-1a0815a5e573	http-nio-N-e	0.0419	0.0106
+7bab425d-5eac-4e0f-aee6-1a0815a5e573	org.springframe	0.0116	0.0037
+7bab425d-5eac-4e0f-aee6-1a0815a5e573	scheduling-N	0.0047	0.0013
+7bab425d-5eac-4e0f-aee6-1a0815a5e573	kafka-coordinat	0.0053	0.0020
+541b76a0-2ac8-4568-a88b-6ed3f1f98cd7	GN Conc#N	0.0060	0.0000
+541b76a0-2ac8-4568-a88b-6ed3f1f98cd7	CN CompilerThre	0.0339	0.0013
+541b76a0-2ac8-4568-a88b-6ed3f1f98cd7	HttpClient-N-Se	0.0060	0.0037
+541b76a0-2ac8-4568-a88b-6ed3f1f98cd7	http-nio-N-P	0.0033	0.0030
+541b76a0-2ac8-4568-a88b-6ed3f1f98cd7	http-nio-N-A	0.0040	0.0017
+541b76a0-2ac8-4568-a88b-6ed3f1f98cd7	http-nio-N-e	0.1032	0.0406
+541b76a0-2ac8-4568-a88b-6ed3f1f98cd7	ForkJoinPool-N-	0.0143	0.0080
+a95c2fbb-ec20-4474-b76c-0f9372668d23	GN Conc#N	0.0053	0.0000
+a95c2fbb-ec20-4474-b76c-0f9372668d23	CN CompilerThre	0.0529	0.0010
+a95c2fbb-ec20-4474-b76c-0f9372668d23	reactor-http-ni	0.1308	0.0516
+a95c2fbb-ec20-4474-b76c-0f9372668d23	lettuce-nioEven	0.0496	0.0110
+a95c2fbb-ec20-4474-b76c-0f9372668d23	nginx	0.0096	0.0213
+72cfed39-e1f6-485c-bad9-174ec36a9dc1	GN Conc#N	0.0050	0.0003
+72cfed39-e1f6-485c-bad9-174ec36a9dc1	CN CompilerThre	0.0406	0.0010
+72cfed39-e1f6-485c-bad9-174ec36a9dc1	HttpClient-N-Se	0.0050	0.0030
+72cfed39-e1f6-485c-bad9-174ec36a9dc1	http-nio-N-P	0.0033	0.0033
+72cfed39-e1f6-485c-bad9-174ec36a9dc1	http-nio-N-A	0.0033	0.0020
+72cfed39-e1f6-485c-bad9-174ec36a9dc1	http-nio-N-e	0.1075	0.0449
+72cfed39-e1f6-485c-bad9-174ec36a9dc1	ForkJoinPool-N-	0.0133	0.0093
+44768a25-a407-496f-a023-9ef379f0dcd1	CN CompilerThre	0.0186	0.0010
+44768a25-a407-496f-a023-9ef379f0dcd1	org.springframe	0.0359	0.0163
+44768a25-a407-496f-a023-9ef379f0dcd1	kafka-coordinat	0.0043	0.0023
+9ee798f5-3d4d-4dde-ba99-522b05ede9a9	kN	0.0123	0.0070
+3cda6222-8b27-4ed4-a06e-a18a96813f0d	kN	0.0136	0.0077
+442a9b87-c664-4c75-a1cb-828b6a01df6d	kN	0.0123	0.0083
+b643f4c8-c96e-45f3-b8dd-667757f8e933	kN	0.0123	0.0090
+11a01e17-4d8e-4c96-9012-7bc2764c600f	kN	0.0120	0.0073

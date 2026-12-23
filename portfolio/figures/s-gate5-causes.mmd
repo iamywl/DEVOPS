@@ -6,11 +6,11 @@ flowchart LR
   end
   subgraph C["원인 (측정으로 좁힌 것)"]
     W1["차단기가 느린 성공을 장애로 집계<br/>(고침, TS-135)"]
-    W3["다음 병목 미확정<br/>(CPU 부족은 추정)"]
+    W3["다음 병목은 맥 CPU<br/>(유휴 0~2%, TS-140)"]
     R1["요청당 CPU · 게이트웨이<br/>HPA max 8"]
     H1["생성기와 서버가 한 호스트"]
     H2["작업자 실수 TS-127 · TS-130<br/>(이전 측정 무효)"]
-    P1["카탈로그·대기열에는<br/>부하가 적게 도달"]
+    P1["부하를 올리면<br/>노드 메모리 고갈 (TS-143)"]
   end
   W --> W1
   W --> W3
@@ -20,8 +20,8 @@ flowchart LR
   R --> H2
   P --> P1
   style W1 fill:#d5f5e3,stroke:#1e8449
-  style W3 fill:#f4f6f6,stroke:#7f8c8d
+  style W3 fill:#fdebd0,stroke:#b9770e
   style R1 fill:#d6eaf8,stroke:#2e86c1
   style H1 fill:#fdebd0,stroke:#b9770e
   style H2 fill:#fadbd8,stroke:#c0392b
-  style P1 fill:#d6eaf8,stroke:#2e86c1
+  style P1 fill:#fdebd0,stroke:#b9770e

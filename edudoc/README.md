@@ -88,7 +88,7 @@ flowchart LR
 | 컨테이너 이미지 7개 + 취약점 스캔 | ✅ 7개 모두 CRITICAL 0 · HIGH 0 (2026-12-23) | [`pipeline-0.2.11/`](../docs/evidence/gate5-20261223/pipeline-0.2.11/), [TS-137](../docs/troubleshooting/README.md) |
 | 쿠버네티스 클러스터 3개(VM 9대) 구축 | ✅ 9개 노드 전부 Ready, 독립 검증 통과(Gate 0) | [`docs/evidence/phase0/`](../docs/evidence/phase0/), [`PROGRESS.md`](../PROGRESS.md) |
 | 데이터 계층(PostgreSQL·Redis·Kafka 3벌 배치, 자동 승격) | ✅ Gate 1 통과 · 자동 승격 실측 | [`PROGRESS.md`](../PROGRESS.md) |
-| 7개 서비스를 클러스터에 올려 이어 붙인 전체 흐름 | ✅ dev·prod 스모크 통과(주문 0.2.13 · 게이트웨이 0.2.12 · 나머지 0.2.11) | [prod](../docs/evidence/gate5-20261223/smoke-prod-after-drills.txt), [dev](../docs/evidence/gate5-20261223/smoke-dev-final.txt) |
+| 7개 서비스를 클러스터에 올려 이어 붙인 전체 흐름 | ✅ dev·prod 스모크 통과(주문 0.2.13 · 재고 0.2.14 · 게이트웨이 0.2.12 · 나머지 0.2.11) | [prod](../docs/evidence/gate5-20261223/smoke-prod-after-drills.txt), [dev](../docs/evidence/gate5-20261223/smoke-dev-final.txt) |
 | 초당 처리 건수(RPS/TPS) · 장애 복구 시간(MTTR) | ⚠️ PostgreSQL 주 교체 24~27초로 목표(30초 미만) 달성. **처리량은 목표 미달**: 쓰기 192.7 / 238.8 TPS(목표 500 이상), 읽기는 앞단 캐시를 끄면 2,000 RPS 에서 503 0건이지만 p95 47~189ms(목표 50ms 미만). Gate 5 FAIL | [`sre/reports/`](../sre/reports/README.md) |
 | 장애 중(예: Redis 주 교체) 초과판매 0 유지 | ✅ 처음엔 214건 초과판매, 수정 후 재측정 0 | [한계 2](../docs/known-limitations.md#l2) |
 | 결제 금액 조작 · 요청 제한 우회(2026-12-22 발견) | ✅ 수정. 금액을 바꾼 주문 4종이 dev·prod 모두 422 로 거절된다 | [전](../docs/evidence/price-xff-20261222/dev-before-0.2.7.txt), [dev 후](../docs/evidence/price-xff-20261222/dev-after-0.2.9.txt), [prod 후](../docs/evidence/price-xff-20261222/prod-after-0.2.9.txt) |

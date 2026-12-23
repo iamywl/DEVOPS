@@ -43,7 +43,7 @@ style: |
 ![h:320](../figures/s-arch.png)
 
 - 데이터·메시징(PG · Redis · Kafka)은 `data` NS, 서비스는 `ticketing` NS. 서비스 앞단은 nginx + Spring Cloud Gateway
-- 현재 상태(2026-12-23): 주문 0.2.13 · 게이트웨이 0.2.12 · 나머지 0.2.11 · Gate 0~4 PASS · **Gate 5 FAIL**(4회, 목표를 낮추지 않음) · Gate 6 조건부 PASS. Gate = 단계별 완료 검사
+- 현재 상태(2026-12-23): 주문 0.2.13 · 재고 0.2.14 · 게이트웨이 0.2.12 · 나머지 0.2.11 · Gate 0~4 PASS · **Gate 5 FAIL**(4회, 목표를 낮추지 않음) · Gate 6 조건부 PASS. Gate = 단계별 완료 검사
 
 <small>**Figure 1** — 3개 클러스터. 노드 합계 36 vCPU / 71GB. 출처: CONTRACTS.md §3~4, PROGRESS.md §2.</small>
 
@@ -242,7 +242,7 @@ style: |
 
 | 구분 | 내용 |
 |---|---|
-| 목표 미달 | 쓰기 192.7 / 238.8 TPS (목표 500~1,000, FAIL). 다음 병목 미확정 |
+| 목표 미달 | 쓰기 192.7 / 238.8 TPS (목표 500~1,000, FAIL). 다음 병목은 맥 CPU(TS-140) |
 | 내 실수 | TS-125: 병목을 PG 커밋으로 잘못 짚음(TS-135 로 정정). TS-129: 응답 크기를 확인하지 않은 L1 가설. TS-126: 이미지 ENV 가 힙 설정을 덮어쓴 것을 v1 측정 뒤에야 확인 |
 | 알려진 한계 | 대사는 유실 이벤트를 못 찾음(1) · 고립된 옛 master 의 유실 창 약 10초(3, min-replicas 로 완화) · 고아 `IN_PROGRESS` 정리 없음(4) · 컨트롤 플레인 1대(9) |
 | 근거 한정 | 승격 시간 1.87 s / 24.15 s 편차 원인 미규명 · E5 는 broker 1대 kill 만 · 백업 restore 미검증 |

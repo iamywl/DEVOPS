@@ -54,6 +54,7 @@ TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 FAILED=0
 
+[ "${BUILD:-0}" = "1" ] && "$REPO_ROOT/services/build-base.sh"
 for svc in $SERVICES; do
   dest="$REGISTRY/ticketing/$svc:$VERSION"
   if [ "${BUILD:-0}" = "1" ]; then

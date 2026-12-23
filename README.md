@@ -2,22 +2,44 @@
 
 **한 줄 소개**: 맥북 한 대(Apple M4 Max · 128GB)에 Tart VM 9대·쿠버네티스 3개 클러스터를 직접 만들고, 선착순 티켓팅·주문·결제·정산 서비스 7개를 올려 네 직무의 역량을 **실측과 도해**로 보이는 프로젝트다.
 
-> 2026-12-23 에 쓰기 경로와 취약점을 고쳐 dev·prod 에 배포하고 다시 쟀다(주문 0.2.13 · 게이트웨이 0.2.12 · 나머지 0.2.11, [`PROGRESS.md`](./PROGRESS.md) §3-8-6).
->
-> 현재는 Gate 0·1·2·3·4 가 **PASS**, **Gate 5 는 독립 검증 4회(12-05, 12-06 오전·오후, 12-23) 모두 FAIL** 이다(원래 목표 유지). 정합성은 통과했고 처리량 목표가 미달이다. 아래 표의 모든 수치는 [`PROGRESS.md`](./PROGRESS.md) 와 증빙 원문에서 읽은 값이다.
+**지금 상태 (2026-12-23)**: 7단계 중 6단계가 통과했고 **Gate 5(부하 목표)는 FAIL** 이다. 돈과 좌석은 맞았지만 처리량이 목표에 못 미친다. 운영 버전은 주문 0.2.13 · 재고 0.2.14 · 게이트웨이 0.2.12 · 나머지 0.2.11 이다.
 
-## 현재 상태
+```mermaid
+flowchart LR
+  G0["0 클러스터<br/>PASS"] --> G1["1 데이터 HA<br/>PASS"] --> G2["2 서비스 7개<br/>PASS"] --> G3["3 DevSecOps<br/>PASS"] --> G4["4 관측<br/>PASS"] --> G5["5 부하·장애<br/>FAIL"] --> G6["6 포트폴리오<br/>조건부 PASS"]
+  classDef ok fill:#d5f5e3,stroke:#1e8449,color:#1f2933
+  classDef no fill:#fadbd8,stroke:#c0392b,color:#1f2933
+  class G0,G1,G2,G3,G4,G6 ok
+  class G5 no
+```
 
-| Phase | 내용 | 결과 |
-|---|---|---|
-| 0 | 클러스터 구축 (VM 9대 · kubeadm · Cilium) | Gate 0 **PASS** |
-| 1 | 데이터·메시징 HA (PostgreSQL · Redis Sentinel · Kafka) | Gate 1 **PASS** |
-| 2 | 서비스 7개 빌드·테스트·배포 | Gate 2 **PASS**(2026-12-05 재검증) — Spring Boot 4 마이그레이션 후 서비스 이미지 Trivy CRITICAL 0 · HIGH 0(당시). 2026-12-22 재스캔: 0.2.7 CRITICAL 1 → 0.2.9 CRITICAL 0 · HIGH 5 → 0.2.11 이후 7개 이미지 **CRITICAL 0 · HIGH 0**. 테스트 단위 62 · 통합 110(건너뜀 4), 실패 0(2026-12-23) |
-| 3 | DevSecOps · GitOps | Gate 3 **PASS** — 카나리 자동 롤백 0.1.x 20.2~21.9 s → 0.2.5 재측정 8.4~14.3 s(카나리 Ready 이후 주입 한정) |
-| 4 | 5-Pillar 관측 | Gate 4 **PASS**(2026-12-05 재검증) — Tempo limit 2Gi 재시작 0, Kafka 경계 trace 40/40 연결, 대시보드 쿼리 107 · 빈 결과 0 · 규칙 58. 알림 외부 발송 없음 |
-| 5 | 부하 · 카오스 · MTTR | Gate 5 **FAIL**(12-23 재검증, 원래 목표 기준) — 쓰기 **192.7 / 238.8 TPS**(목표 500~1,000) · 읽기는 Nginx 캐시를 끄면 2,000 RPS p95 **47~189 ms**(목표 < 50 ms), 3,500 RPS 503 13.78% · HPA 연쇄 7개 중 4개. **통과**: 초과판매 0 · 중복결제 0 · 원장 0.00. 판정 뒤 재측정: PG 종료 시 주문 중단 24.41 / 27.27 / 24.31 s, 카나리 롤백 5.2~9.6 s. **개선**: 쓰기 12.15 → 192.7 / 238.8 TPS, 2,000 RPS 503 37.28% → 0건. Nginx 1초 캐시를 켜면 5,000 RPS 도 503 0건이지만 서비스 성능으로 치지 않는다. [`sre/reports/`](./sre/reports/README.md) |
-| 6 | 포트폴리오 | 보고서 [`portfolio/README.md`](./portfolio/README.md) · 슬라이드 [`portfolio/slides.md`](./portfolio/slides.md)(30장, PDF·HTML·PPTX) · 발표 덱 모음 [`HUMAN/`](./HUMAN/README.md) — 2026-12-23(앱 0.2.13) 반영. Gate 6 **ALL PASS**(조건부: PowerPoint·Keynote 화면 미확인, LibreOffice 로는 전 쪽 확인) |
-| 계획 밖 | 호스트 슬립으로 VM 9대 약 15분 정지 (TS-046, 12-05 08:55 에 1회 더 — 자동 복구) · 작업자 실수 2건: 3,500 RPS 측정 중 노드 OOM(TS-127, 해당 측정 무효), 생성기 `--set` 옵션 누락으로 03 1차 노드 OOM(TS-130, 해당 실행 무효) | 해결 — wake 후 노드 9분 · prod 15분 · dev 20분 · 완전 정상화 34분, 데이터 유실 없음, 수동 조치 4건 |
+**Figure 1** — 단계별 완료 검사(Gate). Gate 6 의 조건은 PowerPoint·Keynote 화면을 직접 확인하지 못한 것이다. 근거: [`PROGRESS.md`](./PROGRESS.md).
+
+## 무엇을 확인했나
+
+| 질문 | 결과 | 목표 | 판정 |
+|---|---|---|---|
+| 좌석을 더 팔거나 두 번 결제했나 | 초과판매 0 · 중복결제 0 · 장부 차이 0원 | 0 | PASS |
+| DB 주 서버가 죽으면 얼마나 멈추나 | 24.3~27.3초 | 30초 미만 | PASS |
+| 불량 배포를 스스로 되돌리나 | 5.2~9.6초 | 60초 미만 | PASS |
+| 이미지에 심각한 취약점이 있나 (서비스 7개) | CRITICAL 0 · HIGH 0 | 0 | PASS |
+| 주문을 초당 몇 건 처리하나 | 207.4 / 206.4 TPS | 500 이상 | **FAIL** |
+| 조회가 빠른가 (Nginx 캐시 끔, 2,000 RPS) | p95 47~189 ms | 50 ms 미만 | **FAIL** |
+| 서비스 7개가 함께 늘어나나 | 한 시험에서 최대 6개 | 7개 | **FAIL** |
+
+과부하 시험 중에는 끊긴 주문 301건이 남았고, 같은 요청을 재시도해 좌석과 장부를 맞췄다. 자동으로 정리하는 기능은 아직 없다([한계 4](./docs/known-limitations.md#l4)). 쓰기 값은 재고 0.2.12 에서 쟀고, 지금 배포된 0.2.14 의 처리량은 재지 않았다. 복구·롤백·조회는 12-23 오전 버전의 값이다.
+
+### 쓰기: 12 → 207 TPS, 남은 벽은 맥의 CPU
+
+![쓰기 처리량 변화: 12.15, 138.9, 192.7과 238.8, 207.4와 206.4 TPS. 목표는 500](./portfolio/figures/chart-write-progress.png)
+
+**Figure 2** — 정상 주문을 장애로 세던 차단기를 고쳐 크게 올랐다. 그다음 벽은 맥의 CPU 다. 부하 중 유휴가 0~2% 라 이 맥에서 현재 구성으로 500 은 나오지 않는다. 최초 측정은 부하 조건이 다르다. 근거: [쓰기](./sre/reports/02-write-0.2.13/README.md) · [CPU](./sre/reports/02-write-host-cpu/README.md).
+
+### 자동 확장: 6개까지 늘고 메모리가 바닥났다
+
+![두 시험의 서비스별 파드 수 변화. 11:03 시험은 6개, 11:22 시험은 5개가 늘었다](./portfolio/figures/chart-hpa-scale.png)
+
+**Figure 3** — 두 시험에서 늘어난 서비스가 다르다. 11:22 시험에서 서버 메모리가 부족해져 DB 와 Kafka 일부가 재시작했고, 부하를 더 올리지 않기로 했다. 근거: [보고서](./sre/reports/03-hpa-node-memory/README.md).
 
 ## 아키텍처
 
@@ -40,9 +62,54 @@ flowchart LR
     T -. "이미지 · Sync" .-> P
 ```
 
-**Figure 1** — 서비스와 데이터는 `dev`·`prod`, 공용 도구는 `platform` 에 한 번만 설치했고 클러스터 사이는 고정 NodePort 로 잇는다(상세: [`portfolio/README.md`](./portfolio/README.md) §2).
+**Figure 4** — 서비스와 데이터는 `dev`·`prod`, 공용 도구는 `platform` 에 한 번만 설치했고 클러스터 사이는 고정 NodePort 로 잇는다(상세: [`portfolio/README.md`](./portfolio/README.md) §2).
+
+## 주문 한 건이 지나는 길
+
+```mermaid
+sequenceDiagram
+  participant U as 사용자
+  participant G as 게이트웨이
+  participant O as 주문·결제
+  participant I as 재고
+  participant K as Kafka
+  participant L as 정산
+  U->>G: 주문 (입장 토큰 + 멱등키)
+  G->>O: 토큰 확인 후 전달
+  O->>I: 좌석 잡기
+  I-->>O: 예약
+  O->>O: 결제 (모의)
+  O->>I: 좌석 확정
+  O->>O: 주문과 이벤트를 한 트랜잭션에 저장
+  O-->>U: 201
+  O->>K: 주문 완료 이벤트
+  K->>L: 장부 기록 (중복 제거)
+```
+
+**Figure 5** — 같은 멱등키로 다시 보내면 새 주문이 아니라 같은 결과를 돌려준다. 결제 뒤 확정에 실패하면 환불하고 좌석을 돌려놓는다.
+
+## 이미지가 배포되는 길
+
+```mermaid
+flowchart LR
+  E["외부 저장소"] -->|"버전을 바꿀 때만"| B["로컬 기본 이미지 2개"]
+  B --> C["서비스 7개 빌드<br/>컴파일은 네트워크 없이"] --> T{"Trivy<br/>HIGH·CRITICAL 0?"}
+  T -->|"예"| R["로컬 레지스트리"] --> A["ArgoCD<br/>수동 Sync"] --> P["dev · prod"]
+  T -->|"아니오"| X["중단"]
+  style X fill:#fadbd8,stroke:#c0392b
+```
+
+**Figure 6** — 빌드 재료는 로컬에 둔다([TS-142](./docs/troubleshooting/README.md)). 사용법: [`services/README.md`](./services/README.md).
 
 ## 문서 지도
+
+```mermaid
+flowchart TB
+  R["README"] --> A["결과가 궁금하다"] & B["직접 돌려 본다"] & C["배우고 싶다"]
+  A --> A1["portfolio/ 보고서"] & A2["HUMAN/ 발표 덱"] & A3["PROGRESS.md 전체 실측"]
+  B --> B1["HOWTOUSE.md"] & B2["CONTRACTS.md"]
+  C --> C1["edudoc/ 교재"] & C2["docs/troubleshooting/"]
+```
 
 | 읽고 싶은 것 | 문서 |
 |---|---|
@@ -53,3 +120,5 @@ flowchart LR
 | 계약(포트 · 네임스페이스 · 토픽) | [`CONTRACTS.md`](./CONTRACTS.md) |
 | 트러블슈팅 전체 · 알려진 한계 | [`docs/troubleshooting/`](./docs/troubleshooting/README.md) · [`docs/known-limitations.md`](./docs/known-limitations.md) |
 | Phase 5 준비물 · 실측 결과 | [`sre/`](./sre/README.md) · [`sre/reports/`](./sre/reports/README.md) |
+| 발표 자료 (PPTX) | [`HUMAN/`](./HUMAN/README.md) |
+| 가장 최근 작업 기록 | [`docs/reports/worklog-2026-12-23.md`](./docs/reports/worklog-2026-12-23.md) |

@@ -4,6 +4,7 @@ apiVersion: apps/v1
 kind: StatefulSet
 metadata:
   name: minio
+  namespace: backup
   labels:
     app.kubernetes.io/name: minio
     app.kubernetes.io/part-of: ticketing
@@ -47,7 +48,7 @@ spec:
               ]}
               EOF
               exec /usr/bin/weed -logtostderr=true server -dir=/data -ip.bind=0.0.0.0 \
-                -master.volumeSizeLimitMB=512 -volume.max=30 \
+                -master.volumeSizeLimitMB=512 -volume.max=56 \
                 -s3 -s3.port=9000 -s3.config=/tmp/s3.json
           env:
             - name: HOME

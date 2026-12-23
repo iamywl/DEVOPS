@@ -1,0 +1,18 @@
+NAME                           AGE   CLUSTER   METHOD   PHASE       ERROR
+pg-main-after-ts141            34m   pg-main   plugin   failed      rpc error: code = Unknown desc = exit status 1
+pg-main-after-ts141-2          16m   pg-main   plugin   completed   
+pg-main-daily-20261206020000   17d   pg-main   plugin   completed   
+pg-main-daily-20261207020000   13h   pg-main   plugin   completed   
+pg-main-daily-20261223020000   83m   pg-main   plugin   failed      rpc error: code = Unknown desc = exit status 1
+{
+  "phase": "completed",
+  "startedAt": "2026-12-23T03:18:38Z",
+  "stoppedAt": "2026-12-23T03:33:35Z",
+  "beginWal": "0000001200000007000000E3",
+  "endWal": "0000001200000007000000E5"
+}
+Initialized=True
+ConsistentSystemID=True
+Ready=True
+ContinuousArchiving=True
+LastBackupSucceeded=True

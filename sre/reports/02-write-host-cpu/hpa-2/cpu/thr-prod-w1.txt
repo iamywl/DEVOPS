@@ -1,0 +1,81 @@
+#stat cores user 2.92 sys 0.78 irq+soft 0.64 ctxt/s 37303
+host	systemd	0.0050	0.0046
+host	kworker/N:NH-kblockd	0.0000	0.0053
+host	ksoftirqd/N	0.0000	0.1820
+host	rcu_preempt	0.0000	0.0056
+host	rcu_exp_gp_kthread_worker	0.0000	0.0130
+host	kcompactdN	0.0000	0.0219
+host	kswapdN	0.0000	0.0179
+host	containerd	0.0790	0.0418
+host	kubelet	0.0804	0.0521
+host	containerd-shim	0.0246	0.0163
+20fab261-2689-4534-aa54-4cfa01893b92	cilium-agent	0.0734	0.0325
+5f6cd40e-5dbe-4fce-9ce3-1697596c93a3	alloy	0.0017	0.1172
+6850cdc3-e8c2-4fb5-8047-b9baf6f20cf3	ExpirationReape	0.0027	0.0020
+6850cdc3-e8c2-4fb5-8047-b9baf6f20cf3	data-plane-kafk	0.0777	0.0515
+6850cdc3-e8c2-4fb5-8047-b9baf6f20cf3	group-coordinat	0.0133	0.0043
+6850cdc3-e8c2-4fb5-8047-b9baf6f20cf3	ReplicaFetcherT	0.0216	0.0306
+5c5a727a-6338-4199-84ae-109b39ee1fc5	redis-server	0.1415	0.0890
+8b892a88-762e-4cae-8cd5-655f798fc833	postgres	0.5716	0.4218
+5c5a727a-6338-4199-84ae-109b39ee1fc5	redis-sentinel	0.0056	0.0096
+3705d8b5-ac75-4745-a0f7-ad65cf0be65d	manager	0.0020	0.0030
+e13c0f37-0908-42d2-acf2-d5d481f8f604	reactor-http-ni	0.0973	0.0379
+e13c0f37-0908-42d2-acf2-d5d481f8f604	lettuce-nioEven	0.0246	0.0053
+e13c0f37-0908-42d2-acf2-d5d481f8f604	nginx	0.0096	0.0206
+7c1ae13f-357c-48fe-bb1f-4589df26a78c	GC Thread#N	0.0053	0.0003
+7c1ae13f-357c-48fe-bb1f-4589df26a78c	GN Conc#N	0.0066	0.0000
+7c1ae13f-357c-48fe-bb1f-4589df26a78c	CN CompilerThre	0.0136	0.0003
+7c1ae13f-357c-48fe-bb1f-4589df26a78c	HttpClient-N-Se	0.0080	0.0053
+7c1ae13f-357c-48fe-bb1f-4589df26a78c	http-nio-N-P	0.0023	0.0027
+7c1ae13f-357c-48fe-bb1f-4589df26a78c	http-nio-N-e	0.1030	0.0342
+7c1ae13f-357c-48fe-bb1f-4589df26a78c	scheduling-N	0.0033	0.0010
+7c1ae13f-357c-48fe-bb1f-4589df26a78c	kafka-producer-	0.0037	0.0013
+7c1ae13f-357c-48fe-bb1f-4589df26a78c	ForkJoinPool-N-	0.0252	0.0159
+7c1ae13f-357c-48fe-bb1f-4589df26a78c	orders-write:co	0.0033	0.0076
+a6790973-c3a6-452e-994a-9a28d7b14912	GC Thread#N	0.0070	0.0003
+a6790973-c3a6-452e-994a-9a28d7b14912	GN Conc#N	0.0076	0.0003
+a6790973-c3a6-452e-994a-9a28d7b14912	redisson-netty-	0.0438	0.0193
+a6790973-c3a6-452e-994a-9a28d7b14912	lettuce-nioEven	0.0186	0.0086
+a6790973-c3a6-452e-994a-9a28d7b14912	http-nio-N-P	0.0037	0.0050
+a6790973-c3a6-452e-994a-9a28d7b14912	http-nio-N-e	0.0883	0.0299
+a6790973-c3a6-452e-994a-9a28d7b14912	org.springframe	0.0053	0.0030
+a6790973-c3a6-452e-994a-9a28d7b14912	scheduling-N	0.0037	0.0010
+f539087d-7f4d-4cf1-935f-9c50ae92f9bc	GN Conc#N	0.0070	0.0000
+f539087d-7f4d-4cf1-935f-9c50ae92f9bc	CN CompilerThre	0.0070	0.0003
+f539087d-7f4d-4cf1-935f-9c50ae92f9bc	HttpClient-N-Se	0.0083	0.0053
+f539087d-7f4d-4cf1-935f-9c50ae92f9bc	http-nio-N-P	0.0030	0.0027
+f539087d-7f4d-4cf1-935f-9c50ae92f9bc	http-nio-N-e	0.1046	0.0362
+f539087d-7f4d-4cf1-935f-9c50ae92f9bc	scheduling-N	0.0033	0.0010
+f539087d-7f4d-4cf1-935f-9c50ae92f9bc	kafka-producer-	0.0033	0.0013
+f539087d-7f4d-4cf1-935f-9c50ae92f9bc	ForkJoinPool-N-	0.0246	0.0176
+f539087d-7f4d-4cf1-935f-9c50ae92f9bc	orders-write:co	0.0050	0.0043
+bd212caa-e4c0-44d2-9c1c-adc4fdb13e0a	GC Thread#N	0.0050	0.0003
+bd212caa-e4c0-44d2-9c1c-adc4fdb13e0a	GN Conc#N	0.0083	0.0003
+bd212caa-e4c0-44d2-9c1c-adc4fdb13e0a	CN CompilerThre	0.0053	0.0007
+bd212caa-e4c0-44d2-9c1c-adc4fdb13e0a	redisson-netty-	0.0561	0.0213
+bd212caa-e4c0-44d2-9c1c-adc4fdb13e0a	lettuce-nioEven	0.0179	0.0113
+bd212caa-e4c0-44d2-9c1c-adc4fdb13e0a	okhttp-dispatch	0.0037	0.0007
+bd212caa-e4c0-44d2-9c1c-adc4fdb13e0a	http-nio-N-P	0.0033	0.0037
+bd212caa-e4c0-44d2-9c1c-adc4fdb13e0a	http-nio-N-e	0.1023	0.0405
+bd212caa-e4c0-44d2-9c1c-adc4fdb13e0a	org.springframe	0.0070	0.0033
+b9a263bb-feb6-43bc-9833-5fb86272e260	GN Conc#N	0.0083	0.0003
+b9a263bb-feb6-43bc-9833-5fb86272e260	CN CompilerThre	0.0063	0.0003
+b9a263bb-feb6-43bc-9833-5fb86272e260	org.springframe	0.0246	0.0090
+b9a263bb-feb6-43bc-9833-5fb86272e260	scheduling-N	0.0040	0.0017
+b9a263bb-feb6-43bc-9833-5fb86272e260	kafka-producer-	0.0033	0.0010
+b9a263bb-feb6-43bc-9833-5fb86272e260	kafka-coordinat	0.0073	0.0040
+host	kworker/N:N-events	0.0000	0.0186
+e16b75c7-c7fc-4c57-804c-9081e8d50358	kN	0.0093	0.0060
+d0b8f458-be30-45e1-87d9-d8c78f230f07	java	0.1574	0.0179
+d0b8f458-be30-45e1-87d9-d8c78f230f07	GC Thread#N	0.0060	0.0007
+d0b8f458-be30-45e1-87d9-d8c78f230f07	CN CompilerThre	0.2879	0.0153
+d0b8f458-be30-45e1-87d9-d8c78f230f07	Scouter-AsyncRu	0.0090	0.0003
+fb39a599-b880-4c70-855f-0065ed9e867f	java	0.1644	0.0219
+fb39a599-b880-4c70-855f-0065ed9e867f	GC Thread#N	0.0053	0.0003
+fb39a599-b880-4c70-855f-0065ed9e867f	CN CompilerThre	0.2607	0.0133
+fb39a599-b880-4c70-855f-0065ed9e867f	Scouter-Configu	0.0046	0.0003
+fb39a599-b880-4c70-855f-0065ed9e867f	Scouter-AsyncRu	0.0056	0.0003
+05a8e4cd-09e3-4712-a6f6-c230d2d0a8cb	java	0.1538	0.0216
+05a8e4cd-09e3-4712-a6f6-c230d2d0a8cb	GC Thread#N	0.0053	0.0000
+05a8e4cd-09e3-4712-a6f6-c230d2d0a8cb	CN CompilerThre	0.2248	0.0139
+05a8e4cd-09e3-4712-a6f6-c230d2d0a8cb	background-prei	0.0143	0.0027

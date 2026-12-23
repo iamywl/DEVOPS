@@ -1,0 +1,4 @@
+InventoryConcurrencyIT > afterTheConfirmedHashExpires_aRetriedReserveReusesTheSeat_evenWhenSoldOut() FAILED
+    Expecting value to be true but was false
+> Task :inventory-lock-service:integrationTest FAILED
+BUILD FAILED in 17s

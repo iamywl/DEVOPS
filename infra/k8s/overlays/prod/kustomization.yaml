@@ -26,7 +26,7 @@ images:
   newTag: 0.2.11
 - name: registry.local:5000/ticketing/inventory-lock-service
   newName: 192.168.67.28:30500/ticketing/inventory-lock-service
-  newTag: 0.2.11
+  newTag: 0.2.14
 - name: registry.local:5000/ticketing/order-payment-service
   newName: 192.168.67.28:30500/ticketing/order-payment-service
   newTag: 0.2.13

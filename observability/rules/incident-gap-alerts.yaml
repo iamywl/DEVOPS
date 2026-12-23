@@ -77,6 +77,30 @@ spec:
           annotations:
             summary: "Redis master 없음"
             description: "{{ $labels.cluster }}"
+        - alert: RedisMemoryNearLimit
+          # TS-139: noeviction 이라 maxmemory 에 닿으면 쓰기가 전부 OOM 으로 거절되고, 확정 실패·환불이 이어진다.
+          expr: max by (cluster, instance) (redis_memory_used_bytes / (redis_memory_max_bytes > 0)) > 0.8
+          for: 1m
+          labels: {severity: critical}
+          annotations:
+            summary: "Redis 메모리 80% 초과"
+            description: "{{ $labels.cluster }} {{ $labels.instance }} 사용률 {{ $value | humanizePercentage }} (100% 면 재고 예약·확정 실패)"
+        - alert: PostgresWalArchiveStuck
+          # TS-141: 백업 저장소의 볼륨이 다 차 WAL 보관이 4시간 넘게 실패했는데 알림이 없었다. 밀린 WAL 이 쌓이면 시점 복구가 안 되고 옛 primary 도 복귀하지 못한다.
+          expr: max by (cluster, pod) (cnpg_collector_pg_wal_archive_status{value="ready"}) > 5
+          for: 10m
+          labels: {severity: critical}
+          annotations:
+            summary: "PostgreSQL WAL 백업이 밀리고 있음"
+            description: "{{ $labels.cluster }} {{ $labels.pod }} 미보관 WAL {{ $value }}개 (백업 저장소 용량·볼륨 수 확인)"
+        - alert: PostgresBaseBackupFailed
+          # TS-141: 전체 백업이 실패해도 알림이 없었다. 마지막 실패가 마지막 성공보다 최근이면 울린다.
+          expr: max by (cluster) (barman_cloud_cloudnative_pg_io_last_failed_backup_timestamp) > max by (cluster) (barman_cloud_cloudnative_pg_io_last_available_backup_timestamp)
+          for: 30m
+          labels: {severity: warning}
+          annotations:
+            summary: "PostgreSQL 전체 백업이 마지막으로 실패한 뒤 성공한 적이 없음"
+            description: "{{ $labels.cluster }} 의 Backup 리소스와 백업 저장소 용량 확인"
         - alert: RemoteClusterMetricsGap
           # dev/prod Alloy 의 remote-write 가 끊기면(슬립·네트워크·Alloy 다운) 해당 클러스터의 up 시계열이 사라진다.
           expr: |-

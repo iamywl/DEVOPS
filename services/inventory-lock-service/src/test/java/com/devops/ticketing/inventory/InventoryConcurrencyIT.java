@@ -480,6 +480,68 @@ class InventoryConcurrencyIT {
 
     // ---- TS-110: refusal reasons are distinguishable ---------------------------------------------------------
 
+    /** TS-139: confirmed hashes live for minutes, not a day; PostgreSQL must answer for a sale whose hash is gone. */
+    @Test
+    void afterTheConfirmedHashExpires_confirmReplaysAndCompensationStillGivesTheSeatBackOnce() {
+        String event = ev();
+        service.loadStock(event, "EXP", 5);
+        var r = service.reserve(event, "EXP", 1, "o-exp-" + event);
+        service.confirm(r.reservationId());
+        assertThat(rawRedis.getExpire("resv:" + r.reservationId())).as("confirmed hash TTL, seconds").isBetween(1L, 600L);
+        rawRedis.delete("resv:" + r.reservationId());
+
+        service.confirm(r.reservationId());
+        assertThat(service.status(r.reservationId())).isEqualTo("CONFIRMED");
+        assertThat(redis.availableStock(event, "EXP")).isEqualTo(4L);
+        assertThat(service.compensate(r.reservationId())).isEqualTo(ReservationService.ReleaseOutcome.CONFIRMATION_CANCELLED);
+        assertThat(service.compensate(r.reservationId())).isNotEqualTo(ReservationService.ReleaseOutcome.CONFIRMATION_CANCELLED);
+        assertThat(redis.availableStock(event, "EXP")).isEqualTo(5L);
+        Long sold = jdbc.queryForObject("SELECT sold_quantity FROM inventory_item WHERE event_id = ? AND sku = 'EXP'", Long.class, event);
+        assertThat(sold).isZero();
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.confirm(r.reservationId())).isInstanceOf(ApiException.class);
+    }
+
+    /** TS-139: an order that crashed after its confirm and is retried later must reuse its seat, not take (or be refused) another. */
+    @Test
+    void afterTheConfirmedHashExpires_aRetriedReserveReusesTheSeat_evenWhenSoldOut() {
+        String event = ev();
+        service.loadStock(event, "LATE", 2);
+        var first = service.reserve(event, "LATE", 1, "o-late-" + event);
+        service.confirm(first.reservationId());
+        rawRedis.delete("resv:" + first.reservationId());
+
+        var again = service.reserve(event, "LATE", 1, "o-late-" + event);
+        assertThat(again.reservationId()).isEqualTo(first.reservationId());
+        assertThat(again.replay()).isTrue();
+        assertThat(redis.availableStock(event, "LATE")).as("no second seat taken").isEqualTo(1L);
+
+        var other = service.reserve(event, "LATE", 1, "o-other-" + event);
+        service.confirm(other.reservationId());
+        assertThat(redis.availableStock(event, "LATE")).isZero();
+        assertThat(service.reserve(event, "LATE", 1, "o-late-" + event).replay()).as("sold out, but this order owns a seat").isTrue();
+        service.confirm(first.reservationId());
+        Long sold = jdbc.queryForObject("SELECT sold_quantity FROM inventory_item WHERE event_id = ? AND sku = 'LATE'", Long.class, event);
+        assertThat(sold).isEqualTo(2L);
+    }
+
+    /** TS-139: while PostgreSQL has not recorded the sale, the Redis hash is its only proof and must outlive the short retention. */
+    @Test
+    void whenPostgresFailsDuringConfirm_theHashIsKeptLong_andCompensationGivesTheSeatBack() {
+        String event = ev();
+        service.loadStock(event, "PGDOWN", 3);
+        var r = service.reserve(event, "PGDOWN", 1, "o-pgdown-" + event);
+        jdbc.execute("ALTER TABLE reservation RENAME TO reservation_offline");
+        try {
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.confirm(r.reservationId()))
+                    .isInstanceOf(org.springframework.dao.DataAccessException.class);
+        } finally {
+            jdbc.execute("ALTER TABLE reservation_offline RENAME TO reservation");
+        }
+        assertThat(rawRedis.getExpire("resv:" + r.reservationId())).as("unrecorded confirm TTL, seconds").isGreaterThan(3600L);
+        assertThat(service.compensate(r.reservationId())).isEqualTo(ReservationService.ReleaseOutcome.CONFIRMATION_CANCELLED);
+        assertThat(redis.availableStock(event, "PGDOWN")).isEqualTo(3L);
+    }
+
     @Test
     void confirmRefusalsCarryDistinctCodes_notFound_notActive_expired() throws Exception {
         String event = ev();
