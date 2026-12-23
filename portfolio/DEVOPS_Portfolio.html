@@ -45,7 +45,7 @@ footer { font-size: 13px; color: #7f8c8d; }
 <p>맥북 한 대(Apple M4 Max · 128GB)에 직접 만든 Kubernetes 3개 클러스터와 서비스 7개. 정합성은 통과했고 성능 목표는 미달이다. 그 실패까지 실측으로 기록했다.</p>
 </blockquote>
 <p><img src="../docs/assets/icons/kubernetes.png" alt="icon" style="height:46px;" /><img src="../docs/assets/icons/cilium.png" alt="icon" style="height:46px;" /><img src="../docs/assets/icons/postgresql.png" alt="icon" style="height:46px;" /><img src="../docs/assets/icons/redis.png" alt="icon" style="height:46px;" /><img src="../docs/assets/icons/apache-kafka.png" alt="icon" style="height:46px;" /><img src="../docs/assets/icons/prometheus.png" alt="icon" style="height:46px;" /><img src="../docs/assets/icons/grafana.png" alt="icon" style="height:46px;" /><img src="../docs/assets/icons/grafana-tempo.png" alt="icon" style="height:46px;" /><img src="../docs/assets/icons/grafana-loki.png" alt="icon" style="height:46px;" /><img src="../docs/assets/icons/opentelemetry.png" alt="icon" style="height:46px;" /><img src="../docs/assets/icons/argo.png" alt="icon" style="height:46px;" /><img src="../docs/assets/icons/vault.png" alt="icon" style="height:46px;" /><img src="../docs/assets/icons/trivy.png" alt="icon" style="height:46px;" /><img src="../docs/assets/icons/grafana-k6.png" alt="icon" style="height:46px;" /><img src="../docs/assets/icons/chaos-mesh.png" alt="icon" style="height:46px;" /></p>
-<p><small>기준일 2026-12-23 · 주문 0.2.13 · 게이트웨이 0.2.12 · 나머지 0.2.11(측정 버전은 슬라이드마다 표기) · 수치는 <code>PROGRESS.md</code>·<code>sre/reports/</code> 의 실행 출력만 인용. Spring·GitHub 는 상표 정책상 텍스트로 표기. 아이콘 출처: docs/assets/icons/SOURCES.md</small></p>
+<p><small>기준일 2026-12-23 · 주문 0.2.13 · 재고 0.2.14 · 게이트웨이 0.2.12 · 나머지 0.2.11(측정 버전은 슬라이드마다 표기) · 수치는 <code>PROGRESS.md</code>·<code>sre/reports/</code> 의 실행 출력만 인용. Spring·GitHub 는 상표 정책상 텍스트로 표기. 아이콘 출처: docs/assets/icons/SOURCES.md</small></p>
 <footer>선착순 티켓팅 플랫폼 · 4개 직무 포트폴리오 · 기준 2026-12-23 (주문 0.2.13, prod)</footer>
 </section>
 </foreignObject></svg><svg data-marpit-svg="" viewBox="0 0 1280 720"><foreignObject width="1280" height="720"><section id="2" data-paginate="true" data-footer="선착순 티켓팅 플랫폼 · 4개 직무 포트폴리오 · 기준 2026-12-23 (주문 0.2.13, prod)" data-theme="default" data-style="section { font-family: &quot;Apple SD Gothic Neo&quot;, &quot;Noto Sans KR&quot;, &quot;Helvetica Neue&quot;, sans-serif; font-size: 23px; padding: 36px 52px 48px 52px; color: #1c2833; }
@@ -1289,7 +1289,7 @@ footer { font-size: 13px; color: #7f8c8d; }
 </table>
 <ul>
 <li>캐시를 켠 값은 대부분 Nginx 가 답한 것이다. 카탈로그 서비스의 성능으로 주장하지 않는다</li>
-<li>앞서 &quot;DB 커밋이 병목&quot;이라 한 결론은 틀렸다. 다음 병목은 아직 확정하지 못했다</li>
+<li>앞서 &quot;DB 커밋이 병목&quot;이라 한 결론은 틀렸다. 다음 병목은 <strong>맥 호스트 CPU</strong> 다(부하 중 유휴 0~2%, 이후 207.4 / 206.4 TPS, TS-140)</li>
 </ul>
 <p><small><strong>Table 3d</strong> — 수정 전은 1회(워밍업 없음), 수정 후는 워밍업 뒤 2회라 상승분 일부는 워밍업 효과일 수 있다. 여러 설정을 함께 바꿨다. 출처: sre/reports/02-write-0.2.13/, 01-read-spike-edge-cache/.</small></p>
 <footer>선착순 티켓팅 플랫폼 · 4개 직무 포트폴리오 · 기준 2026-12-23 (주문 0.2.13, prod)</footer>
@@ -1360,13 +1360,13 @@ footer { font-size: 13px; color: #7f8c8d; }
 <p>목표를 낮추지 않고 FAIL 로 둔다. 원인 분류는 측정으로 좁힌 범위까지만 적었다.</p>
 </blockquote>
 <ul>
-<li>파랑: <strong>코드·구성</strong> (차단기 기준은 고침, 다음 쓰기 병목은 미확정)</li>
-<li>HPA 는 부하가 카탈로그·대기열까지 가지 않아 두 서비스가 늘지 않았다</li>
+<li>파랑: <strong>코드·구성</strong> (차단기 기준은 고침, 다음 쓰기 병목은 맥 CPU)</li>
+<li>HPA 는 이후 6개·5개까지 늘었지만 노드 메모리가 바닥났다(TS-143)</li>
 <li>주황: <strong>환경</strong> (호스트 단일 IP, 생성기·서버 한 호스트)</li>
 <li>빨강: <strong>작업자 실수</strong> (TS-127 · TS-130)</li>
-<li>이 환경에서 목표가 <strong>달성 가능한지는 결론내지 않는다</strong> (환경 제약과 코드 한계가 섞여 있다)</li>
+<li>쓰기 500 TPS 는 <strong>이 맥에서 현재 구성으로 나오지 않는다</strong>. 읽기와 HPA 는 결론내지 않는다</li>
 </ul>
-<p><small><strong>Figure 15</strong> — Gate 5 미달 항목과 원인. 출처: PROGRESS.md §3-8-6, TS-127·130·135·136.</small></p>
+<p><small><strong>Figure 15</strong> — Gate 5 미달 항목과 원인. 출처: PROGRESS.md §3-8-6, TS-127·130·135·136·140·143.</small></p>
 <footer>선착순 티켓팅 플랫폼 · 4개 직무 포트폴리오 · 기준 2026-12-23 (주문 0.2.13, prod)</footer>
 </section>
 </foreignObject><foreignObject width="1280" height="720" data-marpit-advanced-background="pseudo"><section data-paginate="true" data-footer="선착순 티켓팅 플랫폼 · 4개 직무 포트폴리오 · 기준 2026-12-23 (주문 0.2.13, prod)" data-theme="default" data-style="section { font-family: &quot;Apple SD Gothic Neo&quot;, &quot;Noto Sans KR&quot;, &quot;Helvetica Neue&quot;, sans-serif; font-size: 23px; padding: 36px 52px 48px 52px; color: #1c2833; }

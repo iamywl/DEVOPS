@@ -43,7 +43,7 @@ style: |
 ![h:320](../figures/s-arch.png)
 
 - 공용 도구(레지스트리·ArgoCD·Vault)는 `platform` 에 한 번만 설치하고 서비스·데이터는 `dev`·`prod` 에 둔다. 모든 `kubectl`·`helm`·`terraform`·`trivy` 는 macOS 호스트에서 실행
-- 현재 상태(2026-12-23): 주문 0.2.13 · 게이트웨이 0.2.12 · 나머지 0.2.11 · Gate 0~4 PASS · **Gate 5 FAIL**(4회, 목표를 낮추지 않음) · Gate 6 조건부 PASS. Gate = 단계별 완료 검사
+- 현재 상태(2026-12-23): 주문 0.2.13 · 재고 0.2.14 · 게이트웨이 0.2.12 · 나머지 0.2.11 · Gate 0~4 PASS · **Gate 5 FAIL**(4회, 목표를 낮추지 않음) · Gate 6 조건부 PASS. Gate = 단계별 완료 검사
 
 <small>**Figure 1** — 3개 클러스터와 고정 NodePort 접점. 노드 합계 36 vCPU / 71GB. 출처: CONTRACTS.md §3~4, PROGRESS.md §2.</small>
 
