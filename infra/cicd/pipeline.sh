@@ -101,6 +101,7 @@ else ( cd services && ./gradlew cleanIntegrationTest integrationTest --no-build-
 
 # ---------------------------------------------------------------- 4 image
 stage image
+services/build-base.sh || fail_stage "build-base"   # TS-142: 빌드 재료는 로컬 기본 이미지에서만 가져온다
 for svc in $SERVICES; do
   echo "== docker build $svc -> $REGISTRY/ticketing/$svc:$TAG"
   ( cd services && docker build -q -f "$svc/Dockerfile" -t "$REGISTRY/ticketing/$svc:$TAG" . ) || fail_stage "docker build $svc"

@@ -1,0 +1,52 @@
+# Local base images for every service (TS-142). Everything a build needs from the internet is fetched HERE, once:
+# JDK/JRE, OS packages, javaagents, the Gradle distribution and all Java libraries. Service builds then run with no network.
+# Use services/build-base.sh; rerun it when build.gradle.kts, the Gradle wrapper, an agent or the JDK version changes.
+ARG JDK_IMAGE=eclipse-temurin:21.0.13.1_2-jdk-noble
+ARG JRE_IMAGE=eclipse-temurin:21.0.13.1_2-jre-noble
+
+# ---------------------------------------------------------------- agents
+FROM ${JDK_IMAGE} AS agents
+ARG OTEL_VERSION=2.34.0
+# sha256 of the release asset (observed 2026-12-03; GitHub publishes no digest for this asset)
+ARG OTEL_SHA256=da44154cea128257779c8a782b9651fd7c0c6aa177cd3810f9a867ac8509555d
+ARG SCOUTER_VERSION=2.21.3
+# sha256 == the "digest" GitHub reports for scouter-all-2.21.3.tar.gz
+ARG SCOUTER_SHA256=510414ce8a060100fe15f7fd2f6f8095edbcd917d38c1daabbaa866cc6d75c46
+RUN set -eux; \
+    mkdir -p /opt/agents/scouter /tmp/scouter; \
+    curl -fsSL -o /opt/agents/opentelemetry-javaagent.jar \
+      "https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/download/v${OTEL_VERSION}/opentelemetry-javaagent.jar"; \
+    echo "${OTEL_SHA256}  /opt/agents/opentelemetry-javaagent.jar" | sha256sum -c -; \
+    curl -fsSL -o /tmp/scouter.tgz \
+      "https://github.com/scouter-project/scouter/releases/download/v${SCOUTER_VERSION}/scouter-all-${SCOUTER_VERSION}.tar.gz"; \
+    echo "${SCOUTER_SHA256}  /tmp/scouter.tgz" | sha256sum -c -; \
+    tar -xzf /tmp/scouter.tgz -C /tmp/scouter scouter/agent.java; \
+    cp -r /tmp/scouter/scouter/agent.java /opt/agents/scouter/; \
+    test -f /opt/agents/scouter/agent.java/scouter.agent.jar; \
+    chmod -R a+rX /opt/agents; \
+    rm -rf /tmp/scouter /tmp/scouter.tgz
+
+# ---------------------------------------------------------------- build-base: JDK + agents + Gradle home with every dependency
+FROM ${JDK_IMAGE} AS warm
+WORKDIR /src
+COPY . .
+# the cache mount reuses what earlier builds on this machine already downloaded
+RUN --mount=type=cache,target=/root/.gradle \
+    ./gradlew --no-daemon bootJar -x test \
+ && mkdir -p /opt/gradle-home/caches \
+ && cp -a /root/.gradle/wrapper /opt/gradle-home/ \
+ && cp -a /root/.gradle/caches/modules-2 /opt/gradle-home/caches/ \
+ && find /opt/gradle-home -name '*.lock' -delete
+
+FROM ${JDK_IMAGE} AS build-base
+COPY --from=agents /opt/agents /opt/agents
+COPY --from=warm /opt/gradle-home /opt/gradle-home
+ENV GRADLE_USER_HOME=/opt/gradle-home
+
+# ---------------------------------------------------------------- runtime-base: JRE + patched OS packages + app user
+FROM ${JRE_IMAGE} AS runtime-base
+# TS-137: the base image still ships login/passwd with CVE-2026-150246; upgrade just those until it catches up.
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends --only-upgrade login passwd \
+ && rm -rf /var/lib/apt/lists/*
+RUN groupadd --gid 10001 app && useradd --uid 10001 --gid 10001 --no-create-home --shell /usr/sbin/nologin app

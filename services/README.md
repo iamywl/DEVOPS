@@ -2,7 +2,7 @@
 
 초대규모 선착순 티켓팅 · 주문 · 결제 · 정산 MSA 7개 서비스. 인터페이스(포트/API/Redis 키/Kafka 토픽/DB)는 [`docs/platform-contract.md`](../docs/platform-contract.md)가 단일 진실 원천입니다.
 
-- 스택: Java 21 · Spring Boot 3.5.16 · Spring Cloud 2025.0.3 · Gradle 8.14.3 멀티모듈(Version Catalog `gradle/libs.versions.toml`)
+- 스택: Java 21 · Spring Boot 4.0.10 · Gradle 8.14.3 멀티모듈(Version Catalog `gradle/libs.versions.toml`)
 - 공통 라이브러리: [`common`](common) (이벤트 Envelope, 입장 토큰, Outbox/Relay, 멱등 Consumer, Retry/DLQ 라우팅, 에러 처리)
 
 ## 1. 모듈 그래프
@@ -145,6 +145,7 @@ cd services
 ./gradlew integrationTest               # @Tag("integration") Testcontainers (Redis/Postgres/Kafka) - Docker 필요
 
 # 이미지 (build context = services/)
+./build-base.sh                         # 로컬 기본 이미지 준비 (없을 때만 외부에서 받는다, TS-142)
 docker build -f order-payment-service/Dockerfile -t 192.168.67.28:30500/ticketing/order-payment-service:0.1.3 .
 ./regen-dockerfiles.sh                  # Dockerfile.template -> 7개 Dockerfile 재생성
 
