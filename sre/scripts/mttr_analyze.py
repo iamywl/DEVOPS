@@ -4,7 +4,8 @@
 사용: mttr_analyze.py --exp <was-kill|canary-delay|cnpg-kill|redis-kill|kafka-kill|redis-partition> --dir DIR --t0 EPOCH_MS
                      [--consecutive 5] [--old-primary NAME] [--old-master NAME] [--want-instances 3]
 정의(모든 시각은 호스트 시계, 프로브 해상도 = 폴링 간격 ± 호출 지연):
-  사용자 체감 중단 = T0 이후 첫 실패 프로브 ~ 이후 연속 N 회 성공이 시작되는 첫 프로브   (outage_s)
+  사용자 체감 중단 = T0 이후 첫 실패 프로브를 보낸 때 ~ 연속 N 회 성공의 첫 응답을 받은 때   (outage_answered_s, 보고에는 이 값을 쓴다)
+  outage_s 는 첫 성공 요청을 "보낸" 때까지라 그 요청이 기다린 시간만큼 짧다(TS-144). 옛 기록과 비교할 때만 쓴다.
   T0 대비 지연     = 각 이벤트 시각 - T0
 """
 import argparse, json, os, sys
@@ -22,6 +23,14 @@ def rows(path, ncols=None):
             out.append([int(p[0])] + p[1:])
     out.sort(key=lambda r: r[0])
     return out
+
+
+def took(r):
+    """프로브 한 건의 응답 시간(초). 기록이 없으면 0."""
+    try:
+        return float(r[2])
+    except (IndexError, ValueError):
+        return 0.0
 
 
 def outage(rs, t0, ok_codes, consecutive):
@@ -51,6 +60,8 @@ def outage(rs, t0, ok_codes, consecutive):
         "last_fail_ms": win[last_fail][0],
         "recovered_ms": win[rec][0] if rec is not None else None,
         "outage_s": round((win[rec][0] - win[first_fail][0]) / 1000, 2) if rec is not None else None,
+        "first_ok_took_s": round(took(win[rec]), 2) if rec is not None else None,
+        "outage_answered_s": round((win[rec][0] - win[first_fail][0]) / 1000 + took(win[rec]), 2) if rec is not None else None,
         "failed_probes_in_episode": sum(1 for i in range(first_fail, rec if rec is not None else len(ok)) if not ok[i]),
         "recovered": rec is not None,
     })

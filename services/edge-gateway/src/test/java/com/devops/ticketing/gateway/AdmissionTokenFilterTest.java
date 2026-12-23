@@ -57,6 +57,21 @@ class AdmissionTokenFilterTest {
     }
 
     @Test
+    void everySpellingTheRouterAcceptsNeedsAToken() { // TS-147
+        for (String path : new String[] {"/api/orders", "/api/orders/", "/api/orders;v=1", "/api;x=1/orders", "/api/%6Frders", "/api//orders"}) {
+            var r = call(MockServerHttpRequest.method(org.springframework.http.HttpMethod.POST, java.net.URI.create(path)), "{\"eventId\":\"evt-1\"}");
+            assertThat(r.exchange().getResponse().getStatusCode()).as(path).isEqualTo(HttpStatus.FORBIDDEN);
+            assertThat(r.forwarded().get()).as(path).isNull();
+        }
+    }
+
+    @Test
+    void readingAnOrderNeedsNoToken() {
+        var r = call(MockServerHttpRequest.get("/api/orders/3f0c"), null);
+        assertThat(r.forwarded().get()).isNotNull();
+    }
+
+    @Test
     void tokenBoundToAnotherEventIs403() {
         var r = call(MockServerHttpRequest.post("/api/orders").header("X-Admission-Token", token("evt-2", Duration.ofMinutes(5))),
                 "{\"eventId\":\"evt-1\"}");

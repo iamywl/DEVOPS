@@ -18,7 +18,7 @@
 ```mermaid
 flowchart LR
   subgraph PROD["prod / dev 클러스터"]
-    SVC["ticketing 7 서비스\nOTel javaagent + Scouter agent (prod)\nJSON 로그 trace_id"]
+    SVC["ticketing 7 서비스\nOTel javaagent\nScouter agent (게이트웨이·카탈로그 제외)\nJSON 로그 trace_id"]
     NG["edge nginx\n+ nginx-exporter 사이드카 (prod)"]
     DATA["data NS\nCNPG :9187 · Redis · Kafka"]
     CIL["Cilium / Hubble :9965"]
@@ -173,7 +173,7 @@ flowchart LR
   D["KafkaDLQNotEmpty (실제 firing)"] --> R
 ```
 
-- 규칙 수는 `observability/rules/check.sh`(promtool): slo 25 + alerts 16 + platform-stack 6 + incident-gap 14 = **61**. 클러스터 `PrometheusRule` 4개 CR, Prometheus `/api/v1/rules` 5 그룹(`slo.sli.recording` 20, `slo.burnrate.alerts` 5, `ops.alerts` 16, `observability.stack` 6, `incident.gap` 14)과 일치.
+- 규칙 수는 `observability/rules/check.sh`(promtool): slo 25 + alerts 16 + platform-stack 6 + incident-gap 14 = **61**(배포된 값). 저장소는 2026-12-23 에 incident-gap 을 고쳐 16, 합계 **63** 이고 아직 적용하지 않았다(TS-145). 클러스터 `PrometheusRule` 4개 CR, Prometheus `/api/v1/rules` 5 그룹(`slo.sli.recording` 20, `slo.burnrate.alerts` 5, `ops.alerts` 16, `observability.stack` 6, `incident.gap` 14)과 일치.
 - **recording**: `sli:http_requests/errors/error_ratio:rate{5m,30m,1h,6h}`, `sli:catalog_slow_ratio:rate*`(le=0.050331646 = 50ms 에 가장 가까운 상위 버킷), `sli:http_latency_p95/p99_seconds:rate5m`.
 - **burn-rate 알림(multi-window)**: 가용성 14.4×(1h&5m, critical)·6×(6h&30m, warning), catalog 지연 6×·3×. 목표값은 모두 **"목표값(미검증)"** — catalog p95 < 50ms 는 `DEVELOPMENT_PLAN.md` §2, **가용성 99.9% 와 그 외 임계(outbox>50, lag>1000, 복제 지연>30s)는 계획서에 없는 가정치**.
 - **운영 알림**: PodRestarting, PodNotReady, OutboxBacklog/PublishFailures, KafkaConsumerLagHigh, KafkaDLQNotEmpty, CNPGReplicationLagHigh, CircuitBreakerOpen, HikariPoolPending, JVMHeapAbove80Percent, ScrapeTargetDown, CollectorSilent, HubbleDropsPolicyDenied, Watchdog.
@@ -186,9 +186,9 @@ observability/platform/install-platform.sh          # helm 설치 (platform)
 kubectl --kubeconfig infra/cluster/kubeconfig/platform.yaml apply -f observability/scouter/scouter-server.yaml
 observability/workload/install-workload.sh prod     # dev|prod 수집기
 kubectl --kubeconfig infra/cluster/kubeconfig/prod.yaml apply -f observability/policies/
-kubectl --kubeconfig infra/cluster/kubeconfig/platform.yaml apply -f observability/rules/slo.yaml -f observability/rules/alerts.yaml
+kubectl --kubeconfig infra/cluster/kubeconfig/platform.yaml apply -f observability/rules/slo.yaml -f observability/rules/alerts.yaml -f observability/rules/platform-stack-alerts.yaml -f observability/rules/incident-gap-alerts.yaml
 kubectl --kubeconfig infra/cluster/kubeconfig/platform.yaml apply --server-side -k observability/grafana
-observability/rules/check.sh                        # promtool
+observability/rules/check.sh                        # promtool: 문법 + tests/ 의 발화 시험
 observability/scripts/trace-one-order.sh 3          # 5-Pillar 교차 조회 (증빙 생성)
 # Grafana admin 비밀번호 (Secret 에만 존재):
 kubectl --kubeconfig infra/cluster/kubeconfig/platform.yaml -n monitoring get secret grafana-admin -o jsonpath='{.data.admin-password}' | base64 -d
@@ -211,7 +211,7 @@ flowchart LR
 
   증빙: `docs/evidence/phase4/tempo/tempo-memory-under-load-15min.{csv,summary.txt}`, `tempo-delete-pod-retest.{log,startup.log,summary.txt}`. `tempo-oom/15-OUTAGE-NOTE.txt` 의 "전 노드 도달 불가" 는 그 시각의 사고 기록이고 이후 복구됐다. 재측정 시점 `tempo-0` restart 0, 메모리 518Mi. **한계**: 15분 관측 중 부하가 약했다 — 같은 시간대 edge-gateway 최대 **57.7 req/s**(min 0.7, sre-chaos 측정과 겹쳐 가변) — 이므로 TS-045 의 OOM 조건(트레이스 폭주)을 재현한 것이 아니다. 940Mi→213Mi 급락 원인은 확인하지 못했다. delete-pod 시험 로그 자체에는 "Ready 이후 신규 trace 0건(무트래픽)" 이 적혀 있고, ingest 재개는 메인 세션의 별도 관측(3분간 14건)과 이번 신규 주문 trace 로 확인했다.
 
-- Kafka 구간 trace 단절(TS-042)은 **해소**(Figure 2a). 남은 한계: Loki 로그 줄 수 적음, Hubble L7·DNS 가시성 없음(헤더·DNS 쿼리 미관측), Hubble flow 사후 조회 불가(TS-043).
+- Kafka 구간 trace 단절(TS-042)은 **해소**(Figure 2a). 남은 한계: Loki 로그 줄 수 적음, Hubble L7 헤더 미관측(DNS 가시성은 이후 추가), Hubble flow 사후 조회 불가(TS-043).
 - **Scouter 는 W3C trace_id 를 저장하지 않음** — 프로파일에 기록된 헤더 문자열로만 매칭, edge↔order gxid 단절. Scouter 에이전트는 이미지에 포함된 `agent.java`(JDK 8+)를 썼다(`agent.java21plus` 는 이미지에 없음). 계측 누락 여부는 XLog 가 order/inventory/edge 에서 수집되는 것까지만 확인.
 - **dev 는 에이전트 미적용**(CPU requests), staging 미배포. **Redis·Kafka 서버 자체 메트릭**은 Alloy exporter 기준(Strimzi JMX 메트릭 없음). Kafka 브로커 내부 지표 미수집.
 - Tempo 차트는 deprecated(단일 바이너리 차트) 경고. Prometheus 단일 파드·영속 PVC(local-path), AlertManager 영속 없음, 외부 발송 없음.

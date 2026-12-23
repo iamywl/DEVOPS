@@ -15,7 +15,7 @@
 | **Phase 2** | 7개 MSA 빌드·테스트·이미지·클러스터 배포 | `backend-tx` + `infra-mw` | `gate-verifier` | ✅ DONE | **GATE 2: PASS** (2026-12-05 재검증, ALL PASS, 앱 0.2.5). 직전 FAIL ③ 해소: Spring Boot 4.0.10 / Framework 7.0.11 마이그레이션으로 서비스 이미지 7개 Trivy **CRITICAL 0 · HIGH 0**, nginx-exporter 사이드카 1.5.1 → 1.5.3 (CRITICAL 1 → 0, TS-095). 테스트 150 (unit 52 + integration 98) 실패 0. 상세 §3-1-1. 문제 5건(TS-016~020) + 개발 단계 TS-061~068·100~112 |
 | **Phase 3** | DevSecOps & GitOps (Terraform · Gatekeeper · CiliumNetworkPolicy · Trivy Operator · Vault · Argo Rollouts · ArgoCD · CI) | `devsecops` + `infra-mw` | `gate-verifier` | ✅ DONE | **GATE 3: PASS** (2026-12-04). ArgoCD 는 클러스터 내부 임시 Git 소스 기준(미푸시라 GitHub Sync 미수행). 미수행: Istio mTLS · Keycloak · 서비스의 Vault 실사용 (`data` NS 네트워크 정책은 이후 dev·prod 에 적용됨 — TS-090, `secops/README.md` §4-1). 문제 16건(TS-021~027, 030~038; 028·029 는 결번) |
 | **Phase 4** | 5-Pillar Observability (Prometheus·Grafana·AlertManager·Loki·Tempo·OTel Collector·Scouter·Alloy·Hubble) | `observability` | `gate-verifier` | ✅ DONE | **GATE 4: PASS** (2026-12-05 재검증, ALL PASS). 직전 FAIL 사유 해소: ① Tempo OOM(TS-045) → limit 2Gi, restart 0·OOMKilled 0 ② Kafka 경계 trace 단절(TS-042/065/068/111) → 앱 0.2.3 에서 수정, prod 201 주문 표본 40/40 CONNECTED. 대시보드 쿼리 107 · 빈 결과 0 · 오류 0, 규칙 5그룹 58개 lastError 0. 알림 외부 발송 없음(수신자 `null`) |
-| **Phase 5** | 부하(k6) · Chaos Mesh · MTTR · 런북 | `sre-chaos` | `gate-verifier` | 🔴 **GATE 5: FAIL** (2026-12-05 독립 검증, **2026-12-06 재검증도 FAIL** — §3-8-2) | **정합성은 통과**: 앱 0.2.5 에서 초과판매·중복결제·원장 차이 0 (검증자 직접 재실행 포함), Redis 장애 초과판매 214 → 0. **목표 미달로 FAIL**(아래 ①~③ 은 12-05 값): ① 쓰기 처리량 **48.5 TPS** vs 목표 500~1,000 ② HPA 연쇄 확장 미입증 ③ 읽기 스파이크 1,222 RPS vs 2,000~5,000 (nginx 속도 제한·단일 발생기). 충족: MTTR(PG 20~23 초, WAS 5.6~8.2 초), 카나리 자동 롤백 8.4~14.3 초(재측정, Ready 후 주입 한정). 상세 §3-7. **12-06 주간(0.2.7 + TS-129): 읽기 2,000 RPS 503 0건·p95 90 ms, 3,500 RPS 503 7.71%, 03 503 3.36%, PG MTTR 24~27 초 — §3-8-3. 쓰기는 49~87 TPS 그대로** **12-23(0.2.13): 쓰기 192.7 / 238.8 TPS, 읽기 5,000 RPS 503 0건(엣지 캐시), HPA 는 4개 서비스만 확장 — §3-8-6, 독립 검증 FAIL** **12-23 오후: 쓰기 207.4 / 206.4 TPS(병목은 맥 CPU), HPA 6/7·5/7, 독립 검증 FAIL — §3-8-7** |
+| **Phase 5** | 부하(k6) · Chaos Mesh · MTTR · 런북 | `sre-chaos` | `gate-verifier` | 🔴 **GATE 5: FAIL** (2026-12-05 독립 검증, **2026-12-06 재검증도 FAIL** — §3-8-2) | **정합성은 통과**: 앱 0.2.5 에서 초과판매·중복결제·원장 차이 0 (검증자 직접 재실행 포함), Redis 장애 초과판매 214 → 0. **목표 미달로 FAIL**(아래 ①~③ 은 12-05 값): ① 쓰기 처리량 **48.5 TPS** vs 목표 500~1,000 ② HPA 연쇄 확장 미입증 ③ 읽기 스파이크 1,222 RPS vs 2,000~5,000 (nginx 속도 제한·단일 발생기). 충족: MTTR(PG 20~23 초 — 보낸 시각 기준의 옛 계산. **현재 버전은 33.1 / 27.7 / 27.0 초로 3회 중 1회 초과**, TS-144, WAS 5.6~8.2 초), 카나리 자동 롤백 8.4~14.3 초(재측정, Ready 후 주입 한정). 상세 §3-7. **12-06 주간(0.2.7 + TS-129): 읽기 2,000 RPS 503 0건·p95 90 ms, 3,500 RPS 503 7.71%, 03 503 3.36%, PG MTTR 24~27 초 — §3-8-3. 쓰기는 49~87 TPS 그대로** **12-23(0.2.13): 쓰기 192.7 / 238.8 TPS, 읽기 5,000 RPS 503 0건(엣지 캐시), HPA 는 4개 서비스만 확장 — §3-8-6, 독립 검증 FAIL** **12-23 오후: 쓰기 207.4 / 206.4 TPS(병목은 맥 CPU), HPA 6/7·5/7, 독립 검증 FAIL — §3-8-7** |
 | **Phase 6** | 포트폴리오 (README · 보고서 · 슬라이드) | `portfolio-architect` | `gate-verifier` | ✅ DONE | **GATE 6: ALL PASS** (2026-12-06, 조건부). PDF 29쪽 넘침 0, 링크 437개 오류 0, 수치 약 55개 문맥 대조 불일치 0, `portfolio/build.sh` 로 재생성. 2026-12-23 에 덱을 고쳐 다시 만들었고(PDF 30쪽) PPTX 는 LibreOffice 렌더로 전 쪽을 봤다. **미확인**: PowerPoint·Keynote 화면. 관찰 2건(슬라이드 3·4 그림 글자 작음, 22쪽 제목 줄바꿈)은 미용 수준 |
 
 ---
@@ -63,15 +63,15 @@
 | 재고 경합 100스레드 / 재고 40 | 초과판매 0 | **정확히 40 성공, 잔여 0** (`InventoryConcurrencyIT`) | 2026-12-04 | 같은 경로 |
 | 동일 멱등키 20 동시 요청 | 주문 1건 | **1건** (`OrderIdempotencyIT`) | 2026-12-04 | 같은 경로 |
 | 원장 100건 대사 | 차이 0 | **0** (`LedgerPostingIT`) | 2026-12-04 | 같은 경로 |
-| Trivy (7개 이미지 `0.1.3`, 이미지당) | CRITICAL 0 | **CRITICAL 4~8 → 2, HIGH 7~11 → 0** (합계 CRITICAL 14) — 잔여는 Spring Framework 6.2.19(수정 버전 7.0.9 뿐). **기준 미충족** | 2026-12-04 | [`docs/evidence/phase2/trivy/`](./docs/evidence/phase2/trivy/) |
-| 검색/조회 처리량 (Read) | 2,000~5,000+ RPS, p95 < 50ms | 엣지 캐시 포함 **5,000 RPS 503 0건 · p95 중앙 2.8~4.1 ms**. 캐시를 끄면 2,000 RPS p95 47.1~128.0 ms, 3,500 RPS 503 13.78% — **서비스 기준 미달** (§3-8-6) | 2026-12-23 | [`sre/reports/01-read-spike-edge-cache/`](./sre/reports/01-read-spike-edge-cache/README.md) |
+| Trivy (7개 이미지 `0.1.3`, 이미지당) | CRITICAL 0 | **CRITICAL 4~8 → 2, HIGH 7~11 → 0** (합계 CRITICAL 14) — 잔여는 Spring Framework 6.2.19(수정 버전 7.0.9 뿐). **12-04 에는 기준 미충족** → 12-23 배포 이미지 7개는 **CRITICAL 0 · HIGH 0**([스캔](./docs/evidence/image-scan-20261223/README.md)) | 2026-12-04 | [`docs/evidence/phase2/trivy/`](./docs/evidence/phase2/trivy/) |
+| 검색/조회 처리량 (Read) | 2,000~5,000+ RPS, p95 < 50ms | 엣지 캐시 포함 **5,000 RPS 503 0건 · p95 중앙 2.8~4.1 ms**. 캐시를 끄면 2,000 RPS p95 47.1~81.1 ms(첫 실행 189.3 ms), 3,500 RPS 503 13.78% — **서비스 기준 미달** (§3-8-6) | 2026-12-23 | [`sre/reports/01-read-spike-edge-cache/`](./sre/reports/01-read-spike-edge-cache/README.md) |
 | Cache Hit Ratio (카탈로그 L1+Redis) | > 95% | **0.9905~0.9911** (§3-8-6) | 2026-12-23 | [`sre/reports/`](./sre/reports/) |
 | 선착순 주문/결제 (Write) | 500~1,000+ TPS | 12.15(12-04) → 138.9(0.2.9) → 192.7 / 238.8 → **207.4 / 206.4 TPS**(재고 0.2.12) — **미달** (§3-8-7) | 2026-12-23 | [`sre/reports/02-write-host-cpu/`](./sre/reports/02-write-host-cpu/README.md) |
 | 클러스터 E2E 초과판매 / 중복결제 / 원장 오차 | 0 / 0 / 0 | 평시 부하 **0 / 0 / 0.00** · **Redis 장애 중 초과판매 214** → 이후 수정, 재측정 0 (TS-062) | 2026-12-04 | [`sre/reports/`](./sre/reports/) |
-| CNPG Primary Failover MTTR | < 30s | 20.31 / 23.18 / 20.27 초(12-04) → **24.41 / 27.27 / 24.31 초**(현재, 유실 0) | 2026-12-23 | [`sre/reports/e3-cnpg-kill-0.2.13/`](./sre/reports/e3-cnpg-kill-0.2.13/README.md) |
-| Argo Rollouts Canary 자동 롤백 | < 60s | **20.2 ~ 21.9 초 (6회, 불량 유형 1종 · 20% 단계)** | 2026-12-04 | [`docs/evidence/phase3/cicd/`](./docs/evidence/phase3/cicd/) |
+| CNPG Primary Failover MTTR | < 30s | 23.3 / 24.5 / 24.0 초(12-04) → **33.1 / 27.7 / 27.0 초**(현재, 유실 0). **3회 중 1회 초과**. 응답을 받은 시각 기준으로 다시 계산(TS-144) | 2026-12-23 | [`sre/reports/e3-cnpg-kill-0.2.13/`](./sre/reports/e3-cnpg-kill-0.2.13/README.md) |
+| Argo Rollouts Canary 자동 롤백 | < 60s | **20.2 ~ 21.9 초 (6회, 불량 유형 1종 · 20% 단계)** → 12-23 지연 주입 4회 **6.4~9.6초**([E2](./sre/reports/e2-canary-delay-0.2.13/README.md)) | 2026-12-04 | [`docs/evidence/phase3/cicd/`](./docs/evidence/phase3/cicd/) |
 | Gatekeeper 위반 차단 | 100% 거부 | **위반 5종 중 5종 거부** — Gatekeeper 4종 · PodSecurity 1종(privileged Pod, TS-024), 정상 1종 통과 (`ticketing` NS 강제) | 2026-12-04 | [`docs/evidence/phase3/secops/`](./docs/evidence/phase3/secops/) |
-| 5-Pillar Trace ↔ Log ↔ APM 연동 | 100% | **미달** — 동기 구간만 연결, Kafka 이후 끊김 (§3-3) | 2026-12-04 | [`docs/evidence/phase4/`](./docs/evidence/phase4/) |
+| 5-Pillar Trace ↔ Log ↔ APM 연동 | 100% | 12-04 는 Kafka 이후 끊김(§3-3). 12-05 수정 뒤 201 주문 표본 1,000/1,000 연결. 게이트웨이와 카탈로그는 12-06 부터 Scouter 를 빼 APM 은 5개 서비스만 | 2026-12-05 | [`docs/evidence/phase4/`](./docs/evidence/phase4/) |
 
 > 위 테스트·Trivy 수치는 Gate 2 검증자가 `clean build integrationTest --rerun-tasks --no-build-cache` 와 Trivy 재실행으로 **독립 재현**했다(2026-12-04).
 
@@ -313,7 +313,7 @@ flowchart LR
 | HPA 연쇄 (분산 40파드, 400→3,200 RPS) | 연쇄 확장 | gateway·queue 31s, catalog 181s 확장. 쓰기 서비스는 이 시험에서 미확장(02 run2 에서는 3→8) | PASS | [`03-hpa-distributed/`](./sre/reports/03-hpa-distributed/) |
 | 맥 절전 후 정합성 (2026-12-05 08:55~09:14 절전) | 0 | 초과판매·중복결제·원장 0 | PASS | [`post-sleep-integrity-20261205/`](./sre/reports/post-sleep-integrity-20261205/) |
 | 0.2.6 prod 배포 | — | 7개 서비스 0.2.6, `verify.sh prod`·`smoke.sh prod` RESULT PASS, Redis `min-replicas-to-write 1 / max-lag 10` 3대 적용 | — | TS-122·TS-123 |
-| Redis 장애 재실험 (E4d v6, 0.2.6 + min-replicas) | 초과판매 0 | master kill run1·run2: 초과판매 0, Redis 보존 오차(I3) 직후 +3 / +2 (v5 는 +12 / +7) → hold 만료 후 0. 네트워크 고립(partition1): 초과판매 0, I3 직후 **+12**, 만료 후 재검증은 **실험 중단으로 미실행**. 응답코드 분포 분석 미완 | 초과판매·중복결제·원장 0 (I3 직후 FAIL 판정 그대로) | [`e4-redis-kill-v6/`](./sre/reports/e4-redis-kill-v6/) |
+| Redis 장애 재실험 (E4d v6, 0.2.6 + min-replicas) | 초과판매 0 | master kill run1·run2: 초과판매 0, Redis 보존 오차(I3) 직후 +3 / +2 (`verify.txt` 기준. run2 의 직후 별도 점검은 +3) (v5 는 +12 / +7) → hold 만료 후 0. 네트워크 고립(partition1): 초과판매 0, I3 직후 **+12**, 만료 후 재검증은 **실험 중단으로 미실행**. 응답코드 분포 분석 미완 | 초과판매·중복결제·원장 0 (I3 직후 FAIL 판정 그대로) | [`e4-redis-kill-v6/`](./sre/reports/e4-redis-kill-v6/) |
 
 - 새로 발견한 결함: verify 프로브가 DLQ 오염(TS-122, 수정), Redis 쓰기 거부가 500 으로 나감(TS-123, 0.2.6 수정), 게이트웨이 메모리 한계·OOM(TS-124, 12-06 수정: 2,000 RPS 503 37.3%→7.0%, OOM 0 — TS-126 힙 플래그 덮어쓰기 결함 포함), 쓰기 병목은 PG 커밋 경로(TS-125, 동기복제 유지 결정으로 미변경).
 - 운영 사건: 2026-12-05 08:55 덮개 닫힘 절전으로 VM 정지 → 09:14 깨어남 후 약 15분 연결 불가 → 자동 복구. 장시간 측정은 전원 연결·덮개 열림 필요.
@@ -409,8 +409,8 @@ flowchart TD
 | 정합성 | 모든 쓰기·HPA 실행에서 초과판매 0 · 중복결제 0 · 원장 차이 0 | 각 폴더 `verify.txt` |
 | 읽기, 캐시 없음 (2,000 RPS, 연결 수명 10초) | 503 0건, p95 중앙 128.0 / 85.9 ms | [`01-read-spike-edge-cache/`](./sre/reports/01-read-spike-edge-cache/README.md) |
 | 읽기, 현재 버전에서 캐시만 끔 | 2,000 RPS 503 0건, p95 189.3 → 81.1 → 47.1 ms. 3,500 RPS 503 13.78%. **미달** | 같은 폴더 `nocache-*` |
-| PG primary 종료 (3회) | 주문 중단 24.41 / 27.27 / 24.31초, 201 주문 143건 유실 0. 목표 30초 충족 | [`e3-cnpg-kill-0.2.13/`](./sre/reports/e3-cnpg-kill-0.2.13/README.md) |
-| 카나리 자동 롤백 (4회) | 5.2~9.6초, 사용자 실패 0. 목표 60초 충족 | [`e2-canary-delay-0.2.13/`](./sre/reports/e2-canary-delay-0.2.13/README.md) |
+| PG primary 종료 (3회. 위쪽 옛 표의 E3 값은 모두 첫 성공 요청을 **보낸** 시각 기준이라 0.4~8.7초 짧다) | 주문 중단 33.1 / 27.7 / 27.0초, 201 주문 143건 유실 0. **3회 중 1회가 목표 30초 초과**(처음에는 24.41 / 27.27 / 24.31초로 잘못 계산, TS-144) | [`e3-cnpg-kill-0.2.13/`](./sre/reports/e3-cnpg-kill-0.2.13/README.md) |
+| 카나리 자동 롤백 (4회) | 6.4~9.6초, 사용자 실패 0. 목표 60초 충족 | [`e2-canary-delay-0.2.13/`](./sre/reports/e2-canary-delay-0.2.13/README.md) |
 | 읽기, 1초 엣지 캐시 | 2,000 · 3,500 · 5,000 RPS 모두 503 0건, 5,000 에서 p95 중앙 4.1 / 2.8 ms. **대부분 Nginx 가 응답한 값** | 같은 폴더 |
 | HPA 연쇄 | 주문 10% 부하에서 주문·재고 6→8, 게이트웨이 4→5, 알림 2→4. 대기열·카탈로그는 그대로, 정산은 3→2. **미입증** | [`03-hpa-edge-cache/`](./sre/reports/03-hpa-edge-cache/README.md) |
 | Trivy HIGH · CRITICAL | 이미지당 HIGH 5 → **0**, CRITICAL 0 | [`pipeline-0.2.11/`](./docs/evidence/gate5-20261223/pipeline-0.2.11/) 외 |
@@ -424,12 +424,12 @@ flowchart TD
 
 #### 3-8-7. 병목 확정, Redis·백업 결함 수정, 로컬 빌드 (2026-12-23 오후, 주문 0.2.13 · 재고 0.2.14)
 
-**결론**: 쓰기 병목은 **맥 호스트의 CPU** 다. 배포 설정으로 207.4 / 206.4 TPS 이고, 현재 구성으로 이 맥에서 500 TPS 는 나오지 않는다. HPA 는 7개 중 6개와 5개가 늘었지만 노드 메모리가 바닥났다. **Gate 5 는 FAIL 그대로다.** 측정 중 드러난 Redis 와 백업 결함은 고쳤다.
+**결론**: 쓰기 부하 중 **맥 호스트의 CPU** 가 바닥났다. 배포 설정으로 207.4 / 206.4 TPS 이다. CPU 가 유일한 병목이고 이 맥에서 500 TPS 가 어렵다는 것은 추정이다(CPU 만 바꾼 시험 없음). HPA 는 7개 중 6개와 5개가 늘었지만 노드 메모리가 바닥났다. **Gate 5 는 FAIL 그대로다.** 측정 중 드러난 Redis 와 백업 결함은 고쳤다.
 
 | 항목 | 결과 | 근거 |
 |---|---|---|
 | 쓰기 (자동 확장 켬, 재고 0.2.12) | 207.4 / 206.4 TPS, 5xx 0.37 / 0.80%. **미달** | [`02-write-host-cpu/`](./sre/reports/02-write-host-cpu/README.md) |
-| 쓰기 (파드 고정·예열, 최고값) | 235.3 TPS, 맥 유휴 CPU 1% | 같은 폴더 |
+| 쓰기 (파드 고정·예열, 이 묶음의 최고값) | 235.3 TPS, 맥 유휴 CPU 1% | 같은 폴더 |
 | HPA 연쇄 | 6 / 7, 5 / 7. 노드 `SystemOOM`, 5xx 44.6%. **미입증** | [`03-hpa-node-memory/`](./sre/reports/03-hpa-node-memory/README.md) |
 | Redis 포화 (TS-139) | 확정 예약 보관 24시간 → 10분, 늦은 재시도와 DB 실패 보완(재고 0.2.13 · 0.2.14) | 재고 테스트 75개, 실패 0 |
 | WAL 백업 중단 (TS-141) | 볼륨 30 → 56, 경보 추가 | [TS-141](./docs/troubleshooting/README.md) |
@@ -512,3 +512,7 @@ flowchart TD
 | TS-141 | 5 | 백업 저장소가 차서 WAL 보관이 멈춤 | 해결 |
 | TS-142 | 3 | 이미지 빌드의 외부 저장소 의존 | 해결 |
 | TS-143 | 5 | HPA 시험이 노드 메모리를 바닥냄 | 복구, 연쇄 확장 미입증 |
+| TS-144 | 5 | DB 장애 복구 시간을 0.4~8.7초 짧게 계산 | 9회 재계산. 0.2.13 은 33.1 / 27.7 / 27.0초로 3회 중 1회 목표 초과 |
+| TS-145 | 4 | 울릴 수 없는 경보 규칙 | 저장소에서 수정, 클러스터 미적용 |
+| TS-146 | 2 | 결제 도중 끊긴 주문의 재시도가 환불 없이 끝날 수 있음 | 로컬 재현, 미수정 |
+| TS-147 | 3 | 경로 표기로 입장 토큰 검사를 건너뜀 | 코드 수정·시험 통과, 미배포 |

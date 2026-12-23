@@ -1,0 +1,16 @@
+PROBE A retry: 409
+PROBE A within 60s: 409
+PROBE A-after-crash orders=[] payments=[{status=INITIATED, amount=220000.00}] outbox=[] keys=[{status=IN_PROGRESS, response_status=null}] charges=1 refunds=0
+PROBE A-after-retry orders=[{status=SOLD_OUT, sku=VIP, quantity=1}] payments=[{status=INITIATED, amount=220000.00}] outbox=[] keys=[{status=COMPLETED, response_status=409}] charges=1 refunds=0
+PROBE B first: 409
+PROBE B orders=[{status=SOLD_OUT, sku=VIP, quantity=1}] payments=[{status=SUCCEEDED, amount=220000.00}] outbox=[order.created, order.paid] keys=[{status=COMPLETED, response_status=201}] charges=1 refunds=0
+PROBE B second: 201
+PROBE C orders=[{status=PAID, sku=VIP, quantity=1}] payments=[{status=SUCCEEDED, amount=220000.00}] outbox=[order.created, order.paid] keys=[] charges=1 refunds=0
+PROBE D retry: 201
+PROBE D-after-crash orders=[] payments=[{status=INITIATED, amount=220000.00}] outbox=[] keys=[{status=IN_PROGRESS, response_status=null}] charges=1 refunds=1
+PROBE D-after-retry orders=[{status=PAID, sku=VIP, quantity=1}] payments=[{status=SUCCEEDED, amount=220000.00}] outbox=[order.created, order.paid] keys=[{status=COMPLETED, response_status=201}] charges=1 refunds=1
+PROBE E confirm=OK redis=2 pg=[RELEASED] sold=0 statusApi=CONFIRMING
+PROBE F insert=ACCEPTED consistent=false [Mismatch[orderId=order-f, type=UNBALANCED_ENTRY, projectedAmount=1000.00, ledgerDebit=1005.00, ledgerCredit=1000.00]]
+PROBE G same=true sold=1
+PROBE thrown Crash
+PROBE thrown DuplicateKeyException

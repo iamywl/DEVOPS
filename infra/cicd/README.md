@@ -1,6 +1,6 @@
 # infra/cicd — GitOps · 점진 배포(Argo Rollouts) · CI 파이프라인
 
-> **지금(2026-12-23)**: 서비스 이미지 7개는 Trivy **CRITICAL 0 · HIGH 0** 이고, 이미지는 [로컬 기본 이미지](../../services/README.md)로 빌드한다. 카나리 롤백은 최근 5.2~9.6초다([E2](../../sre/reports/e2-canary-delay-0.2.13/README.md)). 코드는 GitHub `main` 에 있지만 ArgoCD 는 아직 클러스터 안의 `gitsnap` 을 본다. 아래는 처음 만든 날의 기록이다.
+> **지금(2026-12-23)**: 서비스 이미지 7개는 Trivy **CRITICAL 0 · HIGH 0** 이고, 이미지는 [로컬 기본 이미지](../../services/README.md)로 빌드한다. 카나리 롤백은 최근 6.4~9.6초다([E2](../../sre/reports/e2-canary-delay-0.2.13/README.md)). 코드는 GitHub `main` 에 있지만 ArgoCD 는 아직 클러스터 안의 `gitsnap` 을 본다. 아래는 처음 만든 날의 기록이다.
 
 ## 결론 (2026-12-04 실측)
 
@@ -38,7 +38,7 @@ stateDiagram-v2
     Healthy --> Step0: 파드 템플릿 변경 (새 리비전)
     Step0: step 0 — setWeight 20 (카나리 1 파드)
     Step0 --> Step1: 카나리 파드 Ready
-    Step1: step 1 — pause 30s + 백그라운드 분석 시작 (10s 간격 job 프로브)
+    Step1: step 1 — pause 30s + 백그라운드 분석 시작 (5s 간격 job 프로브)
     Step1 --> Step2: 분석 통과 + 30s 경과
     Step2: step 2 — setWeight 50 (카나리 2 파드)
     Step2 --> Step3: 파드 Ready
@@ -49,7 +49,7 @@ stateDiagram-v2
     Step1 --> Aborted: 분석 Failed
     Step2 --> Aborted: 분석 Failed
     Step3 --> Aborted: 분석 Failed
-    Step0 --> Aborted: 300s 안에 Ready 안 됨 (progressDeadlineAbort)
+    Step0 --> Aborted: 180s 안에 Ready 안 됨 (progressDeadlineAbort)
     Aborted: Degraded — 카나리 파드 제거, stable 유지
     Aborted --> Healthy: 템플릿을 stable 과 같게 되돌리면
 ```
@@ -61,11 +61,11 @@ stateDiagram-v2
 | 전환 방식 | `Rollout.spec.workloadRef` → 기존 Deployment 의 파드 템플릿을 그대로 참조, `scaleDown: onsuccess` | Argo Rollouts 의 "Deployment 에서 Rollout 으로 마이그레이션" 문서의 무중단 절차. 템플릿이 Deployment 에 한 벌만 있어 base 매니페스트를 복제하지 않는다 |
 | 무중단 확인 | 전환 14 s 동안 게이트웨이 1초 간격 호출 14건 모두 200 | `migrate-catalog-to-rollout.log`, `migrate-probe-gateway.log` |
 | Deployment | prod 에서 `replicas: 0` 으로 Git 에 선언 (템플릿의 "원천"으로만 존재) | 컴포넌트 `infra/k8s/components/rollouts-canary` (prod overlay 에서만 포함) |
-| HPA | `scaleTargetRef` 를 `Rollout` 으로 변경 (min 3 / max 8 유지) | HPA 가 조절하는 `Rollout.spec.replicas` 는 ArgoCD `ignoreDifferences` |
+| HPA | `scaleTargetRef` 를 `Rollout` 으로 변경 (prod min 4 / max 8) | HPA 가 조절하는 `Rollout.spec.replicas` 는 ArgoCD `ignoreDifferences` |
 | PDB | 변경 없음 (라벨 셀렉터라 Deployment/Rollout 파드 모두 보호) | minAvailable 2 |
 | 트래픽 분할 | **파드 수 비율**: 3 replica 에서 20% = 카나리 1 파드(+ stable 3, maxSurge 1), 50% = 카나리 2 + stable 2 | 서비스 메시/인그레스 라우팅이 없다. **정밀한 가중치가 아니다**: 기존 `catalog-search-service` Service 는 두 리비전 파드를 모두 선택해 kube-proxy 대체(Cilium) 분배에 따른다. 게이트웨이(SCG)의 커넥션 풀 때문에 새 파드가 받는 비율은 20% 와 다를 수 있다 |
 | 분석 지표 | `job` provider: 카나리 전용 Service(`…-canary`)로 `GET /api/catalog/events` 8회 → 비-200 비율 ≤ 10 %, p95 ≤ 1.0 s | Prometheus 는 Phase 4. 교체용 초안 `argo-rollouts/drafts/analysis-prometheus.draft.yaml` (**미검증**) |
-| 분석 Job 보안 | `curlimages/curl:8.11.1`, UID 10001, readOnlyRootFilesystem, requests/limits, 필수 라벨 3종 | Gatekeeper(ticketing) 통과. `default-deny` 아래에서는 secops 의 `catalog-canary-probe` CiliumNetworkPolicy 가 필요 (TS-036) |
+| 분석 Job 보안 | `curlimages/curl:8.23.0`, UID 10001, readOnlyRootFilesystem, requests/limits, 필수 라벨 3종 | Gatekeeper(ticketing) 통과. `default-deny` 아래에서는 secops 의 `catalog-canary-probe` CiliumNetworkPolicy 가 필요 (TS-036) |
 
 ### 롤백 실측 (불량 카나리 = `SERVER_SERVLET_CONTEXT_PATH=/drill-broken`, 앱 코드 변경 없음)
 
@@ -245,7 +245,7 @@ docs/evidence/phase3/cicd/              실행 로그 원본 (실패 포함 `-FA
 
 1. **가중치가 정밀하지 않다** — 파드 수 비율. 서비스 메시(Cilium Service Mesh/Istio) 또는 Gateway API 트래픽 라우팅 도입 전에는 "카나리가 정확히 20% 를 받는다"고 말할 수 없다.
 2. **분석 지표가 합성 프로브**다 — 카나리 Service 로 8회 GET. 실사용자 트래픽의 오류율/지연이 아니다. Phase 4 에서 Prometheus(게이트웨이 메트릭 포함)로 교체하고 검증해야 한다.
-3. **불량 유형 1종만 실증** — "Ready 인데 API 가 404". 기동 실패형(`progressDeadlineAbort` 300 s 안전망)은 설정만 했고 실증하지 않았다. 지연형·간헐 오류형은 미실증.
+3. **불량 유형 1종만 실증** — "Ready 인데 API 가 404". 기동 실패형(`progressDeadlineAbort` 300 s 안전망)은 설정만 했고 실증하지 않았다. 지연형은 이후 E2 에서 9회 실증했다([결과](../../sre/reports/e2-canary-delay-0.2.13/README.md)). 간헐 오류형은 미실증.
 4. **ArgoCD 소스가 임시 스냅샷** — GitHub 소스 Sync 는 미수행. 스냅샷은 이 시점의 작업 트리이며 갱신은 수동.
 5. **ArgoCD 의 카나리 진행 중 표시**, **자동 Sync 시 Rollout 과의 상호작용**은 미검증.
 6. Rollouts 컨트롤러 replicas 2(리더 선출) — 컨트롤러 장애 시 롤아웃 진행이 멈추는 시나리오는 미검증(Phase 5 후보).

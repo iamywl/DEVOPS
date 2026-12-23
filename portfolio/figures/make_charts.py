@@ -120,14 +120,14 @@ save(fig, "chart-gateway-burst.png")
 # ---- 6. E3 PostgreSQL primary 종료 회차별 쓰기 중단 시간 -----------------------
 # 출처: sre/reports/e3-cnpg-kill/<run>/mttr.json 을 옮긴 sre/reports/README.md 3.4 표 (MTTR_write, 1Hz 프로브).
 runs = ["1회\npg-main-1 종료", "2회\npg-main-2 종료", "3회\npg-main-1 종료"]
-mttr = [20.31, 23.18, 20.27]
+mttr = [23.34, 24.52, 23.95]  # 첫 성공 응답을 받은 시각까지(TS-144)
 fig, ax = plt.subplots(figsize=(6.5, 3.4))
 ax.bar(runs, mttr, 0.5, color=B)
 for i, v in enumerate(mttr):
     ax.text(i, v + 0.5, f"{v:.2f} s", ha="center", fontsize=9)
 ax.axhline(30, color=R, ls="--", lw=1); ax.text(2.4, 30.6, "목표 30 s", ha="right", color=R, fontsize=8)
 ax.set_ylim(0, 36); ax.set_ylabel("쓰기 중단 시간 (s)")
-ax.set_title("E3: primary 종료 후 쓰기 복구 (n=3, 컨트롤 플레인 생존 조건)", fontsize=10)
+ax.set_title("E3 (앱 0.1.x): primary 종료 후 쓰기 복구 (n=3, 컨트롤 플레인 생존 조건)", fontsize=10)
 ax.spines[["top", "right"]].set_visible(False)
 save(fig, "chart-e3-mttr.png")
 

@@ -27,12 +27,14 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = "management.server.port=0")
 class GatewayBootSmokeIT {
     @Container static final GenericContainer<?> REDIS = new GenericContainer<>("redis:7.4.12-alpine").withExposedPorts(6379);
+    static final java.util.List<String> ORDER_HITS = new java.util.concurrent.CopyOnWriteArrayList<>();
     static HttpServer upstream;
 
     static {
         try {
             upstream = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             upstream.createContext("/", ex -> {
+                if (ex.getRequestURI().getRawPath().contains("rders")) ORDER_HITS.add(ex.getRequestMethod() + " " + ex.getRequestURI().getRawPath());
                 byte[] out = "{\"hello\":\"catalog\"}".getBytes(StandardCharsets.UTF_8);
                 ex.getResponseHeaders().add("Content-Type", "application/json");
                 ex.sendResponseHeaders(200, out.length);
@@ -51,6 +53,7 @@ class GatewayBootSmokeIT {
         r.add("spring.data.redis.host", REDIS::getHost);
         r.add("spring.data.redis.port", () -> REDIS.getMappedPort(6379));
         r.add("CATALOG_URI", () -> "http://127.0.0.1:" + upstream.getAddress().getPort());
+        r.add("ORDER_URI", () -> "http://127.0.0.1:" + upstream.getAddress().getPort());
     }
 
     @LocalServerPort int port;
@@ -68,5 +71,20 @@ class GatewayBootSmokeIT {
         var prom = http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + mgmt + "/actuator/prometheus")).build(), HttpResponse.BodyHandlers.ofString());
         assertThat(prom.statusCode()).isEqualTo(200);
         assertThat(prom.body()).contains("resilience4j_circuitbreaker", "application=\"edge-gateway\"");
+    }
+
+    /** TS-147: through the real route table, no spelling of the orders path may reach the order service without a token. */
+    @Test
+    void ordersWithoutTokenNeverReachTheOrderService() throws Exception {
+        HttpClient http = HttpClient.newHttpClient();
+        for (String path : new String[] {"/api/orders", "/api/orders/", "/api/orders;v=1", "/api;x=1/orders", "/api/%6Frders", "/api//orders"}) {
+            var r = http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path)).header("Content-Type", "application/json")
+                    .POST(HttpRequest.BodyPublishers.ofString("{\"eventId\":\"evt-1\"}")).build(), HttpResponse.BodyHandlers.ofString());
+            assertThat(r.statusCode()).as(path).isBetween(400, 499);
+        }
+        assertThat(ORDER_HITS).as("requests that reached the order service").isEmpty();
+
+        var get = http.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/orders/abc")).build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(get.statusCode()).as("reading an order needs no token").isEqualTo(200);
     }
 }

@@ -201,7 +201,7 @@ patches:
     - {op: replace, path: /spec/minAvailable, value: 2}
 - target: {kind: Deployment, name: order-payment-service}
   patch: |-
-    # TS-121: prod 만 풀 6→15 (max_connections 300, 롤 connectionLimit 135 = 9×15). base(6) 는 dev(max_connections 100) 와 공유.
+    # TS-121: prod 만 풀 6→15 (당시 max_connections 300, 지금 400. 롤 connectionLimit 135 = 9×15). base(6) 는 dev(max_connections 100) 와 공유.
     - op: replace
       path: /spec/template/spec/containers/0/env/7/value
       value: "15"

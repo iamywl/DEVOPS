@@ -14,7 +14,7 @@ flowchart LR
 
 ```bash
 cd infra/ops
-ansible-playbook resume.yml                          # 켜기와 점검. 이미 정상이면 점검만 한다
+ansible-playbook resume.yml                          # 켜기와 점검. prod smoke 는 재고를 초기화해 빼 둔다(-e smoke_prod=true 로 포함)
 ansible-playbook restore-drill.yml                   # 백업 복원 훈련 (약 3분)
 ./dlq-replay.py prod --since 2026-12-23T11:00        # 목록만. 보내려면 --apply
 ```
@@ -26,9 +26,10 @@ ansible-playbook restore-drill.yml                   # 백업 복원 훈련 (약
 | 도구 | 결과 | 원본 |
 |---|---|---|
 | `restore-drill.yml` | 2회, **114초 / 125초** 만에 복원. 주문 약 70만 건, 결제 금액, 분개, 확정 좌석이 두 번 모두 운영과 같음. 2회차에는 임시 자원이 남지 않는 것도 확인 | [1회](../../docs/evidence/ops-automation-20261223/restore-drill.txt) · [2회](../../docs/evidence/ops-automation-20261223/restore-drill-2.txt) |
-| `resume.yml` | 켜진 상태에서 끝까지 통과 | [`resume.txt`](../../docs/evidence/ops-automation-20261223/resume.txt) |
+| `resume.yml` | 켜진 상태에서 끝까지 통과. 그 뒤 주소 확인 단계를 넣고 prod smoke 를 기본에서 뺐다(문법만 확인) | [`resume.txt`](../../docs/evidence/ops-automation-20261223/resume.txt) |
 | `dlq-replay.py` | 목록 확인만 실행. 손으로 재처리했던 19건과 건수가 같음. `--apply` 는 실행하지 않음 | — |
-| `mem-guard.sh` | dev 의 시험용 Job 을 기준 5% 로 지움. 실제 부하 시험에서는 아직 쓰지 않음 | — |
+| `mem-guard.sh` | dev 의 시험용 Job 을 기준 5% 로 지움. 실제 부하 시험에서는 아직 쓰지 않음. 메모리를 3번 연속 못 읽어도 중단하고, Job 을 지울 때까지 다시 시도하는 것은 가짜 `kubectl` 로 확인 | — |
+| `rebuild-replica.sh` | 고장 난 prod DB 복제본을 다시 만든다. 기본은 확인만 하고 `--apply` 를 줘야 지운다. 주 서버, 정상 복제본, 전환 중, 보관 고장, 읽기 실패에서 지우지 않는 것을 가짜 `kubectl` 로 확인. 실제 클러스터에서는 쓰지 않음 | — |
 
 ## 안전장치
 

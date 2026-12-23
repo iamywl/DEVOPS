@@ -24,7 +24,8 @@ import java.util.concurrent.CompletableFuture;
  * (idempotent producer, acks=all) -> wait for broker acks in order -> mark the acked prefix as sent.
  * SKIP LOCKED lets several instances relay disjoint batches without blocking; a crash between ack and
  * commit re-sends (at-least-once) which consumers absorb through eventId de-duplication.
- * The first failed send stops the batch so per-key ordering is never inverted.
+ * The first failed send stops marking, but later records of the batch may already be in Kafka: ordering is NOT guaranteed
+ * across a failure. Today each order emits at most one event per topic, so nothing depends on it.
  */
 public class OutboxRelay {
     private static final Logger log = LoggerFactory.getLogger(OutboxRelay.class);

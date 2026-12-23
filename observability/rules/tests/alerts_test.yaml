@@ -1,0 +1,116 @@
+# TS-145: "문법은 맞지만 울릴 수 없는 규칙"을 막는 시험. 규칙마다 울려야 하는 입력과 조용해야 하는 입력을 넣는다.
+# 실행: observability/rules/check.sh (30초 간격 합성 입력, 클러스터 불필요)
+rule_files: [incident-gap-alerts.yaml, alerts.yaml]
+evaluation_interval: 30s
+tests:
+  - name: 정상 상태에서는 조용하다
+    interval: 30s
+    input_series:
+      - {series: 'cnpg_pg_replication_in_recovery{cluster="prod",cnpg_cluster="pg-main",pod="pg-main-1"}', values: '0x40'}
+      - {series: 'cnpg_pg_replication_in_recovery{cluster="prod",cnpg_cluster="pg-main",pod="pg-main-2"}', values: '1x40'}
+      - {series: 'redis_up{cluster="prod",instance="redis-0"}', values: '1x40'}
+      - {series: 'redis_instance_info{cluster="prod",instance="redis-0",role="master"}', values: '1x40'}
+      - {series: 'up{cluster="prod",job="kube-state-metrics"}', values: '1x40'}
+      - {series: 'up{cluster="dev",job="kube-state-metrics"}', values: '1x40'}
+      - {series: 'up{cluster="platform",job="kubelet"}', values: '1x40'}
+      - {series: 'resilience4j_circuitbreaker_not_permitted_calls_total{cluster="prod",service="edge-gateway",name="orders"}', values: '5x40'}
+    alert_rule_test:
+      - {eval_time: 20m, alertname: CNPGNoPrimary, exp_alerts: []}
+      - {eval_time: 20m, alertname: RedisNoMaster, exp_alerts: []}
+      - {eval_time: 20m, alertname: RemoteClusterMetricsGap, exp_alerts: []}
+      - {eval_time: 20m, alertname: PrometheusCollectionGap, exp_alerts: []}
+      - {eval_time: 20m, alertname: ClusterClockAhead, exp_alerts: []}
+      - {eval_time: 20m, alertname: CircuitBreakerOpen, exp_alerts: []}
+      - {eval_time: 20m, alertname: RedisMultipleMasters, exp_alerts: []}
+
+  - name: PostgreSQL 주 서버와 Redis 주 서버가 없다
+    interval: 30s
+    input_series:
+      - {series: 'cnpg_pg_replication_in_recovery{cluster="prod",cnpg_cluster="pg-main",pod="pg-main-1"}', values: '1x20'}
+      - {series: 'cnpg_pg_replication_in_recovery{cluster="prod",cnpg_cluster="pg-main",pod="pg-main-2"}', values: '1x20'}
+      - {series: 'redis_up{cluster="prod",instance="redis-0"}', values: '1x20'}
+      - {series: 'redis_instance_info{cluster="prod",instance="redis-0",role="slave"}', values: '1x20'}
+    promql_expr_test:
+      - {expr: 'count(ALERTS{alertname="CNPGNoPrimary",alertstate="firing"})', eval_time: 5m, exp_samples: [{labels: '{}', value: 1}]}
+      - {expr: 'count(ALERTS{alertname="RedisNoMaster",alertstate="firing"})', eval_time: 5m, exp_samples: [{labels: '{}', value: 1}]}
+
+  - name: PostgreSQL 파드가 모두 사라지고 Redis 가 모두 죽었다
+    interval: 30s
+    input_series:
+      - {series: 'up{cluster="prod",job="kube-state-metrics"}', values: '1x40'}
+      - {series: 'up{cluster="dev",job="kube-state-metrics"}', values: '1x40'}
+      - {series: 'cnpg_pg_replication_in_recovery{cluster="prod",cnpg_cluster="pg-main",pod="pg-main-1"}', values: '0x10 stale'}
+      - {series: 'redis_up{cluster="prod",instance="redis-0"}', values: '1x10 0x30'}
+      - {series: 'redis_instance_info{cluster="prod",instance="redis-0",role="master"}', values: '1x10 stale'}
+    promql_expr_test:
+      - {expr: 'count(ALERTS{alertname="CNPGNoPrimary",alertstate="firing",severity="critical",cluster="prod"})', eval_time: 10m, exp_samples: [{labels: '{}', value: 1}]}
+      - {expr: 'count(ALERTS{alertname="RedisNoMaster",alertstate="firing",severity="critical",cluster="prod"})', eval_time: 10m, exp_samples: [{labels: '{}', value: 1}]}
+
+  - name: 30초 만에 끝난 정상 페일오버에는 조용하고, 주 서버가 둘이면 울린다
+    interval: 30s
+    input_series:
+      - {series: 'cnpg_pg_replication_in_recovery{cluster="prod",cnpg_cluster="pg-main",pod="pg-main-1"}', values: '0x10 1x30'}
+      - {series: 'cnpg_pg_replication_in_recovery{cluster="prod",cnpg_cluster="pg-main",pod="pg-main-2"}', values: '1x11 0x29'}
+      - {series: 'redis_instance_info{cluster="prod",instance="redis-0",role="master"}', values: '1x40'}
+      - {series: 'redis_instance_info{cluster="prod",instance="redis-1",role="master"}', values: '1x40'}
+    promql_expr_test:
+      - {expr: 'count_over_time(ALERTS{alertname="CNPGNoPrimary",alertstate="firing"}[20m])', eval_time: 20m, exp_samples: []}
+      - {expr: 'count(ALERTS{alertname="RedisMultipleMasters",alertstate="firing"})', eval_time: 5m, exp_samples: [{labels: '{}', value: 1}]}
+
+  - name: prod 지표가 끊기면 한 시간 뒤에도 계속 울린다
+    interval: 30s
+    input_series:
+      - {series: 'up{cluster="prod",job="kube-state-metrics"}', values: '1x20 _x130'}
+      - {series: 'up{cluster="dev",job="kube-state-metrics"}', values: '1x150'}
+    promql_expr_test:
+      - {expr: 'count by (cluster, severity) (ALERTS{alertname="RemoteClusterMetricsGap",alertstate="firing"})', eval_time: 20m, exp_samples: [{labels: '{cluster="prod",severity="critical"}', value: 1}]}
+      - {expr: 'count by (cluster, severity) (ALERTS{alertname="RemoteClusterMetricsGap",alertstate="firing"})', eval_time: 70m, exp_samples: [{labels: '{cluster="prod",severity="critical"}', value: 1}]}
+
+  - name: dev 만 껐을 때는 warning 만 울린다
+    interval: 30s
+    input_series:
+      - {series: 'up{cluster="prod",job="kube-state-metrics"}', values: '1x60'}
+      - {series: 'up{cluster="dev",job="kube-state-metrics"}', values: '1x10 _x50'}
+    promql_expr_test:
+      - {expr: 'count by (cluster, severity) (ALERTS{alertname="RemoteClusterMetricsGap",alertstate="firing"})', eval_time: 25m, exp_samples: [{labels: '{cluster="dev",severity="warning"}', value: 1}]}
+
+  - name: 4분 끊겼다가 돌아온 수집 공백(TS-052 의 실제 길이)
+    interval: 30s
+    input_series:
+      - {series: 'up{cluster="platform",job="kubelet",node="a"}', values: '1x40 _x8 1x20'}
+    promql_expr_test:
+      - {expr: 'count(ALERTS{alertname="PrometheusCollectionGap",alertstate="firing"})', eval_time: 25m, exp_samples: [{labels: '{}', value: 1}]}
+
+  - name: 20분 멈췄다가 재기동했다
+    interval: 30s
+    input_series:
+      - {series: 'up{cluster="platform",job="kubelet",node="a"}', values: '1x40 _x40 1x20'}
+    promql_expr_test:
+      - {expr: 'count(ALERTS{alertname="PrometheusCollectionGap",alertstate="firing"})', eval_time: 42m, exp_samples: [{labels: '{}', value: 1}]}
+
+  - name: 노드를 넣고 뺄 때는 수집 공백이 아니다
+    interval: 30s
+    input_series:
+      - {series: 'up{cluster="platform",job="kubelet",node="a"}', values: '1x100'}
+      - {series: 'up{cluster="platform",job="kubelet",node="b"}', values: '_x40 1x20 _x40'}
+    promql_expr_test:
+      - {expr: 'count_over_time(ALERTS{alertname="PrometheusCollectionGap",alertstate="firing"}[30m])', eval_time: 48m, exp_samples: []}
+
+  # ClusterClockAhead 는 여기서 시험할 수 없다. promtool 은 평가 시각 이후의 샘플을 넣지 않는다.
+  # 2026-12-23 로컬 Prometheus 에 1분 앞선 샘플을 넣어 새 식은 60, 옛 식은 빈 결과가 나오는 것을 확인했다(TS-145).
+
+  - name: 차단기가 요청을 계속 거절한다
+    interval: 30s
+    input_series:
+      - {series: 'resilience4j_circuitbreaker_not_permitted_calls_total{cluster="prod",service="edge-gateway",name="orders"}', values: '0 0 4 4 4 9 9 9 15 15 15 21'}
+    promql_expr_test:
+      - {expr: 'count(ALERTS{alertname="CircuitBreakerOpen",alertstate="firing"})', eval_time: 5m, exp_samples: [{labels: '{}', value: 1}]}
+
+  - name: 차단기가 한 번만 짧게 거절했다 (울리면 안 된다)
+    interval: 30s
+    input_series:
+      - {series: 'resilience4j_circuitbreaker_not_permitted_calls_total{cluster="prod",service="edge-gateway",name="orders"}', values: '0 0 0 0 3x20'}
+    promql_expr_test:
+      - {expr: 'count(ALERTS{alertname="CircuitBreakerOpen",alertstate="firing"})', eval_time: 3m, exp_samples: []}
+      - {expr: 'count(ALERTS{alertname="CircuitBreakerOpen",alertstate="firing"})', eval_time: 4m, exp_samples: []}
+      - {expr: 'count(ALERTS{alertname="CircuitBreakerOpen",alertstate="firing"})', eval_time: 5m, exp_samples: []}

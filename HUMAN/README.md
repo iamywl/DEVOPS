@@ -6,7 +6,7 @@
 flowchart LR
   A["원본<br/>portfolio/ · edudoc/slides/"] -->|"build"| B["PPTX"]
   B -->|"HUMAN/sync.sh"| C["HUMAN/01~06"]
-  D["페르소나 3명 검토<br/>HUMAN/reviews/"] -->|"지적 반영"| A
+  D["덱을 본 페르소나 3명<br/>HUMAN/reviews/01~03"] -->|"지적 반영"| A
   C --> D
 ```
 
@@ -27,13 +27,53 @@ flowchart LR
 
 ## 페르소나 검토와 반영
 
+검토는 AI 에이전트가 역할을 맡아 새 세션에서 했고, **실제 사람의 검토가 아니다.** 쓴 에이전트와 읽은 에이전트는 다르다.
+
+```mermaid
+flowchart LR
+  A["덱 7개<br/>면접관 · SRE · 학부생"] --> R1["01~03"]
+  B["쉬운 안내서 1차<br/>9명"] --> R2["04~12"]
+  C["전문가 심화 6편<br/>전문가 6명"] --> R3["13~18"]
+  D["쉬운 안내서 2차<br/>다른 6명"] --> R4["19~21"]
+  E["전체 3차<br/>교열 · 사고 경험 SRE"] --> R5["22~23"]
+  classDef r fill:#d5f5e3,stroke:#1e8449,color:#1f2933
+  class R1,R2,R3,R4,R5 r
+```
+
+### 역할별 안내서 검토 (2026-12-23)
+
+대상은 [`docs/guide/`](../docs/guide/README.md) 다.
+
+| 읽은 사람 | 찾아낸 것 중 큰 것 | 원문 |
+|---|---|---|
+| 비전공자, 고등학생 | 풀이 없는 말, 사고 이야기가 결론보다 앞섬 | [04](./reviews/04-non-developer.md) · [11](./reviews/11-student-reader.md) |
+| 채용 팀장 | 달성과 미달이 섞여 보임, 조건 없는 숫자 | [05](./reviews/05-hiring-manager.md) |
+| 새 개발자 | 응답 코드와 실제 코드의 차이 | [06](./reviews/06-new-developer.md) |
+| 당직 운영자, 첫 야간 당직자 | 그대로 치면 데이터가 위험한 명령, dev 와 prod 혼동 | [07](./reviews/07-on-call-operator.md) · [19](./reviews/19-first-night-shift.md) |
+| 상담 팀장, 신입 상담원 | 환불된 손님에게 "구매 완료"라고 말하게 됨 | [08](./reviews/08-support-lead.md) · [20](./reviews/20-new-agent-and-auditor.md) |
+| 회계사, 외부 감사인 | 자동 대조가 잡는다는 과장, 매출 인식 기준 | [09](./reviews/09-accountant.md) · [20](./reviews/20-new-agent-and-auditor.md) |
+| 기획자, 공연 기획사, 기술 임원, 60대 관객 | 시험 규모의 오해, "중복 결제 0"의 범위 | [10](./reviews/10-planner.md) · [21](./reviews/21-reader-cto-promoter.md) |
+| 기술 편집자 | 위험한 명령의 순서, 긴 표 칸 | [12](./reviews/12-technical-editor.md) |
+| DBA | **DB 복구 시간을 짧게 센 것**(TS-144) | [13](./reviews/13-dba.md) |
+| 성능 엔지니어 | 반복 횟수로는 CPU 가설을 가를 수 없음 | [14](./reviews/14-performance.md) |
+| 보안 아키텍트 | **입장 토큰 검사를 건너뛰는 결함**(TS-147) | [15](./reviews/15-security.md) |
+| 플랫폼 리드 | 따라 하면 파드가 줄거나 데이터를 잃는 복구 안내 | [16](./reviews/16-platform.md) |
+| 결제 아키텍트 | **재시도해도 돈이 어긋나는 순서**(TS-146) | [17](./reviews/17-payment-architect.md) |
+| 관측 리드 | **울릴 수 없는 경보, 한 번 고친 규칙의 남은 결함**(TS-145) | [18](./reviews/18-observability.md) |
+| 교열 책임자 | 문서끼리 어긋난 숫자와 판정 22건 | [22](./reviews/22-copy-editor.md) |
+| 사고를 겪은 SRE | 주 서버 디스크를 지울 수 있는 복구 명령, 부하가 감시 없이 남는 경로 | [23](./reviews/23-incident-sre.md) |
+
+네 가지 결함은 문서를 쓰고 검토하다 찾았다. 앞의 문서 작성 단계에서 찾은 것도 있어 원문에 처음 발견한 기록이 없을 수 있다. 지적은 원본과 대조해 맞는 것만 반영했다. 고치지 못한 것은 [남은 문제](../docs/open-issues.md)에 있다.
+
+### 발표 덱 검토
+
 | 검토자 | 본 것 | 원문 |
 |---|---|---|
 | 채용 면접관 | 5분 안에 이해되는가, 과장이 없는가 | [`01-interviewer.md`](./reviews/01-interviewer.md) (P1~P20) |
 | SRE | 수치가 원본과 맞는가 | [`02-sre-accuracy.md`](./reviews/02-sre-accuracy.md) (S1~S20) |
 | 컴퓨터공학과 학부생 | 배경 지식 없이 따라갈 수 있는가 | [`03-undergraduate.md`](./reviews/03-undergraduate.md) (U·R 항목) |
 
-검토는 AI 에이전트가 역할을 맡아 했고, 실제 사람의 검토가 아니다. 원문의 쪽 번호는 **고치기 전** 덱 기준이다.
+원문의 쪽 번호는 **고치기 전** 덱 기준이다.
 
 주요 지적과 고친 방법:
 
@@ -44,7 +84,7 @@ flowchart LR
 | 덱끼리 사실이 어긋난다 (P3·P4·S6·S7) | 3,500 RPS, `data` 네트워크 정책, CI 재실행 서술을 기록에 맞췄다 |
 | 초과판매를 없앤 원인이 틀렸다 (S3) | PostgreSQL 총좌석 상한(0.2.0)이라고 고치고, 214건의 정확한 경로는 미확정으로 적었다 |
 | 제목은 "수정 후 0"인데 그림에 없다 (P12·P13) | 롤백·초과판매 차트를 다시 그렸다 |
-| 런북 재시도 25초가 최신 실측 27.29초보다 짧다 (P7) | 런북과 덱을 30초 이상으로 고쳤다 |
+| 런북 재시도 25초가 최신 실측보다 짧다 (P7) | 런북과 SRE 덱을 40초 이상으로 고쳤다(최신 실측 최대 33.1초, TS-144) |
 | 표 글자가 잘리고 작은 그림이 안 읽힌다 (P5·P6·P9) | 구성도를 새로 그리고 생성기의 폭 계산과 글자 크기를 고쳤다 |
 | 사람과 AI 의 역할이 안 보인다 (P1) | "구현·측정·재검증에 AI 코딩 에이전트를 썼고, 목표·설계 결정·승인은 내가 했다"를 넣었다. **발표자가 사실인지 확인해야 한다** |
 

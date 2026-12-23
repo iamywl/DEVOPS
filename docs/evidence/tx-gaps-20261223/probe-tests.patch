@@ -1,0 +1,119 @@
+--- a/services/inventory-lock-service/src/test/java/com/devops/ticketing/inventory/InventoryConcurrencyIT.java
++++ b/services/inventory-lock-service/src/test/java/com/devops/ticketing/inventory/InventoryConcurrencyIT.java
+@@ -708,7 +708,28 @@
+         assertThat(redis.availableStock(event, "HALF")).isEqualTo(3L);
+         assertThat(jdbc.queryForObject("SELECT sold_quantity FROM inventory_item WHERE event_id = ?", Long.class, event)).isZero();
+     }
++
+ 
++    @Test void probeE_confirmOverAReleasedPgRow() {
++        String event = ev();
++        service.loadStock(event, "VIP", 3);
++        var r = service.reserve(event, "VIP", 1, "o-e-" + event);
++        service.release(r.reservationId());
++        rawRedis.delete("resv:" + r.reservationId()); // hash expired
++        var r2 = service.reserve(event, "VIP", 1, "o-e-" + event);
++        String out;
++        try { service.confirm(r2.reservationId()); out = "OK"; } catch (Exception e) { out = e.toString(); }
++        System.out.println("PROBE E confirm=" + out + " redis=" + redis.availableStock(event, "VIP") + " pg=" + jdbc.queryForList("SELECT status FROM reservation WHERE event_id = ?", String.class, event)
++            + " sold=" + jdbc.queryForObject("SELECT sold_quantity FROM inventory_item WHERE event_id = ?", Long.class, event) + " statusApi=" + service.status(r2.reservationId()));
++    }
++    @Test void probeG_quantityChangedOnReplay() {
++        String event = ev();
++        service.loadStock(event, "VIP", 5);
++        var a = service.reserve(event, "VIP", 1, "o-g-" + event);
++        var b = service.reserve(event, "VIP", 3, "o-g-" + event);
++        service.confirm(b.reservationId());
++        System.out.println("PROBE G same=" + a.reservationId().equals(b.reservationId()) + " sold=" + jdbc.queryForObject("SELECT sold_quantity FROM inventory_item WHERE event_id = ?", Long.class, event));
++    }
+     private interface Task { void run(int i) throws Exception; }
+ 
+     private static void runConcurrently(int n, Task task) throws Exception {
+--- a/services/order-payment-service/src/test/java/com/devops/ticketing/order/OrderIdempotencyIT.java
++++ b/services/order-payment-service/src/test/java/com/devops/ticketing/order/OrderIdempotencyIT.java
+@@ -132,6 +132,7 @@
+     static final AtomicInteger charges = new AtomicInteger();
+     static final AtomicInteger refunds = new AtomicInteger();
+     static volatile Runnable afterCharge = () -> {};
++    static volatile Runnable afterRefund = () -> {};
+ 
+     @TestConfiguration
+     static class TestGateway {
+@@ -148,7 +149,7 @@
+                     afterCharge.run();
+                     return r;
+                 }
+-                @Override public void refund(String ref) { refunds.incrementAndGet(); }
++                @Override public void refund(String ref) { refunds.incrementAndGet(); afterRefund.run(); }
+             };
+         }
+     }
+@@ -397,7 +398,49 @@
+         assertThat(jdbc.queryForObject("SELECT status FROM payments", String.class)).isEqualTo("FAILED");
+         assertThat(refunds.get()).isZero();
+     }
++
++
++    static class Crash extends Error {}
++    private void dump(String n) {
++        System.out.println("PROBE " + n + " orders=" + jdbc.queryForList("SELECT status, sku, quantity FROM orders") + " payments=" + jdbc.queryForList("SELECT status, amount FROM payments")
++            + " outbox=" + jdbc.queryForList("SELECT topic FROM outbox ORDER BY id", String.class) + " keys=" + jdbc.queryForList("SELECT status, response_status FROM idempotency_keys") + " charges=" + charges.get() + " refunds=" + refunds.get());
++    }
++    private void crash(Runnable r) { try { r.run(); } catch (Throwable e) { System.out.println("PROBE thrown " + e.getClass().getSimpleName()); } }
++    private void stale() { jdbc.update("UPDATE idempotency_keys SET locked_at = now() - interval '61 seconds'"); }
+ 
++    @Test void probeA_chargedThenCrash_holdGone_soldOut() {
++        stock.set(1);
++        afterCharge = () -> { throw new Crash(); };
++        crash(() -> service.place("pA", req("u1")));
++        dump("A-after-crash");
++        afterCharge = () -> {};
++        System.out.println("PROBE A within 60s: " + service.place("pA", req("u1")).status());
++        stale(); reservations.clear(); stock.set(0);
++        System.out.println("PROBE A retry: " + service.place("pA", req("u1")).status());
++        dump("A-after-retry");
++    }
++    @Test void probeB_soldOut_keyPurged_thenStock() {
++        System.out.println("PROBE B first: " + service.place("pB", req("u1")).status());
++        jdbc.update("DELETE FROM idempotency_keys"); stock.set(1);
++        System.out.println("PROBE B second: " + service.place("pB", req("u1")).status());
++        dump("B");
++    }
++    @Test void probeC_paid_keyPurged_replay() {
++        stock.set(5);
++        service.place("pC", req("u1"));
++        jdbc.update("DELETE FROM idempotency_keys");
++        crash(() -> service.place("pC", req("u1")));
++        dump("C");
++    }
++    @Test void probeD_refundThenCrash_retryPaid() {
++        stock.set(1); confirmMode = "ERROR_NOT_APPLIED";
++        afterRefund = () -> { throw new Crash(); };
++        crash(() -> service.place("pD", req("u1")));
++        dump("D-after-crash");
++        afterRefund = () -> {}; confirmMode = "OK"; stale(); inventoryBreaker.reset();
++        System.out.println("PROBE D retry: " + service.place("pD", req("u1")).status());
++        dump("D-after-retry");
++    }
+     private int count(String table) {
+         return jdbc.queryForObject("SELECT count(*) FROM " + table, Integer.class);
+     }
+--- a/services/settlement-ledger-service/src/test/java/com/devops/ticketing/ledger/LedgerPostingIT.java
++++ b/services/settlement-ledger-service/src/test/java/com/devops/ticketing/ledger/LedgerPostingIT.java
+@@ -124,6 +124,16 @@
+         assertThat(count("ledger_posting")).isZero();
+     }
+ 
++
++    @Test void probeF_extraPostingOnAnExistingJournal() {
++        Instant now = Instant.now();
++        posting.handleOrderPaid(paid(UUID.randomUUID(), "order-f", "1000.00", now));
++        LocalDate d = now.atZone(props.businessZone()).toLocalDate();
++        String out;
++        try { jdbc.update("INSERT INTO ledger_posting(journal_entry_id, order_id, account_code, direction, amount, posting_date) SELECT id, order_id, '1100', 'D', 5.00, entry_date FROM journal_entry WHERE order_id = 'order-f'"); out = "ACCEPTED"; } catch (Exception e) { out = "REFUSED " + e.getMessage(); }
++        var r = reconciliation.report(d);
++        System.out.println("PROBE F insert=" + out + " consistent=" + r.consistent() + " " + r.mismatches());
++    }
+     @Test
+     void postedLinesAreAppendOnly() {
+         posting.handleOrderPaid(paid(UUID.randomUUID(), "order-ao", "1000.00", Instant.now()));

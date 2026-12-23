@@ -157,9 +157,10 @@ verify_kafka() {
     fail "kafka.topics: $ok/13 correct"
   fi
 
-  local notready
-  notready=$(kc -n data get kafkatopic -o 'jsonpath={range .items[*]}{.metadata.name}{"="}{.status.conditions[?(@.type=="Ready")].status}{"\n"}{end}' | grep -v '=True$' || true)
-  if [ -z "$notready" ]; then pass "kafka.kafkatopic-cr.ready: all Ready"; else fail "kafka.kafkatopic-cr.ready: $(echo "$notready" | tr '\n' ' ')"; fi
+  local notready crs
+  crs=$(kc -n data get kafkatopic -o 'jsonpath={range .items[*]}{.metadata.name}{"="}{.status.conditions[?(@.type=="Ready")].status}{"\n"}{end}')
+  notready=$(echo "$crs" | grep -v '=True$' || true)
+  if [ -n "$crs" ] && [ -z "$notready" ]; then pass "kafka.kafkatopic-cr.ready: all Ready"; else fail "kafka.kafkatopic-cr.ready: $(echo "$notready" | tr '\n' ' ')"; fi
 
   # 라운드트립: 전용 프로브 토픽 ops.verify.probe 에 마커 1건 produce -> "produce 직전 끝 오프셋"부터만 읽어 확인한다 (TS-056).
   # 옛 방식(--from-beginning --timeout-ms 20000)은 토픽에 수천 건이 쌓이면(부하 시험 뒤 5,479건) 20s 안에 마커에 못 닿아 오탐 FAIL 이었다.
@@ -194,13 +195,25 @@ verify_kafka() {
   check_eq kafka.under-replicated-partitions 0 "$isr"
 }
 
+# 구역마다 따로 돌린다. 한 구역이 명령 오류로 중간에 멈춰도 FAIL 로 적고 다음 구역을 계속 본다.
+run_section() {
+  local rc
+  set +e
+  ( set -e; FAILED=0; "$1"; [ "$FAILED" -eq 0 ] || exit 10 )
+  rc=$?
+  set -e
+  if [ "$rc" -eq 0 ]; then return 0; fi
+  FAILED=1
+  if [ "$rc" -ne 10 ]; then fail "$2: 명령 오류로 중간에 멈췄다(rc=$rc). 이 구역의 나머지는 점검하지 못했다"; fi
+}
+
 if [ "$CLUSTER" = "platform" ]; then
-  verify_platform
+  run_section verify_platform minio.section
 else
-  verify_pods_ready
-  verify_cnpg
-  verify_redis
-  verify_kafka
+  run_section verify_pods_ready data.pods.section
+  run_section verify_cnpg cnpg.section
+  run_section verify_redis redis.section
+  run_section verify_kafka kafka.section
 fi
 
 if [ "$FAILED" -ne 0 ]; then

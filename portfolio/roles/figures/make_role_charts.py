@@ -52,21 +52,21 @@ save(fig, "r-chart-dev-ab.png")
 # 2. PG primary kill 쓰기 중단 시간 (초)
 # 출처: sre/reports/e3-cnpg-kill/ (0.1.x), sre/reports/e3-cnpg-kill-0.2.7/ (0.2.7). 회차당 1회, 프로브 해상도 1 s.
 fig, ax = plt.subplots(figsize=(6.4, 3.4))
-old = [20.31, 23.18, 20.27]
-new = [24.36, 24.28, 27.29]
-w = 0.36
-for i, (a, b) in enumerate(zip(old, new)):
-    ax.bar(i - w / 2, a, w, color=B, label="0.1.x" if i == 0 else None)
-    ax.bar(i + w / 2, b, w, color=O, label="0.2.7" if i == 0 else None)
-    ax.text(i - w / 2, a + 0.4, f"{a:.2f}", ha="center", fontsize=8)
-    ax.text(i + w / 2, b + 0.4, f"{b:.2f}", ha="center", fontsize=8)
+old = [23.34, 24.52, 23.951]  # 첫 성공 응답을 받은 시각까지(TS-144)
+new = [27.40, 26.96, 29.83]
+now = [33.06, 27.66, 26.98]  # 0.2.13, 2026-12-23
+w = 0.27
+for k, (vals, col, lab) in enumerate([(old, GR, "0.1.x"), (new, B, "0.2.7"), (now, O, "0.2.13 (현재)")]):
+    for i, v in enumerate(vals):
+        ax.bar(i + (k - 1) * w, v, w * 0.94, color=col, label=lab if i == 0 else None)
+        ax.text(i + (k - 1) * w, v + 0.4, f"{v:.1f}", ha="center", fontsize=8)
 ax.axhline(30, color=R, ls="--", lw=1)
 ax.text(2.45, 30.4, "목표 30 s", color=R, fontsize=8, ha="right")
 ax.set_xticks(range(3)); ax.set_xticklabels(["1회", "2회", "3회"])
-ax.set_ylim(0, 40); ax.set_ylabel("쓰기 중단 (s)", fontsize=9)
-ax.legend(fontsize=9, frameon=False, loc="upper left", ncol=2)
+ax.set_ylim(0, 44); ax.set_ylabel("쓰기 중단 (s)", fontsize=9)
+ax.legend(fontsize=9, frameon=False, loc="upper left", ncol=3)
 ax.spines[["top", "right"]].set_visible(False)
-fig.suptitle("PG primary 종료: 0.2.7 이 평균 4.1 s 길다 (원인은 조사하지 않음)", fontsize=10, y=1.0)
+fig.suptitle("PG primary 종료: 현재 버전은 3회 중 1회가 목표 30 s 를 넘었다", fontsize=10, y=1.0)
 save(fig, "r-chart-e3-versions.png")
 
 # 3. 선착순 쓰기 TPS 변화 (목표 500~1,000)

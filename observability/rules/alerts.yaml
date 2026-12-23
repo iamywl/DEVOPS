@@ -84,13 +84,16 @@ spec:
             summary: "PostgreSQL 복제 지연 30초 초과 (임계값은 가정)"
             description: "{{ $labels.cluster }}/{{ $labels.pod }} {{ $value }}s"
         - alert: CircuitBreakerOpen
+          # TS-145: 차단기는 10초 뒤 반열림이 돼 30초마다 읽는 상태값으로는 여닫기를 반복하는 장애(TS-135)를 놓친다.
+          # 그래서 놓치지 않는 누적값(차단기가 거절한 요청 수)을 본다. 요청이 없으면 열려 있어도 울리지 않는다.
+          # 한 번 열렸다 닫힌 것은 증가량이 2분 뒤 0 이 되므로 for 를 3m 로 둬 거른다.
           expr: |-
-            max by (cluster, service, name) (resilience4j_circuitbreaker_state{state="open"}) == 1
-          for: 1m
+            sum by (cluster, service, name) (increase(resilience4j_circuitbreaker_not_permitted_calls_total[2m])) > 0
+          for: 3m
           labels:
             severity: "critical"
           annotations:
-            summary: "서킷브레이커 OPEN"
+            summary: "서킷브레이커가 요청을 거절하는 중"
             description: "{{ $labels.cluster }}/{{ $labels.service }} breaker={{ $labels.name }} (G1: 게이트웨이 orders 서킷이 버스트에서 열림 — known-limitations)"
         - alert: HikariPoolPending
           expr: |-
