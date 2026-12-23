@@ -1,6 +1,6 @@
 # HOWTOUSE — 이 플랫폼 쓰는 법
 
-> **한 줄 요약**: 이 저장소는 맥북 한 대에 VM 9대·쿠버네티스 3개 클러스터를 만들고 그 위에 티켓팅 서비스 7개를 올린다. **지금은 이미 다 떠 있으므로**, 평소에는 §2(상태 확인·켜고 끄기)와 §3(접속 주소)만 보면 된다. 처음부터 다시 만들 때만 §5 를 따른다.
+> **한 줄 요약**: 이 저장소는 맥북 한 대에 VM 9대·쿠버네티스 3개 클러스터를 만들고 그 위에 티켓팅 서비스 7개를 올린다. **VM 은 만들어져 있고 지금은 꺼져 있다(2026-12-23)**. `cd infra/ops && ansible-playbook resume.yml` 로 켠다. 평소에는 §2(상태 확인·켜고 끄기)와 §3(접속 주소)만 보면 된다. 처음부터 다시 만들 때만 §5 를 따른다.
 >
 > 모든 명령은 **macOS 호스트의 저장소 루트**에서 실행한다. 2026-12-04 기준으로 실제 실행해 확인한 명령만 적었고, 확인하지 못한 것은 "미검증"이라고 표시했다.
 
@@ -41,7 +41,7 @@ kubectl --kubeconfig $K/prod.yaml get nodes
 
 ```bash
 infra/cluster/scripts/status.sh core      # VM 실행 여부, IP 변동(drift), 노드 Ready
-infra/k8s/scripts/smoke.sh prod           # 서비스 전체 흐름 점검 (38개 항목, 약 1분)
+infra/k8s/scripts/smoke.sh prod           # 서비스 전체 흐름 점검 (40개 항목, 약 1분)
 infra/k8s/scripts/smoke.sh dev
 ```
 
@@ -52,7 +52,7 @@ infra/k8s/scripts/smoke.sh dev
 | 다시 켜기 | `cd infra/ops && ansible-playbook resume.yml` | 아래 "다시 켠 뒤" 참고 |
 | 전부 삭제 | `infra/cluster/scripts/destroy.sh --yes core` | **되돌릴 수 없음.** VM 과 그 안의 데이터가 사라진다 |
 
-**다시 켠 뒤 확인할 것** (⚠️ 전체 정지 → 재기동 경로는 **미검증**이다. VM 재기동 자체는 TS-009 때 한 번 했고 IP 가 유지됐다)
+**다시 켠 뒤 확인할 것** (전부 껐다가 손으로 켜는 것은 12-22 에 성공했다. `resume.yml` 은 아직 켜진 상태에서만 확인했다)
 
 1. `status.sh core` 에서 `DRIFT` 열이 `-` 인지. VM IP 가 바뀌면 인증서·kubeconfig·NodePort 접점(`192.168.67.28`)이 전부 어긋난다 → `infra/cluster/README.md` 의 "IP drift" 절.
 2. Vault 는 재시작하면 **봉인(sealed)** 상태로 뜬다 → `secops/vault/scripts/init-unseal.sh` (키는 `secops/vault/.state/`, git 제외).
@@ -73,7 +73,7 @@ infra/cluster/scripts/status.sh core                 # 1) 노드 ping/Ready + �
 infra/cluster/scripts/fix-clock.sh core              # 2) 시계 교정(chronyc burst + makestep). 이미 0~1초면 불필요
 secops/vault/scripts/init-unseal.sh                  # 3) Vault 재봉인 확인/해제
 infra/data-ha/scripts/verify.sh prod                 # 4) PG 복제(streaming 2)·Redis·Kafka 점검. 복제 FAIL 이면 TS-047
-infra/k8s/scripts/smoke.sh prod                      # 5) 38개 항목. 캐시 항목 FAIL 이면 카탈로그 파드 재시작(TS-051)
+infra/k8s/scripts/smoke.sh prod                      # 5) 40개 항목. 캐시 항목 FAIL 이면 카탈로그 파드 재시작(TS-051)
 ```
 
 ## 3. 접속 주소
@@ -107,7 +107,7 @@ curl -k https://192.168.67.33:30843/api/catalog/events
 
 | 확인하려는 것 | 명령 | 기대 결과 |
 |---|---|---|
-| 서비스 전체 흐름 | `infra/k8s/scripts/smoke.sh prod` | `RESULT PASS`, 38 PASS / 0 FAIL |
+| 서비스 전체 흐름 | `infra/k8s/scripts/smoke.sh prod` | `RESULT PASS`, 40 PASS / 0 FAIL |
 | 데이터 계층 (PG 복제·Redis·Kafka 토픽 13개·백업) | `infra/data-ha/scripts/verify.sh prod` | `RESULT PASS` |
 | 네트워크 차단 정책 | `secops/policies/tests/netpol-verify.sh prod` | 18 / 18 PASS |
 | 정책 위반 거부 (Gatekeeper) | `kubectl --kubeconfig $K/prod.yaml apply --dry-run=server -f secops/policies/tests/` | 위반 파일은 `denied`, `10-compliant` 만 통과 |

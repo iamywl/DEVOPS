@@ -229,7 +229,7 @@ style: |
 - 서비스 파드에 Vault Agent 주입(Kubernetes auth 크로스 클러스터 설계) · 나머지 DB 의 동적 자격증명
 - Ready 이전 주입 경로(progressDeadline 180 s)의 롤백 시간 측정
 - 파생 nginx 이미지 자동 재빌드, 남은 HIGH 정리, Vault unseal 키 보관 방식 개선
-- 백업 restore 검증(Gate 1 은 base backup 1건 · WAL 아카이브 12건까지만 확인)
+- 백업 복원 훈련의 정기 실행(12-23 에 손으로 2회 실행, 114초 / 125초, 값 일치)
 
 <small>**Table 9** — 출처: PROGRESS.md §1·§2-1·§3-8-4, secops/README.md §8.</small>
 
