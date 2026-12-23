@@ -299,6 +299,6 @@ style: |
 | 런북 | sre/runbooks/ (4종 + 템플릿) |
 | 토론 · 경위 | docs/reports/debates/ts129-*.md, docs/reports/worklog-*.md |
 
-<small>**Figure 11** — Gate 루프. 출처: PROGRESS.md §1·§3-8-3, CLAUDE.md §4. 이 덱은 LibreOffice 로 전 쪽을 확인했다(PowerPoint·Keynote 미확인).</small>
+<small>**Figure 11** — Gate 루프. 출처: PROGRESS.md §1·§3-8-3, CLAUDE.md §4. 이 덱은 LibreOffice 로 전 쪽을 확인했다(Google Slides·PowerPoint·Keynote 미확인).</small>
 
 ![bg right:42% fit](../figures/fig-26.png)

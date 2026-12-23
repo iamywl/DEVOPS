@@ -2,10 +2,10 @@
 """PPTX 정적 검사 + 배치 시뮬레이션 (실제 렌더러가 아니다).
 
 생성기와 별개로 .pptx 를 다시 읽어 다음을 확인한다.
-  1) 슬라이드 수 = Marp 원본의 슬라이드 수
+  1) Marp 원본의 모든 장이 순서대로 있음(한 장을 둘로 나눈 것은 장 이름 md<번호>-<쪽>/<전체> 로 센다)
   2) 화면(13.333 x 7.5 in) 밖으로 나간 도형 0
   3) 그림이 파일에 실제로 들어 있음(빈 blob 0)
-  4) 글상자·표 셀의 줄 수를 더 보수적인 줄 간격(1.4)으로 다시 추정해 상자/슬라이드 하단 초과 여부
+  4) 글상자·표 셀의 줄 수를 Noto Sans KR 의 실제 줄 높이로 다시 추정해 상자/슬라이드 하단 초과 여부
   5) 본문 도형끼리의 세로 겹침(표·그림·글상자)
   6) 옵션: 슬라이드를 PNG 로 간이 그려 눈으로 확인(--png DIR)
 사용: python3 check_pptx.py slides-sre.md DEVOPS_Portfolio_SRE.pptx [--png DIR]
@@ -15,22 +15,20 @@ import re
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 from pptx import Presentation
 from pptx.util import Emu
 
-FONT_FILE = "/System/Library/Fonts/AppleSDGothicNeo.ttc"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from deckfig import metrics as M  # noqa: E402
+
 SW, SH = 13.333, 7.5
-LINE = 1.4
+LINE = M.LINE
 SC = 4
-_f = {}
 
 
 def font(size, bold=False):
-    k = (round(size * SC), bold)
-    if k not in _f:
-        _f[k] = ImageFont.truetype(FONT_FILE, k[0], index=6 if bold else 0)
-    return _f[k]
+    return M.pil(round(size * SC), bold)
 
 
 def wrap(text, size, width_in, bold=False):
@@ -72,8 +70,10 @@ def main():
     prs = Presentation(pptx)
     problems = []
     n_md = md_slide_count(md)
-    if len(prs.slides) != n_md:
-        problems.append(f"슬라이드 수 불일치 pptx={len(prs.slides)} md={n_md}")
+    got = [(s._element.cSld.get("name") or "")[2:] for s in prs.slides]
+    want = [f"{n}-{p}/{t}" for n in range(1, n_md + 1) for t in [next((g.split("/")[1] for g in got if g.startswith(f"{n}-")), "1")] for p in range(1, int(t) + 1)]
+    if got != want:
+        problems.append(f"원본의 장과 다르다 pptx={got} md={n_md}")
     for si, s in enumerate(prs.slides, 1):
         canvas = Image.new("RGB", (int(SW * 100), int(SH * 100)), "white") if png else None
         d = ImageDraw.Draw(canvas) if png else None
@@ -93,7 +93,7 @@ def main():
             elif sh.has_text_frame and sh.text_frame.text.strip():
                 kind = "text"
                 tf = sh.text_frame
-                total = 0.08
+                total = 0.0
                 cy = y + 0.04
                 for p in tf.paragraphs:
                     if not p.runs:
@@ -101,14 +101,14 @@ def main():
                     r = p.runs[0]
                     size = r.font.size.pt if r.font.size else 14
                     txt = "".join(rr.text for rr in p.runs)
-                    lines = wrap(txt, size, w - 0.2, bool(r.font.bold))
+                    lines = wrap(txt, size, w - inch(tf.margin_left) - inch(tf.margin_right), bool(r.font.bold))
                     ph = len(lines) * size * LINE / 72 + (p.space_after.pt / 72 if p.space_after else 0)
                     if canvas:
                         for ln in lines:
-                            d.text((int((x + 0.1) * 100), int(cy * 100)), ln, font=ImageFont.truetype(FONT_FILE, max(6, int(size * 100 / 72)), index=6 if r.font.bold else 0), fill=(28, 40, 51))
+                            d.text((int((x + 0.1) * 100), int(cy * 100)), ln, font=M.pil(max(6, int(size * 100 / 72)), bool(r.font.bold)), fill=(28, 40, 51))
                             cy += size * LINE / 72
                     total += ph
-                is_footer = y > SH - 0.5
+                is_footer = y > SH - 0.45
                 if total > h + 0.05 and not is_footer:
                     problems.append(f"slide {si}: 글상자 넘침 추정 {total:.2f} > {h:.2f} in: {tf.text[:30]!r}")
                 if y + total > SH - 0.35 and not is_footer:
@@ -129,13 +129,13 @@ def main():
                         cw = inch(tbl.columns[ci].width)
                         run = cell.text_frame.paragraphs[0].runs
                         size = run[0].font.size.pt if run and run[0].font.size else 11
-                        lines = wrap(cell.text_frame.text, size, cw - 0.22, ri == 0)
-                        rh = max(rh, len(lines) * size * LINE / 72 + 0.09)
+                        lines = wrap(cell.text_frame.text, size, cw - inch(cell.margin_left) - inch(cell.margin_right), ri == 0)
+                        rh = max(rh, len(lines) * size * LINE / 72 + inch(cell.margin_top) + inch(cell.margin_bottom))
                         if canvas:
                             d.rectangle([int(cx * 100), int(cy * 100), int((cx + cw) * 100), int((cy + max(rh, 0.2)) * 100)], outline=(180, 180, 180), fill=(46, 92, 138) if ri == 0 else None)
                             yy = cy + 0.03
                             for ln in lines:
-                                d.text((int((cx + 0.06) * 100), int(yy * 100)), ln, font=ImageFont.truetype(FONT_FILE, max(6, int(size * 100 / 72))), fill=(255, 255, 255) if ri == 0 else (28, 40, 51))
+                                d.text((int((cx + 0.06) * 100), int(yy * 100)), ln, font=M.pil(max(6, int(size * 100 / 72))), fill=(255, 255, 255) if ri == 0 else (28, 40, 51))
                                 yy += size * LINE / 72
                         cx += cw
                     total += rh

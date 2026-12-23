@@ -163,6 +163,7 @@ flowchart TB
 | NetworkPolicy | 허용·차단 18항목 PASS, Hubble `DROPPED` 확인 | prod, 2026-12-04 · [원본](../../evidence/phase3/secops/netpol-verify-prod.log) |
 | Gatekeeper | 위반 매니페스트 거부, 정상 1종 통과 | prod, 2026-12-04 · [원본](../../evidence/phase3/secops/gatekeeper-admission-tests.log) |
 | 서비스 이미지 7개 | CRITICAL 0 · HIGH 0 · MEDIUM 91 | 배포 태그 기준, 2026-12-23 · [원본](../../evidence/image-scan-20261223/summary.txt) |
+| 현재 prod 태그 7개 재스캔 | CRITICAL 0 · HIGH 0 | 게이트웨이 0.2.13 · 주문 0.2.15 · 재고 0.2.14 포함, 2026-12-24. 취약점 목록은 2026-12-22 기준 · [원본](../../evidence/trivy-current-20261224/scan.txt) |
 | `nginx-edge` | CRITICAL 0 · HIGH 26 (수정판 있는 것만 세면 10) | 2026-12-05 · [TS-091](../../troubleshooting/README.md) |
 | Vault 동적 계정 | 발급 → 접속 → 폐기 후 접속 실패 | dev, 2026-12-04 · [원본](../../evidence/phase3/secops/vault-demo.log) |
 

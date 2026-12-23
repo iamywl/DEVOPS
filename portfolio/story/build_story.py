@@ -393,7 +393,7 @@ table(1.95, [1.7, 4.2], [["용어", "뜻"]] + [list(t) for t in L], .58)
 table(1.95, [1.7, 4.2], [["용어", "뜻"]] + [list(t) for t in R], .58, x=6.8)
 
 D.slide("더 보고 싶다면", dark=True, notes="직무별 덱과 문서로 안내하고 끝낸다.")
-for i, (t, b) in enumerate([("측정 결과 전체", "HUMAN/01"), ("관측", "HUMAN/02"), ("DevSecOps", "HUMAN/03"), ("SRE", "HUMAN/04"), ("미들웨어", "HUMAN/05"), ("공부용 교재", "HUMAN/06")]):
+for i, (t, b) in enumerate([("비유로 배우기", "HUMAN/11 입문자"), ("백엔드 개발자", "HUMAN/12 · 심화 20, 22"), ("인프라 운영자", "HUMAN/13 · 심화 21, 23, 24"), ("측정 결과와 직무별", "HUMAN/01 ~ 05"), ("면접 준비", "HUMAN/14"), ("공부용 교재", "HUMAN/06")]):
     X = .8 + (i % 3) * 3.95
     Y = 3.4 + (i // 3) * 1.35
     D.box(X, Y, 3.65, 1.1, f"{t}\n{b}", "white", "ink", 16, True)

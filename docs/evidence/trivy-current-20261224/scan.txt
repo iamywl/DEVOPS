@@ -1,0 +1,11 @@
+# 현재 prod 태그 재스캔. 날짜: 2026-12-24 01:12:18 KST
+# 명령: trivy image --offline-scan --skip-db-update --skip-java-db-update --scanners vuln --severity CRITICAL,HIGH
+# 취약점 목록(DB) 기준일: 2026-12-22T13:16:59Z. 그 뒤에 공개된 취약점은 나오지 않는다.
+Version: 0.71.1
+edge-gateway:0.2.13 image=b1065f5f34f9 CRITICAL=0 HIGH=0   대상=ubuntu+jar
+order-payment-service:0.2.15 image=bbefb91ef354 CRITICAL=0 HIGH=0   대상=ubuntu+jar
+inventory-lock-service:0.2.14 image=2b8e894f9986 CRITICAL=0 HIGH=0   대상=ubuntu+jar
+queue-service:0.2.11 image=24be4188e9f4 CRITICAL=0 HIGH=0   대상=ubuntu+jar
+catalog-search-service:0.2.11 image=b655254df702 CRITICAL=0 HIGH=0   대상=ubuntu+jar
+settlement-ledger-service:0.2.11 image=17dc20a54cfd CRITICAL=0 HIGH=0   대상=ubuntu+jar
+notification-audit-worker:0.2.11 image=188018f55dcb CRITICAL=0 HIGH=0   대상=ubuntu+jar

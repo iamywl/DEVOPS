@@ -7,7 +7,7 @@ metadata:
     app.kubernetes.io/part-of: ticketing
     app.kubernetes.io/component: backend
 spec:
-  replicas: 3                     # HPA(min 3) 가 이후 조절한다 -> ArgoCD ignoreDifferences 대상
+  replicas: 3                     # HPA(min 4) 가 이후 조절한다 -> ArgoCD ignoreDifferences 대상
   revisionHistoryLimit: 3
   progressDeadlineSeconds: 180    # 파드가 이 시간 안에 Ready 되지 않으면 (TS-073: 300 -> 180 = startupProbe 예산 5s x 36)
   progressDeadlineAbort: true     # 자동 abort (기동 실패형 불량 배포의 안전망; 분석이 못 잡는 경우)
@@ -18,7 +18,7 @@ spec:
     scaleDown: onsuccess          # Rollout 이 Healthy 가 된 뒤에야 Deployment 를 0 으로 내린다 (무중단 전환)
   strategy:
     canary:
-      # 서비스 메시/인그레스 트래픽 라우팅이 없으므로 가중치 = 파드 수 비율 (3 replicas: 20% -> 1 파드, 50% -> 2 파드).
+      # 서비스 메시/인그레스 트래픽 라우팅이 없으므로 가중치 = 파드 수 비율 (예: 3 replicas 면 20% -> 1 파드, 50% -> 2 파드).
       canaryService: catalog-search-service-canary
       stableService: catalog-search-service-stable
       maxSurge: 1

@@ -1,6 +1,6 @@
-# Prometheus 가 없는 Phase 3 시점의 카나리 판정: `job` provider.
+# 카나리 판정: `job` provider. Prometheus 가 없던 Phase 3 에 만들었고 지금도 이것을 쓴다.
 # 카나리 Service(= 카나리 파드만)로 GET /api/catalog/events 를 N 회 호출해 (a) 비-200 비율 (b) p95 지연을 직접 잰다.
-# Phase 4 이후에는 infra/cicd/argo-rollouts/drafts/analysis-prometheus.draft.yaml (미검증) 로 교체한다.
+# Prometheus 로 바꾸는 초안은 infra/cicd/argo-rollouts/drafts/analysis-prometheus.draft.yaml (미검증, 쓰지 않음).
 apiVersion: argoproj.io/v1alpha1
 kind: AnalysisTemplate
 metadata:

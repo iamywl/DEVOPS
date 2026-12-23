@@ -109,7 +109,7 @@ flowchart LR
 | `notification-audit-worker` | 8080 | 8081 | PG RW(`audit`), Kafka |
 
 - 프로브: `GET :8081/actuator/health/liveness`, `GET :8081/actuator/health/readiness`; 메트릭: `:8081/actuator/prometheus`.
-- 이미지: `192.168.67.28:30500/ticketing/<service>:0.1.3` (platform 레지스트리 고정 NodePort, `CONTRACTS.md` §4; Dockerfile 주석의 빌드 예시는 `${REGISTRY:-192.168.67.28:30500}`. 푸시는 `infra/cicd/push-images.sh`(TS-015). `infra/k8s/base` 의 `registry.local:5000` 은 kustomize `images:` 치환용 자리표시자. Phase 3에서 Harbor로 전환), `USER 10001`, `readOnlyRootFilesystem: true` + `/tmp` emptyDir.
+- 이미지: `192.168.67.28:30500/ticketing/<service>:<태그>` (platform 레지스트리 고정 NodePort, `CONTRACTS.md` §4; Dockerfile 주석의 빌드 예시는 `${REGISTRY:-192.168.67.28:30500}`. 푸시는 `infra/cicd/push-images.sh`(TS-015). `infra/k8s/base` 의 `registry.local:5000` 은 kustomize `images:` 치환용 자리표시자. Harbor 전환은 하지 않았다. 현재 태그는 `infra/k8s/overlays/{dev,prod}` 가 정한다), `USER 10001`, `readOnlyRootFilesystem: true` + `/tmp` emptyDir.
 - JVM 에이전트: 이미지에 `/opt/agents/opentelemetry-javaagent.jar`, `/opt/agents/scouter/agent.java/scouter.agent.jar` 포함, `JAVA_TOOL_OPTIONS`로 on/off.
 
 ### 외부 API (edge-gateway 경유)

@@ -4,24 +4,25 @@
 """
 import math
 import re
+import sys
 from pathlib import Path
 
 from lxml import etree
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 from pptx import Presentation
-from pptx.chart.data import CategoryChartData
 from pptx.dml.color import RGBColor
-from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION
 from pptx.enum.dml import MSO_LINE, MSO_THEME_COLOR as T
 from pptx.enum.shapes import MSO_CONNECTOR, MSO_SHAPE
 from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
 from pptx.oxml.ns import qn
 from pptx.util import Inches, Pt
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from deckfig import metrics as M  # noqa: E402
+from deckfig.shapes import plain  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 ICONS = ROOT / "docs/assets/icons"
-FONT = "Apple SD Gothic Neo"
-FONT_FILE = "/System/Library/Fonts/AppleSDGothicNeo.ttc"
 SW, SH, PX = 13.333, 7.5, 100
 # 이름: (테마 색, hex). 색을 바꾸려면 테마만 고치면 된다.
 COL = {
@@ -34,36 +35,14 @@ COL = {
 THEME_TAGS = {"dk1": "ink", "lt1": "white", "dk2": "gray", "lt2": "pale", "accent1": "teal",
               "accent2": "coral", "accent3": "gold", "accent4": "mint", "accent5": "rose", "accent6": "sand"}
 PROBLEMS = []
-_fonts = {}
-
-
-def pil_font(pt, bold):
-    k = (pt, bold)
-    if k not in _fonts:
-        _fonts[k] = ImageFont.truetype(FONT_FILE, round(pt / 72 * PX * 4), index=6 if bold else 0)
-    return _fonts[k]
-
-
-def width(s, pt, bold):
-    return pil_font(pt, bold).getlength(s) / 4 / PX * 1.03  # 3% 여유
+FONT = M.FONT
 
 
 def wrap(text, pt, w, bold):
-    out = []
-    for para in text.split("\n"):
-        cur = ""
-        for word in para.split(" "):
-            t = f"{cur} {word}" if cur else word
-            if width(t, pt, bold) <= w:
-                cur = t
-            else:
-                if cur:
-                    out.append(cur)
-                cur = word
-                if width(word, pt, bold) > w:
-                    PROBLEMS.append(f"단어가 상자보다 넓다: {word!r} ({pt}pt, {w:.2f}in)")
-        out.append(cur)
-    return out
+    lines, wide = M.wrap(text, pt, w, bold)
+    for word in wide:
+        PROBLEMS.append(f"단어가 상자보다 넓다: {word!r} ({pt}pt, {w:.2f}in)")
+    return lines
 
 
 class Box:
@@ -148,6 +127,7 @@ class Deck:
         for i, line in enumerate(text.split("\n")):
             p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
             p.alignment = {"l": PP_ALIGN.LEFT, "c": PP_ALIGN.CENTER, "r": PP_ALIGN.RIGHT}[align]
+            p.line_spacing = M.SPACING
             p._p.get_or_add_pPr().set("eaLnBrk", "0")  # 한글 단어 중간에서 줄을 바꾸지 않는다
             for j, seg in enumerate(re.split(r"\*\*", line)):
                 if seg:
@@ -159,10 +139,10 @@ class Deck:
     def _preview(self, text, x, y, w, h, pt, bold, color, align, anchor):
         plain = text.replace("**", "")
         lines = wrap(plain, pt, w, bold or "**" in text)
-        lh = pt / 72 * 1.24
+        lh = pt / 72 * M.LINE
         if lh * len(lines) > h + .02:
             PROBLEMS.append(f"슬라이드 {self.n}: 글이 상자를 넘는다 ({len(lines)}줄 {lh*len(lines):.2f} > {h:.2f}in): {plain[:30]!r}")
-        f = ImageFont.truetype(FONT_FILE, round(pt / 72 * PX), index=6 if bold else 0)
+        f = M.pil(round(pt / 72 * PX), bold)
         ty = y + (h - lh * len(lines)) / 2 if anchor == "m" else y
         for ln in lines:
             lw = f.getlength(ln) / PX
@@ -191,7 +171,7 @@ class Deck:
         kind = {"round": MSO_SHAPE.ROUNDED_RECTANGLE, "rect": MSO_SHAPE.RECTANGLE, "oval": MSO_SHAPE.OVAL,
                 "can": MSO_SHAPE.CAN}[shape]
         s = self.s.shapes.add_shape(kind, Inches(x), Inches(y), Inches(w), Inches(h))
-        s.shadow.inherit = False
+        plain(s._element)
         r = min(.1, h / 4)
         if shape == "round":
             s.adjustments[0] = r / min(w, h)
@@ -232,6 +212,7 @@ class Deck:
         self._arrow(c, (x1, y1), (x2, y2), color, dash, label, lx, ly, lw, pt)
 
     def _arrow(self, c, p, q, color, dash, label, lx, ly, lw, pt):
+        plain(c._element)
         c.line.color.theme_color, c.line.width = COL[color][0], Pt(2)
         if dash:
             c.line.dash_style = MSO_LINE.DASH
@@ -263,43 +244,26 @@ class Deck:
         r = im.resize((max(1, round(w * PX)), max(1, round(h * PX))))
         self.im.paste(r, (round(x * PX), round(y * PX)), r)
 
-    def bars(self, x, y, w, h, title, cats, vals, colors, fmt="0.0", vmax=None, target=None):
-        """PowerPoint 차트(값 수정 가능). 막대 색은 범주마다 정한다. target 은 (값, 이름)."""
-        cd = CategoryChartData()
-        cd.categories = cats
-        cd.add_series(title, vals)
-        ch = self.s.shapes.add_chart(XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(x), Inches(y), Inches(w), Inches(h), cd).chart
-        ch.has_legend, ch.has_title = False, True
-        ch.chart_title.text_frame.text = title
-        r = ch.chart_title.text_frame.paragraphs[0].runs[0]
-        r.font.size, r.font.bold = Pt(14), True
-        ch.font.size, ch.font.name = Pt(12), FONT
-        va = ch.value_axis
-        va.visible, va.has_major_gridlines, va.minimum_scale = False, False, 0
-        vmax = vmax or max(vals) * 1.15
-        va.maximum_scale = vmax
-        ch.category_axis.format.line.color.theme_color = COL["gray"][0]
-        pl = ch.plots[0]
-        pl.gap_width, pl.has_data_labels = 60, True
-        dl = pl.data_labels
-        dl.number_format, dl.number_format_is_linked, dl.position = fmt, False, XL_LABEL_POSITION.OUTSIDE_END
-        dl.font.size, dl.font.bold = Pt(14), True
-        for i, c in enumerate(colors):
-            f = pl.series[0].points[i].format.fill
-            f.solid()
-            f.fore_color.theme_color = COL[c][0]
-        # 미리보기(대략의 위치)
-        self._preview(title, x, y + .08, w, .3, 14, True, "ink", "c", "t")
+    def bars(self, x, y, w, h, title, cats, vals, colors, fmt="0.0", vmax=None):
+        """도형으로 그린 막대그래프. 바닥은 0 이고 막대 높이는 값에 정확히 비례한다.
+
+        차트 개체는 Google Slides 로 가져오면 고칠 수 없는 그림이 될 수 있어 쓰지 않는다. fmt 예: 0, 0.0, 0.0"%"
+        """
+        vmax = vmax or max(vals) * 1.05
+        assert min(vals) >= 0 and vmax >= max(vals)
+        dec = len(fmt.split(".")[1].split('"')[0]) if "." in fmt else 0
+        suffix = "".join(re.findall(r'"([^"]*)"', fmt))
+        self.text(x, y + .05, w, .32, title, 14, "ink", "c", True)
         nl = max(c.count("\n") for c in cats) + 1
-        top, bot, bw = y + .5, y + h - .12 - .22 * nl, w / len(vals)
-        for i, v in enumerate(vals):
+        cat_h = nl * 12 * M.LINE / 72 + .06
+        top, bot, bw = y + .82, y + h - cat_h - .06, w / len(vals)
+        for i, (v, cat, col) in enumerate(zip(vals, cats, colors)):
             bx, bh = x + bw * (i + .19), (bot - top) * v / vmax
-            self.d.rectangle([bx * PX, (bot - bh) * PX, (bx + bw * .62) * PX, bot * PX], fill="#" + COL[colors[i]][1])
-            dec = len(fmt.split(".")[1].split('"')[0]) if "." in fmt else 0
-            suffix = "".join(re.findall(r'"([^"]*)"', fmt))
-            self._preview(f"{v:.{dec}f}{suffix}", x + bw * i, bot - bh - .27, bw, .27, 14, True, "ink", "c", "t")
-            self._preview(cats[i], x + bw * i, bot + .05, bw, .22 * nl, 12, False, "ink", "c", "t")
-        self.d.line([x * PX, bot * PX, (x + w) * PX, bot * PX], fill="#52656D", width=2)
+            if bh > .01:
+                self.box(bx, bot - bh, bw * .62, bh, "", col, shape="rect")
+            self.text(x + bw * i, bot - bh - .31, bw, .29, f"{v:.{dec}f}{suffix}", 14, "ink", "c", True)
+            self.text(x + bw * i, bot + .05, bw, cat_h, cat, 12, "ink", "c")
+        self.box(x, bot, w, .02, "", "gray", shape="rect")
 
     # ---- 자주 쓰는 배치 ----
     def flow(self, y, h, items, x=.6, w=12.1, gap=.45, pt=14):

@@ -1136,11 +1136,12 @@ flowchart LR
 - 쪽수 확인: `python3 -c "import pypdf;print(len(pypdf.PdfReader('portfolio/DEVOPS_Portfolio.pdf').pages))"` — 이 값이 `slides.md` 슬라이드 수(30)와 같아야 한다(macOS `mdls` 는 이 파일에서 `(null)` 을 돌려줬다).
 - `python-pptx` 는 이 호스트의 기본 `python3`(anaconda, 1.0.2)에 이미 설치돼 있어 venv 를 만들지 않았다. 없으면 `python3 -m venv portfolio/.venv && portfolio/.venv/bin/pip install python-pptx pillow` 후 `PY=portfolio/.venv/bin/python portfolio/build.sh` (`.venv/` 는 커밋하지 않는다).
 - 슬라이드 13~17 과 부록 A·B 가 읽기 경로(TS-124~129)를 다룬다. 이전의 "catalog L1 결과 반영 예정" 자리표시는 실측으로 교체했다. 새 그림은 `figures/s-ts129-debate.mmd`(build.sh 가 PNG 로 변환)와 `figures/chart-ts129-503.png`(`make_charts.py`)다.
-- **확인 범위**: PPTX 는 LibreOffice(Docker)로 렌더해 전 쪽을 눈으로 봤다(2026-12-22). PowerPoint·Keynote 는 미확인이다.
+- **PPTX 의 그림은 PNG 가 아니라 PPT 도형이다**(2026-12-24). `deckfig/` 가 `.mmd` 원본과 차트 값을 읽어 슬라이드 안에 상자와 화살표로 만든다. PNG 는 HTML·PDF 에만 쓴다. 차트 값이 matplotlib 스크립트와 같은지는 `cd portfolio && python3 -m deckfig.charts` 로 확인한다.
+- **확인 범위**: 목표는 Google Slides 이고 글꼴은 Noto Sans KR 이다. LibreOffice(Docker)로 렌더해 전 쪽을 봤다(2026-12-24). 실제 Google Slides 에서는 아직 열어 보지 않았다. HTML·PDF 는 이번에 다시 만들지 않았다.
 
 ### 7.2 직무별 덱 4종 (PPTX) 다시 만들기
 
-**결론**: 관측 · DevOps/DevSecOps · SRE · 미들웨어 각각, 처음 보는 면접관에게 "이 프로젝트에서 무엇을 했는가"를 직무 관점으로 설명하는 독립 덱을 `portfolio/roles/` 에 두었다. 제출물은 **PPTX 4개**이며 PDF 는 남기지 않는다. 통합 덱(`slides.md`)은 그대로다.
+**결론**: 관측 · DevOps/DevSecOps · SRE · 미들웨어 각각, 처음 보는 면접관에게 "이 프로젝트에서 무엇을 했는가"를 직무 관점으로 설명하는 독립 덱을 `portfolio/roles/` 에 두었다. 제출물은 **PPTX 4개**이며 그림은 모두 PPT 도형이고(실측 대시보드 캡처 1장 제외) PDF 는 남기지 않는다. 통합 덱(`slides.md`)은 그대로다.
 
 | 직무 | 원본 (Marp) | 산출물 | 슬라이드 |
 |---|---|---|---|
@@ -1157,7 +1158,7 @@ flowchart LR
 
 - 직무 전용 그림: `roles/figures/r-*.mmd`(mmdc) 와 `roles/figures/make_role_charts.py`(matplotlib 3종). 나머지는 `portfolio/figures/` 를 재사용한다. 새 아이콘은 추가하지 않았다.
 - `roles/generate_role_ppt.py` 는 `generate_ppt.py` 의 파서를 재사용하고, 글꼴 폭으로 줄 수를 추정해 표·목록 높이를 계산한다.
-- **확인 범위**: LibreOffice(Docker)로 렌더해 전 쪽을 눈으로 봤다(2026-12-22). PowerPoint·Keynote 는 미확인이다. 발표용 모음과 검토 기록은 [`HUMAN/`](../HUMAN/README.md) 에 있다.
+- **확인 범위**: §7.1 과 같다. 조판은 `python3 portfolio/deckfig/check.py <파일.pptx>` 로도 검사한다. 발표용 모음과 검토 기록은 [`HUMAN/`](../HUMAN/README.md) 에 있다.
 
 ---
 

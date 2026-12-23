@@ -245,6 +245,6 @@ style: |
 | 파이프라인·카나리 드릴 | docs/evidence/phase3/cicd/ · phase5-0.2.7/ · sre/reports/e2-canary-delay-v2/ |
 | 설계 문서 · 트러블슈팅 | secops/README.md, infra/cicd/README.md, docs/troubleshooting/README.md |
 
-<small>**Figure 9** — Gate 루프. 출처: PROGRESS.md §1, CLAUDE.md §4. 이 덱은 LibreOffice 로 전 쪽을 확인했다(PowerPoint·Keynote 미확인).</small>
+<small>**Figure 9** — Gate 루프. 출처: PROGRESS.md §1, CLAUDE.md §4. 이 덱은 LibreOffice 로 전 쪽을 확인했다(Google Slides·PowerPoint·Keynote 미확인).</small>
 
 ![bg right:42% fit](../figures/fig-26.png)
