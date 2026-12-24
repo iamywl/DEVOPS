@@ -133,6 +133,8 @@ J=-Porg.gradle.java.installations.paths=/opt/homebrew/opt/openjdk@21
 
 ## 5. 처음부터 구축하는 순서
 
+> 준비물, 정상 결과, 막혔을 때까지 적은 자세한 안내는 [`HUMAN/docs/13-install.md`](./HUMAN/docs/13-install.md) 에 있다.
+
 ```mermaid
 flowchart TB
     S0["① 클러스터\ninfra/cluster/scripts/up.sh core"] --> S1["② 레지스트리 + 이미지\nkubectl apply registry.yaml → push-images.sh"]
@@ -143,34 +145,44 @@ flowchart TB
 ```
 
 ```bash
+setopt interactive_comments          # 새 zsh 에서 명령 뒤의 # 설명이 오류가 되지 않게
+export PATH=$HOME/go/bin:$PATH       # crane 이 여기에 있을 때
 # ① VM 9대 + 쿠버네티스 + Cilium + 애드온 (20~30분, 중간에 실패하면 그대로 다시 실행)
 infra/cluster/scripts/up.sh core
 
 # ② 레지스트리와 이미지
 kubectl --kubeconfig $K/platform.yaml apply -f infra/cicd/registry/registry.yaml
+kubectl --kubeconfig $K/platform.yaml -n registry rollout status deploy/registry
 # 태그는 infra/k8s/overlays/*/kustomization.yaml 의 newTag 와 같아야 한다. BUILD=1 이면 빌드까지 한다
 BUILD=1 infra/cicd/push-images.sh 0.2.11 queue-service catalog-search-service settlement-ledger-service notification-audit-worker
 BUILD=1 infra/cicd/push-images.sh 0.2.13 edge-gateway
 BUILD=1 infra/cicd/push-images.sh 0.2.15 order-payment-service
 BUILD=1 infra/cicd/push-images.sh 0.2.14 inventory-lock-service
+# 게이트웨이 파드에 들어가는 Nginx 이미지는 위 스크립트가 만들지 않는다. 빠지면 게이트웨이가 뜨지 않는다
+T=192.168.67.28:30500/ticketing/nginx-edge:1.31.7-alpine3.24-b1
+docker build -t $T secops/images/nginx-edge && docker save $T -o /tmp/nginx-edge.tar && crane push --insecure /tmp/nginx-edge.tar $T
 
 # ③ 데이터 계층 (platform 을 먼저: prod 백업 자격증명의 원본)
 infra/data-ha/scripts/deploy.sh platform
 infra/data-ha/scripts/deploy.sh dev  && infra/data-ha/scripts/verify.sh dev
 infra/data-ha/scripts/deploy.sh prod && infra/data-ha/scripts/verify.sh prod
 
-# ④ 서비스
+# ④ 서비스. prod 매니페스트에 Rollout 이 있어 Argo Rollouts 를 먼저 설치해야 한다
+helm repo add argo https://argoproj.github.io/argo-helm
+helm upgrade --install argo-rollouts argo/argo-rollouts --version 2.43.12 -n argo-rollouts --create-namespace \
+  -f infra/cicd/argo-rollouts/values.yaml --kubeconfig $K/prod.yaml
 for c in dev prod; do
   KUBECONFIG=$K/$c.yaml infra/k8s/scripts/create-edge-tls.sh
   kubectl --kubeconfig $K/$c.yaml apply -k infra/k8s/overlays/$c
-  infra/k8s/scripts/smoke.sh $c
+  kubectl --kubeconfig $K/$c.yaml -n ticketing wait --for=condition=Available deploy --all --timeout=10m
+  infra/k8s/scripts/smoke.sh $c      # evt-1001/VIP 재고와 판매 수를 되돌린다. 판매 중에는 실행 금지
 done
 
 # ⑤ 보안 · GitOps  →  secops/README.md, infra/cicd/README.md 의 실행 순서를 따른다
-#    (Terraform, Gatekeeper, 네트워크 정책, Trivy Operator, Vault, Argo Rollouts, ArgoCD)
+#    (Terraform, Gatekeeper, 네트워크 정책, Trivy Operator, Vault, ArgoCD)
 ```
 
-- **VM 네트워크 대역은 Mac 마다 다르다.** 이 저장소의 값은 `192.168.67.0/24` 다. `ifconfig | grep 192.168` 로 확인하고 다르면 `infra/cluster/networks.conf` 와 문서의 주소를 먼저 고친다(TS-004).
+- **VM 네트워크 대역은 Mac 마다 다르다.** 이 저장소의 값은 `192.168.67.0/24` 다. `up.sh` 전에 `infra/cluster/scripts/01-vms-up.sh core` 로 VM 만 만들고 `tart ip platform-w1` 이 `192.168.67.28` 인지 본다. 다르면 `infra/cluster/networks.conf` 와 매니페스트의 주소를 먼저 고친다(TS-004).
 - ⑤ 의 Ansible 플레이북(`secops/ansible/playbooks/site.yml`)은 "이미 설치된 상태에서 재실행"만 검증했다. 빈 클러스터에 플레이북만으로 설치하는 경로는 **미검증**.
 - 이 순서 전체를 빈 Mac 에서 한 번에 다시 돌려 본 적은 없다(각 단계는 따로 실행·검증했다).
 
