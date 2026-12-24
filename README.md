@@ -124,7 +124,7 @@ flowchart TB
 | Phase 5 준비물 · 실측 결과 | [`sre/`](./sre/README.md) · [`sre/reports/`](./sre/reports/README.md) |
 | **처음 보는 사람용 PPT** (동기 · 배경 지식 · 구조 · 해결책 · 발견) | [`HUMAN/00-start-here.pptx`](./HUMAN/00-start-here.pptx) |
 | **기술 배경지식 PPT** (컨테이너 · 쿠버네티스 · Redis · Kafka · 배포 · 보안 · 관측) | [`HUMAN/07-tech-background.pptx`](./HUMAN/07-tech-background.pptx) |
-| **참고 문서 9편과 모든 문서 목록** (API · 이벤트 · 데이터 · 상태 · 설정 · 시험 · 설계 결정 · 증상별 찾기 · FAQ) | [`HUMAN/docs/`](./HUMAN/docs/README.md) |
+| **참고 문서 14편과 모든 문서 목록** (API · 이벤트 · 데이터 · 상태 · 설정 · 시험 · 설계 결정 · 증상별 찾기 · FAQ · 서비스 상세 · 경보 사전 · 저장소 장애 · 설치 · 남은 일) | [`HUMAN/docs/`](./HUMAN/docs/README.md) |
 | **독자별 PPT** (5분 요약 · 입문자 · 백엔드 · 운영자 · 면접 · 심화 5종 · 직무별) | [`HUMAN/`](./HUMAN/README.md) · [버전 기록](./HUMAN/VERSIONS.md) |
 | **남은 문제와 다음 할 일** | [`docs/open-issues.md`](./docs/open-issues.md) |
 | 재기동 · 백업 복원 훈련 자동화 | [`infra/ops/`](./infra/ops/README.md) |
