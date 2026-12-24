@@ -81,6 +81,39 @@ flowchart LR
 | [시험 결과](../../sre/reports/README.md) | 부하와 장애 시험의 원본 |
 | 작업 일지 [12-04~05](../../docs/reports/worklog-2026-12-04_05.md) · [12-05~06](../../docs/reports/worklog-2026-12-05_06.md) · [12-23](../../docs/reports/worklog-2026-12-23.md) | 날짜별로 한 일 |
 
+## 나머지 문서
+
+위에서 고르지 못했을 때 본다. 기록이 여러 개인 곳은 폴더로 묶었다.
+
+### 코드와 설정 옆의 설명서
+
+| 문서 | 내용 |
+|---|---|
+| [저장소 첫 화면](../../README.md) · [길잡이](../../docs/guide/README.md) | 전체 소개, 역할별 안내 |
+| 서비스별 README: [게이트웨이](../../services/edge-gateway/README.md) · [대기열](../../services/queue-service/README.md) · [조회](../../services/catalog-search-service/README.md) · [재고](../../services/inventory-lock-service/README.md) · [주문](../../services/order-payment-service/README.md) · [장부](../../services/settlement-ledger-service/README.md) · [감사](../../services/notification-audit-worker/README.md) · [공통 코드](../../services/common/README.md) | 서비스마다 한 쪽 |
+| [`infra/k8s`](../../infra/k8s/README.md) | 쿠버네티스 매니페스트 |
+| [Redis 복제본 최소 수](../../infra/data-ha/redis-min-replicas.md) | `min-replicas-to-write` 를 적용하기 전의 검토 기록 |
+| [`sre/README.md`](../../sre/README.md) · [부하 생성기](../../sre/k8s/loadgen/README.md) · [런북 양식](../../sre/runbooks/TEMPLATE.md) | 부하와 장애 시험 방법 |
+
+### 기록과 원본
+
+| 폴더 | 내용 |
+|---|---|
+| [`sre/reports/`](../../sre/reports/) | 시험마다 따로 쓴 결과 |
+| [`docs/evidence/`](../../docs/evidence/) | 명령 출력과 측정 원본 |
+| [`docs/reports/debates/`](../../docs/reports/debates/) | 막혔을 때 한 토론(TS-129) |
+| [`docs/discussion/`](../../docs/discussion/2026-12-22-stale-docs/README.md) | 낡은 문서를 정리한 논의. `snapshot/` 은 **옛 내용**이다 |
+| [`HUMAN/reviews/`](../reviews/) · [`edudoc/reviews/`](../../edudoc/reviews/) · [교재 검토](../../edudoc/REVIEW.md) | 페르소나 검토 원문 |
+
+### 자료를 만드는 데 쓰는 것
+
+| 문서 | 내용 |
+|---|---|
+| [`portfolio/slides.md`](../../portfolio/slides.md) · [`portfolio/roles/`](../../portfolio/roles/) · [`portfolio/story/decks/`](../../portfolio/story/decks/README.md) · [`edudoc/slides/`](../../edudoc/slides/README.md) · [측정값을 채운 이력](../../portfolio/PHASE5-PLACEHOLDERS.md) | 덱의 원고 |
+| [아이콘 출처](../../docs/assets/icons/SOURCES.md) | 출처와 라이선스 |
+| [`CLAUDE.md`](../../CLAUDE.md) · [`.claude/`](../../.claude/) | AI 에이전트의 작업 규칙 |
+| [`not-portfolio/`](../../not-portfolio/README.md) | 이 프로젝트와 별개인 자료(Git PR 강의) |
+
 ## 발표하는 사람
 
 덱 19개는 [`HUMAN/README.md`](../README.md)에 독자별로 정리했고, 바뀐 이력은 [`VERSIONS.md`](../VERSIONS.md)에 있다. 포트폴리오 PDF 와 만드는 방법은 [`portfolio/README.md`](../../portfolio/README.md)를 본다.
